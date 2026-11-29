@@ -17,9 +17,11 @@
   const KILO_DEFAULT_PROXY = 'https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/kilo/v1';
 
   function normalizeCompatBaseUrl(raw) {
-    const url = String(raw || '')
-      .trim()
-      .replace(/\/+$/, '');
+    let url = String(raw || '').trim();
+    // Người dùng thường dán cả endpoint đầy đủ (.../chat/completions) thay vì base URL.
+    // Gateway tự nối '/chat/completions', nên phải bỏ phần đuôi này để tránh URL lặp.
+    url = url.replace(/\/chat\/completions\/?$/i, '').replace(/\/completions\/?$/i, '');
+    url = url.replace(/\/+$/, '');
     if (!url) return url;
     if (/^https?:\/\/ai-gateway\.kilo\.ai(\/|$)/i.test(url)) return KILO_DEFAULT_PROXY;
     return url;
