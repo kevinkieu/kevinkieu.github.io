@@ -942,7 +942,18 @@
       html += '</optgroup>';
     });
 
-    sel.innerHTML = html;
+    // Local LLM (WebLLM) optgroup — chỉ hiện nếu có window.LocalLLM
+    if (window.LocalLLM) {
+      html += '<optgroup label="🧠 Offline (WebLLM)">';
+      html +=
+        '<option value="local:qwen2.5-1.5b" data-provider="local">🧠 Qwen 2.5 1.5B (Offline)</option>';
+      html +=
+        '<option value="local:qwen2.5-3b" data-provider="local">🧠 Qwen 2.5 3B (Offline)</option>';
+      html +=
+        '<option value="local:qwen2.5-7b" data-provider="local">🧠 Qwen 2.5 7B (Offline)</option>';
+      html += '</optgroup>';
+      sel.innerHTML = html;
+    }
     // Restore value if still exists — ưu tiên khớp cả provider để không nhảy sang
     // provider khác có cùng model id
     if (currentValue) selectModelOption(currentValue, currentProvider);

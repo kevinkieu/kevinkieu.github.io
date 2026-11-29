@@ -7,9 +7,13 @@
 ### 1. 💻 LLM local & offline
 
 - [x] ~~Ollama local~~ — đã gỡ toàn bộ (2026-11-26), không dùng nữa.
-- [ ] WebLLM / WebGPU (zero-install trong trình duyệt) qua `js/lazy-libs.js`.
-- [ ] Bộ định tuyến model (`/auto`): phân loại ý định (code / suy luận / sáng tạo / trả lời nhanh) →
-      chọn model tối ưu, ưu tiên Cloud → WebLLM.
+- [x] WebLLM / WebGPU (zero-install trong trình duyệt) — `js/local-llm.js` + settings UI toggle +
+      tải/xóa cache model. Model: Qwen 2.5 1.5B/3B/7B. Chỉ chạy khi bật + đã tải. (2026-11-29)
+- [x] Tự chuyển sang local khi offline (nếu bật + model đã tải) — send-pipeline autoLocalOffline.
+      (2026-11-29)
+- [ ] Phase 4 — Bộ định tuyến model (`/auto`): phân loại ý định (code / suy luận / sáng tạo / trả
+      lời nhanh) → chọn model tối ưu, ưu tiên Cloud → WebLLM. Cần classifier (heuristic hoặc LLM
+      nhỏ). (để làm sau)
 
 ### 2. 🎙️ Giọng nói
 

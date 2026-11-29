@@ -326,6 +326,11 @@
                   <option value="command-a-plus-05-2026">⚡ Command A+ (Mixture of Experts)</option>
                   <option value="command-a-reasoning-08-2025">🧠 Command A Reasoning</option>
                 </optgroup>
+                <optgroup label="🧠 Offline (WebLLM)">
+                  <option value="local:qwen2.5-1.5b">🧠 Qwen 2.5 1.5B (Offline, ~1GB)</option>
+                  <option value="local:qwen2.5-3b" selected>🧠 Qwen 2.5 3B (Offline, ~2GB)</option>
+                  <option value="local:qwen2.5-7b">🧠 Qwen 2.5 7B (Offline, ~4GB)</option>
+                </optgroup>
               </select>
             </div>
 
@@ -2278,6 +2283,50 @@
             </div>
             <div id="gesture-settings-container"></div>
           </fieldset>
+
+          <!-- LOCAL LLM (WebLLM / WebGPU) -->
+          <fieldset
+            class="settings-group collapsible-section"
+            style="border: 2px solid #10b981; background: rgba(16, 185, 129, 0.04)"
+          >
+            <legend style="color: #10b981; font-weight: 700">🧠 LLM Offline (WebLLM / WebGPU)</legend>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4">
+              Chạy AI ngay trong trình duyệt (không cần mạng/API key). Chỉ bật trên thiết bị có WebGPU (Android Chrome
+              mới). PC yếu GPU sẽ không chạy được.
+            </div>
+            <div class="settings-inline-row">
+              <span class="field-label">Bật LLM Offline:</span>
+              <input type="checkbox" id="local-llm-enabled" />
+            </div>
+            <div class="settings-inline-row">
+              <span class="field-label">Model:</span>
+              <select id="local-llm-model" class="modern-select">
+                <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B (nhẹ, ~1GB)</option>
+                <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC" selected>Qwen 2.5 3B (cân bằng, ~2GB)</option>
+                <option value="Qwen2.5-7B-Instruct-q4f16_1-MLC">Qwen 2.5 7B (tốt, ~4GB)</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px">
+              <button id="btn-local-llm-download" class="btn">⬇️ Tải model</button>
+              <button id="btn-local-llm-delete" class="btn danger">🗑️ Xóa cache model</button>
+              <span id="local-llm-status" style="font-size: 0.78rem; font-weight: 600"></span>
+            </div>
+            <div style="margin-top: 8px">
+              <progress
+                id="local-llm-progress"
+                value="0"
+                max="100"
+                style="width: 100%; height: 8px; display: none"
+              ></progress>
+              <div
+                id="local-llm-progress-text"
+                style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px"
+              ></div>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px">
+              WebGPU hỗ trợ: <span id="local-llm-webgpu-status">đang kiểm tra...</span>
+            </div>
+          </fieldset>
         </div>
       </div>
 
@@ -3772,6 +3821,7 @@
     <script src="./js/backoff.js?v=2"></script>
     <script src="./js/sync-merge.js?v=2"></script>
     <script src="./js/globals.js?v=77"></script>
+    <script src="./js/local-llm.js?v=2"></script>
     <script src="./js/chat-ui-helpers.js?v=2"></script>
     <script src="./js/ui-notify.js?v=2"></script>
     <script src="./js/session-manager.js?v=3"></script>
@@ -3795,7 +3845,7 @@
     <script type="module" src="./js/web-share-target.js?v=78"></script>
     <script type="module" src="./js/key-config-sync.js?v=76"></script>
     <script type="module" src="./js/medication.js?v=76"></script>
-    <script type="module" src="./js/commands.js?v=77"></script>
+    <script type="module" src="./js/commands.js?v=78"></script>
     <script type="module" src="./js/briefing.js?v=77"></script>
     <script type="module" src="./js/cipher.js?v=76"></script>
     <script type="module" src="./js/database.js?v=76"></script>
@@ -3807,7 +3857,7 @@
     <script type="module" src="./js/model-registry.js?v=77"></script>
     <script type="module" src="./js/failover.js?v=2"></script>
     <script type="module" src="./js/offline-queue.js?v=2"></script>
-    <script type="module" src="./js/dynamic-providers.js?v=83"></script>
+    <script type="module" src="./js/dynamic-providers.js?v=84"></script>
     <script type="module" src="./js/chat-render.js?v=77"></script>
     <script type="module" src="./js/chat-format.js?v=2"></script>
     <script type="module" src="./js/uploads.js?v=2"></script>
@@ -3816,7 +3866,7 @@
     <script type="module" src="./js/theme-scheduler.js?v=2"></script>
     <script type="module" src="./js/personalization.js?v=2"></script>
     <script type="module" src="./js/app.js?v=212"></script>
-    <script src="./js/send-pipeline.js?v=5"></script>
+    <script src="./js/send-pipeline.js?v=6"></script>
     <script type="module" src="./js/api-keys.js?v=81"></script>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js KHÔNG nạp ở đây nữa:
          js/module-loader.js nạp khi bấm tính năng hoặc lúc rảnh (giảm ~200KB JS lúc mở app). -->

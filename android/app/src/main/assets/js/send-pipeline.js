@@ -13,6 +13,21 @@ const __initSendPipeline = () => {
       return;
     }
     let am = DOM.model.value || 'gemini-3.6-flash';
+    // Offline: nếu LLM Offline bật và model đã tải, tự chuyển sang local (không cần mạng/API key)
+    const autoLocalOffline =
+      !navigator.onLine &&
+      !!window.LocalLLM &&
+      window.LocalLLM.isEnabled() &&
+      window.LocalLLM.isReady();
+    if (autoLocalOffline) {
+      const lm = window.LocalLLM.getSelectedModel();
+      const reverseMap = {
+        'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': 'local:qwen2.5-1.5b',
+        'Qwen2.5-3B-Instruct-q4f16_1-MLC': 'local:qwen2.5-3b',
+        'Qwen2.5-7B-Instruct-q4f16_1-MLC': 'local:qwen2.5-7b',
+      };
+      am = reverseMap[lm] || 'local:qwen2.5-3b';
+    }
     const msg = rawMsg;
     if (!msg && !filesData.length && !txtContent) return;
     document.querySelectorAll('.follow-up-container').forEach(el => el.remove());
@@ -25,7 +40,8 @@ const __initSendPipeline = () => {
     if (
       window.JarvisOfflineQueue &&
       !flushingOfflineQueue &&
-      !window.JarvisOfflineQueue.isOnline()
+      !window.JarvisOfflineQueue.isOnline() &&
+      !autoLocalOffline
     ) {
       if ((filesData || []).some(f => !/^text\//.test(f.type || ''))) {
         showToast(
@@ -171,6 +187,7 @@ const __initSendPipeline = () => {
     // Kiểm tra Explabs TRƯỚC và loại trừ khỏi nhánh compat, để thứ tự nhánh không
     // còn phụ thuộc vào việc ID có nằm trong COMPAT_PROVIDERS hay không.
     const usesExplabs = (window.EXPLABS_MODELS || []).includes(am);
+    const usesLocalLLM = String(am || '').startsWith('local:');
     // Model từ gateway OpenAI-compatible (OpenRouter/NVIDIA/Cohere + dynamic providers) không dùng Google API Key
     const providerId = getModelProvider(am);
     const usesCompatGateway =
@@ -249,6 +266,10 @@ const __initSendPipeline = () => {
       const recordFn =
         window['record' + compatNow.id.charAt(0).toUpperCase() + compatNow.id.slice(1) + 'Request'];
       if (typeof recordFn === 'function') recordFn(keyIndexNum, am);
+    } else if (usesLocalLLM) {
+      // LLM Offline (WebLLM): không cần API key cloud. gKey để trống.
+      gKey = '';
+      keyIndexNum = 0;
     } else if (usesExplabs) {
       // Xoay tua 5 key Experiential Labs, đọc theo SỐ Ô (slot) để khớp bộ đếm
       const elKeyAtSlot = slot => {
@@ -1642,6 +1663,77 @@ const __initSendPipeline = () => {
           await saveTurn();
           return;
         }
+      }
+
+      // LOCAL LLM (WebLLM / WebGPU) — xử lý riêng, không đi qua engine cloud
+      if (usesLocalLLM) {
+        if (!window.LocalLLM || !window.LocalLLM.isEnabled()) {
+          if (bD) bD.remove();
+          return showToast('Bật LLM Offline trong Cài đặt trước.', 'warning');
+        }
+        const localModelMap = {
+          'local:qwen2.5-1.5b': 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
+          'local:qwen2.5-3b': 'Qwen2.5-3B-Instruct-q4f16_1-MLC',
+          'local:qwen2.5-7b': 'Qwen2.5-7B-Instruct-q4f16_1-MLC',
+        };
+        const localModelId = localModelMap[am] || window.LocalLLM.getSelectedModel();
+        if (!window.LocalLLM.isReady() || window.LocalLLM.getCurrentModel() !== localModelId) {
+          if (bD) bD.remove();
+          return showToast(
+            'Model offline chưa tải. Vào Cài đặt → LLM Offline → Tải model.',
+            'warning'
+          );
+        }
+        const cD = bD.querySelector('.msg-content');
+        const renderer = createStreamRenderer(cD);
+        const tb = bD.querySelector('.typing-bubble');
+        if (tb) tb.remove();
+        let full = '';
+        pS = true;
+        effectiveModel = am;
+        try {
+          full = await window.LocalLLM.chat(
+            [{ role: 'user', content: fnP }],
+            (delta, acc) => {
+              full = acc || full + (delta || '');
+              try {
+                renderer.push(full);
+              } catch (_) {}
+            },
+            abortController.signal
+          );
+        } catch (e) {
+          if (abortController.signal.aborted) {
+            showToast('Đã dừng phản hồi!', 'warning');
+          } else {
+            showToast('Lỗi LLM Offline: ' + (e?.message || e), 'danger');
+          }
+          pS = false;
+        }
+        finalResp = full || '';
+        if (abortController.signal.aborted) {
+          await saveTurn(' (Đã dừng)');
+          return;
+        }
+        if (!finalResp.trim()) {
+          if (bD) bD.remove();
+          return showToast('LLM Offline không trả về nội dung.', 'danger');
+        }
+        await renderer.flush(finalResp);
+        await saveTurn();
+        setTimeout(() => generateFollowUpSuggestions(fP, finalResp, bD), 500);
+        if (cs && chatHistory.length >= 2) {
+          const normName = (cs.name || '').normalize('NFC').trim();
+          const isDefaultSessName =
+            !normName || /^(hội thoại|phiên|cuộc trò chuyện|new session)/i.test(normName);
+          if (isDefaultSessName && !cs.isCustomNamed) {
+            setTimeout(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), 200);
+          }
+        }
+        if (typeof window.JarvisRAG?.extractAndLearnMemory === 'function') {
+          setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
+        }
+        return;
       }
 
       // ENGINE 1: INTERACTIONS API

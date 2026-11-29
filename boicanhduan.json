@@ -121,7 +121,8 @@
         "js/web-share-target.js": "Nhận nội dung chia sẻ từ hệ điều hành/PWA share target, mở modal xem trước và đưa URL/nội dung vào chat.",
         "js/storage-manager.js": "Quản lý bộ nhớ & storage: trạng thái lưu trữ, xin persistent storage, thống kê dung lượng, dọn cache tạm.",
         "js/session-cleanup.js": "Tự dọn phiên TRỐNG (0 tin nhắn) cũ hơn 1 giờ khi mở app; không bao giờ xoá phiên đang mở hay phiên có tin nhắn; công tắc 'Tự dọn phiên trống' (localStorage jarvis_auto_cleanup, mặc định bật).",
-        "js/gesture-settings.js": "Gesture Settings UI: tab trong Settings modal để gán action cho shake, 3-finger-hold, 2-finger-double-tap, edge-swipe. Live preview, reset defaults, test shake."
+        "js/gesture-settings.js": "Gesture Settings UI: tab trong Settings modal để gán action cho shake, 3-finger-hold, 2-finger-double-tap, edge-swipe. Live preview, reset defaults, test shake.",
+        "js/local-llm.js": "LLM Offline (WebLLM / WebGPU): wrapper @mlc-ai/web-llm, tải model theo nhu cầu, streaming generate, xóa cache. UI cài đặt + toggle bật/tắt. Chỉ chạy khi model đã tải."
       }
     },
     {
@@ -163,6 +164,7 @@
         "js/backoff.js": "Backoff reconnect helper: exponential + jitter cho WebSocket/fetch retry (Phase 4).",
         "js/gesture-manager.js": "Gesture Manager trung tâm: detect shake (mặc định), 3-finger-hold, 2-finger-double-tap; register gesture/action; persist config (localStorage + backup/sync); dispatch actions. Mặc định shake tránh conflict screenshot. Dùng cho debug-overlay, live-call.",
         "js/gesture-settings.js": "Gesture Settings UI: tab trong Settings modal để gán action cho shake, 3-finger-hold, 2-finger-double-tap, edge-swipe. Live preview, reset defaults, test shake.",
+        "js/local-llm.js": "LLM Offline (WebLLM / WebGPU): wrapper @mlc-ai/web-llm, tải model theo nhu cầu, streaming generate, xóa cache. UI cài đặt + toggle bật/tắt. Chỉ chạy khi model đã tải.",
         "js/debug-overlay.js": "Debug Console Overlay cho mobile: capture console.log/warn/error, filter, copy, clear, drag, resize. Trigger qua GestureManager (shake mặc định).",
         "css/live.css": "Style modal gọi live.",
         "css/debug-overlay.css": "Style Debug Console Overlay: floating panel, dark theme, filter buttons, log entries, resize handle."
@@ -326,8 +328,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 54,
+    "entries": 55,
     "last_change_date": "2026-11-29",
-    "latest_summary": "Sửa nút Xóa/Đổi tên phiên và module ESM dùng bare saveToDB (alias window); single source of truth AUX_FALLBACK_MODELS; thinking minimal 11 tác vụ phụ; fallback loop; auxGoogleKey; trích xuất từ khóa; SRI; build hash; proxy ESM. See CHANGELOG.md."
+    "latest_summary": "LLM Offline (WebLLM/WebGPU) + UI cài đặt + auto-switch khi offline; sửa nút Xóa/Đổi tên (confirm-modal ensure + bare saveToDB); single source AUX_FALLBACK_MODELS; thinking minimal; fallback loop; auxGoogleKey; trích xuất từ khóa; SRI; build hash; proxy ESM; Playwright E2E. See CHANGELOG.md."
   }
 }

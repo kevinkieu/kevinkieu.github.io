@@ -1,3 +1,30 @@
+## 2026-11-29 — LLM Offline (WebLLM / WebGPU) + UI cài đặt + auto-switch khi offline
+
+- **js/local-llm.js (mới):** wrapper @mlc-ai/web-llm (lazy load từ CDN), tải model theo nhu cầu với
+  progress, streaming generate, xóa cache, kiểm tra WebGPU. Expose `window.LocalLLM`.
+- **UI cài đặt:** fieldset "LLM Offline (WebLLM / WebGPU)" trong Settings: toggle bật/tắt, chọn
+  model (Qwen 2.5 1.5B/3B/7B), nút Tải/Xóa cache, progress bar, trạng thái WebGPU.
+- **Model selector:** optgroup "🧠 Offline (WebLLM)" với 3 option `local:qwen2.5-*`.
+- **send-pipeline.js:** nhánh `usesLocalLLM` — nếu chưa bật/tải → toast hướng dẫn; nếu đã tải →
+  stream qua LocalLLM.chat; auto-switch sang local khi offline (nếu bật + đã tải) thay vì xếp hàng.
+- **Phase 1-3 gộp:** lazy load, streaming, offline detection, UX progress/status. Phase router
+  `/auto` chưa làm.
+- Bump `?v=` local-llm.js 1→2, send-pipeline 6, dynamic-providers 84; đồng bộ Android assets.
+
+## 2026-11-29 — LLM Offline (WebLLM / WebGPU) Phase 1-3 + auto-switch khi offline
+
+- **js/local-llm.js (mới):** wrapper @mlc-ai/web-llm (lazy load CDN), tải model theo nhu cầu với
+  progress, streaming generate, xóa cache, kiểm tra WebGPU. Expose `window.LocalLLM`.
+- **UI cài đặt:** fieldset "LLM Offline (WebLLM / WebGPU)" trong Settings: toggle bật/tắt, chọn
+  model (Qwen 2.5 1.5B/3B/7B), nút Tải/Xóa cache, progress bar, trạng thái WebGPU.
+- **Model selector:** optgroup "🧠 Offline (WebLLM)" với 3 option `local:qwen2.5-*`.
+- **send-pipeline.js:** nhánh `usesLocalLLM` — nếu chưa bật/tải → toast hướng dẫn; nếu đã tải →
+  stream qua LocalLLM.chat; auto-switch sang local khi offline (nếu bật + đã tải) thay vì xếp hàng.
+- **Lệnh `/local`:** toggle bật/tắt nhanh.
+- Phase 4 (router `/auto`) để làm sau.
+- Bump `?v=` local-llm.js 1→2, send-pipeline 6, dynamic-providers 84, commands 78; đồng bộ Android
+  assets.
+
 ## 2026-11-29 — Sửa modal confirm/prompt + bump SW cache + thêm Playwright E2E
 
 - **confirm-modal.js:** gọi `ensure()` trong `pump()` trước khi dùng `msgEl` (modal không hiện → nút

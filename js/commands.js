@@ -427,6 +427,15 @@
       $('btn-open-cloud-sync')?.click();
       return true;
     }
+    if (cmdWord === '/local') {
+      if (window.LocalLLM) window.LocalLLM.setEnabled(!window.LocalLLM.isEnabled());
+      if (typeof showToast === 'function')
+        showToast(
+          'LLM Offline: ' + (window.LocalLLM && window.LocalLLM.isEnabled() ? 'BẬT' : 'TẮT'),
+          'info'
+        );
+      return true;
+    }
 
     // 2. Check COMMANDS array
     const matched = COMMANDS.find(c => c.shortcut.toLowerCase() === cmdWord);
