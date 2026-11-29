@@ -22,6 +22,7 @@ const __initSendPipeline = () => {
     if (autoLocalOffline) {
       const lm = window.LocalLLM.getSelectedModel();
       const reverseMap = {
+        'Qwen2.5-0.5B-Instruct-q4f16_1-MLC': 'local:qwen2.5-0.5b',
         'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': 'local:qwen2.5-1.5b',
         'Qwen2.5-3B-Instruct-q4f16_1-MLC': 'local:qwen2.5-3b',
         'Qwen2.5-7B-Instruct-q4f16_1-MLC': 'local:qwen2.5-7b',
@@ -1672,6 +1673,7 @@ const __initSendPipeline = () => {
           return showToast('Bật LLM Offline trong Cài đặt trước.', 'warning');
         }
         const localModelMap = {
+          'local:qwen2.5-0.5b': 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
           'local:qwen2.5-1.5b': 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
           'local:qwen2.5-3b': 'Qwen2.5-3B-Instruct-q4f16_1-MLC',
           'local:qwen2.5-7b': 'Qwen2.5-7B-Instruct-q4f16_1-MLC',

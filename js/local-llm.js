@@ -9,6 +9,7 @@
   const ls = window.ls || localStorage;
 
   const MODEL_LABELS = {
+    'Qwen2.5-0.5B-Instruct-q4f16_1-MLC': 'Qwen 2.5 0.5B (siêu nhẹ, ~0.5GB)',
     'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': 'Qwen 2.5 1.5B',
     'Qwen2.5-3B-Instruct-q4f16_1-MLC': 'Qwen 2.5 3B',
     'Qwen2.5-7B-Instruct-q4f16_1-MLC': 'Qwen 2.5 7B',
@@ -91,7 +92,7 @@
     const stream = await engine.chat.completions.create({
       messages: messages,
       temperature: 0.7,
-      max_tokens: 1024,
+      max_tokens: 256,
       stream: true,
     });
     let full = '';

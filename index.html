@@ -327,6 +327,7 @@
                   <option value="command-a-reasoning-08-2025">🧠 Command A Reasoning</option>
                 </optgroup>
                 <optgroup label="🧠 Offline (WebLLM)">
+                  <option value="local:qwen2.5-0.5b">🧠 Qwen 2.5 0.5B (Offline, ~0.5GB, nhanh)</option>
                   <option value="local:qwen2.5-1.5b">🧠 Qwen 2.5 1.5B (Offline, ~1GB)</option>
                   <option value="local:qwen2.5-3b" selected>🧠 Qwen 2.5 3B (Offline, ~2GB)</option>
                   <option value="local:qwen2.5-7b">🧠 Qwen 2.5 7B (Offline, ~4GB)</option>
@@ -2292,7 +2293,8 @@
             <legend style="color: #10b981; font-weight: 700">🧠 LLM Offline (WebLLM / WebGPU)</legend>
             <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4">
               Chạy AI ngay trong trình duyệt (không cần mạng/API key). Chỉ bật trên thiết bị có WebGPU (Android Chrome
-              mới). PC yếu GPU sẽ không chạy được.
+              mới). PC yếu GPU sẽ không chạy được. Lưu ý: model local chậm hơn cloud nhiều (vài token/giây), phù hợp
+              offline/riêng tư. Bắt đầu với 0.5B để test tốc độ.
             </div>
             <div class="settings-inline-row">
               <span class="field-label">Bật LLM Offline:</span>
@@ -2301,6 +2303,7 @@
             <div class="settings-inline-row">
               <span class="field-label">Model:</span>
               <select id="local-llm-model" class="modern-select">
+                <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 0.5B (siêu nhẹ, ~0.5GB, nhanh)</option>
                 <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B (nhẹ, ~1GB)</option>
                 <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC" selected>Qwen 2.5 3B (cân bằng, ~2GB)</option>
                 <option value="Qwen2.5-7B-Instruct-q4f16_1-MLC">Qwen 2.5 7B (tốt, ~4GB)</option>
