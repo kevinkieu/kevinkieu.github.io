@@ -1276,6 +1276,8 @@ think {
   z-index: 2005;
   flex-direction: column;
   max-height: 85vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes modalPop {
@@ -3185,7 +3187,10 @@ textarea:focus-visible {
 /* --- Button hover/press micro-interaction (desktop, hover-capable) --- */
 @media (hover: hover) and (pointer: fine) {
   .btn {
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background 0.12s ease;
   }
   .btn:hover {
     transform: translateY(-1px);
@@ -3199,7 +3204,9 @@ textarea:focus-visible {
 /* --- Toast slide-in (enhance live.css toast) --- */
 .toast {
   transform: translateX(120%);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease;
 }
 .toast.show {
   transform: translateX(0);
@@ -3250,12 +3257,7 @@ textarea:focus-visible {
 
 /* --- Loading skeleton (shimmer) --- */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--bg-card) 0%,
-    var(--border) 50%,
-    var(--bg-card) 100%
-  );
+  background: linear-gradient(90deg, var(--bg-card) 0%, var(--border) 50%, var(--bg-card) 100%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
   border-radius: var(--radius-sm);
@@ -3290,7 +3292,9 @@ textarea:focus-visible {
 }
 .side-btn-grid button,
 .side-btn-row button {
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .side-btn-grid button:hover,

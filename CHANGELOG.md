@@ -1,3 +1,10 @@
+## 2026-11-29 — Sửa modal settings không scroll: Ngữ cảnh Toàn cục bị cắt (overflow-y)
+
+- **Nguyên nhân:** `.modal-box` có `max-height: 85vh` nhưng không có `overflow-y: auto` → nội dung
+  dài (Ngữ cảnh Toàn cục, API keys, ...) bị cắt, không cuộn được, người dùng tưởng "mất tiêu".
+- **Sửa:** thêm `overflow-y: auto` + `-webkit-overflow-scrolling: touch` vào `.modal-box`
+  (style.css). Đồng bộ Android assets.
+
 ## 2026-11-29 — LLM Offline (WebLLM / WebGPU) + UI cài đặt + auto-switch khi offline
 
 - **js/local-llm.js (mới):** wrapper @mlc-ai/web-llm (lazy load từ CDN), tải model theo nhu cầu với

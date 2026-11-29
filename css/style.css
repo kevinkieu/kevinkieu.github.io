@@ -1276,6 +1276,8 @@ think {
   z-index: 2005;
   flex-direction: column;
   max-height: 85vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes modalPop {
