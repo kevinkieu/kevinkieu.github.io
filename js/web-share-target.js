@@ -72,30 +72,38 @@
         let summary = '';
         if (k && window.GoogleGenAI) {
           try {
-            const res = await new window.GoogleGenAI({ apiKey: k }).models.generateContent({
-              model: FLASH_LITE_MODEL,
-              contents:
-                'Phân tích và tóm tắt chi tiết video YouTube sau:\n- Tiêu đề: ' +
-                yt.title +
-                '\n- Kênh: ' +
-                yt.author +
-                '\n- Link: ' +
-                url +
-                '\n' +
-                (yt.content ? yt.content : '') +
-                '\nHãy nêu rõ chủ đề chính, các luận điểm nổi bật và ý nghĩa của video. Tuyệt đối KHÔNG từ chối là không xem được video.',
-              config: {
-                safetySettings: SAFETY,
-                maxOutputTokens: 700,
-                thinkingConfig: { thinkingLevel: 'minimal' },
-              },
-            });
-            summary = res.text;
+            const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];
+            let res = null;
+            for (const m of modelsToTry) {
+              try {
+                res = await new window.GoogleGenAI({ apiKey: k }).models.generateContent({
+                  model: m,
+                  contents:
+                    'Phân tích và tóm tắt chi tiết video YouTube sau:\n- Tiêu đề: ' +
+                    yt.title +
+                    '\n- Kênh: ' +
+                    yt.author +
+                    '\n- Link: ' +
+                    url +
+                    '\n' +
+                    (yt.content ? yt.content : '') +
+                    '\nHãy nêu rõ chủ đề chính, các luận điểm nổi bật và ý nghĩa của video. Tuyệt đối KHÔNG từ chối là không xem được video.',
+                  config: {
+                    safetySettings: SAFETY,
+                    maxOutputTokens: 700,
+                    thinkingConfig: { thinkingLevel: 'minimal' },
+                  },
+                });
+                if (res && res.text) break;
+              } catch (e) {
+                console.warn('YouTube summary (share) failed on', m, e?.message || e);
+              }
+            }
+            if (res && res.text) summary = res.text;
+            else summary = 'Tiêu đề: ' + yt.title + ' (Kênh: ' + yt.author + ')';
           } catch (e) {
             summary = 'Tiêu đề: ' + yt.title + ' (Kênh: ' + yt.author + ')';
           }
-        } else {
-          summary = 'Tiêu đề: ' + yt.title + ' (Kênh: ' + yt.author + ')';
         }
         window.txtContent +=
           '\n[YouTube: ' + yt.title + ' - ' + yt.author + ' (' + url + ')]:\n' + summary + '\n';
