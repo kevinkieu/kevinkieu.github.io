@@ -1,3 +1,28 @@
+## 2026-11-29 — Tác vụ phụ Flash Lite: single source of truth + thinking minimal + trích xuất từ khóa
+
+- **Single source of truth cho AUX_FALLBACK_MODELS:** `rag.js`, `briefing.js`, `hands-free.js`,
+  `session-manager.js`, `dynamic-providers.js` giờ đọc từ `window.AUX_FALLBACK_MODELS` (nguồn duy
+  nhất ở `model-registry.js`) thay vì hardcode mảng riêng. Khi Google khai tử
+  `gemini-3.1-flash-lite`, chỉ sửa 1 chỗ.
+- **Thinking minimal cho mọi tác vụ phụ:** 11 tác vụ (auto-name, condense memory, follow-up chips,
+  RAG learn, daily briefing, hands-free transcription, prompt enhance, YouTube summary x2, key
+  validation ping, persona synthesis, trích xuất từ khóa) đều set
+  `thinkingConfig: { thinkingLevel: 'minimal' }`.
+- **Fallback loop:** Prompt Enhance và YouTube summary (sidebar + share target) chuyển từ single
+  model sang loop qua `AUX_FALLBACK_MODELS` (3.5 → 3.1), retry từng model, toast nếu tất cả fail.
+- **API key cho tác vụ phụ:** thêm `auxGoogleKey` (Google key) trong send-pipeline; auto-name, RAG
+  learn, trích xuất từ khóa dùng Google key thay vì key của provider chính
+  (NVIDIA/Kilo/OpenRouter/Cohere/Explabs), tránh fail im lặng.
+- **Tính năng mới "tìm kiếm":** khi bật toggle search và input chứa chữ "tìm kiếm", app dùng Gemini
+  3.5 Flash Lite trích xuất từ khóa từ toàn bộ input → gửi sang công cụ tìm kiếm đã chọn → nạp kết
+  quả cho model chính. Badge UI 3 trạng thái, fallback best-effort nếu extract fail.
+- **Bảo mật/build:** SRI (sha384) cho tất cả CDN lazy-libs; `build:web` tự tính build hash (sha256)
+  ghi vào `CACHE_NAME` của `dist/sw.js` và thay `?v=` trong `dist/index.html`.
+- **Proxy NVIDIA/Kilo:** sửa `scratch/nvidia-proxy.js` và `scratch/kilo-proxy.js` từ CommonJS sang
+  ESM để chạy được với `"type": "module"`; đã test forwarding (models 200 + CORS, preflight 204,
+  chat trả lỗi auth từ upstream).
+- Bump `?v=` các file đã sửa, đồng bộ Android assets, check-assets/check-map pass.
+
 ## 2026-11-28 — Sửa giao diện Android bị tràn fullscreen, header nằm dưới status bar
 
 - **Nguyên nhân:** `targetSdk 35` khiến Android 15 ép chế độ edge-to-edge cho mọi app. WebView vì

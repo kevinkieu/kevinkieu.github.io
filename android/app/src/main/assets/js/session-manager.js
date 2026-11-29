@@ -15,7 +15,10 @@ async function tryAutoNameSession(sessionObj, userText, botText, preferredKey = 
   let title = '';
 
   // Cố gắng gọi AI: Bắt buộc dùng Flash-Lite với thinking tắt hoàn toàn để tiết kiệm quota
-  const candidateModels = AUX_FALLBACK_MODELS;
+  const candidateModels =
+    window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
+      ? window.AUX_FALLBACK_MODELS.slice()
+      : [window.FLASH_LITE_MODEL || 'gemini-3.5-flash-lite'];
 
   for (const mod of candidateModels) {
     if (!mod) continue;

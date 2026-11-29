@@ -324,8 +324,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 53,
-    "last_change_date": "2026-11-28",
-    "latest_summary": "Phase 1 security hardening + keystore rotation + git history cleaned; Phase 3 PWA modernization; Phase 4 performance; modularization of js/app.js (Giai đoạn 1-4) into chat-ui-helpers/session-manager/hands-free/message-tts/native-sync/offline-queue-ui; MedicationAlarmReceiver + MainActivity migrated to Kotlin; R8/minify enabled. See CHANGELOG.md."
+    "entries": 54,
+    "last_change_date": "2026-11-29",
+    "latest_summary": "Single source of truth cho AUX_FALLBACK_MODELS; thinking minimal cho 11 tác vụ phụ; fallback loop cho Enhance/YouTube summary; API key phụ trợ dùng Google key (auxGoogleKey); tính năng trích xuất từ khóa tìm kiếm qua Gemini Flash Lite; SRI cho CDN lazy-libs; build hash cache busting; proxy NVIDIA/Kilo ESM. See CHANGELOG.md."
   }
 }

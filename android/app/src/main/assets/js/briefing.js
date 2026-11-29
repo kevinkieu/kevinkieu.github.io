@@ -383,11 +383,10 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
       const GoogleGenAI = window.GoogleGenAI;
       if (!GoogleGenAI) throw new Error('Chưa nạp thư viện GoogleGenAI!');
       const ai = new GoogleGenAI({ apiKey: key });
-      const modelsToTry = window.AUX_FALLBACK_MODELS || [
-        'gemini-3.5-flash-lite',
-        'gemini-3.1-flash-lite',
-        'gemini-3.6-flash',
-      ];
+      const modelsToTry =
+        window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
+          ? window.AUX_FALLBACK_MODELS.slice()
+          : [window.FLASH_LITE_MODEL || 'gemini-3.5-flash-lite'];
       let generatedText = '';
       let lastError = null;
 

@@ -799,8 +799,11 @@
       compatProviders,
       compatModelOpts,
       explabsModels,
-      flashLiteModel: 'gemini-3.5-flash-lite',
-      auxFallbackModels: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+      flashLiteModel: window.FLASH_LITE_MODEL || 'gemini-3.5-flash-lite',
+      auxFallbackModels:
+        window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
+          ? window.AUX_FALLBACK_MODELS.slice()
+          : ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
     };
   }
 

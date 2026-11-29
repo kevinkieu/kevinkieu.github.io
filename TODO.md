@@ -77,6 +77,22 @@
 - [x] Dọn asset: `icon.png` (1,3 MB ảnh nguồn) không còn bị đóng gói vào APK/dist; bỏ chặn zoom
       trong viewport để tăng accessibility.
 
+## Vừa hoàn thành (2026-11-29)
+
+- [x] Single source of truth cho `AUX_FALLBACK_MODELS`: `rag.js`, `briefing.js`, `hands-free.js`,
+      `session-manager.js`, `dynamic-providers.js` đọc từ `window.AUX_FALLBACK_MODELS` thay vì
+      hardcode.
+- [x] Thêm `thinkingConfig: { thinkingLevel: 'minimal' }` cho 11 tác vụ phụ Flash Lite.
+- [x] Fallback loop `AUX_FALLBACK_MODELS` cho Prompt Enhance + YouTube summary (sidebar + share
+      target).
+- [x] `auxGoogleKey` (Google key) cho auto-name / RAG learn / trích xuất từ khóa khi model chính là
+      compat gateway.
+- [x] Tính năng "tìm kiếm": input chứa "tìm kiếm" + toggle search bật → Gemini 3.5 Flash Lite trích
+      xuất từ khóa → search → nạp cho model chính.
+- [x] SRI (sha384) cho CDN lazy-libs; build hash cache busting ở `build:web`; sửa proxy NVIDIA/Kilo
+      ESM.
+- [x] Cập nhật `CHANGELOG.md`, `boicanhduan.json`, `TODO.md`.
+
 ## Vừa hoàn thành (2026-11-26)
 
 - [x] Sửa luồng Gist Cloud: máy mới đồng bộ 2 chiều kéo được API key, base URL của provider động và

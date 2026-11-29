@@ -130,7 +130,10 @@ async function processHandsFreeAudioBlob(blob) {
 
     // 4. Chuyển giọng nói sang văn bản tiếng Việt với cơ chế Xoay Key & Fallback Model Flash-Lite (thinking tắt hoàn toàn)
     handsFreeTranscribeController = new AbortController();
-    const candidateTranscribeModels = AUX_FALLBACK_MODELS;
+    const candidateTranscribeModels =
+      window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
+        ? window.AUX_FALLBACK_MODELS.slice()
+        : [window.FLASH_LITE_MODEL || 'gemini-3.5-flash-lite'];
     let spokenText = '';
     let lastErr = null;
 

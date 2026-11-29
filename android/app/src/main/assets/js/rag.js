@@ -1172,7 +1172,10 @@ Nhiệm vụ:
    Trả về JSON: { "learn": false }`;
 
       // Tác vụ phụ trích xuất tri thức nền: Bắt buộc dùng Flash-Lite (500 RPD) để bảo toàn quota 20 RPD
-      const uniqueModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      const uniqueModels =
+        window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
+          ? window.AUX_FALLBACK_MODELS.slice()
+          : [window.FLASH_LITE_MODEL || 'gemini-3.5-flash-lite'];
 
       let res = null;
       let lastExtractErr = null;
@@ -1610,7 +1613,10 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
 
       const ai = new window.GoogleGenAI({ apiKey: key });
       // Bắt buộc dùng Flash-Lite (500 RPD) để bảo toàn quota 20 RPD
-      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      const candidateModels =
+        window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
+          ? window.AUX_FALLBACK_MODELS.slice()
+          : [window.FLASH_LITE_MODEL || 'gemini-3.5-flash-lite'];
       let resultText = '';
       let lastErr = null;
 
