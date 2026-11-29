@@ -32,9 +32,12 @@
     ls.setItem('jarvis_local_llm_model', m);
   }
 
-  function isWebGPUSupported() {
+  async function isWebGPUSupported() {
     try {
-      return typeof navigator !== 'undefined' && !!(/** @type {any} */ (navigator).gpu);
+      const nav = /** @type {any} */ (navigator);
+      if (typeof navigator === 'undefined' || !nav.gpu) return false;
+      const adapter = await nav.gpu.requestAdapter();
+      return !!adapter;
     } catch (_) {
       return false;
     }
@@ -55,15 +58,17 @@
     loading = true;
     try {
       const mod = await loadWebLLM();
-      const createMLCEngine = mod.createMLCEngine || mod.default?.createMLCEngine;
+      const createMLCEngine =
+        mod.CreateMLCEngine ||
+        mod.createMLCEngine ||
+        mod.default?.CreateMLCEngine ||
+        mod.default?.createMLCEngine;
       if (!createMLCEngine) throw new Error('Không tải được web-llm module.');
-      engine = await createMLCEngine(modelId, {
-        initProgressCallback: report => {
-          if (onProgress) {
-            const pct = Math.round((report.progress || 0) * 100);
-            onProgress(pct, report.text || '');
-          }
-        },
+      engine = await createMLCEngine(modelId, {}, report => {
+        if (onProgress) {
+          const pct = Math.round((report.progress || 0) * 100);
+          onProgress(pct, report.text || '');
+        }
       });
       currentModel = modelId;
       setSelectedModel(modelId);
@@ -160,10 +165,10 @@
     const webgpuEl = document.getElementById('local-llm-webgpu-status');
 
     if (webgpuEl) {
-      webgpuEl.textContent = isWebGPUSupported()
-        ? '✅ Có hỗ trợ'
-        : '❌ Không hỗ trợ (cần GPU hiện đại)';
-      webgpuEl.style.color = isWebGPUSupported() ? 'var(--success)' : 'var(--danger)';
+      isWebGPUSupported().then(ok => {
+        webgpuEl.textContent = ok ? '✅ Có hỗ trợ' : '❌ Không hỗ trợ (cần GPU hiện đại)';
+        webgpuEl.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      });
     }
     if (enabledEl) {
       enabledEl.checked = isEnabled();
@@ -185,8 +190,11 @@
     if (downloadBtn) {
       downloadBtn.addEventListener('click', async () => {
         const m = modelEl ? modelEl.value : getSelectedModel();
-        if (!isWebGPUSupported()) {
-          setStatus('❌ Thiết bị không hỗ trợ WebGPU', 'var(--danger)');
+        if (!(await isWebGPUSupported())) {
+          setStatus(
+            '❌ Thiết bị/trình duyệt không hỗ trợ WebGPU (cần GPU hiện đại)',
+            'var(--danger)'
+          );
           return;
         }
         downloadBtn.disabled = true;
