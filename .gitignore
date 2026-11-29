@@ -27,3 +27,7 @@ keystore.properties
 # Bản build minify (npm run build:web)
 dist/
 .build/
+
+# Playwright test results / reports (không commit)
+test-results/
+playwright-report/
