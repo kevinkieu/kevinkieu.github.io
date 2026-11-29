@@ -3163,6 +3163,151 @@ think {
 }
 
 /* ==========================================================================
+   TIER 1 + TIER 4: POLISH & ACCESSIBILITY (append)
+   Micro-animations an toàn (transform/opacity only), focus rings, empty states,
+   loading skeleton, toast slide-in. Tôn trọng prefers-reduced-motion (override
+   ở cuối file).
+   ========================================================================== */
+
+/* --- Focus rings (keyboard accessibility) --- */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+/* --- Button hover/press micro-interaction (desktop, hover-capable) --- */
+@media (hover: hover) and (pointer: fine) {
+  .btn {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:active {
+    transform: translateY(0);
+  }
+}
+
+/* --- Toast slide-in (enhance live.css toast) --- */
+.toast {
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+.toast.show {
+  transform: translateX(0);
+}
+
+/* --- Empty states --- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.empty-state .empty-icon {
+  font-size: 2.4rem;
+  opacity: 0.6;
+}
+.empty-state .empty-title {
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 1rem;
+}
+.empty-state .empty-hint {
+  font-size: 0.8rem;
+  max-width: 280px;
+}
+
+/* --- Empty chat state (CSS-only, no JS) --- */
+#chat-container:empty::before {
+  content: '💬 Bắt đầu cuộc trò chuyện...\\A Gõ tin nhắn bên dưới hoặc dùng /help để xem lệnh.';
+  white-space: pre-wrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  opacity: 0.7;
+}
+
+/* --- Loading skeleton (shimmer) --- */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-card) 0%,
+    var(--border) 50%,
+    var(--bg-card) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+  min-height: 1em;
+}
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* --- Message bubble polish --- */
+.msg-content {
+  line-height: 1.55;
+  word-break: break-word;
+}
+.user-message,
+.bot-message {
+  transition: box-shadow 0.2s ease;
+}
+.user-message:hover,
+.bot-message:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* --- Sidebar polish --- */
+.sidebar-section {
+  transition: background 0.15s ease;
+}
+.side-btn-grid button,
+.side-btn-row button {
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .side-btn-grid button:hover,
+  .side-btn-row button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* --- High-contrast focus for reduced-motion users (still visible) --- */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--border);
+  }
+}
+
+/* ==========================================================================
    ACCESSIBILITY: prefers-reduced-motion
    Tắt animation/transition cho người dùng yêu cầu giảm chuyển động.
    ========================================================================== */

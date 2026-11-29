@@ -335,6 +335,9 @@ const __initSendPipeline = () => {
     ls.removeItem('jarvis_draft');
     isProcessing = true;
     abortController = new AbortController();
+    try {
+      if (navigator.vibrate) navigator.vibrate(25);
+    } catch (_) {}
     // Gateway OpenAI-compatible (OpenRouter) và Experiential Labs không dùng Google Key
     // nên không ghi quota Google - hai bên có bộ đếm riêng, ghi ở trên khi xoay key
     if (!usesCompatGateway && !usesExplabs) recordKeyRequest(keyIndexNum, am);

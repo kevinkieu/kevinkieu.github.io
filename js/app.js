@@ -1129,6 +1129,9 @@ $('btn-delete-session').onclick = async () => {
   if (sessions.length <= 1) return showToast('Cần giữ lại ít nhất 1 phiên!', 'warning');
   const s = sessions.find(x => x.id === activeId);
   if (await window.appConfirm(`Bạn có chắc muốn xóa phiên "${s?.name || ''}"?`)) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(40);
+    } catch (_) {}
     // Ghi tombstone phiên đã xóa để Cloud không tải lại phiên này
     try {
       const ids = JSON.parse(ls.getItem('jarvis_deleted_session_ids') || '[]');

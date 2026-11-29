@@ -25,6 +25,20 @@
 - Bump `?v=` local-llm.js 1→2, send-pipeline 6, dynamic-providers 84, commands 78; đồng bộ Android
   assets.
 
+## 2026-11-29 — UI Polish (Tier 1) + Accessibility (Tier 4) + Native feel (Tier 5)
+
+- **css/style.css:** focus rings (`:focus-visible`), micro-animations an toàn (button hover/press
+  chỉ trên hover-capable), toast slide-in, empty states (`.empty-state`), loading skeleton
+  (`.skeleton` shimmer), message bubble polish (line-height 1.55, hover shadow), sidebar polish,
+  empty chat state CSS-only (`#chat-container:empty::before`).
+- **Haptic feedback:** `navigator.vibrate` khi gửi tin (25ms), xóa tin (30ms), xóa phiên (40ms) — an
+  toàn, try/catch.
+- **Accessibility:** tôn trọng `prefers-reduced-motion` (đã có, override skeleton), focus rings rõ
+  ràng.
+- **An toàn:** không thêm framework, không thay đổi DOM/JS logic lớn, hover effects chỉ trên
+  `pointer: fine`.
+- Bump `?v=` cho file thay đổi, đồng bộ Android assets.
+
 ## 2026-11-29 — Sửa modal confirm/prompt + bump SW cache + thêm Playwright E2E
 
 - **confirm-modal.js:** gọi `ensure()` trong `pump()` trước khi dùng `msgEl` (modal không hiện → nút

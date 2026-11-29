@@ -81,7 +81,16 @@
 - [x] Dọn asset: `icon.png` (1,3 MB ảnh nguồn) không còn bị đóng gói vào APK/dist; bỏ chặn zoom
       trong viewport để tăng accessibility.
 
-## Vừa hoàn thành (2026-11-29)
+## Vừa hoàn thành (2026-11-29) — UI Polish + Accessibility + Native feel
+
+- [x] Tier 1 UI polish: focus rings, micro-animations an toàn, toast slide-in, empty states, loading
+      skeleton, message bubble polish (css/style.css).
+- [x] Tier 4 Accessibility: `:focus-visible` outlines, `prefers-reduced-motion` override.
+- [x] Tier 5 Native feel: haptic feedback khi gửi tin / xóa tin / xóa phiên (navigator.vibrate).
+- [x] Tier 2/3 (message grouping, sticky header, virtual scroll, accent color picker, thêm theme)
+      chưa làm — để sau.
+
+## Vừa hoàn thành (2026-11-29) — LLM/infra
 
 - [x] Single source of truth cho `AUX_FALLBACK_MODELS`: `rag.js`, `briefing.js`, `hands-free.js`,
       `session-manager.js`, `dynamic-providers.js` đọc từ `window.AUX_FALLBACK_MODELS` thay vì
