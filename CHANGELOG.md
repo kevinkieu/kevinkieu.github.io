@@ -1,3 +1,11 @@
+## 2026-11-30 — Hotfix: scroll về cuối phiên khi mở (A4)
+
+- **js/session-manager.js (switchSess):** A4 đã defer scroll về cuối bằng `requestAnimationFrame`
+  kép, nhưng callback không fire đúng lúc → phiên mở ra dừng giữa danh sách. Đổi lại scroll đồng bộ
+  `DOM.chat.scrollTop = DOM.chat.scrollHeight` sau khi render xong (khớp hành vi trước A4). Smoke
+  test xác nhận scrollTop = scrollHeight - clientHeight (đáy).
+- Bump `?v=` session-manager (v4 không đổi nội dung thêm, chỉ logic scroll).
+
 ## 2026-11-29 — Phase 0 Performance: deploy dist/, defer scripts, content-visibility, preconnect, SW bypass
 
 - **Deploy:** thêm `.github/workflows/deploy-pages.yml` build `dist/` (minify + bundle) và deploy

@@ -1684,7 +1684,9 @@ const __initSendPipeline = () => {
       // LOCAL LLM (WebLLM / WebGPU) — xử lý riêng, không đi qua engine cloud
       if (usesLocalLLM) {
         if (!window.LocalLLM && typeof window.ensureLocalLLM === 'function') {
-          try { await window.ensureLocalLLM(); } catch (_) {}
+          try {
+            await window.ensureLocalLLM();
+          } catch (_) {}
         }
         if (!window.LocalLLM || !window.LocalLLM.isEnabled()) {
           if (bD) bD.remove();

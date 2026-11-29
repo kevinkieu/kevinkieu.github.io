@@ -137,13 +137,18 @@
       if (existing) {
         if (existing.dataset.loaded === '1') return resolve();
         existing.addEventListener('load', () => resolve(), { once: true });
-        existing.addEventListener('error', () => reject(new Error('Không tải được ' + src)), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Không tải được ' + src)), {
+          once: true,
+        });
         return;
       }
       const s = document.createElement('script');
       s.src = src;
       s.dataset.classicSrc = src;
-      s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+      s.onload = () => {
+        s.dataset.loaded = '1';
+        resolve();
+      };
       s.onerror = () => reject(new Error('Không tải được ' + src));
       document.body.appendChild(s);
     });
@@ -155,8 +160,16 @@
     if (classicPending[name]) return classicPending[name];
     classicPending[name] = mod.files
       .reduce((chain, src) => chain.then(() => injectClassic(src)), Promise.resolve())
-      .then(() => { classicLoaded[name] = true; delete classicPending[name]; return true; })
-      .catch(err => { delete classicPending[name]; console.warn('[ModuleLoader] Không nạp được ' + name + ':', err); throw err; });
+      .then(() => {
+        classicLoaded[name] = true;
+        delete classicPending[name];
+        return true;
+      })
+      .catch(err => {
+        delete classicPending[name];
+        console.warn('[ModuleLoader] Không nạp được ' + name + ':', err);
+        throw err;
+      });
     return classicPending[name];
   }
   function ensureLocalLLM() {

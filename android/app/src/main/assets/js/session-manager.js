@@ -356,7 +356,7 @@ async function switchSess(id) {
     DOM.chat.appendChild(__btn);
   }
   const __batchSize = 12;
-  const __renderOne = async (j) => {
+  const __renderOne = async j => {
     try {
       await appendMsg(
         chatHistory[j].role === 'model' ? 'bot' : 'user',
