@@ -757,9 +757,17 @@
   }
   const ctxInput = $('global-context-input');
   if (ctxInput) {
+    let _gcTimer = null;
     ctxInput.oninput = e => {
       ls.setItem('jarvis_global_context', e.target.value);
       ls.setItem('huanmu_global_context', e.target.value);
+      // Debounced push lên Cloud Gist để không mất khi cài lại / đổi máy
+      if (_gcTimer) clearTimeout(_gcTimer);
+      _gcTimer = setTimeout(() => {
+        if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
+          window.JarvisSync.scheduleAutoSync(3000);
+        }
+      }, 2000);
     };
   }
 

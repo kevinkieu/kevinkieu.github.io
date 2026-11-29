@@ -1276,6 +1276,11 @@ const __initSendPipeline = () => {
         let compatThinking = '';
         let compatContent = '';
 
+        // Khai báo ngoài try để catch block (bên dưới) truy cập được compatRes/compatErrText
+        // (let bên trong try là block-scoped, không nhìn thấy từ catch anh em).
+        let compatRes = null;
+        let compatErrText = '';
+
         try {
           const compatHeaders = {
             'Content-Type': 'application/json',
@@ -1396,8 +1401,9 @@ const __initSendPipeline = () => {
             throw lastErr || new Error('Không kết nối được proxy ' + compatBasesToTry[0]);
           };
 
-          let compatRes = null;
-          let compatErrText = '';
+          // compatRes/compatErrText đã khai báo ngoài try (để catch block truy cập được)
+          compatRes = null;
+          compatErrText = '';
           // Bể key của provider: chỉ xoay sang key khác khi đang để "Tự động xoay tua"
           // (khóa thủ công 1 key thì giữ đúng key đó, giống nhánh Google).
           // Use generic key array for ALL OpenAI-compatible providers (NVIDIA, Cohere, OpenRouter, dynamic)
@@ -1533,7 +1539,13 @@ const __initSendPipeline = () => {
               }
             }
             // 429/502/503/504 = lỗi tạm thời phía provider, chờ rồi thử lại thay vì báo lỗi ngay
-            const transient = [429, 502, 503, 504].includes(compatRes.status);
+            // Ngoại lệ: 429 "free_rate_limited" (Orcarouter) = hạn chế vĩnh viễn của tài khoản
+            // (cần link GitHub account đã đăng ký lâu) → không retry, báo lỗi ngay.
+            const isPermanentRateLimit =
+              compatRes.status === 429 &&
+              /free_rate_limited|GitHub account|link a GitHub/i.test(compatErrText || '');
+            const transient =
+              [429, 502, 503, 504].includes(compatRes.status) && !isPermanentRateLimit;
             if (!transient || attempt >= COMPAT_MAX_ATTEMPTS - 1) break;
             const wait = COMPAT_RETRY_DELAYS[Math.min(attempt, COMPAT_RETRY_DELAYS.length - 1)];
             console.warn(

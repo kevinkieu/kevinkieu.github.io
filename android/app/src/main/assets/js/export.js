@@ -156,6 +156,7 @@
       'deepseek_api_key',
       'jina_api_key',
       'brave_worker_url',
+      'jarvis_global_context',
     ];
     cfgKeys.forEach(k => {
       const val = ls.getItem(k) || '';
