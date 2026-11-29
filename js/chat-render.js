@@ -346,6 +346,7 @@
       )
     );
     DOM.chat.appendChild(frag);
+    if (typeof window !== 'undefined') window.__renderedStart = 0;
   }
 
   // Bo khoi suy nghi (thinking) khoi noi dung truoc khi sao chep

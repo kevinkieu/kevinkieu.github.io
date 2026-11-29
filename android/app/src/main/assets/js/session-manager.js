@@ -339,7 +339,24 @@ async function switchSess(id) {
   }
 
   DOM.chat.innerHTML = '';
-  for (let j = 0; j < chatHistory.length; j++) {
+  // Phase 1 (A3 + A4): chunked hydration + windowed render (cap ~60 tin DOM).
+  // Chỉ render cửa sổ cuối VIRT_WINDOW tin; tin cũ hơn tải theo nhu cầu qua nút
+  // "Tải thêm tin nhắn cũ" để giảm DOM node trên phiên dài.
+  const VIRT_WINDOW = 60;
+  const __total = chatHistory.length;
+  window.__renderedStart = Math.max(0, __total - VIRT_WINDOW);
+  const __rs = window.__renderedStart;
+  if (__rs > 0) {
+    const __btn = document.createElement('button');
+    __btn.id = 'load-older-btn';
+    __btn.className = 'btn';
+    __btn.style.cssText = 'display:block;margin:8px auto;font-size:0.8rem;';
+    __btn.textContent = '⬆️ Tải thêm ' + __rs + ' tin nhắn cũ';
+    __btn.onclick = loadOlderMessages;
+    DOM.chat.appendChild(__btn);
+  }
+  const __batchSize = 12;
+  const __renderOne = async (j) => {
     try {
       await appendMsg(
         chatHistory[j].role === 'model' ? 'bot' : 'user',
@@ -350,14 +367,80 @@ async function switchSess(id) {
     } catch (err) {
       console.error('Lỗi vẽ tin nhắn ' + j, err);
     }
-  }
-  DOM.chat.scrollTop = DOM.chat.scrollHeight;
+  };
+  const __idle = () =>
+    new Promise(resolve => {
+      if (typeof requestIdleCallback === 'function')
+        requestIdleCallback(() => resolve(), { timeout: 200 });
+      else setTimeout(resolve, 16);
+    });
+  const __firstEnd = Math.min(__rs + __batchSize, __total);
+  for (let j = __rs; j < __firstEnd; j++) await __renderOne(j);
   if (window.JarvisPerf && !window.JarvisPerf.marks['first-render'])
     window.JarvisPerf.mark('first-render');
+  let __idx = __firstEnd;
+  while (__idx < __total) {
+    const __end = Math.min(__idx + __batchSize, __total);
+    for (let j = __idx; j < __end; j++) await __renderOne(j);
+    __idx = __end;
+    if (__idx < __total) await __idle();
+  }
+  DOM.chat.scrollTop = DOM.chat.scrollHeight;
   renderPendingQueue();
   renderSel();
   if (!openTabs.includes(id)) openTabs.push(id);
   renderTabs();
+}
+
+// Phase 1 (A4): tải thêm tin nhắn cũ hơn cửa sổ đã render (giữ vị trí cuộn).
+async function loadOlderMessages() {
+  const __rs = window.__renderedStart || 0;
+  if (__rs <= 0) return;
+  const btn = document.getElementById('load-older-btn');
+  const oldScrollHeight = DOM.chat.scrollHeight;
+  const oldScrollTop = DOM.chat.scrollTop;
+  const VIRT_WINDOW = 60;
+  const newStart = Math.max(0, __rs - VIRT_WINDOW);
+  if (btn) btn.remove();
+  const frag = document.createDocumentFragment();
+  const batchSize = 12;
+  let idx = newStart;
+  while (idx < __rs) {
+    const end = Math.min(idx + batchSize, __rs);
+    for (let j = idx; j < end; j++) {
+      try {
+        await appendMsg(
+          chatHistory[j].role === 'model' ? 'bot' : 'user',
+          chatHistory[j].text || '',
+          j,
+          true,
+          frag
+        );
+      } catch (err) {
+        console.error('Lỗi vẽ tin nhắn ' + j, err);
+      }
+    }
+    idx = end;
+    if (idx < __rs) {
+      await new Promise(resolve => {
+        if (typeof requestIdleCallback === 'function')
+          requestIdleCallback(() => resolve(), { timeout: 200 });
+        else setTimeout(resolve, 16);
+      });
+    }
+  }
+  DOM.chat.insertBefore(frag, DOM.chat.firstChild);
+  window.__renderedStart = newStart;
+  if (newStart > 0) {
+    const newBtn = document.createElement('button');
+    newBtn.id = 'load-older-btn';
+    newBtn.className = 'btn';
+    newBtn.style.cssText = 'display:block;margin:8px auto;font-size:0.8rem;';
+    newBtn.textContent = '⬆️ Tải thêm ' + newStart + ' tin nhắn cũ';
+    newBtn.onclick = loadOlderMessages;
+    DOM.chat.insertBefore(newBtn, DOM.chat.firstChild);
+  }
+  DOM.chat.scrollTop = oldScrollTop + (DOM.chat.scrollHeight - oldScrollHeight);
 }
 
 // Lọc phiên theo từ khoá gõ ở ô tìm kiếm sidebar (tên phiên, model đã dùng, nội dung tin nhắn)

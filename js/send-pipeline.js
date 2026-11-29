@@ -1683,6 +1683,11 @@ const __initSendPipeline = () => {
 
       // LOCAL LLM (WebLLM / WebGPU) — xử lý riêng, không đi qua engine cloud
       if (usesLocalLLM) {
+        if (!window.LocalLLM && typeof window.ensureLocalLLM === 'function') {
+          try {
+            await window.ensureLocalLLM();
+          } catch (_) {}
+        }
         if (!window.LocalLLM || !window.LocalLLM.isEnabled()) {
           if (bD) bD.remove();
           return showToast('Bật LLM Offline trong Cài đặt trước.', 'warning');

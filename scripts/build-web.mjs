@@ -41,7 +41,13 @@ const CLASSIC = [
 // Module nạp theo nhu cầu: chép + minify thành file riêng
 const LAZY = ['tts.js', 'translate.js', 'rag-core.js', 'rag.js', 'sync.js'];
 // File tĩnh khác cần có trong dist
-const EXTRA = ['markdown.worker.js', 'rag.worker.js', 'failover.js', 'offline-queue.js'];
+const EXTRA = [
+  'markdown.worker.js',
+  'rag.worker.js',
+  'failover.js',
+  'offline-queue.js',
+  'local-llm.js',
+];
 const DIRS = ['css'];
 const ROOT_FILES = ['manifest.json', 'sw.js'];
 

@@ -125,6 +125,59 @@
     });
   }
 
+  // --- LAZY CLASSIC SCRIPTS (Phase 1, A6: local-llm.js) ---
+  const CLASSIC_LAZY = {
+    'local-llm': { files: ['./js/local-llm.js?v=4'], label: 'LLM Offline' },
+  };
+  const classicLoaded = Object.create(null);
+  const classicPending = Object.create(null);
+  function injectClassic(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-classic-src="' + src + '"]');
+      if (existing) {
+        if (existing.dataset.loaded === '1') return resolve();
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Không tải được ' + src)), {
+          once: true,
+        });
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.dataset.classicSrc = src;
+      s.onload = () => {
+        s.dataset.loaded = '1';
+        resolve();
+      };
+      s.onerror = () => reject(new Error('Không tải được ' + src));
+      document.body.appendChild(s);
+    });
+  }
+  function ensureClassic(name) {
+    const mod = CLASSIC_LAZY[name];
+    if (!mod) return Promise.reject(new Error('Classic module không hỗ trợ: ' + name));
+    if (classicLoaded[name]) return Promise.resolve(true);
+    if (classicPending[name]) return classicPending[name];
+    classicPending[name] = mod.files
+      .reduce((chain, src) => chain.then(() => injectClassic(src)), Promise.resolve())
+      .then(() => {
+        classicLoaded[name] = true;
+        delete classicPending[name];
+        return true;
+      })
+      .catch(err => {
+        delete classicPending[name];
+        console.warn('[ModuleLoader] Không nạp được ' + name + ':', err);
+        throw err;
+      });
+    return classicPending[name];
+  }
+  function ensureLocalLLM() {
+    return ensureClassic('local-llm');
+  }
+  window.ensureClassic = ensureClassic;
+  window.ensureLocalLLM = ensureLocalLLM;
+
   window.JarvisModules = {
     MODULES,
     ensureModule,

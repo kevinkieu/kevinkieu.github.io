@@ -765,6 +765,10 @@ $('btn-open-settings').onclick = () => {
   $('settings-modal').style.display = 'flex';
   $('modal-overlay').style.display = 'block';
   renderCompactSummary();
+  // Phase 1 (A6): lazy-load LLM Offline module khi mở Cài đặt
+  if (typeof window.ensureLocalLLM === 'function' && !window.LocalLLM) {
+    window.ensureLocalLLM().catch(() => {});
+  }
 };
 
 const getDynamicSI = (ragSnippet = '') => {
