@@ -17,6 +17,8 @@
     typeof window.getAllFromDB === 'function' ? window.getAllFromDB() : Promise.resolve([]);
   const clearAllDB = () =>
     typeof window.clearAllDB === 'function' ? window.clearAllDB() : Promise.resolve();
+  const saveToDB = s =>
+    typeof window.saveToDB === 'function' ? window.saveToDB(s) : Promise.resolve();
   const sanitizeSessionForBackup = s =>
     typeof window.sanitizeSessionForBackup === 'function' ? window.sanitizeSessionForBackup(s) : s;
   const renderFolders = () => window.renderFolders && window.renderFolders();

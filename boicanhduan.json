@@ -326,6 +326,6 @@
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
     "entries": 54,
     "last_change_date": "2026-11-29",
-    "latest_summary": "Single source of truth cho AUX_FALLBACK_MODELS; thinking minimal cho 11 tác vụ phụ; fallback loop cho Enhance/YouTube summary; API key phụ trợ dùng Google key (auxGoogleKey); tính năng trích xuất từ khóa tìm kiếm qua Gemini Flash Lite; SRI cho CDN lazy-libs; build hash cache busting; proxy NVIDIA/Kilo ESM. See CHANGELOG.md."
+    "latest_summary": "Sửa nút Xóa/Đổi tên phiên và module ESM dùng bare saveToDB (alias window); single source of truth AUX_FALLBACK_MODELS; thinking minimal 11 tác vụ phụ; fallback loop; auxGoogleKey; trích xuất từ khóa; SRI; build hash; proxy ESM. See CHANGELOG.md."
   }
 }

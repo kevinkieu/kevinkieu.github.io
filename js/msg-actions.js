@@ -30,8 +30,8 @@ window.forkSessionAt = async index => {
   };
 
   sessions.unshift(newS);
-  await saveToDB(newS);
-  await switchSess(newForkId);
+  await window.saveToDB(newS);
+  if (typeof window.switchSess === 'function') await window.switchSess(newForkId);
   showToast(`🌿 Đã rẽ nhánh sang phiên mới từ tin #${index + 1}!`);
 };
 
@@ -41,9 +41,9 @@ window.togglePinMsg = async i => {
   const s = sessions.find(x => x.id === activeId);
   if (s) {
     s.his = chatHistory;
-    await saveToDB(s);
+    await window.saveToDB(s);
   }
-  await reRenderHistory();
+  await window.reRenderHistory();
   showToast(
     chatHistory[i].pinned
       ? 'Đã ghim tin nhắn! AI sẽ luôn ghi nhớ nội dung này.'
@@ -137,7 +137,7 @@ window.deleteMsg = async i => {
     // Ghi tombstone để Smart Sync không hồi sinh tin vừa xóa từ Cloud
     if (window.jarvisMsgTombstones && chatHistory[i])
       window.jarvisMsgTombstones.add(activeId, [chatHistory[i]]);
-    const keepScroll = captureChatScroll();
+    const keepScroll = window.captureChatScroll();
     chatHistory.splice(i, 1);
     const s = sessions.find(x => x.id === activeId);
     if (s) {
@@ -146,10 +146,10 @@ window.deleteMsg = async i => {
         .reverse()
         .find(m => m.role === 'model' && m.interactionId);
       s.lastInteractionId = prevBot?.interactionId || null;
-      await saveToDB(s);
+      await window.saveToDB(s);
     }
-    await reRenderHistory();
-    restoreChatScroll(keepScroll);
+    await window.reRenderHistory();
+    window.restoreChatScroll(keepScroll);
   }
 };
 
@@ -166,9 +166,9 @@ window.retryMsg = async i => {
       .reverse()
       .find(m => m.role === 'model' && m.interactionId);
     s.lastInteractionId = prevBot?.interactionId || null;
-    await saveToDB(s);
+    await window.saveToDB(s);
   }
-  await reRenderHistory();
+  await window.reRenderHistory();
   DOM.input.value = up;
   DOM.input.dispatchEvent(new Event('input'));
   DOM.sendBtn.click();
@@ -186,9 +186,9 @@ window.editMsg = async i => {
       .reverse()
       .find(m => m.role === 'model' && m.interactionId);
     s.lastInteractionId = prevBot?.interactionId || null;
-    await saveToDB(s);
+    await window.saveToDB(s);
   }
-  await reRenderHistory();
+  await window.reRenderHistory();
 };
 
 // Xuất qua window cho các module khác và cho inline onclick trong index.html

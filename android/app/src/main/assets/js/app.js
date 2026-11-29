@@ -141,13 +141,13 @@ const sessionMatchesFilter = window.sessionMatchesFilter;
 const renderSel = window.renderSel;
 
 // --- DATABASE ALIASES (js/database.js) ---
-// database.js là IIFE, saveToDB/deleteFromDB không leak ra global scope.
-// app.js dùng bare name → gán từ window (database.js nạp trước app.js).
-// (Dùng gán thay vì `const` vì legacy-globals.d.ts đã declare let các biến này.)
-saveToDB = window.saveToDB;
-deleteFromDB = window.deleteFromDB;
-getAllFromDB = window.getAllFromDB;
-initDB = window.initDB;
+// database.js là IIFE (module), saveToDB/deleteFromDB không leak ra global scope.
+// app.js (module) dùng bare name → phải alias từ window (database.js nạp trước app.js).
+const saveToDB = window.saveToDB;
+const deleteFromDB = window.deleteFromDB;
+const getAllFromDB = window.getAllFromDB;
+const initDB = window.initDB;
+const clearAllDB = window.clearAllDB;
 
 // --- UI NOTIFY ALIASES (js/ui-notify.js) ---
 const showToast = window.showToast;

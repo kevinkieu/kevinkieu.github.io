@@ -1,3 +1,14 @@
+## 2026-11-29 — Sửa nút Xóa/Đổi tên phiên và các module ESM dùng bare saveToDB
+
+- **Nguyên nhân:** `js/database.js` là IIFE (module), `saveToDB`/`deleteFromDB` không leak ra global
+  scope, chỉ expose qua `window`. Nhưng `js/app.js`, `js/msg-actions.js`, `js/sync.js` (module ESM)
+  gọi chúng bằng bare name → `ReferenceError` khi handler chạy → nút "bấm vô không có gì xảy ra",
+  xóa tin nhắn, fork, sync "Ghi đè Máy" cũng hỏng.
+- **Sửa:** alias từ `window` trong các module (`const saveToDB = window.saveToDB;` ở app.js;
+  `window.saveToDB(...)` trong msg-actions.js; wrapper trong IIFE của sync.js; gỡ nhánh dead-code ở
+  live.js). Gỡ `declare let` tương ứng trong `types/legacy-globals.d.ts` để TS không che bug.
+- **Phạm vi:** app.js, msg-actions.js, sync.js, live.js + bump `?v=` + đồng bộ Android assets.
+
 ## 2026-11-29 — Tác vụ phụ Flash Lite: single source of truth + thinking minimal + trích xuất từ khóa
 
 - **Single source of truth cho AUX_FALLBACK_MODELS:** `rag.js`, `briefing.js`, `hands-free.js`,

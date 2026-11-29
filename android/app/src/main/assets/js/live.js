@@ -324,7 +324,6 @@ async function endLiveCall(reasonNotice = '') {
       if (cs) {
         cs.his = targetHistory;
         if (typeof window.saveToDB === 'function') await window.saveToDB(cs);
-        else if (typeof saveToDB === 'function') await saveToDB(cs);
 
         if (typeof window.renderSel === 'function') window.renderSel();
         else if (typeof renderSel === 'function') renderSel();
