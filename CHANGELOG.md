@@ -1,3 +1,27 @@
+## 2026-11-29 — Chuẩn hoá Base URL provider động (bỏ đuôi `/chat/completions`)
+
+- **js/dynamic-providers.js — `normalizeCompatBaseUrl`:** người dùng hay dán cả endpoint đầy đủ
+  (`https://api.orcarouter.ai/v1/chat/completions`) thay vì base URL; gateway tự nối thêm
+  `/chat/completions` → URL lặp (`.../v1/chat/completions/chat/completions`) → lỗi 404.
+- **Sửa:** bỏ đuôi `/chat/completions` hoặc `/completions` (kèm `/`) trước khi chuẩn hoá → giờ nhập
+  cả 2 dạng `https://api.orcarouter.ai/v1` và `.../v1/chat/completions` đều chạy đúng.
+- Bump `?v=` dynamic-providers 84→85; đồng bộ Android assets.
+
+## 2026-11-29 — Sửa "compatRes is not defined" + Global Context không mất + Orcarouter 429
+
+- **js/send-pipeline.js (scoping):** `let compatRes` / `compatErrText` khai báo bên trong `try`
+  (block-scoped) nên `catch` anh em không thấy → mỗi lượt lỗi gateway lại ném
+  `ReferenceError: compatRes is not defined` che mất lỗi thật. Đưa khai báo ra trước `try`, trong
+  `try` chỉ gán lại.
+- **js/send-pipeline.js (429):** 429 kèm `free_rate_limited` / "link a GitHub account" (Orcarouter)
+  là hạn chế vĩnh viễn của tài khoản → bỏ retry 3 lần (~4.6s), báo lỗi ngay.
+- **js/export.js:** thêm `jarvis_global_context` vào `cfgKeys` của file backup JSON (trước đây thiếu
+  → restore từ backup là mất Global Context).
+- **js/api-keys.js:** nhập Global Context tự debounce 2s gọi `JarvisSync.scheduleAutoSync(3000)` →
+  tự đẩy lên Gist, không cần bấm "Lưu Cấu Hình" (nguyên nhân mất nội dung thứ hai).
+- Bump `?v=` send-pipeline 7, api-keys 82, export 80; đồng bộ Android assets. Nội dung Global
+  Context cũ đã mất không khôi phục được — nhập lại 1 lần, sau đó tự đồng bộ.
+
 ## 2026-11-29 — Sửa modal settings không scroll: Ngữ cảnh Toàn cục bị cắt (overflow-y)
 
 - **Nguyên nhân:** `.modal-box` có `max-height: 85vh` nhưng không có `overflow-y: auto` → nội dung

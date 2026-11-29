@@ -328,8 +328,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 56,
+    "entries": 57,
     "last_change_date": "2026-11-29",
-    "latest_summary": "UI Polish (Tier 1) + Accessibility (Tier 4) + Native feel (Tier 5 haptic); LLM Offline WebLLM Phase 1-3; sửa nút Xóa/Đổi tên; single source AUX_FALLBACK_MODELS; thinking minimal; fallback loop; auxGoogleKey; trích xuất từ khóa; SRI; build hash; proxy ESM; Playwright E2E. See CHANGELOG.md."
+    "latest_summary": "Sửa 'compatRes is not defined' (scoping) + Global Context không mất (backup + auto-sync Gist) + Orcarouter 429 không retry + chuẩn hoá Base URL provider động (bỏ đuôi /chat/completions); sửa modal settings không scroll; UI Tier 1/4/5; LLM Offline WebLLM Phase 1-3; single source AUX_FALLBACK_MODELS; auxGoogleKey; trích xuất từ khóa; SRI; build hash; proxy ESM; Playwright E2E. See CHANGELOG.md."
   }
 }

@@ -1,6 +1,6 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-11-25. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-11-29. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
 ## Đang ưu tiên
 
@@ -80,6 +80,17 @@
       song song vào fragment rồi gắn một lần.
 - [x] Dọn asset: `icon.png` (1,3 MB ảnh nguồn) không còn bị đóng gói vào APK/dist; bỏ chặn zoom
       trong viewport để tăng accessibility.
+
+## Vừa hoàn thành (2026-11-29) — Fix Orcarouter / Gateway / Global Context
+
+- [x] Sửa `ReferenceError: compatRes is not defined` — `let compatRes`/`compatErrText` nằm trong
+      `try` (block-scoped) nên `catch` anh em không thấy; đã đưa ra trước `try`. (commit 70cab02)
+- [x] 429 `free_rate_limited` (Orcarouter) = hạn chế vĩnh viễn → bỏ retry 3 lần, báo lỗi ngay.
+- [x] Global Context không mất: thêm `jarvis_global_context` vào backup JSON (`export.js`) +
+      auto-sync Gist debounce 2s khi nhập (`api-keys.js`). Nội dung cũ đã mất — nhập lại 1 lần.
+- [x] `normalizeCompatBaseUrl` bỏ đuôi `/chat/completions` — dán cả endpoint đầy đủ cũng chạy đúng.
+      (commit 784d49e)
+- [x] Cập nhật `CHANGELOG.md`, `boicanhduan.json`, `TODO.md`.
 
 ## Vừa hoàn thành (2026-11-29) — UI Polish + Accessibility + Native feel
 
