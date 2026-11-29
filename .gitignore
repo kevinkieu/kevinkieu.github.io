@@ -31,3 +31,4 @@ dist/
 # Playwright test results / reports (không commit)
 test-results/
 playwright-report/
+scratch/commit_msg.txt
