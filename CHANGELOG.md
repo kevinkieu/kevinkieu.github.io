@@ -1,4 +1,22 @@
+## 2026-11-30 — Hotfix: scroll về cuối phiên khi mở (A4) - lần 2
+
+- **Nguyên nhân gốc rễ**: `content-visibility: auto` (Phase 0 A10) trên `.message-container` làm
+  trình duyệt dùng chiều cao ước lượng (120px) cho tin ngoài viewport → `scrollHeight` bị sai lệch
+  (tin dài hơn ước lượng → thiếu chiều cao → scroll dừng giữa danh sách). Hotfix lần 1 (đổi scroll
+  đồng bộ) không đủ vì scrollHeight vẫn sai.
+- **Sửa**: gỡ `content-visibility: auto` + `contain-intrinsic-size` khỏi `.message-container` trong
+  `css/style.css`; bump `?v=83→84`. Windowing (A4) vẫn giữ, cap DOM ~60 tin → perf vẫn tốt.
+- Smoke test: 40 tin dài và 120 tin windowed đều scroll đáy (atBottom=true). 124 test pass.
+
 ## 2026-11-30 — Hotfix: scroll về cuối phiên khi mở (A4)
+
+- **js/session-manager.js (switchSess):** A4 đã defer scroll về cuối bằng `requestAnimationFrame`
+  kép, nhưng callback không fire đúng lúc → phiên mở ra dừng giữa danh sách. Đổi lại scroll đồng bộ
+  `DOM.chat.scrollTop = DOM.chat.scrollHeight` sau khi render xong (khớp hành vi trước A4). Smoke
+  test xác nhận scrollTop = scrollHeight - clientHeight (đáy).
+- Bump `?v=` session-manager (v4 không đổi nội dung thêm, chỉ logic scroll).
+
+## 2026-11-29 — Phase 0 Performance: deploy dist/, defer scripts, content-visibility, preconnect, SW bypass
 
 - **js/session-manager.js (switchSess):** A4 đã defer scroll về cuối bằng `requestAnimationFrame`
   kép, nhưng callback không fire đúng lúc → phiên mở ra dừng giữa danh sách. Đổi lại scroll đồng bộ
