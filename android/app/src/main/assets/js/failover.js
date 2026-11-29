@@ -48,11 +48,18 @@
     return STATUS_TEXT.test(msg);
   }
 
+  /** Chuỗi mặc định (single source of truth: đọc từ window.AUX_FALLBACK_MODELS). */
+  function getDefaultChain() {
+    const w = typeof window !== 'undefined' ? window.AUX_FALLBACK_MODELS : null;
+    if (Array.isArray(w) && w.length) return w.slice();
+    return DEFAULT_CHAIN.slice();
+  }
+
   /** Chuỗi model dự phòng của một model (đã bỏ chính nó). */
   function chainFor(modelId) {
     const chains = (typeof window !== 'undefined' && window.FAILOVER_CHAINS) || {};
     const own = chains[modelId];
-    const list = Array.isArray(own) && own.length ? own : DEFAULT_CHAIN;
+    const list = Array.isArray(own) && own.length ? own : getDefaultChain();
     return list.filter(m => isModelId(m) && m !== modelId);
   }
 

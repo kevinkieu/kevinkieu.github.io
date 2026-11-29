@@ -88,3 +88,27 @@ describe('failover.js', () => {
     });
   });
 });
+
+describe('failover.js - single source of truth (window.AUX_FALLBACK_MODELS)', () => {
+  it('đọc chuỗi mặc định từ window.AUX_FALLBACK_MODELS khi có', () => {
+    const custom = ['gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+    global.window = global.window || {};
+    global.window.AUX_FALLBACK_MODELS = custom;
+    const code = fs.readFileSync(path.resolve(process.cwd(), 'js/failover.js'), 'utf8');
+    eval(code);
+    const c = global.window.__jarvisFailoverCore;
+    expect(c.chainFor('nvidia/some-model')).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash']);
+    delete global.window.AUX_FALLBACK_MODELS;
+  });
+
+  it('fallback về danh sách mặc định khi window.AUX_FALLBACK_MODELS không có', () => {
+    delete (global.window || {}).AUX_FALLBACK_MODELS;
+    const code = fs.readFileSync(path.resolve(process.cwd(), 'js/failover.js'), 'utf8');
+    eval(code);
+    const c = global.window.__jarvisFailoverCore;
+    expect(c.chainFor('nvidia/some-model')).toEqual([
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+    ]);
+  });
+});

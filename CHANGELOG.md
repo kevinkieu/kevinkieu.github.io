@@ -1,3 +1,13 @@
+## 2026-11-29 — Sửa modal confirm/prompt + bump SW cache + thêm Playwright E2E
+
+- **confirm-modal.js:** gọi `ensure()` trong `pump()` trước khi dùng `msgEl` (modal không hiện → nút
+  Đổi tên/Xóa "bấm vô không có gì xảy ra").
+- **sw.js:** bump `CACHE_NAME` v101→v102 để bust cache cũ (confirm-modal.js đã sửa).
+- **Playwright E2E:** thêm `playwright.config.cjs` + `e2e/smoke.spec.js` (3 smoke test: app load +
+  button bindings, rename flow, delete flow), `npm run test:e2e`. Chặn service worker trong test để
+  tránh stale cache.
+- Bump `?v= confirm-modal.js` 2→3, đồng bộ Android assets.
+
 ## 2026-11-29 — Sửa modal confirm/prompt không hiện (ensure() chưa được gọi)
 
 - **Nguyên nhân:** `js/confirm-modal.js` tạo modal DOM trong `ensure()` nhưng `show()`/`pump()`

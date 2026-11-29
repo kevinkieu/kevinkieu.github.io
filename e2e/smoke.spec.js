@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+
+test('app loads and key session buttons exist', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Jarvis AI/);
+  await expect(page.locator('#btn-new-session')).toBeVisible();
+  await expect(page.locator('#btn-rename-session')).toBeVisible();
+  await expect(page.locator('#btn-delete-session')).toBeVisible();
+});
+
+test('rename session flow works', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#btn-rename-session');
+  const modalInput = page.locator('input[type="text"]').last();
+  await expect(modalInput).toBeVisible({ timeout: 5000 });
+  await modalInput.fill('Phiên Playwright');
+  await page.click('button:has-text("OK")');
+  await expect(page.locator('select').first()).toContainText('Phiên Playwright');
+});
+
+test('delete session flow works', async ({ page }) => {
+  await page.goto('/');
+  await page.click('#btn-new-session');
+  await page.waitForTimeout(300);
+  const sessionSelect = page.locator('select').first();
+  const before = await sessionSelect.locator('option').count();
+  await page.click('#btn-delete-session');
+  const okBtn = page.locator('button:has-text("OK")').last();
+  await expect(okBtn).toBeVisible({ timeout: 5000 });
+  await okBtn.click();
+  await page.waitForTimeout(500);
+  const after = await sessionSelect.locator('option').count();
+  expect(after).toBeLessThan(before);
+});
