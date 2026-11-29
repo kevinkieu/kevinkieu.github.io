@@ -100,6 +100,7 @@
   function pump() {
     if (resolver || queue.length === 0) return;
     const job = queue.shift();
+    ensure();
     resolver = job.resolve;
     msgEl.textContent = job.message || '';
     if (job.type === 'prompt') {

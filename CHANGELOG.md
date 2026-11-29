@@ -1,3 +1,12 @@
+## 2026-11-29 — Sửa modal confirm/prompt không hiện (ensure() chưa được gọi)
+
+- **Nguyên nhân:** `js/confirm-modal.js` tạo modal DOM trong `ensure()` nhưng `show()`/`pump()`
+  không gọi `ensure()`. Khi bấm "Đổi tên"/"Xóa phiên", `pump()` chạy `msgEl.textContent = ...` với
+  `msgEl = null` → `UnhandledRejection: Cannot set properties of null` → modal không hiện → nút "bấm
+  vô không có gì xảy ra".
+- **Sửa:** gọi `ensure()` trong `pump()` trước khi dùng `msgEl`. Bump `?v= confirm-modal.js` 2→3,
+  đồng bộ Android assets.
+
 ## 2026-11-29 — Sửa nút Xóa/Đổi tên phiên và các module ESM dùng bare saveToDB
 
 - **Nguyên nhân:** `js/database.js` là IIFE (module), `saveToDB`/`deleteFromDB` không leak ra global
