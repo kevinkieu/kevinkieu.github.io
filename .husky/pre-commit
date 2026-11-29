@@ -1,4 +1,8 @@
 # Tự đồng bộ mirror Android trước khi commit để không bao giờ lệch web root
 node scripts/sync-web-assets.js --quiet
 git add android/app/src/main/assets
+# Kiểm tra cú pháp JS trước khi commit (Phase 0)
+for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|mjs|cjs)$'); do
+  node --check "$f" || exit 1
+done
 npx lint-staged

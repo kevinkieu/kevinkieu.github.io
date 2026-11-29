@@ -40,8 +40,14 @@
          katex / highlight.js / lamejs / pdf.js / html2pdf nạp theo nhu cầu qua js/lazy-libs.js.
          Mermaid đã được gỡ khỏi app. -->
 
+    <!-- PRECONNECT: warm up CDN origins early (Phase 0) -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+
     <!-- GOOGLE GENAI (nạp trực tiếp từ CDN, gán vào window để mọi module dùng chung) -->
-    <script type="module">
+    <script type="module" fetchpriority="high">
       // Ghim version + nạp thẳng jsDelivr: bản build ESM của @google/genai import
       // "/npm/p-retry@4.6.2/+esm" (đường dẫn từ gốc), nên nếu module đến từ esm.run
       // thì đường dẫn đó thành esm.run/npm/... và 404. Nạp trực tiếp jsDelivr thì đúng.
@@ -50,7 +56,7 @@
     </script>
 
     <!-- MODULAR STYLESHEETS -->
-    <link rel="stylesheet" href="./css/style.css?v=82" />
+    <link rel="stylesheet" href="./css/style.css?v=83" />
     <link rel="stylesheet" href="./css/live.css?v=82" />
     <link rel="stylesheet" href="./css/tts.css?v=82" />
     <link rel="stylesheet" href="./css/translate.css?v=82" />
@@ -3819,22 +3825,22 @@
       integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
       crossorigin="anonymous"
     ></script>
-    <script src="./js/perf-marks.js?v=2"></script>
-    <script src="./js/sanitize.js?v=2"></script>
-    <script src="./js/backoff.js?v=2"></script>
-    <script src="./js/sync-merge.js?v=2"></script>
-    <script src="./js/globals.js?v=77"></script>
-    <script src="./js/local-llm.js?v=4"></script>
-    <script src="./js/chat-ui-helpers.js?v=2"></script>
-    <script src="./js/ui-notify.js?v=2"></script>
-    <script src="./js/session-manager.js?v=3"></script>
-    <script src="./js/hands-free.js?v=3"></script>
-    <script src="./js/message-tts.js?v=2"></script>
-    <script src="./js/native-sync.js?v=2"></script>
-    <script src="./js/offline-queue-ui.js?v=2"></script>
-    <script src="./js/confirm-modal.js?v=3"></script>
-    <script src="./js/lazy-libs.js?v=78"></script>
-    <script src="./js/module-loader.js?v=2"></script>
+    <script defer src="./js/perf-marks.js?v=2"></script>
+    <script defer src="./js/sanitize.js?v=2"></script>
+    <script defer src="./js/backoff.js?v=2"></script>
+    <script defer src="./js/sync-merge.js?v=2"></script>
+    <script defer src="./js/globals.js?v=77"></script>
+    <script defer src="./js/local-llm.js?v=4"></script>
+    <script defer src="./js/chat-ui-helpers.js?v=2"></script>
+    <script defer src="./js/ui-notify.js?v=2"></script>
+    <script defer src="./js/session-manager.js?v=3"></script>
+    <script defer src="./js/hands-free.js?v=3"></script>
+    <script defer src="./js/message-tts.js?v=2"></script>
+    <script defer src="./js/native-sync.js?v=2"></script>
+    <script defer src="./js/offline-queue-ui.js?v=2"></script>
+    <script defer src="./js/confirm-modal.js?v=3"></script>
+    <script defer src="./js/lazy-libs.js?v=78"></script>
+    <script defer src="./js/module-loader.js?v=2"></script>
     <link rel="stylesheet" href="./css/debug-overlay.css?v=2" />
     <script type="module" src="./js/search.js?v=78"></script>
     <script type="module" src="./js/extract.js?v=76"></script>
@@ -3869,7 +3875,7 @@
     <script type="module" src="./js/theme-scheduler.js?v=2"></script>
     <script type="module" src="./js/personalization.js?v=2"></script>
     <script type="module" src="./js/app.js?v=212"></script>
-    <script src="./js/send-pipeline.js?v=7"></script>
+    <script defer src="./js/send-pipeline.js?v=7"></script>
     <script type="module" src="./js/api-keys.js?v=82"></script>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js KHÔNG nạp ở đây nữa:
          js/module-loader.js nạp khi bấm tính năng hoặc lúc rảnh (giảm ~200KB JS lúc mở app). -->

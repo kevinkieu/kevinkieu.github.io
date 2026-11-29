@@ -734,6 +734,9 @@ body {
   flex-shrink: 0 !important;
   min-height: fit-content;
   box-sizing: border-box;
+  /* Phase 0: render off-screen messages lazily to cut main-thread work on long chats */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
   animation: fadeIn 0.25s ease-out;
 }
 @keyframes fadeIn {

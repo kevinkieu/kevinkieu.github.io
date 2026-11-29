@@ -1,5 +1,5 @@
 // Jarvis AI Service Worker for PWA
-const CACHE_NAME = 'jarvis-ai-pwa-v102';
+const CACHE_NAME = 'jarvis-ai-pwa-v103';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -127,6 +127,9 @@ function cacheKeyFor(url) {
 self.addEventListener('fetch', event => {
   const url = event.request.url;
 
+  // Bỏ qua mọi scheme không phải http(s) (chrome-extension, moz-extension, data, blob…)
+  // để SW không cố cache tài nguyên của extension/trình duyệt (Phase 0)
+  if (!/^https?:/i.test(url)) return;
   // Pass-through live API calls, search endpoints, and WebSockets directly
   if (
     url.includes('googleapis.com') ||

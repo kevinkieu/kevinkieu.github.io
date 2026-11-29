@@ -193,9 +193,13 @@ async function main() {
     let out = html;
     for (const name of CLASSIC) {
       const re = new RegExp(
-        `<script src="\\./js/${name.replace('.', '\\.')}(\\?v=[^"]*)?"></script>`
+        `<script (defer )?src="\\./js/${name.replace('.', '\\.')}(\\?v=[^"]*)?"></script>`
       );
-      out = out.replace(re, `<script src="./js/${name.replace(/\.js$/, '.min.js')}"></script>`);
+      out = out.replace(
+        re,
+        (m, defer) =>
+          `<script ${defer || ''}src="./js/${name.replace(/\.js$/, '.min.js')}"></script>`
+      );
     }
     let firstModule = true;
     out = out.replace(

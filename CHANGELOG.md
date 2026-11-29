@@ -1,4 +1,20 @@
-## 2026-11-29 — Chuẩn hoá Base URL provider động (bỏ đuôi `/chat/completions`)
+## 2026-11-29 — Phase 0 Performance: deploy dist/, defer scripts, content-visibility, preconnect, SW bypass
+
+- **Deploy:** thêm `.github/workflows/deploy-pages.yml` build `dist/` (minify + bundle) và deploy
+  GitHub Pages qua Actions. Trước đây Pages serve root chưa minify (80 request / 2 MB); nay ~7–11
+  request / ~0.5 MB.
+- **index.html:** thêm `defer` cho 17 `<script>` cổ điển (không chặn parse), preconnect/dns-prefetch
+  cho CDN, `fetchpriority="high"` cho `@google/genai`, bump `css/style.css?v=82→83`.
+- **css/style.css:** `content-visibility: auto` + `contain-intrinsic-size` trên `.message-container`
+  để giảm work render danh sách tin dài.
+- **sw.js:** bump cache `v102→v103`; bypass scheme không phải http(s) (chrome-extension…) để tránh
+  `cache.put` lỗi; precache tự phát hiện bundle qua `discoverAssets()`.
+- **scripts/build-web.mjs:** regex classic-script cập nhật để xử lý thuộc tính `defer`.
+- **.husky/pre-commit:** thêm `node --check` cho file JS staged.
+- Android assets đã đồng bộ (sync-assets). Test 124/124 pass, build:web --check OK. Chưa commit
+  (theo yêu cầu).
+- Lưu ý: cần bật Pages source = "GitHub Actions" trong settings repo để workflow deploy có hiệu lực.
+  A8 (SVG sprite) hoãn sang PR riêng.
 
 - **js/dynamic-providers.js — `normalizeCompatBaseUrl`:** người dùng hay dán cả endpoint đầy đủ
   (`https://api.orcarouter.ai/v1/chat/completions`) thay vì base URL; gateway tự nối thêm
