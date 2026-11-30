@@ -12,9 +12,6 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .message-container {
-    content-visibility: visible;
-  }
 }
 
 /* Trên mobile WebView yếu, tắt backdrop-filter để giảm GPU */
@@ -742,7 +739,7 @@ body {
   width: 100%;
   min-width: 0;
   margin: 0 auto;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   box-sizing: border-box;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
@@ -759,10 +756,6 @@ body {
   min-height: fit-content;
   box-sizing: border-box;
   animation: fadeIn 0.25s ease-out;
-  /* HIỆU NĂNG: off-screen message không render layout/paint, giảm chi phí scroll */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 120px;
-  contain: layout style paint;
 }
 @keyframes fadeIn {
   from {
