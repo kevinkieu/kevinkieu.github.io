@@ -1,53 +1,18 @@
 {
   "compilerOptions": {
-    "target": "ES2024",
-    "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker"],
+    "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "allowJs": true,
     "checkJs": true,
-    "declaration": false,
-    "emitDeclarationOnly": false,
     "noEmit": true,
     "strict": false,
+    "noImplicitAny": false,
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noImplicitReturns": false,
-    "noFallthroughCasesInSwitch": false,
-    "noUncheckedIndexedAccess": false,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["js/*"]
-    },
-    "types": ["vitest/globals", "@vitest/coverage-v8"]
+    "isolatedModules": true
   },
   "include": ["js/**/*.js", "types/**/*.d.ts"],
-  "exclude": [
-    "node_modules",
-    "android",
-    "dist",
-    "build",
-    "coverage",
-    "scripts/**/*.js",
-    "test/**/*.js",
-    "scratch/**/*.js",
-    "worker/**/*.js",
-    "js/chat-ui-helpers.js",
-    "js/session-manager.js",
-    "js/hands-free.js",
-    "js/message-tts.js",
-    "js/native-sync.js",
-    "js/offline-queue-ui.js",
-    "js/confirm-modal.js",
-    "js/send-pipeline.js",
-    "js/ui-notify.js",
-    "build*.js",
-    "bump-version.js"
-  ]
+  "exclude": ["node_modules", "dist", "android", "test"]
 }

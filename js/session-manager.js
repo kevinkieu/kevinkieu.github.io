@@ -223,6 +223,14 @@ async function loadSess() {
         ls.getItem('javiss_active_id') ||
         sessions[0].id;
       if (!sessions.find(s => s.id === activeId)) activeId = sessions[0].id;
+      // Khôi phục các tab đang mở từ lần trước (bảo toàn tab khi tắt/mở lại app)
+      try {
+        const savedTabs = JSON.parse(ls.getItem('jarvis_tabs') || '[]');
+        if (Array.isArray(savedTabs)) {
+          openTabs = savedTabs.filter(id => sessions.some(s => s.id === id));
+        }
+      } catch (e) {}
+      if (!openTabs.length) openTabs = [activeId];
       await switchSess(activeId);
     } else {
       try {
@@ -286,7 +294,7 @@ async function newSess(n) {
   }
 }
 
-async function switchSess(id) {
+async function switchSessImpl(id) {
   activeId = id;
   ls.setItem('jarvis_active_id', id);
   ls.setItem('huanmu_active_id', id);
@@ -390,6 +398,29 @@ async function switchSess(id) {
   renderSel();
   if (!openTabs.includes(id)) openTabs.push(id);
   renderTabs();
+}
+
+// View Transitions (Pha 2): bọc chuyển phiên bằng document.startViewTransition nếu hỗ trợ.
+async function switchSess(id) {
+  const impl = () => switchSessImpl(id);
+  if (
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function' &&
+    !window.__vtRunning
+  ) {
+    window.__vtRunning = true;
+    try {
+      const t = document.startViewTransition(impl);
+      if (t && t.updateCallbackDone) await t.updateCallbackDone;
+      if (t && t.finished) await t.finished.catch(() => {});
+      return;
+    } catch (e) {
+      console.warn('[ViewTransition] fallback:', e);
+    } finally {
+      window.__vtRunning = false;
+    }
+  }
+  await impl();
 }
 
 // Phase 1 (A4): tải thêm tin nhắn cũ hơn cửa sổ đã render (giữ vị trí cuộn).

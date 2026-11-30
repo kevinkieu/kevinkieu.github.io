@@ -2,6 +2,30 @@
    Jarvis AI - Main Stylesheet (Theme Tokens, Base Layout, Chat & Components)
    ========================================================================== */
 
+/* HIỆU NĂNG + A11Y: tôn trọng prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .message-container {
+    content-visibility: visible;
+  }
+}
+
+/* Trên mobile WebView yếu, tắt backdrop-filter để giảm GPU */
+@media (max-width: 768px) {
+  .modal-backdrop,
+  .glass-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
 :root {
   --bg-main: #f8fafc;
   --bg-sidebar: #f1f5f9;

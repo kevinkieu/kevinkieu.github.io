@@ -8,6 +8,39 @@
   const $ = id => document.getElementById(id);
   const ls = window.ls || localStorage;
 
+  // Worker cho sync-merge (Pha 2): offload merge medications/history khỏi main thread.
+  // Fallback về window.SyncMerge nếu Worker không khả dụng.
+  let __syncMergeWorker = null;
+  function getSyncMergeWorker() {
+    if (__syncMergeWorker) return __syncMergeWorker;
+    if (typeof Worker === 'undefined') return null;
+    try {
+      __syncMergeWorker = new Worker('./js/sync-merge.worker.js');
+    } catch (e) {
+      __syncMergeWorker = null;
+    }
+    return __syncMergeWorker;
+  }
+  async function runSyncMergeWorker(op, payload) {
+    const w = getSyncMergeWorker();
+    if (!w) return null;
+    return new Promise(resolve => {
+      const token = Math.random().toString(36).slice(2);
+      const handler = ev => {
+        if (ev.data && ev.data.token === token) {
+          w.removeEventListener('message', handler);
+          resolve(ev.data.result || null);
+        }
+      };
+      w.addEventListener('message', handler);
+      w.postMessage({ token, op, payload });
+      setTimeout(() => {
+        w.removeEventListener('message', handler);
+        resolve(null);
+      }, 8000);
+    });
+  }
+
   // Bridge helpers to app.js core
   const showToast = (msg, type) =>
     typeof window.showToast === 'function'
@@ -1115,12 +1148,18 @@
           }
 
           if (Array.isArray(cloudData.medications) && cloudData.medications.length > 0) {
-            const medMerged =
-              window.SyncMerge && typeof window.SyncMerge.mergeMedications === 'function'
-                ? window.SyncMerge.mergeMedications(localMeds, cloudData.medications, {
-                    deletedMedIds,
-                  })
-                : { medications: localMeds, changed: false, localAhead: false };
+            let medMerged = null;
+            const _workerMed = await runSyncMergeWorker('mergeMedications', {
+              localMeds,
+              remoteMeds: cloudData.medications,
+              opts: { deletedMedIds: Array.from(deletedMedIds || []) },
+            });
+            if (_workerMed && !_workerMed.__error) medMerged = _workerMed;
+            else if (window.SyncMerge && typeof window.SyncMerge.mergeMedications === 'function')
+              medMerged = window.SyncMerge.mergeMedications(localMeds, cloudData.medications, {
+                deletedMedIds,
+              });
+            else medMerged = { medications: localMeds, changed: false, localAhead: false };
             localMeds = medMerged.medications;
             if (medMerged.changed) {
               medChanged = true;
@@ -1139,12 +1178,18 @@
           }
 
           if (Array.isArray(cloudData.medHistory) && cloudData.medHistory.length > 0) {
-            const histMerged =
-              window.SyncMerge && typeof window.SyncMerge.mergeMedHistory === 'function'
-                ? window.SyncMerge.mergeMedHistory(localHistory, cloudData.medHistory, {
-                    deletedHistoryIds,
-                  })
-                : { history: localHistory, changed: false };
+            let histMerged = null;
+            const _workerHist = await runSyncMergeWorker('mergeMedHistory', {
+              localHist: localHistory,
+              remoteHist: cloudData.medHistory,
+              opts: { deletedHistoryIds: Array.from(deletedHistoryIds || []) },
+            });
+            if (_workerHist && !_workerHist.__error) histMerged = _workerHist;
+            else if (window.SyncMerge && typeof window.SyncMerge.mergeMedHistory === 'function')
+              histMerged = window.SyncMerge.mergeMedHistory(localHistory, cloudData.medHistory, {
+                deletedHistoryIds,
+              });
+            else histMerged = { history: localHistory, changed: false };
             localHistory = histMerged.history;
             if (histMerged.changed) {
               medChanged = true;
@@ -1502,10 +1547,32 @@
           },
         };
 
-        const newGistId = await pushGistData(pat, gistId, backupData);
-        if (!gistId && newGistId) {
-          gistId = newGistId;
-          if (gistIdInput) gistIdInput.value = gistId;
+        // Delta-sync (Pha 2): bỏ qua push nếu dữ liệu ổn định không đổi so với lần push trước.
+        let __skipPush = false;
+        try {
+          const __stable = Object.assign({}, backupData, {
+            timestamp: '',
+            timeReadable: '',
+            device: '',
+          });
+          const __buf = await crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(JSON.stringify(__stable))
+          );
+          const __hash = Array.from(new Uint8Array(__buf))
+            .map(x => x.toString(16).padStart(2, '0'))
+            .join('');
+          if (ls.getItem('jarvis_last_sync_hash') === __hash) __skipPush = true;
+          else ls.setItem('jarvis_last_sync_hash', __hash);
+        } catch (e) {}
+
+        let newGistId = gistId;
+        if (!__skipPush) {
+          newGistId = await pushGistData(pat, gistId, backupData);
+          if (!gistId && newGistId) {
+            gistId = newGistId;
+            if (gistIdInput) gistIdInput.value = gistId;
+          }
         }
 
         const timeStr = new Date().toLocaleString('vi-VN');

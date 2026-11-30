@@ -21,11 +21,21 @@
   // --- INITIALIZE DATABASE ---
   function initDB() {
     return new Promise((res, rej) => {
-      const rq = indexedDB.open(DB_NAME, 8);
+      const rq = indexedDB.open(DB_NAME, 9);
       rq.onupgradeneeded = e => {
         let d = e.target.result;
         if (!d.objectStoreNames.contains(STORE_NAME))
           d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        try {
+          const tx = e.target.transaction;
+          const store = tx ? tx.objectStore(STORE_NAME) : null;
+          if (store) {
+            if (!store.indexNames.contains('updatedAt'))
+              store.createIndex('updatedAt', 'updatedAt', { unique: false });
+            if (!store.indexNames.contains('orderIndex'))
+              store.createIndex('orderIndex', 'orderIndex', { unique: false });
+          }
+        } catch (err) {}
         if (!d.objectStoreNames.contains(FILE_STORE))
           d.createObjectStore(FILE_STORE, { keyPath: 'id' });
         if (!d.objectStoreNames.contains(TTS_STORE))

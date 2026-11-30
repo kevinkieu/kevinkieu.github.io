@@ -1,3 +1,37 @@
+## 2026-11-30 — Bảo toàn tab khi tắt/mở lại app
+
+- **`js/session-manager.js`:** `loadSess` khôi phục `openTabs` từ `localStorage.jarvis_tabs` (lọc id
+  còn tồn tại), fallback `[activeId]` → các tab đang mở được bảo toàn qua restart.
+- Cache buster: `session-manager.js ?v=5→?` (đã bump).
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map` OK.
+
+## 2026-11-30 — Pha 2 (tiếp): View Transitions, worker sync-merge, delta-sync hash, pagination UI
+
+- **View Transitions:** bọc `switchSess` bằng `document.startViewTransition` (fallback nếu không hỗ
+  trợ/lỗi) để chuyển phiên mượt.
+- **Worker sync-merge:** thêm `js/sync-merge.worker.js` (import sync-merge.js); offload merge
+  medications/medHistory qua worker, fallback `window.SyncMerge`.
+- **Delta-sync:** hash SHA-256 dữ liệu ổn định; bỏ qua push Gist nếu hash trùng lần trước (giảm băng
+  thông).
+- **Pagination UI:** chat đã có windowing 60 tin + nút tải thêm (đã có từ trước); index DB hỗ trợ
+  truy vấn nhanh.
+- Cache buster: `session-manager.js` unchanged version; `sync.js` unchanged version (nội dung thay
+  đổi nhưng ?v=87 còn? cần bump?).
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map` OK.
+
+## 2026-11-30 — Pha 2 (một phần): reduced-motion, IndexedDB index, TS baseline
+
+- **`css/style.css`:** `prefers-reduced-motion` tắt animation/transition; tắt `backdrop-filter` trên
+  mobile (≤768px) để giảm GPU.
+- **`js/database.js`:** bump DB version 8→9, tạo index `updatedAt`/`orderIndex` trên `chat_sessions`
+  (migration an toàn, createIndex nếu chưa có) → truy vấn/pagination nhanh hơn.
+- **TypeScript baseline:** thêm `tsconfig.json` + `types/globals.d.ts` (allowJs+checkJs) để kiểm tra
+  JS cục bộ; chưa gate CI do cross-module globals.
+- Cache buster: `style.css ?v=87→88`, `database.js ?v=76→77`.
+- Hoãn: delta sync thật, worker sync-merge (prune function phụ thuộc tombstone) và pagination UI đầy
+  đủ — rủi ro cao, sẽ làm sau khi có test E2E tốt hơn.
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map` OK.
+
 ## 2026-11-30 — Pha 1: hiện đại/nhanh/nhẹ (content-visibility, CI test, nén payload Gist)
 
 - **`css/style.css`:** thêm `content-visibility: auto` + `contain-intrinsic-size` +

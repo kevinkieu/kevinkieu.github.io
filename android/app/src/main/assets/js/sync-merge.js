@@ -238,7 +238,7 @@
     return { history: Array.from(map.values()), changed, localAhead };
   }
 
-  window.SyncMerge = {
+  globalThis.SyncMerge = {
     msgSig,
     msgKey,
     mergeMessages,
