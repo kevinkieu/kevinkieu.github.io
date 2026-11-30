@@ -1,3 +1,27 @@
+## 2026-11-30 — Sửa precache SW lệch tên file ở bản dist + fallback escapeHtml của chat-render
+
+- **`sw.js` (lỗi thật, ảnh hưởng bản deploy GitHub Pages):** `STATIC_ASSETS` liệt kê tên JS thô
+  (`./js/app.js`, `./js/live.js`, `./js/model-registry.js`…) nhưng `dist/` chỉ có `*.min.js` +
+  `app.bundle.min.js` → 15/18 mục precache 404 lúc install. Tệ hơn, điều kiện
+  `if (discovered.length > STATIC_ASSETS.length)` giữ nguyên danh sách hỏng ở dist (dò được ~20
+  < 30) trong khi ở root lại precache **toàn bộ** 59 file (dò được 59 > 30) — tức là "precache tối
+  giản" bị vô hiệu theo cả hai chiều.
+- **Cách sửa:** `STATIC_ASSETS` rút về vỏ ứng dụng + 6 CSS (tồn tại ở cả root lẫn dist, không nêu
+  tên file JS). `discoverAssets()` đọc chính `index.html` của bản đang chạy và precache đúng các
+  asset nó tham chiếu + `./js/markdown.worker.js`; trả `null` khi không đọc được HTML để install
+  dùng danh sách vỏ. Bỏ hoàn toàn heuristic so sánh độ dài. Precache thực tế: root ~59 file, dist
+  ~20 file (bundle 301KB) — không còn mục 404 nào.
+- **`js/chat-render.js`:** fallback của `escapeHtml` khi `window.escapeHtml` chưa tồn tại là
+  `String(str)` — không escape gì (lá chắn XSS im lặng biến mất nếu thứ tự nạp thay đổi). Đổi sang
+  escape `& < > " '` giống `briefing.js`/`quota.js`.
+- **`scripts/build-web.mjs`:** copy thêm `icon-180.png` vào `dist/` (trước chỉ copy 192/512) —
+  `index.html` (`apple-touch-icon`) và `manifest.json` đều trỏ tới file này nên bản deploy thiếu
+  icon và precache thêm một mục 404.
+- **Cache buster:** `chat-render.js ?v=79→80`; SW `jarvis-ai-pwa-v104→v105` (dist tự dùng build
+  hash).
+- Chưa commit. Kiểm tra: `npm test`, `npm run check-assets`, `npm run check-map`,
+  `npm run build:web` và script đối chiếu danh sách precache dist với file thật.
+
 ## 2026-11-30 — Tối ưu thêm: lazy CSS (KaTeX/highlight), genai priority, backdrop-filter (C.2/C.3/C.4)
 
 - **C.3 KaTeX + highlight CSS lazy (`js/lazy-libs.js`, `js/chat-render.js`, `index.html`):** Loại 2

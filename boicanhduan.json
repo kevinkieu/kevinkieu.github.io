@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=214, chat-render.js ?v=79, chat-format.js ?v=1, uploads.js ?v=1, msg-actions.js ?v=1, perf-marks.js ?v=1, module-loader.js ?v=4, modal-loader.js ?v=1, failover.js ?v=1, offline-queue.js ?v=1, model-registry.js ?v=77, dynamic-providers.js ?v=83, sync.js ?v=85, api-keys.js ?v=80, provider-registry.js ?v=2, storage-manager.js ?v=80, export.js ?v=79, commands.js ?v=77, rag.js ?v=77, live.js ?v=77, lazy-libs.js ?v=79, persona-config.js ?v=3, gesture-manager.js ?v=2, gesture-settings.js ?v=2, debug-overlay.js ?v=1, globals.js ?v=76), sw cache jarvis-ai-pwa-v104, sanitize.js ?v=1, sync-merge.js ?v=1, style.css ?v=86, live.css ?v=84"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=214, chat-render.js ?v=80, chat-format.js ?v=1, uploads.js ?v=1, msg-actions.js ?v=1, perf-marks.js ?v=1, module-loader.js ?v=4, modal-loader.js ?v=1, failover.js ?v=1, offline-queue.js ?v=1, model-registry.js ?v=77, dynamic-providers.js ?v=83, sync.js ?v=85, api-keys.js ?v=80, provider-registry.js ?v=2, storage-manager.js ?v=80, export.js ?v=79, commands.js ?v=77, rag.js ?v=77, live.js ?v=77, lazy-libs.js ?v=79, persona-config.js ?v=3, gesture-manager.js ?v=2, gesture-settings.js ?v=2, debug-overlay.js ?v=1, globals.js ?v=76), sw cache jarvis-ai-pwa-v105, sanitize.js ?v=1, sync-merge.js ?v=1, style.css ?v=86, live.css ?v=84"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -63,8 +63,8 @@
     "lazy_cdn_libs": ["pdf.js (chỉ tải khi cần đọc PDF, qua js/lazy-libs.js)", "html2pdf.js (chỉ tải khi xuất PDF)"],
     "service_worker": {
       "file": "sw.js",
-      "cache": "jarvis-ai-pwa-v104",
-      "precache": "STATIC_ASSETS: index.html, manifest, icons, 6 file CSS, js/{perf-marks,modal-loader,module-loader,lazy-libs,sanitize,sync-merge,globals,model-registry,failover,offline-queue,chat-render,persona-config,app,live,search,extract,blob,markdown.worker}.js + CDN_LIBS (chỉ marked + @google/genai). Module nạp theo nhu cầu (tts, translate, rag-core, rag, sync, audio-worklet) và partial modal KHÔNG precache — cache khi thực sự dùng.",
+      "cache": "jarvis-ai-pwa-v105",
+      "precache": "STATIC_ASSETS chỉ còn vỏ ứng dụng + 6 file CSS (index.html, manifest, icons) — an toàn cho cả bản root lẫn dist vì KHÔNG liệt kê tên file JS (dist đổi thành *.min.js + app.bundle.min.js). Precache thật lấy từ discoverAssets(): đọc chính index.html của bản đang chạy và precache đúng các asset nó tham chiếu (root → ./js/*.js thô; dist → ./js/*.min.js + app.bundle.min.js), cộng ./js/markdown.worker.js (worker tạo bằng new Worker nên không có trong HTML). Không đọc được index.html → chỉ precache vỏ + CSS. Module lazy (tts, translate, rag-core, rag, sync, audio-worklet) và partial modal KHÔNG precache — cache khi thực sự dùng. CDN_LIBS chỉ marked + @google/genai.",
       "html": "network-first (để bản deploy GitHub Pages lên ngay), fallback cache → ./index.html",
       "js_css_cdn": "stale-while-revalidate",
       "partials": "network-first + fallback cache cho /partials/*.html (markup modal luôn mới, vẫn chạy offline sau lần đầu)",
@@ -331,7 +331,7 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 58,
+    "entries": 59,
     "last_change_date": "2026-11-30",
     "latest_summary": "Nhẹ & nhanh hơn khi khởi động: tách 4 modal nặng (TTS, Phiên dịch, RAG, Đồng bộ Gist) sang partials/ nạp theo nhu cầu (index.html 172KB→125KB, bớt ~395 DOM node), SW không precache module lazy + bỏ tải sẵn ~1,5MB CDN, giảm blur backdrop-filter, contain:layout/style trên khối Cài đặt. Sửa regression: build-web CLASSIC thiếu 10 script cổ điển gây 404 → mất phiên/tin nhắn. C.2/C.3/C.4: KaTeX + highlight CSS lazy (loại 2 link chặn render khỏi <head>, tải theo nhu cầu), genai fetchpriority high→low, backdrop-filter live.css/translate.css 8→4px. APK ship bundle (34 file). See CHANGELOG.md."
   }

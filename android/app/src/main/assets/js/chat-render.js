@@ -27,7 +27,10 @@
   const escapeHtml = str =>
     typeof window.escapeHtml === 'function'
       ? window.escapeHtml(str)
-      : String(str == null ? '' : str);
+      : String(str == null ? '' : str).replace(
+          /[&<>"']/g,
+          m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]
+        );
   const getKeyBadgeHtml = (slot, model) =>
     typeof window.getKeyBadgeHtml === 'function' ? window.getKeyBadgeHtml(slot, model) : '';
   const getNowTime24h = () =>

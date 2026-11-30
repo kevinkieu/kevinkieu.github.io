@@ -1,5 +1,9 @@
 // Jarvis AI Service Worker for PWA
-const CACHE_NAME = 'jarvis-ai-pwa-v104';
+const CACHE_NAME = 'jarvis-ai-pwa-v105';
+// Vỏ ứng dụng + CSS: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist), nên đây là
+// danh sách an toàn để dự phòng khi không đọc được index.html.
+// KHÔNG liệt kê tên file JS ở đây: bản dist đổi tên thành *.min.js + app.bundle.min.js,
+// liệt kê cứng sẽ khiến precache trỏ tới file không tồn tại.
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -13,24 +17,6 @@ const STATIC_ASSETS = [
   './css/translate.css',
   './css/rag.css',
   './css/debug-overlay.css',
-  './js/perf-marks.js',
-  './js/modal-loader.js',
-  './js/module-loader.js',
-  './js/lazy-libs.js',
-  './js/sanitize.js',
-  './js/sync-merge.js',
-  './js/globals.js',
-  './js/model-registry.js',
-  './js/failover.js',
-  './js/offline-queue.js',
-  './js/chat-render.js',
-  './js/persona-config.js',
-  './js/app.js',
-  './js/live.js',
-  './js/search.js',
-  './js/extract.js',
-  './js/blob.js',
-  './js/markdown.worker.js',
 ];
 
 // CHỈ những thư viện thật sự cần cho màn hình chat đầu tiên.
@@ -41,31 +27,32 @@ const CDN_LIBS = [
   'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm',
 ];
 
-// Danh sách asset được suy ra từ chính index.html (không còn lệch khi thêm file mới).
+// Nguồn sự thật duy nhất: asset mà chính index.html của BẢN ĐANG CHẠY tham chiếu.
+// Root trỏ ./js/*.js thô, dist trỏ ./js/*.min.js + app.bundle.min.js — nhờ vậy
+// precache không bao giờ lệch tên file và không cần suy đoán theo độ dài danh sách.
+// Trả về null khi không đọc được index.html (lúc đó chỉ precache vỏ + CSS).
 async function discoverAssets() {
-  const urls = new Set([
-    './',
-    './index.html',
-    './manifest.json',
-    './icon-180.png',
-    './icon-192.png',
-    './icon-512.png',
-  ]);
+  const urls = new Set(STATIC_ASSETS);
+  let found = 0;
   try {
     const res = await fetch('./index.html', { cache: 'no-store' });
     if (res.ok) {
       const html = await res.text();
       const re = /(?:src|href)="(\.\/[^"?#]+\.(?:js|css|json|png|svg|webp))(?:\?[^"]*)?"/g;
       let m;
-      while ((m = re.exec(html))) urls.add(m[1]);
-      // CHỈ file worker thật sự cần cho việc render tin nhắn. Các module nạp theo
-      // nhu cầu (tts, translate, rag-core, rag, sync, audio-worklet) KHÔNG precache
-      // nữa: chúng được cache khi thực sự dùng (nhánh stale-while-revalidate).
-      ['./js/markdown.worker.js'].forEach(u => urls.add(u));
+      while ((m = re.exec(html))) {
+        urls.add(m[1]);
+        found++;
+      }
     }
   } catch (e) {
-    console.warn('[SW] Không đọc được index.html, dùng danh sách dự phòng:', e);
+    console.warn('[SW] Không đọc được index.html, chỉ precache vỏ ứng dụng:', e);
   }
+  if (!found) return null;
+  // Worker render markdown không nằm trong index.html (tạo bằng new Worker()).
+  // Các module lazy (tts, translate, rag-core, rag, sync, audio-worklet) KHÔNG
+  // precache: chúng vào cache theo nhánh stale-while-revalidate khi thực sự dùng.
+  ['./js/markdown.worker.js'].forEach(u => urls.add(u));
   return Array.from(urls);
 }
 
@@ -76,7 +63,7 @@ self.addEventListener('install', event => {
       let assets = STATIC_ASSETS;
       try {
         const discovered = await discoverAssets();
-        if (discovered.length > STATIC_ASSETS.length) assets = discovered;
+        if (discovered) assets = discovered;
       } catch (_) {}
       // Precache từng file: một file lỗi không làm hỏng toàn bộ install.
       const results = await Promise.allSettled(assets.map(u => cache.add(u)));

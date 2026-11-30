@@ -187,7 +187,7 @@ async function main() {
 
     for (const f of ROOT_FILES) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
     for (const f of fs.readdirSync(ROOT)) {
-      if (/^icon-(?:192|512)\.png$/i.test(f))
+      if (/^icon-(?:180|192|512)\.png$/i.test(f))
         fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
     }
     const wellKnown = path.join(ROOT, '.well-known');

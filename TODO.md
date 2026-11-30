@@ -42,6 +42,10 @@
 - [x] Tách `DOM.sendBtn.onclick` (~2.500 dòng) thành `js/send-pipeline.js` (Giai đoạn 5).
 - [x] Dọn `js/app.js` thành shell (~1.727 dòng) + module
       helper/session/hands-free/TTS/native-sync/offline-ui (Giai đoạn 1-4, 6).
+- [x] Service Worker: precache lấy đúng danh sách asset mà `index.html` của bản đang chạy tham chiếu
+      (`STATIC_ASSETS` chỉ còn vỏ + CSS), nên bản dist không còn precache 15 file 404 và bản root
+      không còn precache tràn 59 file. Fallback `escapeHtml` của `chat-render.js` không còn là
+      no-op. (2026-11-30)
 - [ ] `local-llm.js`, `persona-config.js` chưa có test riêng.
 
 - [x] Phase 1 security hardening (2026-11-27): XSS (session/file/doc/medication names), eventBus
