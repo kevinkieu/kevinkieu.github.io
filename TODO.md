@@ -1,6 +1,6 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-11-29. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-11-30. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
 ## Đang ưu tiên
 
@@ -122,6 +122,25 @@
 - [x] Sửa luồng Gist Cloud: máy mới đồng bộ 2 chiều kéo được API key, base URL của provider động và
       Global Context. `js/sync.js`: D2 bỏ qua key không có ở Cloud, fallback Global Context từ
       top-level settings, manual pull lưu localStorage. Android assets đã sync.
+
+## Vừa hoàn thành (2026-11-30) — Hiệu năng khởi động + APK bundle + fix regression
+
+- [x] Tách 4 modal nặng (TTS, Phiên dịch 2 màn hình, Kho tri thức/RAG, Đồng bộ Gist) sang
+      `partials/*.html` nạp theo nhu cầu qua `js/modal-loader.js`. `index.html` 172KB → 125KB, DOM
+      node khởi động 1311 → 916. (commit 6717750)
+- [x] SW precache tối giản: bỏ module lazy (rag/sync/tts/translate) + chỉ precache 2 CDN lib cần cho
+      chat (`marked`, `@google/genai`), bỏ ~1.5MB tải sẵn; thêm nhánh network-first cho
+      `/partials/*.html`. Cache v103 → v104.
+- [x] APK ship bản bundle: `scripts/sync-web-assets.js --source dist`, `build-apk.yml` và
+      `web-checks.yml` chạy `npm run build:web` rồi sync từ dist/ (34 file thay vì 79 raw JS).
+- [x] Sửa regression: `build-web.mjs` `CLASSIC` thiếu 10 script cổ điển (chat-ui-helpers, ui-notify,
+      session-manager, hands-free, message-tts, native-sync, offline-queue-ui, confirm-modal,
+      backoff, send-pipeline) → 404 → mất phiên/tin nhắn và menu không hoạt động trên Android/web.
+      Đã verify bằng Playwright (0 lỗi JS, sessions load). (commit bc4a721)
+- [x] C.2/C.3/C.4: KaTeX + highlight CSS lazy (loại 2 link chặn render khỏi `<head>`), genai
+      `fetchpriority="high" → "low"`, backdrop-filter `blur(8px) → 4px` ở live.css/translate.css.
+      (commit a9cee3e)
+- [x] Cập nhật `boicanhduan.json`, `CHANGELOG.md`, `TODO.md`.
 
 ## Ghi chú vận hành
 
