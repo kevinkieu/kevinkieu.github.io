@@ -46,12 +46,14 @@ jobs:
       - name: 📦 Cài đặt dependencies (npm ci — cần esbuild cho build:web)
         run: npm ci
 
-      - name: 🧪 Chạy test + kiểm tra đồng bộ (models, assets, project map)
-        run: |
-          npm test
-          npm run check-models
-          npm run check-assets
-          npm run check-map
+      - name: 🧪 Chạy test (vitest)
+        run: npm test
+      - name: 🔍 Kiểm tra model registry
+        run: npm run check-models
+      - name: 🔄 Kiểm tra Android assets đồng bộ
+        run: npm run check-assets
+      - name: 🗺️ Kiểm tra project map
+        run: npm run check-map
 
       - name: 🏗️ Build web (minify + bundle) cho APK
         run: npm run build:web
