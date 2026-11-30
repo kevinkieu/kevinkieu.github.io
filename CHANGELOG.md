@@ -1,4 +1,19 @@
-## 2026-11-30 — Hiệu năng khởi động: partial modal lazy-load + SW precache tối giản
+## 2026-11-30 — Tối ưu thêm: lazy CSS (KaTeX/highlight), genai priority, backdrop-filter (C.2/C.3/C.4)
+
+- **C.3 KaTeX + highlight CSS lazy (`js/lazy-libs.js`, `js/chat-render.js`, `index.html`):** Loại 2
+  `<link>` chặn render (`katex.min.css` 23KB + `atom-one-dark.min.css`) khỏi `<head>`; thêm
+  `katexCss`/`highlightCss` vào `LIBS` (kind 'css', inject `<link>` theo nhu cầu, có SRI);
+  `ensureLib` hỗ trợ CSS. `renderMsgContent` fire-and-forget `ensureLib('katexCss')` khi có công
+  thức và `ensureLib('highlightCss')` khi có code fence. Giảm ~25KB render-blocking + 2 round-trip
+  CDN khỏi critical path.
+- **C.2 `@google/genai` priority (`index.html`):** `fetchpriority="high"` → `"low"` để trình duyệt
+  ưu tiên CSS/JS đầu tiên; module vẫn tải ở parse time, sends xảy ra sau tương tác nên không
+  regression.
+- **C.4 backdrop-filter (`css/live.css`, `css/translate.css`):** `blur(8px)→4px` ở header
+  live/translate (giảm GPU trên WebView Android).
+- **Cache buster:** `live.css ?v=83→84`, `translate.css ?v=82→83`, `lazy-libs.js ?v=78→79`,
+  `chat-render.js ?v=78→79`.
+- Smoke test Playwright dist: 0 lỗi JS, sessions load; `npm test` 124/124 pass. Chưa commit.
 
 - **js/modal-loader.js (mới):** Nạp HTML của 4 modal nặng (TTS Studio, Phiên dịch 2 màn hình, Kho
   tri thức/RAG, Đồng bộ Gist) từ `partials/*.html` theo nhu cầu. Chèn ngay trước `#modal-overlay`

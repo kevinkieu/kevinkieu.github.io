@@ -150,6 +150,13 @@
   // --- MARKDOWN & SYNTAX HIGHLIGHTING RENDERER (Worker + Fallback) ---
   async function renderMsgContent(el, t) {
     t = t || '';
+    // Tải CSS theo nhu cầu (không chặn render): KaTeX cho công thức, highlight.js cho code block.
+    if (/\$\$?[^\s$]|\\\(/.test(t) && typeof window.ensureLib === 'function') {
+      window.ensureLib('katexCss').catch(() => {});
+    }
+    if (/```|~~~/.test(t) && typeof window.ensureLib === 'function') {
+      window.ensureLib('highlightCss').catch(() => {});
+    }
     // Khối suy luận được tách RIÊNG khỏi chuỗi Markdown.
     // Lý do: marked cắt HTML block tại dòng trống, nếu để chung thì nó sinh ra
     // "<p>...</div></details></p>" và trình duyệt có thể nuốt luôn phần câu trả lời vào <details> (đang thu gọn).

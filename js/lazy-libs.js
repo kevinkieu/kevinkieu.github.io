@@ -9,6 +9,22 @@
   'use strict';
 
   const LIBS = {
+    // KaTeX CSS: chỉ tải khi có công thức (không chặn render ban đầu)
+    katexCss: {
+      label: 'KaTeX CSS',
+      url: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css',
+      integrity: 'sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV',
+      kind: 'css',
+      get: () => true,
+    },
+    // highlight.js theme: chỉ tải khi có code block
+    highlightCss: {
+      label: 'highlight.js theme',
+      url: 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css',
+      integrity: 'sha384-oaMLBGEzBOJx3UHwac0cVndtX5fxGQIfnAeFZ35RTgqPcYlbprH9o9PUV/F8Le07',
+      kind: 'css',
+      get: () => true,
+    },
     pdfjs: {
       label: 'PDF.js',
       url: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js',
@@ -52,6 +68,36 @@
   };
 
   const pending = Object.create(null);
+  const loadedCss = new Set();
+
+  function injectStyle(url) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector('link[data-lazy-css="' + url + '"]');
+      if (existing) {
+        if (existing.dataset.loaded === '1') return resolve();
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Không tải được ' + url)), {
+          once: true,
+        });
+        return;
+      }
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      link.dataset.lazyCss = url;
+      const libEntry = Object.values(LIBS).find(l => l.url === url);
+      if (libEntry && libEntry.integrity) {
+        link.integrity = libEntry.integrity;
+        link.crossOrigin = 'anonymous';
+      }
+      link.onload = () => {
+        link.dataset.loaded = '1';
+        resolve();
+      };
+      link.onerror = () => reject(new Error('Không tải được ' + url));
+      document.head.appendChild(link);
+    });
+  }
 
   function injectScript(url) {
     return new Promise((resolve, reject) => {
@@ -89,6 +135,23 @@
   window.ensureLib = async function ensureLib(name) {
     const lib = LIBS[name];
     if (!lib) return Promise.reject(new Error('Thư viện không được hỗ trợ: ' + name));
+
+    // CSS: inject <link> không chặn render, resolve khi tải xong.
+    if (lib.kind === 'css') {
+      if (loadedCss.has(name)) return true;
+      if (pending[name]) return pending[name];
+      pending[name] = injectStyle(lib.url)
+        .then(() => {
+          loadedCss.add(name);
+          delete pending[name];
+          return true;
+        })
+        .catch(err => {
+          delete pending[name];
+          throw err;
+        });
+      return pending[name];
+    }
 
     // Check if already ready (using custom readyCheck or default get)
     const isReady = lib.readyCheck ? lib.readyCheck() : !!lib.get();

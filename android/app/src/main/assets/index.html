@@ -24,22 +24,7 @@
     <link rel="apple-touch-icon" href="./icon-180.png" />
 
     <!-- CDN STYLESHEETS (nhẹ, cần cho hiển thị công thức và tô màu code) -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
-      integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"
-      integrity="sha384-oaMLBGEzBOJx3UHwac0cVndtX5fxGQIfnAeFZ35RTgqPcYlbprH9o9PUV/F8Le07"
-      crossorigin="anonymous"
-    />
-    <!-- CDN JS: KHÔNG còn nằm trong <head>. marked nạp cuối <body> (không chặn render);
-         katex / highlight.js / lamejs / pdf.js / html2pdf nạp theo nhu cầu qua js/lazy-libs.js.
-         Mermaid đã được gỡ khỏi app. -->
-
+    <!-- Katex + highlight CSS nay duoc tai theo nhu cau qua js/lazy-libs.js (ensureLib('katexCss'/'highlightCss')). -->
     <!-- PRECONNECT: warm up CDN origins early (Phase 0) -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
@@ -47,7 +32,7 @@
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
 
     <!-- GOOGLE GENAI (nạp trực tiếp từ CDN, gán vào window để mọi module dùng chung) -->
-    <script type="module" fetchpriority="high">
+    <script type="module" fetchpriority="low">
       // Ghim version + nạp thẳng jsDelivr: bản build ESM của @google/genai import
       // "/npm/p-retry@4.6.2/+esm" (đường dẫn từ gốc), nên nếu module đến từ esm.run
       // thì đường dẫn đó thành esm.run/npm/... và 404. Nạp trực tiếp jsDelivr thì đúng.
@@ -57,9 +42,9 @@
 
     <!-- MODULAR STYLESHEETS -->
     <link rel="stylesheet" href="./css/style.css?v=86" />
-    <link rel="stylesheet" href="./css/live.css?v=83" />
+    <link rel="stylesheet" href="./css/live.css?v=84" />
     <link rel="stylesheet" href="./css/tts.css?v=82" />
-    <link rel="stylesheet" href="./css/translate.css?v=82" />
+    <link rel="stylesheet" href="./css/translate.css?v=83" />
     <link rel="stylesheet" href="./css/rag.css?v=82" />
   </head>
   <body>
@@ -2809,7 +2794,7 @@
     <script defer src="./js/native-sync.js?v=2"></script>
     <script defer src="./js/offline-queue-ui.js?v=2"></script>
     <script defer src="./js/confirm-modal.js?v=3"></script>
-    <script defer src="./js/lazy-libs.js?v=78"></script>
+    <script defer src="./js/lazy-libs.js?v=79"></script>
     <script defer src="./js/modal-loader.js?v=1"></script>
     <script defer src="./js/module-loader.js?v=4"></script>
     <link rel="stylesheet" href="./css/debug-overlay.css?v=2" />
@@ -2838,7 +2823,7 @@
     <script type="module" src="./js/failover.js?v=2"></script>
     <script type="module" src="./js/offline-queue.js?v=2"></script>
     <script type="module" src="./js/dynamic-providers.js?v=85"></script>
-    <script type="module" src="./js/chat-render.js?v=78"></script>
+    <script type="module" src="./js/chat-render.js?v=79"></script>
     <script type="module" src="./js/chat-format.js?v=2"></script>
     <script type="module" src="./js/uploads.js?v=2"></script>
     <script type="module" src="./js/msg-actions.js?v=3"></script>
