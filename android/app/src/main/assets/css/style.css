@@ -735,6 +735,10 @@ body {
   min-height: fit-content;
   box-sizing: border-box;
   animation: fadeIn 0.25s ease-out;
+  /* HIỆU NĂNG: off-screen message không render layout/paint, giảm chi phí scroll */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+  contain: layout style paint;
 }
 @keyframes fadeIn {
   from {

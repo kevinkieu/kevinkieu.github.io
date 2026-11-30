@@ -28,7 +28,7 @@
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },
-    sync: { files: ['./js/sync.js?v=86'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: { files: ['./js/sync.js?v=87'], modal: 'sync', label: 'Đồng bộ Gist' },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.

@@ -1,3 +1,20 @@
+## 2026-11-30 — Pha 1: hiện đại/nhanh/nhẹ (content-visibility, CI test, nén payload Gist)
+
+- **`css/style.css`:** thêm `content-visibility: auto` + `contain-intrinsic-size` +
+  `contain: layout style paint` cho `.message-container` → off-screen message không layout/paint,
+  scroll hội thoại dài nhẹ hơn.
+- **`.github/workflows/build-apk.yml`:** thêm step chạy `npm test`, `check-models`, `check-assets`,
+  `check-map` trước build → chặn regression.
+- **`js/sync.js`:** nén payload Gist bằng gzip (Compression Streams) + base64, bọc `{"__gz":...}`;
+  pull tự giải nén; dữ liệu cũ (JSON thuần) vẫn đọc được (backward compat). Giảm băng thông/thời
+  gian đồng bộ. Không đổi format backup JSON.
+- **SRI/CSP:** đã có sẵn (marked, CDN lazy-libs có integrity; CSP meta trong `index.html`).
+- **Cache buster:** `style.css ?v=86→87`, `sync.js ?v=86→87` (module-loader), `module-loader.js`
+  đồng bộ.
+- **Ghi chú:** "incremental render" đầy đủ (windowing) được hoãn sang Pha 2 do rủi ro scroll/đồng
+  bộ; content-visibility đã giải quyết phần lớn cảm nhận lag scroll.
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map`, `check-models` OK.
+
 ## 2026-11-30 — Sửa precache SW lệch tên file ở bản dist + fallback escapeHtml của chat-render
 
 - **`sw.js` (lỗi thật, ảnh hưởng bản deploy GitHub Pages):** `STATIC_ASSETS` liệt kê tên JS thô

@@ -627,6 +627,43 @@
     return doFetch();
   }
 
+  // --- NÉN PAYLOAD GIST (gzip + base64) để giảm băng thông/thời gian đồng bộ ---
+  // Dữ liệu cũ (JSON thuần, không có __gz) vẫn đọc được bình thường (backward compat).
+  async function __compressGistPayload(str) {
+    if (typeof CompressionStream === 'undefined') return null;
+    try {
+      const buf = await new Response(
+        new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))
+      ).arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    } catch (e) {
+      console.warn('[Gist] Nén thất bại, gửi dữ liệu thô:', e);
+      return null;
+    }
+  }
+  async function __decompressGistPayload(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+  }
+  async function __unpackGistContent(contentStr) {
+    let parsed = JSON.parse(contentStr);
+    if (parsed && typeof parsed.__gz === 'string') {
+      try {
+        const text = await __decompressGistPayload(parsed.__gz);
+        parsed = JSON.parse(text);
+      } catch (e) {
+        console.warn('[Gist] Giải nén thất bại, dùng dữ liệu thô:', e);
+      }
+    }
+    return parsed;
+  }
+
   // Helper fetch file content from GitHub Gist (supporting large files with raw_url)
   async function fetchGistData(pat, gistId) {
     const controller = new AbortController();
@@ -669,17 +706,20 @@
       }
     }
     if (!contentStr) throw new Error('Nội dung tệp sao lưu trên Gist bị trống!');
-    return JSON.parse(contentStr);
+    return await __unpackGistContent(contentStr);
   }
 
   // Helper push backupData to GitHub Gist
   async function pushGistData(pat, gistId, backupData) {
+    const jsonStr = JSON.stringify(backupData);
+    const gz = await __compressGistPayload(jsonStr);
+    const content = gz ? JSON.stringify({ __gz: gz, __v: 1 }) : jsonStr;
     const payload = {
       description: 'Jarvis AI - Cloud Sync Personal Backup',
       public: false,
       files: {
         'jarvis_sync_data.json': {
-          content: JSON.stringify(backupData),
+          content: content,
         },
       },
     };
