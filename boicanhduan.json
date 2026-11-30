@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=209, chat-render.js ?v=77, chat-format.js ?v=1, uploads.js ?v=1, msg-actions.js ?v=1, perf-marks.js ?v=1, module-loader.js ?v=2, failover.js ?v=1, offline-queue.js ?v=1, model-registry.js ?v=77, dynamic-providers.js ?v=83, sync.js ?v=85, api-keys.js ?v=80, provider-registry.js ?v=2, storage-manager.js ?v=80, export.js ?v=79, commands.js ?v=77, rag.js ?v=77, live.js ?v=77, lazy-libs.js ?v=77, persona-config.js ?v=3, gesture-manager.js ?v=2, gesture-settings.js ?v=2, debug-overlay.js ?v=1, globals.js ?v=76), sw cache jarvis-ai-pwa-v103, sanitize.js ?v=1, sync-merge.js ?v=1, style.css ?v=83"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=214, chat-render.js ?v=77, chat-format.js ?v=1, uploads.js ?v=1, msg-actions.js ?v=1, perf-marks.js ?v=1, module-loader.js ?v=4, modal-loader.js ?v=1, failover.js ?v=1, offline-queue.js ?v=1, model-registry.js ?v=77, dynamic-providers.js ?v=83, sync.js ?v=85, api-keys.js ?v=80, provider-registry.js ?v=2, storage-manager.js ?v=80, export.js ?v=79, commands.js ?v=77, rag.js ?v=77, live.js ?v=77, lazy-libs.js ?v=77, persona-config.js ?v=3, gesture-manager.js ?v=2, gesture-settings.js ?v=2, debug-overlay.js ?v=1, globals.js ?v=76), sw cache jarvis-ai-pwa-v104, sanitize.js ?v=1, sync-merge.js ?v=1, style.css ?v=86, live.css ?v=83"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -31,7 +31,7 @@
     "module_load_order": [
       "1. CDN: marked nạp cuối <body> (không chặn first paint); katex/auto-render, highlight.js, lamejs, pdf.js, html2pdf nạp theo nhu cầu qua js/lazy-libs.js; mermaid đã gỡ khỏi app",
       "2. <script type=module> inline: import * as genai from 'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm' (ghim version, nạp thẳng jsDelivr) → window.GoogleGenAI",
-      "3. cuối <body>, thứ tự bắt buộc: js/globals.js (classic script, khai báo $ / $$ / ls / ss / các biến toàn cục) → js/lazy-libs.js (classic) → các module phụ (search, extract, blob, export, quota, storage-manager, color-tags, follow-up-chips, selection-toolbar, web-share-target, key-config-sync, medication, commands, briefing, cipher, database, session-cleanup) → js/provider-registry.js → js/model-registry.js → js/failover.js → js/offline-queue.js → js/perf-marks.js (classic, đo hiệu năng) → js/lazy-libs.js → js/module-loader.js (nạp tts/translate/rag/sync khi cần) → js/dynamic-providers.js → js/chat-render.js → js/app.js → js/api-keys.js → js/sync.js, live.js, tts.js, translate.js → js/eventBus.js → js/rag-core.js → js/rag.js",
+      "3. cuối <body>, thứ tự bắt buộc: js/globals.js (classic script, khai báo $ / $$ / ls / ss / các biến toàn cục) → js/lazy-libs.js (classic) → js/modal-loader.js (classic, nạp HTML partial của modal nặng: tts/translate/rag/sync) → js/module-loader.js (classic, nạp tts/translate/rag/sync kèm partial khi cần) → các module phụ (search, extract, blob, export, quota, storage-manager, color-tags, follow-up-chips, selection-toolbar, web-share-target, key-config-sync, medication, commands, briefing, cipher, database, session-cleanup) → js/provider-registry.js → js/model-registry.js → js/failover.js → js/offline-queue.js → js/perf-marks.js (classic, đo hiệu năng) → js/dynamic-providers.js → js/chat-render.js → js/app.js → js/api-keys.js → js/live.js → js/eventBus.js → js/rag-core.js → js/rag.js",
       "Lý do: app.js giữ alias cho toàn bộ API mà model-registry.js/chat-render.js/globals.js xuất qua window, nên các file đó phải nạp trước; rag.js cần eventBus.js."
     ],
     "state_sharing": "Trạng thái dùng chung (chatHistory, sessions, activeId, DOM, cfgMap, SAFETY, apiKeys...) do js/globals.js và js/app.js khai báo rồi publish qua window bằng getter/setter (Object.defineProperty), nên module khác đọc được giá trị mới nhất mà không cần import.",
@@ -63,10 +63,11 @@
     "lazy_cdn_libs": ["pdf.js (chỉ tải khi cần đọc PDF, qua js/lazy-libs.js)", "html2pdf.js (chỉ tải khi xuất PDF)"],
     "service_worker": {
       "file": "sw.js",
-      "cache": "jarvis-ai-pwa-v102",
-      "precache": "STATIC_ASSETS: index.html, manifest, icons, 5 file CSS, js/{model-registry,chat-render,persona-config,app,sync,live,tts,translate,rag,search,extract,blob,markdown.worker}.js + toàn bộ CDN_LIBS",
+      "cache": "jarvis-ai-pwa-v104",
+      "precache": "STATIC_ASSETS: index.html, manifest, icons, 6 file CSS, js/{perf-marks,modal-loader,module-loader,lazy-libs,sanitize,sync-merge,globals,model-registry,failover,offline-queue,chat-render,persona-config,app,live,search,extract,blob,markdown.worker}.js + CDN_LIBS (chỉ marked + @google/genai). Module nạp theo nhu cầu (tts, translate, rag-core, rag, sync, audio-worklet) và partial modal KHÔNG precache — cache khi thực sự dùng.",
       "html": "network-first (để bản deploy GitHub Pages lên ngay), fallback cache → ./index.html",
       "js_css_cdn": "stale-while-revalidate",
+      "partials": "network-first + fallback cache cho /partials/*.html (markup modal luôn mới, vẫn chạy offline sau lần đầu)",
       "bypass": "googleapis.com, tavily.com, jina.ai, serper.dev, brave.com, api.github.com, gist.githubusercontent.com, integrate.api.nvidia.com, freebuff.site",
       "other": "cache-first cho icon/manifest"
     },
@@ -84,9 +85,10 @@
       "id": "shell_and_pwa",
       "name": "App shell and PWA",
       "files": {
-        "index.html": "Khung UI: sidebar, header, chat, sidebar settings/modal (Cài đặt: engine, Think Depth, bộ nhớ, ngưỡng ngữ cảnh, Hiệu năng có watchdog + công tắc/ngưỡng chuyển Flash Lite, API key các nền tảng, dữ liệu & xuất tệp), input panel, upload tệp, token/latency bar, toggle search/memory. Nạp js/globals.js đầu tiên và app.js trước api-keys.js.",
+        "index.html": "Khung UI: sidebar, header, chat, sidebar settings/modal (Cài đặt: engine, Think Depth, bộ nhớ, ngưỡng ngữ cảnh, Hiệu năng có watchdog + công tắc/ngưỡng chuyển Flash Lite, API key các nền tảng, dữ liệu & xuất tệp), input panel, upload tệp, token/latency bar, toggle search/memory. 4 modal nặng (TTS, Phiên dịch, Kho tri thức/RAG, Đồng bộ Gist) KHÔNG còn nằm ở đây — xem partials/*.html. Nạp js/globals.js đầu tiên, js/modal-loader.js + js/module-loader.js trước các module lazy, và app.js trước api-keys.js.",
         "manifest.json": "PWA manifest (icons, display, theme color, app name, start URL, share_target).",
-        "sw.js": "Service Worker: precache tài nguyên tĩnh + CDN, network-first cho HTML, stale-while-revalidate cho JS/CSS/CDN, bypass các endpoint API/search/Gist.",
+        "sw.js": "Service Worker: precache tài nguyên tĩnh tối giản + 2 CDN lib cần cho chat (marked, @google/genai), network-first cho HTML và /partials/*.html, stale-while-revalidate cho JS/CSS/CDN, bypass các endpoint API/search/Gist. Không precache module lazy (tts/translate/rag/sync) để lần cài đầu nhẹ hơn.",
+        "partials/*": "HTML của 4 modal nặng, nạp theo nhu cầu qua js/modal-loader.js: tts.html (TTS Studio), translate.html (phiên dịch 2 màn hình), rag.html (Kho tri thức + RAG Studio + chi tiết RAG), sync.html (Đồng bộ Gist). Tách khỏi index.html giúp giảm ~48KB HTML và ~700 phần tử DOM lúc khởi động; vẫn được mirror sang Android assets.",
         "css/style.css": "Style lõi: layout, sidebar, bong bóng chat, khối 💭, modal, input, biến theme, nhãn chờ '.wait-label' trong bong bóng suy luận.",
         "css/live.css": "Style modal gọi live.",
         "css/tts.css": "Style TTS studio.",
@@ -109,7 +111,8 @@
         "js/offline-queue-ui.js": "UI hàng đợi ngoại tuyến tách từ app.js (Giai đoạn 4): renderPendingQueue, dropQueuedItem, sendQueuedNow, flushOfflineQueue + event listeners. Classic script, expose qua window.",
         "js/send-pipeline.js": "Luồng gửi tin tách từ app.js (Giai đoạn 5): DOM.sendBtn.onclick (stream/interactions/gateway, failover, watchdog, fallback Flash Lite, retry không ảnh). Classic script, nạp sau app.js.",
         "js/perf-marks.js": "Đo hiệu năng khởi động (classic script, nạp ngay sau <body> scripts, trước globals): mốc html/globals-ready/app-ready/first-render + mark lazy:*, đếm long task, và JarvisPerf.report() trả số file/byte JS nội bộ + CDN. Dùng để so sánh trước/sau khi tối ưu.",
-        "js/module-loader.js": "Nạp module nặng theo nhu cầu: ensureModule('tts'|'translate'|'rag'|'sync') chèn <script type=module> đúng thứ tự (rag-core trước rag), cài stub cho các hàm onclick (openTTSStudioModal, openKnowledgeModal, openLiveTranslateModal...) để cú bấm đầu tiên tự nạp rồi gọi lại, và preloadIdle() nạp lúc rảnh (requestIdleCallback, fallback 2s).",
+        "js/modal-loader.js": "Nạp HTML của modal nặng theo nhu cầu (classic script): window.ModalLoader.ensure('tts'|'translate'|'rag'|'sync') fetch ./partials/<tên>.html?v=N, chèn ngay trước #modal-overlay trong .app-container (giữ nguyên ngữ cảnh z-index/CSS), dedupe + cache theo tên, phát event 'jarvis:partial-injected', đo hiệu năng bằng JarvisPerf.mark('partial:<tên>'). Nhờ vậy index.html bớt ~48KB và ~700 phần tử DOM lúc khởi động.",
+        "js/module-loader.js": "Nạp module nặng theo nhu cầu: ensureModule('tts'|'translate'|'rag'|'sync') gọi ModalLoader.ensure(partial) TRƯỚC rồi mới chèn <script type=module> đúng thứ tự (rag-core trước rag) — bắt buộc vì các module này đọc DOM modal ngay lúc khởi tạo; cài stub cho các hàm onclick (openTTSStudioModal, openKnowledgeModal, openLiveTranslateModal, openCloudSyncModal...) để cú bấm đầu tiên tự nạp rồi gọi lại; preloadIdle() chỉ nạp 'sync' + 'rag' (luồng nền dùng tới); prefetchOnIntent() tải trước khi người dùng rê/chạm vào nút mở tính năng.",
         "js/lazy-libs.js": "Loader CDN theo nhu cầu: window.ensureLib('pdfjs' | 'html2pdf') chỉ tải thư viện nặng khi thật sự dùng (đọc PDF, xuất PDF), giảm script phải tải lúc mở app.",
         "js/key-config-sync.js": "Helper đọc/ghi cấu hình ngoài (getGoogleKeysList, getExternalConfigsObj, setExternalConfigsObj) dùng chung cho đồng bộ Gist và backup.",
         "js/persona-config.js": "Cấu hình 'con người' của Jarvis (tách khỏi getDynamicSI): danh tính mặc định, phong cách/xưng hô, 3 khối quy tắc bật/tắt (mốc thời gian thực tế, bảo vệ đời tư, buộc viết câu trả lời sau suy luận) và cờ autoInject (tự chèn thẻ tính cách ngắn vào đầu mọi lượt chat). Lưu localStorage jarvis_persona_config, UI trong Settings, đi kèm backup JSON + Gist sync; export window.PersonaConfig (get/save/reset/refreshUI/buildCard/buildTimeRule/buildToneRule/buildPrivacyRule/buildThinkingRule). Nạp trước app.js.",
@@ -223,7 +226,7 @@
         "android/app/src/main/java/com/kevinkieu/jarvisai/MainActivity.kt": "Thiết lập WebView, JS bridge cho lưu trữ native/alarm, tích hợp nhắc uống thuốc (Kotlin).",
         "android/app/src/main/java/com/kevinkieu/jarvisai/MedicationAlarmReceiver.kt": "Logic alarm/receiver cho thông báo uống thuốc (Kotlin).",
         "android/app/src/main/res/*": "Tài nguyên UI: layout, strings, colors, themes, icon.",
-        "android/app/src/main/assets/*": "Bộ asset web đóng gói cho APK offline (index.html, manifest, sw.js, css/, js/ gồm mọi module + worker + mirror model-registry/chat-render/globals, icon). Đồng bộ bằng scripts/sync-web-assets.js (43 file, gọi từ CI), có --check để phát hiện lệch.",
+        "android/app/src/main/assets/*": "Bộ asset web đóng gói cho APK offline. Dev: mirror từ web root (79 file, npm run sync-assets). Build APK (CI): chạy npm run build:web rồi mirror từ dist/ (34 file, bản đã minify/gộp, nhẹ như web) qua scripts/sync-web-assets.js --source dist. Có --check để phát hiện lệch.",
         ".github/workflows/build-apk.yml": "CI GitHub Actions build APK (chi tiết ở developer_workflow.ci_cd).",
         "install-phone.bat": "Cài APK qua ADB USB (dùng APK tải từ GitHub Release).",
         "install-phone-wifi.bat": "Cài APK qua ADB Wi-Fi debugging (dùng APK tải từ GitHub Release)."
@@ -245,7 +248,7 @@
         "test/assets-mirror.test.js": "Chặn mirror Android bị lệch web root: so sánh từng file js/css/index.html/sw.js/manifest.json (thiếu, khác nội dung, file thừa) — chạy trong npm test và CI.",
         "test/failover.test.js": "Kiểm tra js/failover.js: nhận diện lỗi tạm thời theo status/thông báo, chuỗi dự phòng mặc định + FAILOVER_CHAINS, bỏ model đã thử, trần 3 model/lượt và ngân sách 22s.",
         "test/dynamic-providers.test.js": "Kiểm tra js/dynamic-providers.js với provider động Kilo: đăng ký provider/model vào runtime registry (baseUrl, COMPAT_MODEL_OPTS), resolveCompatProvider + modelLabel, bể key + obfuscate khi exportConfig, trùng model ID/provider lạ, xoá provider kéo theo model của nó, chuẩn hoá model id (11 test).",
-        "scripts/sync-web-assets.js": "Danh sách file duy nhất để mirror web root → android/app/src/main/assets; tự xoá file thừa/thư mục rỗng; --check để so sánh.",
+        "scripts/sync-web-assets.js": "Danh sách file duy nhất để mirror web root → android/app/src/main/assets; hỗ trợ --source dist để mirror từ dist/ (APK); tự xoá file thừa/thư mục rỗng; --check để so sánh.",
         "scratch/perf-baseline.md": "Số đo hiệu năng khởi động TRƯỚC khi tối ưu (DCL, load, số file/byte JS nội bộ và CDN) để so sánh với kết quả sau khi lazy-load/gộp/minify; đo bằng performance.getEntriesByType + JarvisPerf.report().",
         "scripts/build-web.mjs": "npm run build:web: esbuild gộp 36 module thành dist/js/app.bundle.min.js, minify riêng 4 script cổ điển (giữ nguyên tên biến toàn cục $, ls…), minify css và chép module lazy/worker/icon; tự sinh dist/index.html.",
         "scripts/check-project-map.js": "npm run check-map: đối chiếu boicanhduan.json với cây file thật (mọi file trong js/, css/, test/, scripts/, worker/, scratch/ và file gốc phải được mô tả; mọi đường dẫn trong bản đồ phải còn tồn tại), hỗ trợ key dạng 'thư mục/*'.",
@@ -317,19 +320,19 @@
     "local_run": "Chạy static server tại gốc dự án (ví dụ node scratch/static-server.js, python -m http.server hoặc npx serve) rồi mở index.html. Không cần build/bundler.",
     "pwa_install": "Cài từ trình duyệt qua manifest/Service Worker.",
     "testing": "npm test (vitest run). Sau mỗi thay đổi JS nên chạy npm run check-models nếu có đụng model, npm run check-assets để chắc mirror Android khớp, npm run check-map để chắc boicanhduan.json không lệch cây file.",
-    "asset_sync": "Sửa file web (index.html/js/css/sw.js/manifest/icon) thì chạy \"npm run sync-assets\" (hoặc node scripts/sync-web-assets.js) để mirror sang android/app/src/main/assets; \"npm run check-assets\" báo lệch (exit 1). CI workflow gọi script này khi build APK.",
+    "asset_sync": "Sửa file web (index.html/js/css/sw.js/manifest/icon) thì chạy \"npm run sync-assets\" (hoặc node scripts/sync-web-assets.js) để mirror sang android/app/src/main/assets; \"npm run check-assets\" báo lệch (exit 1). CI workflow gọi script này khi build APK, nhưng với --source dist (sau npm run build:web) để APK ship bản đã minify/gộp (nhẹ như web).",
     "cache_busting": "Khi sửa JS/CSS phải bump query ?v= của đúng file đó trong index.html (SW dùng stale-while-revalidate cho /js/ và /css/ nên không bump là trình duyệt chạy bản cũ), css/style.css dùng chung ?v=; sw.js bump CACHE_NAME khi cần xoá cache cũ.",
     "version_bump": "node bump-version.js: tăng versionCode/versionName trong android/app/build.gradle và đồng bộ cache buster.",
     "android_build": "Chỉ dùng GitHub Actions: push lên main/master hoặc chạy workflow_dispatch để build APK (artifact JarvisAI-Android-App + GitHub Release). Không còn script build local (build.js, build-apk.bat đã gỡ). Môi trường không có Android SDK/Gradle thì không tạo được APK tại máy.",
     "android_deploy": "Dùng install-phone.bat (ADB USB) hoặc install-phone-wifi.bat (ADB Wi-Fi debugging) để cài APK đã build.",
     "debug_latency": "Gửi một tin rồi xem window.__jarvisTurnDebug / jarvisDebug() trong Console: prepMs nhỏ nghĩa là app không chậm; headersMs lớn nghĩa là phía Google xếp hàng. Có thể hạ ngưỡng jarvis_lite_fallback_sec để buộc đổi model sớm.",
-    "ci_cd": ".github/workflows/build-apk.yml build APK khi push lên main/master và có thay đổi ở android/**, js/**, css/**, index.html, manifest.json, sw.js, scripts/** hoặc chính workflow, hoặc chạy workflow_dispatch. Không còn job \"Run Tests\" — Build APK chạy ngay sau push. Version bump tất định (versionCode = hiện tại + 1 đọc bằng awk, versionName 1.1.X, không dùng github.run_number), ưu tiên assembleRelease, lỗi thì build debug và đặt tên JarvisAI-debug.apk; upload artifact JarvisAI-Android-App (giữ 30 ngày); tạo GitHub Release v1.1.X với notes tự động + generate_release_notes chỉ khi build release thành công. Push riêng boicanhduan.json KHÔNG kích hoạt workflow (không nằm trong paths filter)."
+    "ci_cd": ".github/workflows/build-apk.yml build APK khi push lên main/master và có thay đổi ở android/**, js/**, css/**, index.html, manifest.json, sw.js, scripts/** hoặc chính workflow, hoặc chạy workflow_dispatch. Build APK chạy `npm run build:web` rồi `sync-web-assets.js --source dist` để ship bản đã minify/gộp (nhẹ như web); Không còn job \"Run Tests\" — Build APK chạy ngay sau push. Version bump tất định (versionCode = hiện tại + 1 đọc bằng awk, versionName 1.1.X, không dùng github.run_number), ưu tiên assembleRelease, lỗi thì build debug và đặt tên JarvisAI-debug.apk; upload artifact JarvisAI-Android-App (giữ 30 ngày); tạo GitHub Release v1.1.X với notes tự động + generate_release_notes chỉ khi build release thành công. Push riêng boicanhduan.json KHÔNG kích hoạt workflow (không nằm trong paths filter)."
   },
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 57,
-    "last_change_date": "2026-11-29",
-    "latest_summary": "Sửa 'compatRes is not defined' (scoping) + Global Context không mất (backup + auto-sync Gist) + Orcarouter 429 không retry + chuẩn hoá Base URL provider động (bỏ đuôi /chat/completions); sửa modal settings không scroll; UI Tier 1/4/5; LLM Offline WebLLM Phase 1-3; single source AUX_FALLBACK_MODELS; auxGoogleKey; trích xuất từ khóa; SRI; build hash; proxy ESM; Playwright E2E. See CHANGELOG.md."
+    "entries": 58,
+    "last_change_date": "2026-11-30",
+    "latest_summary": "Nhẹ & nhanh hơn khi khởi động: tách 4 modal nặng (TTS, Phiên dịch, RAG, Đồng bộ Gist) sang partials/ nạp theo nhu cầu (index.html 172KB→125KB, bớt ~395 DOM node), SW không precache module lazy + bỏ tải sẵn ~1,5MB CDN, giảm blur backdrop-filter, contain:layout/style trên khối Cài đặt (đã thử content-visibility:auto nhưng revert vì phá scrollIntoView — xem CHANGELOG). See CHANGELOG.md."
   }
 }

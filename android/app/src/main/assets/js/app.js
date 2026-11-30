@@ -1817,9 +1817,7 @@ if (typeof recordExplabsRequest !== 'undefined') window.recordExplabsRequest = r
 // getGoogleKeysList được js/api-keys.js xuất qua window.
 
 // --- [GEMINI TTS STUDIO PRO MODULE MOVED TO js/tts.js] ---
-
-// Call initTTSStudio once loaded
-if (typeof window.initTTSStudio === 'function') window.initTTSStudio();
+// (initTTSStudio được tts.js tự gọi khi module được nạp theo nhu cầu)
 
 // Init Web Share Target & Shortcuts listener and Storage estimation
 handleIncomingWebShare();

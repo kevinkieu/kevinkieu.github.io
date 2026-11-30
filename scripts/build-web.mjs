@@ -35,6 +35,7 @@ const CLASSIC = [
   'sync-merge.js',
   'globals.js',
   'lazy-libs.js',
+  'modal-loader.js',
   'module-loader.js',
   'perf-marks.js',
 ];
@@ -49,6 +50,9 @@ const EXTRA = [
   'local-llm.js',
 ];
 const DIRS = ['css'];
+// Partial HTML của modal (nạp theo nhu cầu qua js/modal-loader.js): chép nguyên,
+// không gộp vào bundle và không minify để dễ đọc/so sánh khi debug.
+const PARTIALS = ['partials'];
 const ROOT_FILES = ['manifest.json', 'sw.js'];
 
 const kb = n => (n / 1024).toFixed(1) + ' KB';
@@ -99,6 +103,7 @@ async function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'js'), { recursive: true });
   for (const d of DIRS) fs.mkdirSync(path.join(OUT, d), { recursive: true });
+  for (const d of PARTIALS) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 
   // 2. Bundle + minify toàn bộ module
   let bundleBytes = 0;
@@ -158,6 +163,17 @@ async function main() {
       }
     }
     console.log(`  css: ${kb(cssBytes)}`);
+
+    for (const dir of PARTIALS) {
+      let partialBytes = 0;
+      for (const f of fs.readdirSync(path.join(ROOT, dir))) {
+        if (!f.endsWith('.html')) continue;
+        const src = path.join(ROOT, dir, f);
+        fs.copyFileSync(src, path.join(OUT, dir, f));
+        partialBytes += fs.statSync(src).size;
+      }
+      console.log(`  partials: ${kb(partialBytes)}`);
+    }
 
     for (const f of ROOT_FILES) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
     for (const f of fs.readdirSync(ROOT)) {

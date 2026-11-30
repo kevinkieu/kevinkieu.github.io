@@ -43,11 +43,17 @@ jobs:
         with:
           cache-disabled: true
 
-      - name: 🔄 Đồng bộ mã nguồn Web mới nhất vào Android Assets
+      - name: 📦 Cài đặt dependencies (npm ci — cần esbuild cho build:web)
+        run: npm ci
+
+      - name: 🏗️ Build web (minify + bundle) cho APK
+        run: npm run build:web
+
+      - name: 🔄 Đồng bộ bundle vào Android Assets (từ dist/)
         run: |
-          # Dùng script đồng bộ dùng chung thay cho cp thủ công (tránh lệch file)
-          node scripts/sync-web-assets.js
-          node scripts/sync-web-assets.js --check
+          # Dùng script đồng bộ dùng chung; APK ship bản đã minify/gộp (nhẹ như web)
+          node scripts/sync-web-assets.js --source dist
+          node scripts/sync-web-assets.js --source dist --check
 
       - name: ⚙️ Khởi tạo Gradle Wrapper & Cấp quyền thực thi
         run: |

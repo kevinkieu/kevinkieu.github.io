@@ -59,6 +59,13 @@ async function playTextAudio(rawText, options = {}) {
   // 1. Thử đọc bằng Gemini TTS chất lượng cao với chuỗi đoạn liên tục (Pipeline Streaming Queue)
   if (activeKeys.length > 0) {
     try {
+      // tts.js nạp theo nhu cầu: bảo đảm đã có (kèm partial modal) trước khi dùng.
+      if (
+        typeof window.requestGeminiAudioWithFailover !== 'function' &&
+        typeof window.ensureModule === 'function'
+      ) {
+        await window.ensureModule('tts').catch(() => {});
+      }
       const voicePref = $('tts-voice-select')?.value || ls.getItem('jarvis_tts_voice') || 'Charon';
       const ttsModel = $('tts-model-select')?.value || 'gemini-3.8-flash-lite-tts';
 

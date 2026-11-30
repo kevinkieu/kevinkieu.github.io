@@ -514,7 +514,7 @@
   padding: 4px;
   border-radius: var(--radius-md);
   animation: fadeIn 0.15s ease;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(6px);
 }
 .sel-btn {
   background: transparent;

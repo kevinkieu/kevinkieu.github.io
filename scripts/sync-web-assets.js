@@ -18,19 +18,36 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.join(__dirname, '..');
-const DEST = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets');
 
-// File phẳng ở gốc dự án cần có trong assets
-const ROOT_FILES = ['index.html', 'manifest.json', 'sw.js', '.well-known/assetlinks.json'];
-// Thư mục cần mirror toàn bộ (đệ quy)
-const DIRS = ['js', 'css'];
-// Icon: chỉ icon PWA thật sự dùng (icon.png 1.3MB là ảnh nguồn, không đóng gói)
-const ICON_RE = /^icon-(?:180|192|512)\.png$/i;
-
+// --- CLI args ---
 const argv = process.argv.slice(2);
 const CHECK_ONLY = argv.includes('--check');
 const QUIET = argv.includes('--quiet');
+
+// Nguồn đồng bộ: mặc định web root (dev); '--source dist' dùng bản build
+// đã minify/gộp (npm run build:web → dist/). APK nên dùng dist/ để nhẹ như web.
+const sourceIdx = argv.indexOf('--source');
+const SOURCE = sourceIdx >= 0 ? argv[sourceIdx + 1] : 'root';
+if (SOURCE !== 'root' && SOURCE !== 'dist') {
+  console.error('✗ --source chỉ nhận "root" hoặc "dist".');
+  process.exit(1);
+}
+
+const ROOT = SOURCE === 'dist' ? path.join(__dirname, '..', 'dist') : path.join(__dirname, '..');
+
+if (SOURCE === 'dist' && !fs.existsSync(path.join(ROOT, 'index.html'))) {
+  console.error('✗ Chưa có dist/. Chạy `npm run build:web` trước.');
+  process.exit(1);
+}
+
+// Đích luôn là android assets (không phụ thuộc nguồn)
+const DEST = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets');
+// Thư mục cần mirror toàn bộ (đệ quy)
+const DIRS = ['js', 'css', 'partials'];
+// File phẳng ở gốc dự án cần có trong assets
+const ROOT_FILES = ['index.html', 'manifest.json', 'sw.js', '.well-known/assetlinks.json'];
+// Icon: chỉ icon PWA thật sự dùng (icon.png 1.3MB là ảnh nguồn, không đóng gói)
+const ICON_RE = /^icon-(?:180|192|512)\.png$/i;
 
 const log = msg => {
   if (!QUIET) console.log(msg);
@@ -149,5 +166,5 @@ for (const dir of DIRS) {
 }
 
 log(
-  `✓ Đồng bộ android assets: ${copied} file cập nhật, ${orphan.length} file thừa đã xoá (tổng ${expected.size} file).`
+  `✓ Đồng bộ android assets (nguồn: ${SOURCE}): ${copied} file cập nhật, ${orphan.length} file thừa đã xoá (tổng ${expected.size} file).`
 );

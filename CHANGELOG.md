@@ -1,4 +1,42 @@
-## 2026-11-30 — Hotfix: scroll về cuối phiên khi mở (A4) - lần 2
+## 2026-11-30 — Hiệu năng khởi động: partial modal lazy-load + SW precache tối giản
+
+- **js/modal-loader.js (mới):** Nạp HTML của 4 modal nặng (TTS Studio, Phiên dịch 2 màn hình, Kho
+  tri thức/RAG, Đồng bộ Gist) từ `partials/*.html` theo nhu cầu. Chèn ngay trước `#modal-overlay`
+  trong `.app-container` để giữ nguyên z-index/CSS; dedupe + cache theo tên; phát event
+  `jarvis:partial-injected`; đo bằng `JarvisPerf.mark('partial:<tên>')`. Thêm vào `CLASSIC` của
+  `build-web.mjs` (minify riêng, giữ tên).
+- **partials/ (mới):** `tts.html`, `translate.html`, `rag.html` (kèm RAG details), `sync.html`. Tổng
+  ~48KB markup tách khỏi `index.html`.
+- **index.html:** Bớt ~1.030 dòng / 48KB markup; `index.html` 172KB → 125KB; DOM node lúc khởi động
+  1311 → 916; nạp `js/modal-loader.js?v=1` trước `js/module-loader.js`. Bump `app.js ?v=209→214`,
+  `style.css ?v=85→86`, `live.css ?v=82→83`, `module-loader.js ?v=2→4`, `message-tts.js ?v=2→3`.
+- **js/module-loader.js:** `ensureModule()` gọi `ModalLoader.ensure(modal)` TRƯỚC khi chèn
+  `<script>` — bắt buộc vì các module này đọc DOM modal ngay lúc khởi tạo (vd `sync.js` giữ tham
+  chiếu `#cloud-sync-modal`). `IDLE_PRELOAD` rút về `['sync','rag']`; `prefetchOnIntent()` tải trước
+  khi rê chuột/chạm vào nút mở tính năng. Sửa app.js leftover
+  `if (typeof window.initTTSStudio === 'function') window.initTTSStudio()` (đang kích hoạt
+  ensureModule('tts') lúc khởi động) → xóa; tts.js tự gọi `initTTSStudio()` khi module nạp.
+- **js/message-tts.js:** bảo đảm tts module (kèm partial) đã nạp trước khi cần
+  `requestGeminiAudioWithFailover`.
+- **sw.js:** bump cache `v103→v104`; `STATIC_ASSETS` bỏ module lazy (rag/sync/tts/translate) + chỉ
+  precache 2 CDN lib cần cho chat (`marked`, `@google/genai`) — bỏ tải sẵn ~1,5MB
+  katex/highlight/lamejs/pdf.js/html2pdf; `discoverAssets()` không còn force lazy JS; thêm nhánh
+  network-first cho `/partials/*.html` (markup luôn mới, vẫn chạy offline sau lần đầu).
+- **APK ship bản bundle:** `scripts/sync-web-assets.js` hỗ trợ `--source dist`; `build-apk.yml` và
+  `web-checks.yml` chạy `npm run build:web` rồi sync từ dist/ (34 file thay vì 79 raw JS, nhẹ như
+  web).
+- **css/style.css:** giảm `backdrop-filter` nặng (12px→6px, 16px→8px) để đỡ GPU trên WebView
+  Android. Thử `content-visibility: auto` trên `.settings-group` nhưng **revert** vì gây lệch
+  `scrollIntoView` (cùng họ lỗi với A10 hotfix 2026-11-30); thay bằng `contain: layout style` an
+  toàn. `scrollIntoView` tới `#api-keys-container` đã verify pass.
+- **scripts/sync-web-assets.js:** mirror thêm thư mục `partials/` (79 file tổng).
+- **scripts/build-web.mjs:** `CLASSIC` thêm `modal-loader.js`; copy `partials/` nguyên vào `dist/`
+  (48.3KB).
+- **scripts/check-project-map.js:** thêm `partials` vào `MANAGED_DIRS`.
+- **boicanhduan.json:** mô tả `js/modal-loader.js`, `partials/*`, cập nhật
+  service_worker/index.html/module-loader/android assets; bump entries 57→58.
+- Android assets đã đồng bộ (`npm run sync-assets`, 79 file). Test 124/124 pass, `build:web` OK
+  (dist 468KB JS + 48KB partials), `check-assets`/`check-map`/`check-models` pass. Chưa commit.
 
 - **Nguyên nhân gốc rễ**: `content-visibility: auto` (Phase 0 A10) trên `.message-container` làm
   trình duyệt dùng chiều cao ước lượng (120px) cho tin ngoài viewport → `scrollHeight` bị sai lệch

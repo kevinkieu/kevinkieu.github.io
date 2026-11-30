@@ -21,7 +21,7 @@ const ROOT = path.join(__dirname, '..');
 const MAP_FILE = path.join(ROOT, 'boicanhduan.json');
 
 // Thư mục mà MỌI file bên trong đều phải được mô tả trong bản đồ
-const MANAGED_DIRS = ['js', 'css', 'test', 'scripts', 'worker', 'scratch'];
+const MANAGED_DIRS = ['js', 'css', 'test', 'scripts', 'worker', 'scratch', 'partials'];
 // File ở gốc dự án phải được mô tả trong bản đồ
 const ROOT_FILES = [
   'index.html',

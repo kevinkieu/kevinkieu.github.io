@@ -1,5 +1,5 @@
 // Jarvis AI Service Worker for PWA
-const CACHE_NAME = 'jarvis-ai-pwa-v103';
+const CACHE_NAME = 'jarvis-ai-pwa-v104';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
   './css/rag.css',
   './css/debug-overlay.css',
   './js/perf-marks.js',
+  './js/modal-loader.js',
   './js/module-loader.js',
   './js/lazy-libs.js',
   './js/sanitize.js',
@@ -25,29 +26,19 @@ const STATIC_ASSETS = [
   './js/chat-render.js',
   './js/persona-config.js',
   './js/app.js',
-  './js/sync.js',
   './js/live.js',
-  './js/tts.js',
-  './js/translate.js',
-  './js/rag.js',
   './js/search.js',
   './js/extract.js',
   './js/blob.js',
   './js/markdown.worker.js',
 ];
 
-// CDN libs to pre-cache at install (stale-while-revalidate at fetch)
+// CHỈ những thư viện thật sự cần cho màn hình chat đầu tiên.
+// katex / highlight.js / lamejs / pdf.js / html2pdf được cache theo nhu cầu
+// (nhánh stale-while-revalidate bên dưới) thay vì tải sẵn ~1,5MB lúc cài.
 const CDN_LIBS = [
   'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css',
-  'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js',
   'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
 ];
 
 // Danh sách asset được suy ra từ chính index.html (không còn lệch khi thêm file mới).
@@ -67,17 +58,10 @@ async function discoverAssets() {
       const re = /(?:src|href)="(\.\/[^"?#]+\.(?:js|css|json|png|svg|webp))(?:\?[^"]*)?"/g;
       let m;
       while ((m = re.exec(html))) urls.add(m[1]);
-      // Các module nạp theo nhu cầu qua module-loader.js (không nằm trong index.html)
-      [
-        './js/tts.js',
-        './js/translate.js',
-        './js/rag-core.js',
-        './js/rag.js',
-        './js/rag.worker.js',
-        './js/sync.js',
-        './js/markdown.worker.js',
-        './js/audio-worklet-processor.js',
-      ].forEach(u => urls.add(u));
+      // CHỈ file worker thật sự cần cho việc render tin nhắn. Các module nạp theo
+      // nhu cầu (tts, translate, rag-core, rag, sync, audio-worklet) KHÔNG precache
+      // nữa: chúng được cache khi thực sự dùng (nhánh stale-while-revalidate).
+      ['./js/markdown.worker.js'].forEach(u => urls.add(u));
     }
   } catch (e) {
     console.warn('[SW] Không đọc được index.html, dùng danh sách dự phòng:', e);
@@ -164,6 +148,23 @@ self.addEventListener('fetch', event => {
           .catch(() => cached);
         return cached || fetchPromise;
       })
+    );
+    return;
+  }
+
+  // Partial HTML của modal (js/modal-loader.js): network-first để bản mới lên
+  // ngay, vẫn chạy offline nhờ bản đã cache.
+  if (url.includes('/partials/')) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(cacheKeyFor(event.request.url), clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(cacheKeyFor(event.request.url)))
     );
     return;
   }

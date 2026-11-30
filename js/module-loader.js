@@ -13,11 +13,22 @@
   'use strict';
 
   // Thứ tự file quan trọng: rag-core.js phải chạy trước rag.js.
+  // "modal": partial HTML phải có trong DOM TRƯỚC khi module chạy, vì các module
+  // này đọc phần tử modal ngay lúc khởi tạo (vd sync.js giữ tham chiếu tới
+  // #cloud-sync-modal). js/modal-loader.js chèn partial trước khi chèn <script>.
   const MODULES = {
-    tts: { files: ['./js/tts.js?v=77'], label: 'TTS Studio' },
-    translate: { files: ['./js/translate.js?v=76'], label: 'Phiên dịch trực tiếp' },
-    rag: { files: ['./js/rag-core.js?v=76', './js/rag.js?v=78'], label: 'Trí nhớ RAG' },
-    sync: { files: ['./js/sync.js?v=86'], label: 'Đồng bộ Gist' },
+    tts: { files: ['./js/tts.js?v=77'], modal: 'tts', label: 'TTS Studio' },
+    translate: {
+      files: ['./js/translate.js?v=76'],
+      modal: 'translate',
+      label: 'Phiên dịch trực tiếp',
+    },
+    rag: {
+      files: ['./js/rag-core.js?v=76', './js/rag.js?v=78'],
+      modal: 'rag',
+      label: 'Trí nhớ RAG',
+    },
+    sync: { files: ['./js/sync.js?v=86'], modal: 'sync', label: 'Đồng bộ Gist' },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -77,8 +88,12 @@
     if (pending[name]) return pending[name];
 
     const started = performance.now();
-    pending[name] = mod.files
-      .reduce((chain, src) => chain.then(() => injectScript(src)), Promise.resolve())
+    pending[name] = (
+      mod.modal && window.ModalLoader ? window.ModalLoader.ensure(mod.modal) : Promise.resolve(true)
+    )
+      .then(() =>
+        mod.files.reduce((chain, src) => chain.then(() => injectScript(src)), Promise.resolve())
+      )
       .then(() => {
         loaded[name] = true;
         try {
@@ -91,6 +106,12 @@
       .catch(err => {
         delete pending[name];
         console.warn('[ModuleLoader] Không nạp được ' + name + ':', err);
+        if (typeof window.showToast === 'function') {
+          window.showToast(
+            'Không nạp được ' + (mod.label || name) + ' — kiểm tra kết nối mạng.',
+            'danger'
+          );
+        }
         throw err;
       });
     return pending[name];
@@ -111,9 +132,11 @@
 
   Object.keys(STUBS).forEach(name => STUBS[name].forEach(fn => installStub(name, fn)));
 
-  // Nạp lúc rảnh: ưu tiên requestIdleCallback, không thì sau 2s. Nhờ vậy tính năng
-  // dùng ngay được mà first paint không phải chờ 200KB JS.
-  const IDLE_PRELOAD = ['sync', 'tts', 'translate', 'rag'];
+  // Chỉ nạp lúc rảnh những module mà luồng nền thật sự cần: `sync` (auto-sync
+  // Gist sau khi lưu key/cấu hình) và `rag` (ngữ cảnh RAG khi gửi tin, briefing,
+  // export). TTS và Phiên dịch không nạp ngầm nữa — chúng chỉ tải khi người dùng
+  // có ý định mở (xem prefetchOnIntent), tiết kiệm ~38KB JS + ~24KB HTML.
+  const IDLE_PRELOAD = ['sync', 'rag'];
   function preloadIdle() {
     IDLE_PRELOAD.forEach((name, idx) => {
       const run = () => ensureModule(/** @type {any} */ (name)).catch(() => {});
@@ -124,6 +147,37 @@
       }
     });
   }
+
+  // --- PREFETCH THEO Ý ĐỊNH ---
+  // Chỉ cần rê chuột (desktop) hoặc chạm (mobile) vào nút mở tính năng là bắt
+  // đầu tải partial + module, nên cú bấm thật gần như không phải chờ.
+  const INTENT_MAP = {
+    openTTSStudioModal: 'tts',
+    openLiveTranslateModal: 'translate',
+    openKnowledgeModal: 'rag',
+    openCloudSyncModal: 'sync',
+  };
+  const INTENT_FNS = Object.keys(INTENT_MAP);
+  function prefetchOnIntent() {
+    const selector = INTENT_FNS.map(fn => '[onclick*="' + fn + '"]').join(',');
+    const trigger = event => {
+      const target = event.target;
+      if (!target || typeof target.closest !== 'function') return;
+      const el = target.closest(selector);
+      if (!el) return;
+      const attr = el.getAttribute('onclick') || '';
+      for (const fn of INTENT_FNS) {
+        if (attr.includes(fn)) {
+          ensureModule(/** @type {any} */ (INTENT_MAP[fn])).catch(() => {});
+          return;
+        }
+      }
+    };
+    ['pointerover', 'pointerdown', 'touchstart', 'focusin'].forEach(ev =>
+      document.addEventListener(ev, trigger, { capture: true, passive: true })
+    );
+  }
+  prefetchOnIntent();
 
   // --- LAZY CLASSIC SCRIPTS (Phase 1, A6: local-llm.js) ---
   const CLASSIC_LAZY = {
