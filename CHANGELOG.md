@@ -25,6 +25,11 @@
 - **APK ship bản bundle:** `scripts/sync-web-assets.js` hỗ trợ `--source dist`; `build-apk.yml` và
   `web-checks.yml` chạy `npm run build:web` rồi sync từ dist/ (34 file thay vì 79 raw JS, nhẹ như
   web).
+- **scripts/build-web.mjs:** `CLASSIC` thêm 10 script cổ điển còn thiếu (`chat-ui-helpers`,
+  `ui-notify`, `session-manager`, `hands-free`, `message-tts`, `native-sync`, `offline-queue-ui`,
+  `confirm-modal`, `backoff`, `send-pipeline`) — trước đây dist thiếu các file này → 404 → mất
+  phiên/ tin nhắn và menu không hoạt động trên Android (và web). Đây là nguyên nhân regression người
+  dùng báo cáo; đã verify bằng Playwright (0 lỗi JS, sessions load).
 - **css/style.css:** giảm `backdrop-filter` nặng (12px→6px, 16px→8px) để đỡ GPU trên WebView
   Android. Thử `content-visibility: auto` trên `.settings-group` nhưng **revert** vì gây lệch
   `scrollIntoView` (cùng họ lỗi với A10 hotfix 2026-11-30); thay bằng `contain: layout style` an

@@ -333,6 +333,6 @@
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
     "entries": 58,
     "last_change_date": "2026-11-30",
-    "latest_summary": "Nhẹ & nhanh hơn khi khởi động: tách 4 modal nặng (TTS, Phiên dịch, RAG, Đồng bộ Gist) sang partials/ nạp theo nhu cầu (index.html 172KB→125KB, bớt ~395 DOM node), SW không precache module lazy + bỏ tải sẵn ~1,5MB CDN, giảm blur backdrop-filter, contain:layout/style trên khối Cài đặt (đã thử content-visibility:auto nhưng revert vì phá scrollIntoView — xem CHANGELOG). See CHANGELOG.md."
+    "latest_summary": "Nhẹ & nhanh hơn khi khởi động: tách 4 modal nặng (TTS, Phiên dịch, RAG, Đồng bộ Gist) sang partials/ nạp theo nhu cầu (index.html 172KB→125KB, bớt ~395 DOM node), SW không precache module lazy + bỏ tải sẵn ~1,5MB CDN, giảm blur backdrop-filter, contain:layout/style trên khối Cài đặt. Sửa regression: build-web CLASSIC thiếu 10 script cổ điển (session-manager, chat-ui-helpers, ...) gây 404 → mất phiên/tin nhắn và menu không hoạt động trên Android/web. APK ship bản bundle (34 file). See CHANGELOG.md."
   }
 }
