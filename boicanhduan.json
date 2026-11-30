@@ -257,7 +257,7 @@
         "scratch/openrouter_nemotron_smoke.js": "npm run smoke:openrouter: gọi thật OpenRouter cho các model Nemotron khi có OPENROUTER_API_KEY.",
         "scratch/nvidia-proxy.js": "Proxy Node local (CORS + stream) cho NVIDIA integrate API khi chạy web.",
         "scratch/kilo-proxy.js": "Proxy Node local (CORS + stream) cho Kilo ai-gateway.kilo.ai (cổng 8141) — gateway này không trả Access-Control-Allow-Origin nên trình duyệt báo 'Failed to fetch'.",
-        "scratch/server.log": "Log của static/proxy server dùng khi test local (tệp tạm, không thuộc mã nguồn).",
+
         "scratch/static-server.js": "Static server nhỏ dùng khi preview web app ở localhost.",
         "scratch/test_browser.js": "Helper smoke test trình duyệt nhanh.",
         "scratch/ep.json": "Dữ liệu tạm (endpoint/provider) dùng khi kiểm tra model.",
