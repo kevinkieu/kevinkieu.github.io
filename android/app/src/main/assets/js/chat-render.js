@@ -194,6 +194,7 @@
     if (workerResult.error) {
       // Fallback: main thread (original logic)
       html = marked.parse(markdownForWorker);
+      html = html.replace(/<img\\b/g, '<img loading="lazy" decoding="async"');
       el.innerHTML = sanitizeHtml(html);
       if (thinkingHtml) el.insertAdjacentHTML('afterbegin', thinkingHtml);
 
@@ -229,7 +230,9 @@
       });
     } else {
       // Worker success: inject HTML (already has code blocks highlighted + wrapped)
-      el.innerHTML = sanitizeHtml(workerResult.html);
+      el.innerHTML = sanitizeHtml(
+        (workerResult.html || '').replace(/<img\\b/g, '<img loading="lazy" decoding="async"')
+      );
       if (thinkingHtml) el.insertAdjacentHTML('afterbegin', thinkingHtml);
       // Wire up copy buttons from worker-generated markup
       el.querySelectorAll('.code-copy-btn').forEach(btn => {

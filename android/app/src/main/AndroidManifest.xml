@@ -28,7 +28,8 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.JarvisAI"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false"
+        android:hardwareAccelerated="true">
 
         <!-- MÀN HÌNH CHÍNH (JARVIS AI) -->
         <activity

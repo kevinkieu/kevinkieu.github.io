@@ -1,3 +1,51 @@
+## 2026-12-01 — Phase D: hiện đại hơn (PWA APIs)
+
+- **Badging API:** icon app hiển thị badge số tin đang chờ gửi (offline queue), tự clear khi hết.
+- **File Handling API:** khai báo `file_handlers` trong manifest.json + `launchQueue.setConsumer`
+  trong app.js → mở file .txt/.md/.json/.csv từ OS đưa vào upload.
+- (Web Components, Push/Periodic Sync, bundle splitting theo route để cho các pha sau; Bundle đã
+  split lazy module từ trước.)
+- Cache buster: `app.js ?v=215→216`, `offline-queue-ui.js ?v=2→3`.
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map`, `check-models` OK.
+
+## 2026-12-01 — Phase C: hiện đại hơn (Web Standards)
+
+- **`<dialog>` native:** `confirm-modal.js` chuyển từ overlay div thủ công sang `<dialog>` +
+  `showModal()` → focus trap, ESC đóng, backdrop `::backdrop`, accessibility tốt hơn. API
+  `appConfirm`/`appPrompt` giữ nguyên.
+- **File System Access API:** `downloadBlob` (`blob.js`) ưu tiên `showSaveFilePicker` để user chọn
+  vị trí lưu (native-like UX), fallback download truyền thống.
+- **color-scheme:** khai báo `color-scheme` theo `data-theme` (dark/light) → form controls &
+  scrollbar khớp theme.
+- **Container queries:** `container-type: inline-size` cho `.message-container` → nền tảng cho
+  `@container` responsive.
+- Cache buster: `confirm-modal.js ?v=3→4`, `blob.js ?v=76→77`, `style.css ?v=89→90`.
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map`, `check-models` OK.
+
+## 2026-12-01 — Phase B: nhanh hơn (render perf + WebView)
+
+- **requestIdleCallback:** auto-name, condense memory, RAG auto-learn chuyển từ `setTimeout` sang
+  `requestIdleCallback` (fallback `setTimeout`) → nhường main thread sau khi trả lời.
+- **WebView tuning (Android):** `setRenderPriority(HIGH)`, `offscreenPreRaster` (API 23+),
+  `hardwareAccelerated="true"` trong manifest → render mượt hơn trên WebView.
+- Phase B còn lại (virtualize chat 60 tin, Background Sync, IndexedDB mirror) đã có sẵn từ các pha
+  trước; không trùng lặp.
+- Cache buster: `send-pipeline.js ?v=9→10`.
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map`, `check-models` OK.
+
+## 2026-12-01 — Phase A: nhẹ/nhanh hơn (quick wins)
+
+- **WebP encode:** `compressImageIfNeeded` ưu tiên `image/webp` nếu trình duyệt hỗ trợ encode (nhẹ
+  hơn JPEG ~25–35%), fallback JPEG.
+- **Lazy CSS:** `live.css`, `tts.css`, `translate.css`, `rag.css` tải với `media="print"` + `onload`
+  để không chặn first paint; có `<noscript>` fallback.
+- **Lazy images:** `loading="lazy" decoding="async"` cho preview upload và ảnh trong chat
+  (markdown); thêm `decoding` vào allowlist `sanitize.js`.
+- **Build:** tree-shaking + `drop: debugger`, `modulepreload` bundle trong dist.
+- **content-visibility** đã áp dụng cho `.message-container` (Phase A trước đó).
+- Cache buster: `sanitize.js ?v=2→3`, `chat-render.js ?v=80→81`, `uploads.js ?v=2→3`.
+- Chưa commit. Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map`, `check-models` OK.
+
 ## 2026-12-01 — Sửa sidebar search + robust auto-learn vector memory
 
 - **Sidebar search:** thêm nút “🔍 Tìm sâu” và đếm kết quả; gõ từ khóa lọc tab/dropdown ngay.

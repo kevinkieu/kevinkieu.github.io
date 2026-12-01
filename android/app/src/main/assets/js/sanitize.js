@@ -119,7 +119,7 @@
   ]);
   const TAG_ATTRS = {
     a: ['href', 'target', 'rel', 'name'],
-    img: ['src', 'alt', 'width', 'height', 'loading'],
+    img: ['src', 'alt', 'width', 'height', 'loading', 'decoding'],
     td: ['colspan', 'rowspan', 'align'],
     th: ['colspan', 'rowspan', 'scope', 'align'],
     ol: ['start', 'type'],

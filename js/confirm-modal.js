@@ -1,9 +1,23 @@
 /* ==========================================================================
    Jarvis AI - Custom confirm/prompt modal (thay thế window.confirm/prompt)
    Trả về Promise: appConfirm(msg) -> boolean, appPrompt(msg, default) -> string|null
+
+   Phase C: dùng native <dialog> + showModal() (focus trap, ESC, backdrop tự động)
+   thay cho overlay div thủ công.
    ========================================================================== */
 (function () {
   'use strict';
+
+  // Inject style cho backdrop (inline style không style được ::backdrop)
+  (function injectStyle() {
+    if (document.getElementById('jarvis-confirm-style')) return;
+    const s = document.createElement('style');
+    s.id = 'jarvis-confirm-style';
+    s.textContent =
+      'dialog.jarvis-confirm-dialog{border:none;padding:0;background:transparent;max-width:90vw;}' +
+      'dialog.jarvis-confirm-dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(1px);}';
+    (document.head || document.documentElement).appendChild(s);
+  })();
 
   let modal = null;
   let msgEl = null;
@@ -16,16 +30,14 @@
 
   function ensure() {
     if (modal) return;
-    modal = document.createElement('div');
-    modal.style.cssText =
-      'position:fixed;inset:0;display:none;align-items:center;justify-content:center;' +
-      'background:rgba(0,0,0,.45);z-index:99999;padding:16px;';
+    modal = document.createElement('dialog');
+    modal.className = 'jarvis-confirm-dialog';
 
     const box = document.createElement('div');
     box.style.cssText =
       'background:var(--bg-card,#ffffff);color:var(--text-main,#0f172a);' +
       'border:1px solid var(--border,#e2e8f0);border-radius:12px;padding:16px;' +
-      'max-width:90vw;width:380px;box-shadow:var(--shadow-lg,0 10px 25px rgba(0,0,0,.2));';
+      'width:380px;max-width:90vw;box-shadow:var(--shadow-lg,0 10px 25px rgba(0,0,0,.2));';
 
     msgEl = document.createElement('div');
     msgEl.style.cssText = 'margin-bottom:12px;white-space:pre-wrap;line-height:1.45;';
@@ -72,6 +84,7 @@
     cancelBtn.addEventListener('click', function () {
       close(inputWrap.style.display === 'none' ? false : null);
     });
+    // Click backdrop (target === dialog) -> hủy
     modal.addEventListener('click', function (e) {
       if (e.target === modal) {
         close(inputWrap.style.display === 'none' ? false : null);
@@ -81,16 +94,22 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         okBtn.click();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        cancelBtn.click();
       }
+    });
+    // ESC -> cancel
+    modal.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      close(inputWrap.style.display === 'none' ? false : null);
     });
   }
 
   function close(value) {
     if (!modal) return;
-    modal.style.display = 'none';
+    if (modal.open) {
+      try {
+        modal.close();
+      } catch (_) {}
+    }
     const r = resolver;
     resolver = null;
     if (typeof r === 'function') r(value);
@@ -113,7 +132,12 @@
       cancelBtn.style.display = '';
       okBtn.textContent = 'OK';
     }
-    modal.style.display = 'flex';
+    try {
+      modal.showModal();
+    } catch (_) {
+      // Fallback nếu showModal không hỗ trợ
+      modal.setAttribute('open', '');
+    }
     if (job.type === 'prompt') {
       setTimeout(function () {
         try {

@@ -39,6 +39,16 @@
       "url": "share_url"
     }
   },
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "text/plain": [".txt", ".md", ".json", ".csv"],
+        "text/markdown": [".md"]
+      },
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "shortcuts": [
     {
       "name": "Đấu trường Tranh biện AI",

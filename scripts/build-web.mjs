@@ -87,8 +87,8 @@ async function minifyJs(srcPath, outPath, { keepNames = false } = {}) {
     // Script CỔ ĐIỂN khai báo biến toàn cục ($ , ls, DOM...) mà mọi module khác đọc
     // trực tiếp -> KHÔNG được đổi tên định danh, chỉ nén khoảng trắng/cú pháp.
     ...(keepNames
-      ? { minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false }
-      : { minify: true }),
+      ? { minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, drop: ['debugger'] }
+      : { minify: true, drop: ['debugger'] }),
     format: 'esm',
     target: 'es2020',
     charset: 'utf8',
@@ -122,6 +122,8 @@ async function main() {
       entryPoints: [entryPath],
       bundle: true,
       minify: true,
+      treeShaking: true,
+      drop: ['debugger'],
       format: 'esm',
       target: ['es2020'],
       charset: 'utf8',
@@ -245,6 +247,11 @@ async function main() {
     );
     // Bust cache tự động: mọi asset local dùng build hash thay cho ?v= thủ công
     out = out.replace(/\?v=\d+/g, '?v=' + BUILD_HASH);
+    // Phase A: preload bundle để parse/chạy sớm hơn (sau bust để không bị nhân đôi hash)
+    out = out.replace(
+      '</head>',
+      '    <link rel="modulepreload" href="./js/app.bundle.min.js?v=' + BUILD_HASH + '">\n  </head>'
+    );
     fs.writeFileSync(path.join(OUT, 'index.html'), out);
   }
 

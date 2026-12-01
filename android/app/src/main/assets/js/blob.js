@@ -23,7 +23,32 @@
     return new Blob([new Uint8Array(byteNumbers)], { type: mimeType });
   }
 
-  function downloadBlob(blob, filename) {
+  async function downloadBlob(blob, filename) {
+    // Phase C: File System Access API — cho phép user chọn vị trí lưu (native-like UX)
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [
+            {
+              description: 'File',
+              accept: {
+                [blob.type || 'application/octet-stream']: [
+                  '.' + (filename.split('.').pop() || 'bin'),
+                ],
+              },
+            },
+          ],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // user hủy
+        console.warn('showSaveFilePicker failed, fallback:', e);
+      }
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

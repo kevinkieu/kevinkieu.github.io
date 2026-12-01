@@ -115,10 +115,25 @@ if ('serviceWorker' in navigator) {
   });
 }
 window.addEventListener('offline', renderPendingQueue);
-window.addEventListener('jarvis:queue-changed', () => renderPendingQueue());
+// Phase D: Badging API — badge icon app với số tin đang chờ gửi
+function updateAppBadge() {
+  try {
+    const q = window.JarvisOfflineQueue;
+    const total = q ? q.count() : 0;
+    if ('setAppBadge' in navigator) {
+      if (total > 0) navigator.setAppBadge(total).catch(() => {});
+      else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+    }
+  } catch (_) {}
+}
+window.addEventListener('jarvis:queue-changed', () => {
+  renderPendingQueue();
+  updateAppBadge();
+});
 // Lần đầu mở app: vẽ lại tin đang chờ và thử gửi nếu đang có mạng.
 setTimeout(() => {
   renderPendingQueue();
+  updateAppBadge();
   flushOfflineQueue();
 }, 1500);
 

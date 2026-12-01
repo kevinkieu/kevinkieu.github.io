@@ -750,6 +750,7 @@ body {
   flex-direction: column;
   position: relative;
   width: 100%;
+  container-type: inline-size;
   max-width: 100%;
   min-width: 0;
   flex-shrink: 0 !important;
@@ -770,6 +771,15 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Phase C: native control theming (scrollbar, form controls) theo theme */
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+html[data-theme='light'],
+html[data-theme='sepia'] {
+  color-scheme: light;
 }
 
 /* USER & BOT MESSAGES */

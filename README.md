@@ -113,6 +113,17 @@ _APK được build tự động bởi GitHub Actions khi push lên main/master.
 - **Stack Android**: compileSdk/targetSdk 34→35, AGP 8.5.2, Gradle 8.7, Kotlin 1.9.24, appcompat
   1.7.0, webkit 1.12.0, material 1.12.0. Cache v98.
 
+### Cập nhật hiệu năng & hiện đại 2026-12-01 (Phase A–D)
+
+- **Phase A (nhẹ/nhanh):** WebP encode cho upload ảnh, lazy CSS, lazy images, tree-shake +
+  modulepreload trong build, content-visibility cho `.message-container`.
+- **Phase B (nhanh):** requestIdleCallback cho auto-name/condense/auto-learn, WebView tuning (render
+  priority, offscreenPreRaster, hardwareAccelerated).
+- **Phase C (hiện đại):** `<dialog>` native cho confirm-modal, File System Access API cho download,
+  color-scheme theo theme, container-type cho message container.
+- **Phase D (PWA APIs):** Badging API (offline queue count), File Handling API (manifest +
+  launchQueue).
+
 ---
 
 <a name="-tiếng-việt"></a>

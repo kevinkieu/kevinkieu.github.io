@@ -68,17 +68,20 @@ async function compressImageIfNeeded(f) {
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, width, height);
+      const webpOk = canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0;
       canvas.toBlob(
         blob => {
           if (blob && blob.size < f.size) {
             resolve(
-              new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })
+              new File([blob], f.name.replace(/\.[^.]+$/, '') + (webpOk ? '.webp' : '.jpg'), {
+                type: webpOk ? 'image/webp' : 'image/jpeg',
+              })
             );
           } else {
             resolve(f);
           }
         },
-        'image/jpeg',
+        webpOk ? 'image/webp' : 'image/jpeg',
         0.82
       );
     };
@@ -129,7 +132,7 @@ function renderFiles() {
     .map(
       (f, i) => `
         <div style="position:relative;width:50px;height:50px;background:#1e293b;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;overflow:hidden;border:1px solid var(--border);">
-          ${f.type.startsWith('image') ? `<img src="${previewUrlFor(f, i)}" style="width:100%;height:100%;object-fit:cover;">` : f.type.startsWith('video') ? '🎬 VIDEO' : f.type.startsWith('audio') ? '🎵 AUDIO' : '📄 FILE'}
+          ${f.type.startsWith('image') ? `<img src="${previewUrlFor(f, i)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">` : f.type.startsWith('video') ? '🎬 VIDEO' : f.type.startsWith('audio') ? '🎵 AUDIO' : '📄 FILE'}
           <button onclick="rmImg(${i})" style="position:absolute;top:2px;right:2px;background:rgba(239,68,68,0.9);color:white;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;">×</button>
         </div>
       `

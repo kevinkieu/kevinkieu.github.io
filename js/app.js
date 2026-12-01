@@ -1973,5 +1973,29 @@ if (document.readyState === 'loading') {
   setTimeout(launchAppInits, 80);
 }
 
+// Phase D: File Handling API — nhận file do OS mở bằng app
+if ('launchQueue' in window && typeof window.launchQueue.setConsumer === 'function') {
+  try {
+    window.launchQueue.setConsumer(async launchParams => {
+      const files = launchParams && launchParams.files ? launchParams.files : [];
+      if (!files.length) return;
+      try {
+        const fileHandles = await Promise.all(files.map(f => f.getFile()));
+        if (typeof window.processUploadFiles === 'function') {
+          await window.processUploadFiles(fileHandles);
+        } else {
+          console.warn('[FileHandling] processUploadFiles chưa sẵn sàng');
+        }
+      } catch (e) {
+        console.warn('[FileHandling] lỗi:', e);
+        if (typeof window.showToast === 'function')
+          window.showToast('Không mở được tệp.', 'danger');
+      }
+    });
+  } catch (e) {
+    console.warn('[FileHandling] setConsumer lỗi:', e);
+  }
+}
+
 // Mốc đo: app.js đã chạy xong (handler Gửi, toàn bộ sự kiện UI đã gắn)
 window.JarvisPerf?.mark('app-ready');

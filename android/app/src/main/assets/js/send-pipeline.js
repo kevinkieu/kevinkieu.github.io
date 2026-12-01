@@ -534,13 +534,26 @@ const __initSendPipeline = () => {
         const isDefaultSessName =
           !normName || /^(hội thoại|phiên|cuộc trò chuyện|new session)/i.test(normName);
         if (isDefaultSessName && !cs.isCustomNamed) {
-          setTimeout(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), 200);
+          typeof requestIdleCallback === 'function'
+            ? requestIdleCallback(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), {
+                timeout: 2000,
+              })
+            : setTimeout(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), 200);
         }
       }
 
       // AUTO-SUMMARY BỘ NHỚ DÀI HẠN
       if (chatHistory.length > autoSummaryThreshold && cs) {
-        condenseSessionMemory(cs);
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(
+            () => {
+              condenseSessionMemory(cs);
+            },
+            { timeout: 3000 }
+          );
+        } else {
+          setTimeout(() => condenseSessionMemory(cs), 0);
+        }
       }
 
       // CHATGPT-STYLE AUTO-LEARN MEMORY (Chỉ kích hoạt khi phiên này đang BẬT Trí nhớ RAG)
@@ -556,7 +569,11 @@ const __initSendPipeline = () => {
         window.JarvisRAG &&
         typeof window.JarvisRAG.extractAndLearnMemory === 'function'
       ) {
-        setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
+        typeof requestIdleCallback === 'function'
+          ? requestIdleCallback(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), {
+              timeout: 3000,
+            })
+          : setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
       }
 
       // TỰ ĐỘNG ĐỒNG BỘ NGẦM LÊN CLOUD SAU KHI CHAT XONG (DEBOUNCE 10 GIÂY)
@@ -1761,11 +1778,19 @@ const __initSendPipeline = () => {
           const isDefaultSessName =
             !normName || /^(hội thoại|phiên|cuộc trò chuyện|new session)/i.test(normName);
           if (isDefaultSessName && !cs.isCustomNamed) {
-            setTimeout(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), 200);
+            typeof requestIdleCallback === 'function'
+              ? requestIdleCallback(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), {
+                  timeout: 2000,
+                })
+              : setTimeout(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), 200);
           }
         }
         if (typeof window.JarvisRAG?.extractAndLearnMemory === 'function') {
-          setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
+          typeof requestIdleCallback === 'function'
+            ? requestIdleCallback(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), {
+                timeout: 3000,
+              })
+            : setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
         }
         return;
       }

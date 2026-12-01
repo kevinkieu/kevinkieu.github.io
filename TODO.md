@@ -146,6 +146,18 @@
       (commit a9cee3e)
 - [x] Cập nhật `boicanhduan.json`, `CHANGELOG.md`, `TODO.md`.
 
+## Hiệu năng & hiện đại (Phase A–D) — hoàn thành 2026-12-01
+
+- [x] **Phase A (nhẹ/nhanh):** WebP encode cho upload ảnh, lazy CSS (live/tts/translate/rag), lazy
+      images, tree-shake + modulepreload trong build, content-visibility cho `.message-container`.
+- [x] **Phase B (nhanh):** requestIdleCallback cho auto-name/condense/auto-learn, WebView tuning
+      (render priority, offscreenPreRaster, hardwareAccelerated).
+- [x] **Phase C (hiện đại):** `<dialog>` native cho confirm-modal, File System Access API cho
+      downloadBlob, color-scheme theo theme, container-type cho message container.
+- [x] **Phase D (PWA APIs):** Badging API (offline queue count), File Handling API (manifest +
+      launchQueue).
+- [x] Cập nhật `boicanhduan.json`, `CHANGELOG.md`, `TODO.md`, cache buster, sync assets, build web.
+
 ## Ghi chú vận hành
 
 - `npm run sync-assets` sau mỗi lần sửa `js/` / `css/` (mirror sang `android/app/src/main/assets`).
