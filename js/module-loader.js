@@ -24,7 +24,7 @@
       label: 'Phiên dịch trực tiếp',
     },
     rag: {
-      files: ['./js/rag-core.js?v=76', './js/rag.js?v=78'],
+      files: ['./js/rag-core.js?v=76', './js/rag.js?v=79'],
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },

@@ -1145,6 +1145,8 @@
     const key = apiKey || getActiveApiKey();
     if (!key || !window.GoogleGenAI) {
       console.warn('[Auto-Memory] Thiếu Google API Key hợp lệ.');
+      if (typeof window.showToast === 'function')
+        window.showToast('🧠 Cần Google API Key để ghi nhớ tự động.', 'warning');
       return null;
     }
 
@@ -1157,8 +1159,9 @@ Phân tích câu nói sau đây của người dùng:
 """${txt}"""
 
 Nhiệm vụ:
-1. Xác định xem người dùng có chia sẻ hoặc yêu cầu ghi nhớ một THÔNG TIN CÁ NHÂN BỀN VỮNG (tên, tuổi, nơi sống, nghề nghiệp, dự án cá nhân, sở thích ăn uống/âm nhạc/giải trí, thói quen, người thân/thú cưng, quy tắc phản hồi riêng) hay không.
-   Ví dụ: "tôi thích uống cà phê đá ít đường", "tôi mới chuyển nhà sang Quận 1", "tôi làm lập trình viên", "từ giờ gọi tôi là anh Hai".
+1. Xác định xem người dùng có chia sẻ hoặc yêu cầu ghi nhớ một THÔNG TIN CÁ NHÂN BỀN VỮNG (tên, tuổi, nơi sống, nghề nghiệp, dự án cá nhân, sở thích ăn uống/âm nhạc/giải trí, thói quen, sở thích giải trí như uống whisky/bia/rượu, người thân/thú cưng, quy tắc phản hồi riêng) hay không.
+   Ví dụ: "tôi thích uống cà phê đá ít đường", "lúc rảnh tôi hay uống whisky", "tôi mới chuyển nhà sang Quận 1", "tôi làm lập trình viên", "từ giờ gọi tôi là anh Hai".
+    Lưu ý: Các câu mô tả thói quen/sở thích giải trí (uống whisky, bia, rượu, chơi game, xem phim...) cũng là thông tin cá nhân cần ghi nhớ.
 2. Nếu câu nói chứa thông tin cá nhân/sở thích/thói quen đáng lưu:
    Trả về JSON:
    {
@@ -1206,6 +1209,15 @@ Nhiệm vụ:
       const raw = (res?.text || res?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
       const parsed = safeParseJson(raw);
       console.log('[Auto-Memory] Kết quả phân tích:', parsed);
+
+      if (!parsed || !(parsed.learn === true || parsed.learn === 'true')) {
+        console.log('[Auto-Memory] Không phát hiện thông tin cá nhân để ghi nhớ.');
+        return null;
+      }
+      if (!parsed.text) {
+        console.log('[Auto-Memory] Thiếu nội dung ghi nhớ.');
+        return null;
+      }
 
       if (parsed && (parsed.learn === true || parsed.learn === 'true') && parsed.text) {
         // Kiểm tra xem trí nhớ này đã tồn tại chưa để tránh trùng lặp

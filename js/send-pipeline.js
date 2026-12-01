@@ -323,11 +323,23 @@ const __initSendPipeline = () => {
     // Cohere/dynamic) hoặc Explabs, gKey là key của provider đó -> KHÔNG dùng cho Gemini.
     // Phải lấy key Google riêng để tránh gọi Gemini bằng key sai -> fail im lặng.
     let auxGoogleKey = gKey;
-    if (usesCompatGateway || usesExplabs) {
+    if (usesCompatGateway || usesExplabs || !auxGoogleKey) {
       auxGoogleKey =
         (typeof getSessionApiKey === 'function' ? getSessionApiKey(cs, true) : null) ||
         (Array.isArray(apiKeys) && apiKeys.length ? apiKeys[0] : '') ||
         '';
+      // Fallback: lấy key Google đầu tiên khả dụng (kể cả khi dùng model Google nhưng gKey rỗng)
+      if (!auxGoogleKey) {
+        const ls = window.ls || localStorage;
+        for (let i = 1; i <= 10; i++) {
+          let k = (ls.getItem(`jarvis_api_${i}`) || '').trim();
+          if (k) {
+            if (k.startsWith('JVENC_') || k.startsWith('ENC_')) k = deobfuscateKey(k);
+            auxGoogleKey = k;
+            break;
+          }
+        }
+      }
       if (auxGoogleKey && (auxGoogleKey.startsWith('JVENC_') || auxGoogleKey.startsWith('ENC_')))
         auxGoogleKey = deobfuscateKey(auxGoogleKey);
     }
