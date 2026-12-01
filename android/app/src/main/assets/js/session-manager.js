@@ -168,7 +168,8 @@ function renderTabs() {
     });
     if (matched.length) {
       tabsToShow = matched;
-      if (!matched.includes(activeId) && openTabs.includes(activeId)) tabsToShow = [activeId, ...matched];
+      if (!matched.includes(activeId) && openTabs.includes(activeId))
+        tabsToShow = [activeId, ...matched];
     }
   }
   DOM.tabsContainer.innerHTML = tabsToShow
