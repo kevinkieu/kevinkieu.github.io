@@ -29,9 +29,11 @@ const CHECK_ONLY = process.argv.includes('--check');
 // chỉ khác là không ghi ra dist/.
 const OUT = CHECK_ONLY ? path.join(TMP, 'check-dist') : DIST;
 
-// Script cổ điển: minify riêng, giữ nguyên thứ tự trong index.html
-const CLASSIC = [
+// Script cổ điển trước module: gộp theo đúng thứ tự thành classic.bundle.min.js
+const CLASSIC_PRE = [
+  'perf-marks.js',
   'sanitize.js',
+  'backoff.js',
   'sync-merge.js',
   'globals.js',
   'chat-ui-helpers.js',
@@ -42,15 +44,25 @@ const CLASSIC = [
   'native-sync.js',
   'offline-queue-ui.js',
   'confirm-modal.js',
-  'backoff.js',
   'lazy-libs.js',
   'modal-loader.js',
   'module-loader.js',
-  'send-pipeline.js',
-  'perf-marks.js',
 ];
+// Script cổ điển sau module (cần DOM/state từ app.js đã chạy xong)
+const CLASSIC_POST = ['send-pipeline.js'];
+const CLASSIC = [...CLASSIC_PRE, ...CLASSIC_POST];
 // Module nạp theo nhu cầu: chép + minify thành file riêng
-const LAZY = ['tts.js', 'translate.js', 'rag-core.js', 'rag.js', 'sync.js'];
+const LAZY = [
+  'tts.js',
+  'translate.js',
+  'rag-core.js',
+  'rag.js',
+  'sync.js',
+  'medication.js',
+  'live.js',
+  'briefing.js',
+  'export.js',
+];
 // File tĩnh khác cần có trong dist
 const EXTRA = [
   'markdown.worker.js',
@@ -142,14 +154,32 @@ async function main() {
       .slice(0, 8);
   }
 
-  // 3. Script cổ điển + module lazy + file phụ
+  // 3. Script cổ điển (16 pre-module gộp thành classic.bundle.min.js + send-pipeline.min.js) + module lazy + file phụ
   let classicBytes = 0;
   {
-    for (const name of CLASSIC) {
+    const preChunks = [];
+    for (const name of CLASSIC_PRE) {
+      const code = fs.readFileSync(path.join(ROOT, 'js', name), 'utf8');
+      const res = await esbuild.transform(code, {
+        loader: 'js',
+        minifyWhitespace: true,
+        minifySyntax: true,
+        minifyIdentifiers: false,
+        drop: ['debugger'],
+        target: 'es2020',
+        charset: 'utf8',
+      });
+      preChunks.push(res.code.replace(/;\s*$/, ''));
+    }
+    const classicBundle = preChunks.join(';\n') + ';\n';
+    fs.writeFileSync(path.join(OUT, 'js', 'classic.bundle.min.js'), classicBundle);
+    classicBytes += classicBundle.length;
+
+    for (const name of CLASSIC_POST) {
       const out = path.join(OUT, 'js', name.replace(/\.js$/, '.min.js'));
       classicBytes += await minifyJs(path.join(ROOT, 'js', name), out, { keepNames: true });
     }
-    console.log(`  script cổ điển: ${CLASSIC.length} file  ${kb(classicBytes)}`);
+    console.log(`  script cổ điển: ${CLASSIC.length} file -> 2 file (${kb(classicBytes)})`);
 
     for (const name of [...LAZY, ...EXTRA]) {
       const src = path.join(ROOT, 'js', name);
@@ -189,7 +219,7 @@ async function main() {
 
     for (const f of ROOT_FILES) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
     for (const f of fs.readdirSync(ROOT)) {
-      if (/^icon-(?:180|192|512)\.png$/i.test(f))
+      if (/^icon-(?:180|192|512)\.(?:png|webp)$/i.test(f))
         fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
     }
     const wellKnown = path.join(ROOT, '.well-known');
@@ -203,6 +233,8 @@ async function main() {
   // Tính build hash cuối (bundle + css) và bust cache tự động cho bản prod
   {
     const hash = crypto.createHash('sha256');
+    const classicBundlePath = path.join(OUT, 'js', 'classic.bundle.min.js');
+    if (fs.existsSync(classicBundlePath)) hash.update(fs.readFileSync(classicBundlePath));
     const bundlePath = path.join(OUT, 'js', 'app.bundle.min.js');
     if (fs.existsSync(bundlePath)) hash.update(fs.readFileSync(bundlePath));
     for (const f of fs.readdirSync(path.join(OUT, 'css'))) {
@@ -217,22 +249,33 @@ async function main() {
       swPath,
       swSrc.replace(
         /const CACHE_NAME = 'jarvis-ai-pwa-v[^']*';/,
-        `const CACHE_NAME = 'jarvis-ai-pwa-v101-${BUILD_HASH}';`
+        `const CACHE_NAME = 'jarvis-ai-pwa-v106-${BUILD_HASH}';`
       )
     );
   }
 
-  // 5. index.html cho dist: thay script cổ điển bằng bản .min.js, gộp module
+  // 5. index.html cho dist: gộp 16 classic pre-module thành classic.bundle.min.js, giữ send-pipeline.min.js sau app.bundle.min.js
   {
     let out = html;
-    for (const name of CLASSIC) {
+    let firstClassicPre = true;
+    for (const name of CLASSIC_PRE) {
+      const re = new RegExp(
+        `[ \\t]*<script (?:defer )?src="\\./js/${name.replace('.', '\\.')}(?:\\?v=[^"]*)?"></script>\\n?`
+      );
+      out = out.replace(re, () => {
+        if (!firstClassicPre) return '';
+        firstClassicPre = false;
+        return '    <script defer src="./js/classic.bundle.min.js?v=1"></script>\n';
+      });
+    }
+    for (const name of CLASSIC_POST) {
       const re = new RegExp(
         `<script (defer )?src="\\./js/${name.replace('.', '\\.')}(\\?v=[^"]*)?"></script>`
       );
       out = out.replace(
         re,
         (m, defer) =>
-          `<script ${defer || ''}src="./js/${name.replace(/\.js$/, '.min.js')}"></script>`
+          `<script ${defer || ''}src="./js/${name.replace(/\.js$/, '.min.js')}?v=1"></script>`
       );
     }
     let firstModule = true;
@@ -242,7 +285,7 @@ async function main() {
         if (name.includes('app.bundle')) return '';
         if (!firstModule) return '';
         firstModule = false;
-        return '    <script type="module" src="./js/app.bundle.min.js"></script>\n';
+        return '    <script type="module" src="./js/app.bundle.min.js?v=1"></script>\n';
       }
     );
     // Bust cache tự động: mọi asset local dùng build hash thay cho ?v= thủ công
@@ -250,7 +293,11 @@ async function main() {
     // Phase A: preload bundle để parse/chạy sớm hơn (sau bust để không bị nhân đôi hash)
     out = out.replace(
       '</head>',
-      '    <link rel="modulepreload" href="./js/app.bundle.min.js?v=' + BUILD_HASH + '">\n  </head>'
+      '    <link rel="preload" as="script" href="./js/classic.bundle.min.js?v=' +
+        BUILD_HASH +
+        '">\n    <link rel="modulepreload" href="./js/app.bundle.min.js?v=' +
+        BUILD_HASH +
+        '">\n  </head>'
     );
     fs.writeFileSync(path.join(OUT, 'index.html'), out);
   }

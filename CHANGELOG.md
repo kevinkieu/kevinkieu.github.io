@@ -1,3 +1,36 @@
+## 2026-12-01 — Tối ưu Android APK & Giảm tải khởi động Web/PWA
+
+- **Android APK (nhanh & gọn hơn):**
+  - `MainActivity.kt`: đổi `SharedPreferences.Editor.commit()` → `.apply()` trong
+    `NativeStorageBridge` để tránh chặn disk I/O đồng bộ trên JS bridge.
+  - `android/app/build.gradle`: thêm `resConfigs "vi", "en"` để loại bỏ gói ngôn ngữ thừa từ thư
+    viện AndroidX/Material.
+  - Nén `ic_launcher` (`mipmap-*`) và `icon-192` / `icon-512` sang WebP lossless (~65% nhẹ hơn PNG);
+    cập nhật `manifest.json`, `sw.js`, `scripts/build-web.mjs` và loại `icon-180.png` khỏi `assets/`
+    APK (`scripts/sync-web-assets.js`).
+- **Giảm tải khởi động (HTML, CSS & JS):**
+  - Tách 3 modal lớn (`#settings-modal`, `#max-medication-modal` + `#max-form-modal`,
+    `#daily-briefing-modal`) sang `partials/settings.html`, `partials/medication.html`,
+    `partials/briefing.html` qua `ModalLoader` (`index.html` giảm từ ~129 KB xuống ~66 KB).
+  - Lazy-load `js/medication.js`, `js/live.js`, `js/briefing.js`, `js/export.js` và CSS phụ
+    (`live.css`, `tts.css`, `translate.css`, `rag.css`, `debug-overlay.css`) qua `ModuleLoader` /
+    `ensureCss`; trên Web/GitHub Pages không tải `medication.js` nếu không mở.
+  - `scripts/build-web.mjs`: gộp 16 script `CLASSIC` pre-module thành
+    `dist/js/classic.bundle.min.js` (giảm từ 17 request classic còn 2: `classic.bundle.min.js` +
+    `send-pipeline.min.js`), kèm `<link rel="preload">` và `CACHE_NAME` `v106`.
+
+## 2026-12-01 — Sửa lỗi chuyển phiên bị nhảy scroll lên giữa cuộc trò chuyện
+
+- **`css/style.css`:** Gỡ `content-visibility: auto` và `contain-intrinsic-size: auto 64px` trên
+  `.message-container` (từng được thêm lại ở Phase A sau khi đã gỡ ở `v1.1.184`) — nguyên nhân làm
+  tin nhắn ngoài viewport báo sai chiều cao `64px`, khiến `scrollTop = scrollHeight` nhảy về giữa
+  lịch sử chat thay vì đáy cuộc trò chuyện. Giữ `contain: layout style` an toàn hơn (cửa sổ render
+  đã giới hạn 60 tin gần nhất).
+- **`js/session-manager.js`:** Thêm `__switchSeq` hủy lượt `switchSessImpl` cũ khi người dùng chuyển
+  phiên qua lại nhanh, và thêm `pinChatToBottom()` giữ cuộn xuống đáy sau `rAF`/settle nhưng tự hủy
+  ngay nếu người dùng chạm/cuộn lên.
+- Cache buster: `style.css ?v=90→91`, `session-manager.js ?v=7→8`.
+
 ## 2026-12-01 — Phase D: hiện đại hơn (PWA APIs)
 
 - **Badging API:** icon app hiển thị badge số tin đang chờ gửi (offline queue), tự clear khi hết.

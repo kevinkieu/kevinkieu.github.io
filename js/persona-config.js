@@ -212,6 +212,9 @@
   } else {
     initUI();
   }
+  document.addEventListener('jarvis:partial-injected', e => {
+    if (e.detail?.name === 'settings') initUI();
+  });
 
   window.PersonaConfig = {
     STORAGE_KEY,

@@ -927,10 +927,10 @@
     }
   };
 
-  // Tự khởi chạy nếu DOM đã sẵn sàng
+  // Tự khởi chạy nếu DOM đã sẵn sàng (chạy đồng bộ khi lazy-load sau DOMContentLoaded)
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initMaxMedicationReminder);
   } else {
-    setTimeout(initMaxMedicationReminder, 80);
+    initMaxMedicationReminder();
   }
 })();

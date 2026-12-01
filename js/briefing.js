@@ -575,7 +575,7 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initDailyBriefingEvents);
   } else {
-    setTimeout(initDailyBriefingEvents, 100);
+    initDailyBriefingEvents();
   }
 
   // Window exports

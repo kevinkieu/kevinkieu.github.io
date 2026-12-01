@@ -590,12 +590,16 @@
       }
     });
 
-    $('btn-open-settings-keys')?.addEventListener('click', () => {
+    $('btn-open-settings-keys')?.addEventListener('click', async () => {
       closeKeyQuotaModal();
-      $('btn-open-settings')?.click();
-      setTimeout(() => {
-        $('api-keys-container')?.scrollIntoView({ behavior: 'smooth' });
-      }, 200);
+      if (typeof window.openSettingsModal === 'function') {
+        await window.openSettingsModal('api-keys-container');
+      } else {
+        $('btn-open-settings')?.click();
+        setTimeout(() => {
+          $('api-keys-container')?.scrollIntoView({ behavior: 'smooth' });
+        }, 200);
+      }
     });
 
     window.addEventListener('visibilitychange', () => {

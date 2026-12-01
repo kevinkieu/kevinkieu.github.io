@@ -46,8 +46,8 @@ const DEST = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets
 const DIRS = ['js', 'css', 'partials'];
 // File phẳng ở gốc dự án cần có trong assets
 const ROOT_FILES = ['index.html', 'manifest.json', 'sw.js', '.well-known/assetlinks.json'];
-// Icon: chỉ icon PWA thật sự dùng (icon.png 1.3MB là ảnh nguồn, không đóng gói)
-const ICON_RE = /^icon-(?:180|192|512)\.png$/i;
+// Icon: bỏ icon-180.png (chỉ dùng cho iOS Safari) và icon.png (ảnh nguồn 1.3MB) khỏi APK assets/
+const ICON_RE = /^icon-(?:192|512)\.(?:png|webp)$/i;
 
 const log = msg => {
   if (!QUIET) console.log(msg);

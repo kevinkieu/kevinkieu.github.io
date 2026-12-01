@@ -1728,8 +1728,7 @@
     } catch (_) {}
   };
 
-  // Khôi phục trạng thái collapse khi load trang
-  document.addEventListener('DOMContentLoaded', () => {
+  function restoreDpCollapseState() {
     try {
       const saved = localStorage.getItem('jarvis_dp_section_collapsed');
       const content = document.getElementById('dp-collapsible-content');
@@ -1741,6 +1740,15 @@
         if (icon) icon.style.transform = 'rotate(-90deg)';
       }
     } catch (_) {}
+  }
+
+  // Khôi phục trạng thái collapse khi load trang hoặc khi settings partial được nạp
+  document.addEventListener('DOMContentLoaded', restoreDpCollapseState);
+  document.addEventListener('jarvis:partial-injected', e => {
+    if (e.detail?.name === 'settings') {
+      setupDynamicProvidersUI();
+      restoreDpCollapseState();
+    }
   });
 
   // Auto-init khi DOM ready (luôn chờ DOMContentLoaded: phải chạy SAU khi TẤT CẢ

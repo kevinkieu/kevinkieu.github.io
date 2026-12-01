@@ -1093,14 +1093,9 @@ function enableBargeIn() {
 // Export functions
 window.enableBargeIn = enableBargeIn;
 
-// Khởi tạo khi DOM ready
-document.addEventListener('DOMContentLoaded', () => {
+// Khởi tạo khi DOM ready (hoặc ngay lập tức nếu được lazy-load sau DOMContentLoaded)
+function initLiveOnReady() {
   enableBargeIn();
-
-  // ==========================================
-  // GESTURE INTEGRATION: Live Call action
-  // ==========================================
-  // Register live-call action with GestureManager
   if (window.GestureManager) {
     window.GestureManager.registerAction('live-call', () => {
       console.log('[Live] Gesture triggered: live-call');
@@ -1109,6 +1104,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-});
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLiveOnReady, { once: true });
+} else {
+  initLiveOnReady();
+}
 
 export {};

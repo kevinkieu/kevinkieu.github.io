@@ -245,4 +245,7 @@
   } else {
     wireUI();
   }
+  document.addEventListener('jarvis:partial-injected', e => {
+    if (e.detail?.name === 'settings') wireUI();
+  });
 })();

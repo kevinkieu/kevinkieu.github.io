@@ -396,8 +396,10 @@ window.initCollapsibleSections = function () {
   // Chỉ áp dụng cho fieldset có class "collapsible-section"
   const fieldsets = settingsModal.querySelectorAll('fieldset.settings-group.collapsible-section');
   fieldsets.forEach((fieldset, index) => {
+    if (fieldset.dataset.collapsibleInit === '1') return;
     const legend = fieldset.querySelector('legend');
     if (!legend) return;
+    fieldset.dataset.collapsibleInit = '1';
 
     // Tạo section ID từ id fieldset hoặc tự động
     const sectionId = fieldset.id || 'settings_section_' + index;
@@ -422,10 +424,13 @@ window.initCollapsibleSections = function () {
   });
 };
 
-// Auto-init khi DOM ready
+// Auto-init khi DOM ready hoặc khi partial settings vừa được nạp
 document.addEventListener('DOMContentLoaded', function () {
-  // Delay để các modal đã được render
+  // Delay để các modal đã được render (nếu có sẵn trong DOM)
   setTimeout(window.initCollapsibleSections, 500);
+});
+document.addEventListener('jarvis:partial-injected', function (e) {
+  if (e.detail && e.detail.name === 'settings') window.initCollapsibleSections();
 });
 
 // --- PERSISTENT STORAGE & NATIVE BRIDGE ---

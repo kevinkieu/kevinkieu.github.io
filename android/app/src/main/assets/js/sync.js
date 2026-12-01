@@ -1763,11 +1763,20 @@
   $('btn-open-cloud-sync').onclick = openCloudSyncModal;
   if ($('btn-cloud-sync-header')) $('btn-cloud-sync-header').onclick = openCloudSyncModal;
   if ($('btn-cloud-sync-chip')) $('btn-cloud-sync-chip').onclick = openCloudSyncModal;
-  if ($('btn-open-cloud-from-settings'))
-    $('btn-open-cloud-from-settings').onclick = () => {
-      $('settings-modal').style.display = 'none';
-      openCloudSyncModal();
-    };
+  const wireCloudFromSettings = () => {
+    const btn = $('btn-open-cloud-from-settings');
+    if (btn) {
+      btn.onclick = () => {
+        const sm = $('settings-modal');
+        if (sm) sm.style.display = 'none';
+        openCloudSyncModal();
+      };
+    }
+  };
+  wireCloudFromSettings();
+  document.addEventListener('jarvis:partial-injected', e => {
+    if (e.detail?.name === 'settings') wireCloudFromSettings();
+  });
 
   $('btn-toggle-pat-eye').onclick = () => {
     gistPatInput.type = gistPatInput.type === 'password' ? 'text' : 'password';

@@ -141,12 +141,11 @@
     createHTML: createGestureSettingsHTML,
   };
 
-  // Auto-init khi DOM ready (sau gesture-manager)
+  // Auto-init khi DOM ready (sau gesture-manager) hoặc khi settings partial nạp xong
   if (document.readyState === 'loading') {
     document.addEventListener(
       'DOMContentLoaded',
       () => {
-        // Delay một chút để gesture-manager init xong
         setTimeout(initGestureSettings, 100);
       },
       { once: true }
@@ -154,4 +153,7 @@
   } else {
     setTimeout(initGestureSettings, 100);
   }
+  document.addEventListener('jarvis:partial-injected', e => {
+    if (e.detail?.name === 'settings') initGestureSettings();
+  });
 })();

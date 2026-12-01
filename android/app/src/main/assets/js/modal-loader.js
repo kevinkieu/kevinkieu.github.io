@@ -25,6 +25,9 @@
     translate: './partials/translate.html',
     rag: './partials/rag.html',
     sync: './partials/sync.html',
+    settings: './partials/settings.html',
+    medication: './partials/medication.html',
+    briefing: './partials/briefing.html',
   };
 
   const done = Object.create(null);

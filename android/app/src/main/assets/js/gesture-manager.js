@@ -113,6 +113,9 @@
       } catch (e) {
         console.error('[GestureManager] Action error:', actionName, e);
       }
+    } else if (actionName === 'live-call' && typeof window.startLiveVoiceCall === 'function') {
+      window.startLiveVoiceCall({ miniBar: true });
+      return true;
     } else {
       console.warn('[GestureManager] No handler for action:', actionName);
     }

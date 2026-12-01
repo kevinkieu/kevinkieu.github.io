@@ -68,7 +68,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun setItem(key: String?, value: String?) {
             if (key != null && value != null) {
-                prefs.edit().putString(key, value).commit()
+                prefs.edit().putString(key, value).apply()
             }
         }
 
@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun removeItem(key: String?) {
             if (key != null) {
-                prefs.edit().remove(key).commit()
+                prefs.edit().remove(key).apply()
             }
         }
 
@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun commit() {
-            prefs.edit().commit()
+            prefs.edit().apply()
         }
 
         @JavascriptInterface

@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=216, chat-render.js ?v=81, send-pipeline.js ?v=10, chat-format.js ?v=1, uploads.js ?v=3, msg-actions.js ?v=1, perf-marks.js ?v=1, module-loader.js ?v=7, modal-loader.js ?v=1, failover.js ?v=1, offline-queue.js ?v=1, model-registry.js ?v=77, dynamic-providers.js ?v=83, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=80, provider-registry.js ?v=2, storage-manager.js ?v=80, export.js ?v=79, commands.js ?v=77, rag.js ?v=77, live.js ?v=77, lazy-libs.js ?v=79, persona-config.js ?v=3, gesture-manager.js ?v=2, gesture-settings.js ?v=2, debug-overlay.js ?v=1, globals.js ?v=76, session-manager.js ?v=7), sw cache jarvis-ai-pwa-v105, sanitize.js ?v=3, sync-merge.js ?v=1, style.css ?v=90, live.css ?v=84, database.js ?v=77"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=217, chat-render.js ?v=81, send-pipeline.js ?v=10, chat-format.js ?v=1, uploads.js ?v=3, msg-actions.js ?v=1, perf-marks.js ?v=2, module-loader.js ?v=8, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=2, model-registry.js ?v=77, dynamic-providers.js ?v=86, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=83, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=8, quota.js ?v=80), sw cache jarvis-ai-pwa-v106, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=91, live.css ?v=85, database.js ?v=77"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -85,10 +85,10 @@
       "id": "shell_and_pwa",
       "name": "App shell and PWA",
       "files": {
-        "index.html": "Khung UI: sidebar, header, chat, sidebar settings/modal (Cài đặt: engine, Think Depth, bộ nhớ, ngưỡng ngữ cảnh, Hiệu năng có watchdog + công tắc/ngưỡng chuyển Flash Lite, API key các nền tảng, dữ liệu & xuất tệp), input panel, upload tệp, token/latency bar, toggle search/memory. 4 modal nặng (TTS, Phiên dịch, Kho tri thức/RAG, Đồng bộ Gist) KHÔNG còn nằm ở đây — xem partials/*.html. Nạp js/globals.js đầu tiên, js/modal-loader.js + js/module-loader.js trước các module lazy, và app.js trước api-keys.js.",
-        "manifest.json": "PWA manifest (icons, display, theme color, app name, start URL, share_target).",
-        "sw.js": "Service Worker: precache tài nguyên tĩnh tối giản + 2 CDN lib cần cho chat (marked, @google/genai), network-first cho HTML và /partials/*.html, stale-while-revalidate cho JS/CSS/CDN, bypass các endpoint API/search/Gist. Không precache module lazy (tts/translate/rag/sync) để lần cài đầu nhẹ hơn.",
-        "partials/*": "HTML của 4 modal nặng, nạp theo nhu cầu qua js/modal-loader.js: tts.html (TTS Studio), translate.html (phiên dịch 2 màn hình), rag.html (Kho tri thức + RAG Studio + chi tiết RAG), sync.html (Đồng bộ Gist). Tách khỏi index.html giúp giảm ~48KB HTML và ~700 phần tử DOM lúc khởi động; vẫn được mirror sang Android assets.",
+        "index.html": "Khung UI tối giản (~66KB): sidebar, header, chat, input panel, upload tệp, token/latency bar, toggle search/memory. 7 modal nặng (TTS, Phiên dịch, RAG, Đồng bộ Gist, Cài đặt, Nhắc thuốc Max, Bản tin ngày mới) đã tách sang partials/*.html; CSS phụ (live/tts/translate/rag/debug) và các module phụ (tts/translate/rag/sync/medication/live/briefing/export) nạp theo nhu cầu qua js/module-loader.js.",
+        "manifest.json": "PWA manifest (icons WebP/PNG, display, theme color, app name, start URL, share_target, file_handlers).",
+        "sw.js": "Service Worker: precache vỏ ứng dụng + css/style.css + 2 CDN lib cần cho chat (marked, @google/genai), network-first cho HTML và /partials/*.html, stale-while-revalidate cho JS/CSS/CDN, bypass các endpoint API/search/Gist. Không precache CSS phụ và module lazy.",
+        "partials/*": "HTML của 7 modal nặng, nạp theo nhu cầu qua js/modal-loader.js: tts.html, translate.html, rag.html, sync.html, settings.html, medication.html, briefing.html. Tách khỏi index.html giúp giảm >110KB HTML và >2.000 dòng DOM lúc khởi động; vẫn được mirror sang Android assets.",
         "css/style.css": "Style lõi: layout, sidebar, bong bóng chat, khối 💭, modal, input, biến theme, nhãn chờ '.wait-label' trong bong bóng suy luận.",
         "css/live.css": "Style modal gọi live.",
         "css/tts.css": "Style TTS studio.",
@@ -285,9 +285,9 @@
         "TODO.md": "Danh sách việc còn lại/đã xong gần nhất (ví dụ gỡ model Gemma & Experiential Labs).",
         "README.md": "Hướng dẫn tổng quan dự án.",
         "icon.png": "Icon app (nguồn).",
-        "icon-180.png": "Icon PWA apple-touch-icon 180x180 (tạo từ icon.png).",
-        "icon-192.png": "Icon PWA/Android 192.",
-        "icon-512.png": "Icon PWA/Android 512.",
+        "icon-180.png": "Icon PWA apple-touch-icon 180x180 cho Web/iOS (không đóng gói vào APK assets/).",
+        "icon-192.webp": "Icon PWA/Android 192x192 (WebP lossless).",
+        "icon-512.webp": "Icon PWA/Android 512x512 (WebP lossless).",
         ".gitattributes": "Quy tắc thuộc tính git (line endings).",
         ".gitignore": "Quy tắc bỏ qua của git.",
         ".nojekyll": "Marker tắt Jekyll cho GitHub Pages.",
@@ -335,6 +335,6 @@
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
     "entries": 64,
     "last_change_date": "2026-12-01",
-    "latest_summary": "Sửa sidebar search (nút Tìm sâu + đếm kết quả) và robust auto-learn vector memory (fallback key, toast, prompt). See CHANGELOG.md."
+    "latest_summary": "Tối ưu APK + khởi động web: .apply() & resConfigs Android, icon WebP, tách 3 modal ra partials/, lazy-load medication/live/briefing/export + CSS phụ, gộp classic.bundle.min.js. See CHANGELOG.md."
   }
 }

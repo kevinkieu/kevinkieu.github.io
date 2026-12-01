@@ -757,10 +757,9 @@ body {
   min-height: fit-content;
   box-sizing: border-box;
   animation: fadeIn 0.25s ease-out;
-  /* Phase A: render perf — skip layout/paint for off-screen messages */
-  contain: layout paint style;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
+  /* Ghi chú: KHÔNG dùng content-visibility: auto ở đây vì tin nhắn ngoài viewport
+     bị ước lượng sai chiều cao khi cuộn xuống đáy lúc chuyển phiên. */
+  contain: layout style;
 }
 @keyframes fadeIn {
   from {

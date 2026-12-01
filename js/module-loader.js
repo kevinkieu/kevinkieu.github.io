@@ -17,18 +17,44 @@
   // này đọc phần tử modal ngay lúc khởi tạo (vd sync.js giữ tham chiếu tới
   // #cloud-sync-modal). js/modal-loader.js chèn partial trước khi chèn <script>.
   const MODULES = {
-    tts: { files: ['./js/tts.js?v=77'], modal: 'tts', label: 'TTS Studio' },
+    tts: {
+      files: ['./js/tts.js?v=77'],
+      css: ['./css/tts.css?v=82'],
+      modal: 'tts',
+      label: 'TTS Studio',
+    },
     translate: {
       files: ['./js/translate.js?v=76'],
+      css: ['./css/translate.css?v=83'],
       modal: 'translate',
       label: 'Phiên dịch trực tiếp',
     },
     rag: {
       files: ['./js/rag-core.js?v=76', './js/rag.js?v=79'],
+      css: ['./css/rag.css?v=82'],
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },
     sync: { files: ['./js/sync.js?v=88'], modal: 'sync', label: 'Đồng bộ Gist' },
+    medication: {
+      files: ['./js/medication.js?v=77'],
+      modal: 'medication',
+      label: 'Nhắc thuốc Max',
+    },
+    live: {
+      files: ['./js/live.js?v=79'],
+      css: ['./css/live.css?v=85'],
+      label: 'Gọi Live AI',
+    },
+    briefing: {
+      files: ['./js/briefing.js?v=78'],
+      modal: 'briefing',
+      label: 'Bản tin ngày mới',
+    },
+    export: {
+      files: ['./js/export.js?v=81'],
+      label: 'Xuất & Sao lưu',
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -48,10 +74,49 @@
     translate: ['openLiveTranslateModal', 'closeLiveTranslateModal'],
     rag: ['openKnowledgeModal'],
     sync: ['openCloudSyncModal'],
+    medication: [
+      'openMedicationTab',
+      'openMedicationModal',
+      'reloadMaxMedicationsFromStorage',
+      'onMedicationStatusChanged',
+    ],
+    live: ['startLiveVoiceCall'],
+    briefing: ['openDailyBriefing', 'generateDailyBriefing'],
+    export: [
+      'exportAllSessions',
+      'exportChatDoc',
+      'exportChatPDF',
+      'saveOrShareBlob',
+      'fallbackBrowserDownload',
+      'copyRawText',
+    ],
   };
 
   const loaded = Object.create(null);
   const pending = Object.create(null);
+  const cssLoaded = Object.create(null);
+
+  function ensureCss(href) {
+    if (!href) return Promise.resolve();
+    if (cssLoaded[href]) return Promise.resolve();
+    const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
+    if (existing) {
+      cssLoaded[href] = true;
+      return Promise.resolve();
+    }
+    return new Promise(resolve => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = () => {
+        cssLoaded[href] = true;
+        resolve();
+      };
+      link.onerror = () => resolve();
+      document.head.appendChild(link);
+    });
+  }
+  window.ensureCss = ensureCss;
 
   function injectScript(src) {
     return new Promise((resolve, reject) => {
@@ -88,9 +153,12 @@
     if (pending[name]) return pending[name];
 
     const started = performance.now();
-    pending[name] = (
-      mod.modal && window.ModalLoader ? window.ModalLoader.ensure(mod.modal) : Promise.resolve(true)
-    )
+    const cssPromise = Promise.all((mod.css || []).map(ensureCss));
+    const modalPromise =
+      mod.modal && window.ModalLoader
+        ? window.ModalLoader.ensure(mod.modal)
+        : Promise.resolve(true);
+    pending[name] = Promise.all([cssPromise, modalPromise])
       .then(() =>
         mod.files.reduce((chain, src) => chain.then(() => injectScript(src)), Promise.resolve())
       )
@@ -132,11 +200,29 @@
 
   Object.keys(STUBS).forEach(name => STUBS[name].forEach(fn => installStub(name, fn)));
 
+  const isNativeAndroid = Boolean(
+    window.JarvisNativeBridge &&
+    (window.JarvisNativeBridge.isNativeApp || window.JarvisNativeBridge.getItem)
+  );
+  if (isNativeAndroid) {
+    const showMedButtons = () => {
+      const btnH = document.getElementById('btn-open-max-medication');
+      if (btnH) btnH.style.display = 'inline-flex';
+      const btnS = document.getElementById('btn-sidebar-max-medication');
+      if (btnS) btnS.style.display = 'flex';
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showMedButtons, { once: true });
+    } else {
+      showMedButtons();
+    }
+  }
+
   // Chỉ nạp lúc rảnh những module mà luồng nền thật sự cần: `sync` (auto-sync
   // Gist sau khi lưu key/cấu hình) và `rag` (ngữ cảnh RAG khi gửi tin, briefing,
-  // export). TTS và Phiên dịch không nạp ngầm nữa — chúng chỉ tải khi người dùng
-  // có ý định mở (xem prefetchOnIntent), tiết kiệm ~38KB JS + ~24KB HTML.
-  const IDLE_PRELOAD = ['sync', 'rag'];
+  // export). TTS/Phiên dịch/Live/Briefing/Export chỉ tải khi người dùng có ý định mở;
+  // `medication` chỉ tải ở nền khi chạy trong Android APK.
+  const IDLE_PRELOAD = isNativeAndroid ? ['sync', 'rag', 'medication'] : ['sync', 'rag'];
   function preloadIdle() {
     IDLE_PRELOAD.forEach((name, idx) => {
       const run = () => ensureModule(/** @type {any} */ (name)).catch(() => {});
@@ -156,15 +242,26 @@
     openLiveTranslateModal: 'translate',
     openKnowledgeModal: 'rag',
     openCloudSyncModal: 'sync',
+    openMedicationTab: 'medication',
+    startLiveVoiceCall: 'live',
+    openDailyBriefing: 'briefing',
+    exportChatPDF: 'export',
+    exportChatDoc: 'export',
+    exportAllSessions: 'export',
   };
   const INTENT_FNS = Object.keys(INTENT_MAP);
   function prefetchOnIntent() {
-    const selector = INTENT_FNS.map(fn => '[onclick*="' + fn + '"]').join(',');
+    const selector =
+      INTENT_FNS.map(fn => '[onclick*="' + fn + '"]').join(',') + ',#btn-open-settings';
     const trigger = event => {
       const target = event.target;
       if (!target || typeof target.closest !== 'function') return;
       const el = target.closest(selector);
       if (!el) return;
+      if (el.id === 'btn-open-settings') {
+        window.ModalLoader?.preload?.('settings');
+        return;
+      }
       const attr = el.getAttribute('onclick') || '';
       for (const fn of INTENT_FNS) {
         if (attr.includes(fn)) {

@@ -1,22 +1,16 @@
 // Jarvis AI Service Worker for PWA
-const CACHE_NAME = 'jarvis-ai-pwa-v105';
-// Vỏ ứng dụng + CSS: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist), nên đây là
+const CACHE_NAME = 'jarvis-ai-pwa-v106';
+// Vỏ ứng dụng + CSS lõi: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist), nên đây là
 // danh sách an toàn để dự phòng khi không đọc được index.html.
-// KHÔNG liệt kê tên file JS ở đây: bản dist đổi tên thành *.min.js + app.bundle.min.js,
-// liệt kê cứng sẽ khiến precache trỏ tới file không tồn tại.
+// CSS phụ (live/tts/translate/rag/debug-overlay) được nạp theo nhu cầu qua module-loader.
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-180.png',
-  './icon-192.png',
-  './icon-512.png',
+  './icon-192.webp',
+  './icon-512.webp',
   './css/style.css',
-  './css/live.css',
-  './css/tts.css',
-  './css/translate.css',
-  './css/rag.css',
-  './css/debug-overlay.css',
 ];
 
 // CHỈ những thư viện thật sự cần cho màn hình chat đầu tiên.
@@ -252,8 +246,8 @@ self.addEventListener('message', event => {
   ) {
     self.registration.showNotification(data.title || 'Jarvis AI', {
       body: data.body || '',
-      icon: './icon-192.png',
-      badge: './icon-192.png',
+      icon: './icon-192.webp',
+      badge: './icon-192.webp',
       tag: data.tag || 'jarvis',
       renotify: !!data.renotify,
     });

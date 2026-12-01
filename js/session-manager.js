@@ -308,7 +308,51 @@ async function newSess(n) {
   }
 }
 
-async function switchSessImpl(id) {
+let __switchSeq = 0;
+let __cancelBottomPin = null;
+
+function pinChatToBottom(seq) {
+  if (__cancelBottomPin) {
+    __cancelBottomPin();
+    __cancelBottomPin = null;
+  }
+  const chat = DOM.chat;
+  if (!chat) return;
+  let cancelled = false;
+  let timers = [];
+  const cleanup = () => {
+    if (cancelled) return;
+    cancelled = true;
+    timers.forEach(clearTimeout);
+    timers = [];
+    ['wheel', 'touchstart', 'pointerdown'].forEach(ev => chat.removeEventListener(ev, cleanup));
+    if (__cancelBottomPin === cleanup) __cancelBottomPin = null;
+  };
+  __cancelBottomPin = cleanup;
+  ['wheel', 'touchstart', 'pointerdown'].forEach(ev =>
+    chat.addEventListener(ev, cleanup, { passive: true, once: true })
+  );
+  const apply = (done = false) => {
+    if (cancelled || seq !== __switchSeq || !DOM.chat) {
+      cleanup();
+      return;
+    }
+    DOM.chat.scrollTop = DOM.chat.scrollHeight;
+    if (done) cleanup();
+  };
+  apply(false);
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => apply(false));
+  timers.push(
+    setTimeout(() => apply(false), 80),
+    setTimeout(() => apply(true), 260)
+  );
+}
+
+async function switchSessImpl(id, seq = ++__switchSeq) {
+  if (__cancelBottomPin) {
+    __cancelBottomPin();
+    __cancelBottomPin = null;
+  }
   activeId = id;
   ls.setItem('jarvis_active_id', id);
   ls.setItem('huanmu_active_id', id);
@@ -316,7 +360,7 @@ async function switchSessImpl(id) {
   chatHistory = s && Array.isArray(s.his) ? [...s.his] : [];
 
   if (s) {
-    DOM.sysInst.value = s.sys || '';
+    if (DOM.sysInst) DOM.sysInst.value = s.sys || '';
     // Khôi phục model theo cả provider: model id có thể trùng giữa nhiều provider
     // (vd particle-ai/particle-1:free ở OpenRouter và Kilo), chỉ gán .value sẽ chọn
     // nhầm option đầu tiên.
@@ -397,26 +441,36 @@ async function switchSessImpl(id) {
       else setTimeout(resolve, 16);
     });
   const __firstEnd = Math.min(__rs + __batchSize, __total);
-  for (let j = __rs; j < __firstEnd; j++) await __renderOne(j);
+  for (let j = __rs; j < __firstEnd; j++) {
+    if (seq !== __switchSeq) return;
+    await __renderOne(j);
+  }
+  if (seq !== __switchSeq) return;
   if (window.JarvisPerf && !window.JarvisPerf.marks['first-render'])
     window.JarvisPerf.mark('first-render');
   let __idx = __firstEnd;
   while (__idx < __total) {
     const __end = Math.min(__idx + __batchSize, __total);
-    for (let j = __idx; j < __end; j++) await __renderOne(j);
+    for (let j = __idx; j < __end; j++) {
+      if (seq !== __switchSeq) return;
+      await __renderOne(j);
+    }
     __idx = __end;
+    if (seq !== __switchSeq) return;
     if (__idx < __total) await __idle();
+    if (seq !== __switchSeq) return;
   }
-  DOM.chat.scrollTop = DOM.chat.scrollHeight;
   renderPendingQueue();
   renderSel();
   if (!openTabs.includes(id)) openTabs.push(id);
   renderTabs();
+  pinChatToBottom(seq);
 }
 
 // View Transitions (Pha 2): bọc chuyển phiên bằng document.startViewTransition nếu hỗ trợ.
 async function switchSess(id) {
-  const impl = () => switchSessImpl(id);
+  const seq = ++__switchSeq;
+  const impl = () => switchSessImpl(id, seq);
   if (
     typeof document !== 'undefined' &&
     typeof document.startViewTransition === 'function' &&

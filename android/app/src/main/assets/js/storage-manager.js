@@ -235,15 +235,25 @@
         }
       });
 
-      // Wire up settings open to refresh storage status
-      $('btn-open-settings')?.addEventListener('click', () => {
-        setTimeout(updateStorageStatus, 100);
-      });
+      // Wire up settings open to refresh storage status (gắn 1 lần vì #btn-open-settings luôn có sẵn)
+      const openSettingsBtn = $('btn-open-settings');
+      if (openSettingsBtn && !openSettingsBtn.dataset.storageOpenBound) {
+        openSettingsBtn.dataset.storageOpenBound = '1';
+        openSettingsBtn.addEventListener('click', () => {
+          setTimeout(updateStorageStatus, 100);
+        });
+      }
     }
 
     // Initialize
     bindEvents();
     updateStorageStatus();
+    document.addEventListener('jarvis:partial-injected', e => {
+      if (e.detail?.name === 'settings') {
+        bindEvents();
+        updateStorageStatus();
+      }
+    });
 
     // Expose for external access
     window.updateStorageStatus = updateStorageStatus;

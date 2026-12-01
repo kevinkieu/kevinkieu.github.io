@@ -319,6 +319,7 @@
   }
 
   function show() {
+    window.ensureCss?.('./css/debug-overlay.css?v=2');
     if (!panel) createPanel();
     panel.style.display = 'flex';
     isVisible = true;

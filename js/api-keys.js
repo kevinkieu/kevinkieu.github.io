@@ -749,26 +749,28 @@
   }
 
   // --- LIVE TEMPERATURE + GLOBAL CONTEXT INPUT LISTENERS ---
-  const tempInput = $('live-temperature');
-  if (tempInput) {
-    tempInput.oninput = e => {
-      if ($('live-temp-val')) $('live-temp-val').innerText = e.target.value;
-    };
-  }
-  const ctxInput = $('global-context-input');
-  if (ctxInput) {
-    let _gcTimer = null;
-    ctxInput.oninput = e => {
-      ls.setItem('jarvis_global_context', e.target.value);
-      ls.setItem('huanmu_global_context', e.target.value);
-      // Debounced push lên Cloud Gist để không mất khi cài lại / đổi máy
-      if (_gcTimer) clearTimeout(_gcTimer);
-      _gcTimer = setTimeout(() => {
-        if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
-          window.JarvisSync.scheduleAutoSync(3000);
-        }
-      }, 2000);
-    };
+  function wireSettingsKeyInputs() {
+    const tempInput = $('live-temperature');
+    if (tempInput) {
+      tempInput.oninput = e => {
+        if ($('live-temp-val')) $('live-temp-val').innerText = e.target.value;
+      };
+    }
+    const ctxInput = $('global-context-input');
+    if (ctxInput) {
+      let _gcTimer = null;
+      ctxInput.oninput = e => {
+        ls.setItem('jarvis_global_context', e.target.value);
+        ls.setItem('huanmu_global_context', e.target.value);
+        // Debounced push lên Cloud Gist để không mất khi cài lại / đổi máy
+        if (_gcTimer) clearTimeout(_gcTimer);
+        _gcTimer = setTimeout(() => {
+          if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
+            window.JarvisSync.scheduleAutoSync(3000);
+          }
+        }, 2000);
+      };
+    }
   }
 
   // --- SAVE KEYS BUTTON HANDLER ---
@@ -1031,26 +1033,30 @@
     showToast(dups.length ? `⚠️ Phát hiện trùng: ${dups.join(', ')}!` : '✅ Không có key trùng.');
   }
 
-  // Wiring buttons (guarded - chỉ chạy khi DOM đã có)
+  // Wiring buttons (guarded - chỉ chạy khi DOM đã có; chạy lại khi partial settings được nạp)
   const modelSelEl = $('model-select');
   if (modelSelEl) modelSelEl.addEventListener('change', () => renderKeyPoolMenu());
 
-  const saveBtn = $('btn-save-keys');
-  if (saveBtn) saveBtn.onclick = () => handleSaveKeys();
-  const checkBtn = $('btn-check-keys');
-  if (checkBtn) checkBtn.onclick = async () => await handleCheckKeys();
-  const dupBtn = $('btn-check-duplicates');
-  if (dupBtn) dupBtn.onclick = () => handleCheckDuplicates();
-  const checkOrBtn = $('btn-check-openrouter-keys');
-  if (checkOrBtn) checkOrBtn.onclick = async () => await handleCheckOpenRouterKeys();
-  const dupOrBtn = $('btn-check-openrouter-duplicates');
-  if (dupOrBtn) dupOrBtn.onclick = () => handleCheckOpenRouterDuplicates();
-  const dupElBtn = $('btn-check-explabs-duplicates');
-  if (dupElBtn) dupElBtn.onclick = () => handleCheckExplabsDuplicates();
-  const dupNvBtn = $('btn-check-nvidia-duplicates');
-  if (dupNvBtn) dupNvBtn.onclick = () => handleCheckNvidiaDuplicates();
-  const dupCoBtn = $('btn-check-cohere-duplicates');
-  if (dupCoBtn) dupCoBtn.onclick = () => handleCheckCohereDuplicates();
+  function wireSettingsKeyButtons() {
+    const saveBtn = $('btn-save-keys');
+    if (saveBtn) saveBtn.onclick = () => handleSaveKeys();
+    const checkBtn = $('btn-check-keys');
+    if (checkBtn) checkBtn.onclick = async () => await handleCheckKeys();
+    const dupBtn = $('btn-check-duplicates');
+    if (dupBtn) dupBtn.onclick = () => handleCheckDuplicates();
+    const checkOrBtn = $('btn-check-openrouter-keys');
+    if (checkOrBtn) checkOrBtn.onclick = async () => await handleCheckOpenRouterKeys();
+    const dupOrBtn = $('btn-check-openrouter-duplicates');
+    if (dupOrBtn) dupOrBtn.onclick = () => handleCheckOpenRouterDuplicates();
+    const dupElBtn = $('btn-check-explabs-duplicates');
+    if (dupElBtn) dupElBtn.onclick = () => handleCheckExplabsDuplicates();
+    const dupNvBtn = $('btn-check-nvidia-duplicates');
+    if (dupNvBtn) dupNvBtn.onclick = () => handleCheckNvidiaDuplicates();
+    const dupCoBtn = $('btn-check-cohere-duplicates');
+    if (dupCoBtn) dupCoBtn.onclick = () => handleCheckCohereDuplicates();
+    const testNvBtn = $('btn-test-nvidia');
+    if (testNvBtn) testNvBtn.onclick = async () => await testNvidiaConnection();
+  }
 
   // --- TEST NVIDIA CONNECTION ---
   async function testNvidiaConnection() {
@@ -1105,9 +1111,6 @@
       );
     }
   }
-  const testNvBtn = $('btn-test-nvidia');
-  if (testNvBtn) testNvBtn.onclick = async () => await testNvidiaConnection();
-
   // --- PUBLIC API ---
   window.initAPIKeys = initAPIKeys;
   window.initExternalConfigs = initExternalConfigs;
@@ -1130,11 +1133,20 @@
   window.handleCheckOpenRouterKeys = handleCheckOpenRouterKeys;
   window.handleCheckOpenRouterDuplicates = handleCheckOpenRouterDuplicates;
 
-  // Tự khởi tạo khi module chạy
-  initAPIKeys();
-  initExternalConfigs();
-  initOpenRouterKeys();
-  initExplabsKeys();
-  initNvidiaKeys();
-  initCohereKeys();
+  function initSettingsKeysUI() {
+    initAPIKeys();
+    initExternalConfigs();
+    initOpenRouterKeys();
+    initExplabsKeys();
+    initNvidiaKeys();
+    initCohereKeys();
+    wireSettingsKeyInputs();
+    wireSettingsKeyButtons();
+  }
+
+  // Tự khởi tạo khi module chạy và khi partial settings được nạp
+  initSettingsKeysUI();
+  document.addEventListener('jarvis:partial-injected', e => {
+    if (e.detail?.name === 'settings') initSettingsKeysUI();
+  });
 })();

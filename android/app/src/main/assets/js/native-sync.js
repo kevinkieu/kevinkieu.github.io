@@ -15,16 +15,20 @@ function syncSessionsToNative() {
 async function updateConfig() {
   const s = sessions.find(x => x.id === activeId);
   if (s) {
+    const hasSys = !!(DOM.sysInst && DOM.sysInst.tagName);
+    const hasTemp = !!(DOM.temp && DOM.temp.tagName);
+    const hasTopP = !!(DOM.topP && DOM.topP.tagName);
+    const hasTopK = !!(DOM.topK && DOM.topK.tagName);
     Object.assign(s, {
-      sys: DOM.sysInst.value,
+      sys: hasSys ? DOM.sysInst.value : s.sys || '',
       mod: DOM.model.value,
       // Lưu kèm provider đã chọn để lần mở lại khôi phục đúng option khi trùng model id
       modProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
       engine: DOM.engineSel.value,
       keySel: getGoogleKeySlot(),
-      tmp: DOM.temp.value,
-      tpp: DOM.topP.value,
-      top: DOM.topK.value,
+      tmp: hasTemp ? DOM.temp.value : (s.tmp ?? 0.5),
+      tpp: hasTopP ? DOM.topP.value : (s.tpp ?? 0.9),
+      top: hasTopK ? DOM.topK.value : (s.top ?? 40),
       thk: DOM.thinking.value,
       useGlob: DOM.toggleGlob.checked,
       sch: DOM.toggleSearch.checked,
