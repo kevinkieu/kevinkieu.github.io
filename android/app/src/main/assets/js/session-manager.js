@@ -158,7 +158,20 @@ async function condenseSessionMemory(sessionObj, force = false) {
 }
 
 function renderTabs() {
-  DOM.tabsContainer.innerHTML = openTabs
+  // Lọc tab theo từ khóa tìm kiếm ở sidebar (nếu có) để có phản hồi trực quan ngay
+  let tabsToShow = openTabs;
+  const _q = (_sessionFilter || '').trim();
+  if (_q) {
+    const matched = openTabs.filter(tId => {
+      const sess = sessions.find(x => x.id === tId);
+      return !!sess && sessionMatchesFilter(sess, _q);
+    });
+    if (matched.length) {
+      tabsToShow = matched;
+      if (!matched.includes(activeId) && openTabs.includes(activeId)) tabsToShow = [activeId, ...matched];
+    }
+  }
+  DOM.tabsContainer.innerHTML = tabsToShow
     .map(tId => {
       const s = sessions.find(x => x.id === tId);
       const dot = s?.color ? `<span class="color-dot" style="background:${s.color};"></span>` : '';
