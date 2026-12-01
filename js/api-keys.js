@@ -52,8 +52,9 @@
   // --- RENDER CONTAINERS (dynamic based on keyCount) ---
 
   // Google: luôn 10 keys
-  const container = $('api-keys-container');
-  if (container) {
+  function renderGoogleKeysContainer() {
+    const container = $('api-keys-container');
+    if (!container) return;
     container.innerHTML = Array.from(
       { length: 10 },
       (_, i) => `
@@ -135,11 +136,14 @@
     ).join('');
   }
 
-  // Gọi render khi module load (DOM có thể chưa sẵn sàng, guard bằng if)
-  renderOpenRouterKeysContainer();
-  renderExplabsKeysContainer();
-  renderNvidiaKeysContainer();
-  renderCohereKeysContainer();
+  function renderAllKeyContainers() {
+    renderGoogleKeysContainer();
+    renderOpenRouterKeysContainer();
+    renderExplabsKeysContainer();
+    renderNvidiaKeysContainer();
+    renderCohereKeysContainer();
+  }
+  renderAllKeyContainers();
 
   // --- READ HELPERS ---
   const readRawKey = i =>
@@ -1134,6 +1138,7 @@
   window.handleCheckOpenRouterDuplicates = handleCheckOpenRouterDuplicates;
 
   function initSettingsKeysUI() {
+    renderAllKeyContainers();
     initAPIKeys();
     initExternalConfigs();
     initOpenRouterKeys();

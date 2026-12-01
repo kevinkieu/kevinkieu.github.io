@@ -31,7 +31,7 @@
     },
     rag: {
       files: ['./js/rag-core.js?v=76', './js/rag.js?v=79'],
-      css: ['./css/rag.css?v=82'],
+      css: ['./css/rag.css?v=83'],
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },
@@ -43,7 +43,7 @@
     },
     live: {
       files: ['./js/live.js?v=79'],
-      css: ['./css/live.css?v=85'],
+      css: ['./css/live.css?v=86'],
       label: 'Gọi Live AI',
     },
     briefing: {

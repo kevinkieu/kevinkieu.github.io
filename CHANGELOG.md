@@ -1,3 +1,16 @@
+## 2026-12-01 — Sửa vỡ layout mobile/UI sau khi lazy-load CSS
+
+- **`css/style.css`, `css/live.css`, `css/rag.css`:** Chuyển toàn bộ rule UI lõi và responsive
+  mobile (`@media (max-width: 768px)` cho `.sidebar`, `.header-right`, `.mobile-hidden`,
+  `.mobile-only`, `.toast`, `#scroll-to-top`, `.header-search-bar`, `.pinned-msg`,
+  `.follow-up-container`, `.selection-toolbar` từ `live.css`; `.sidebar-search-box`,
+  `.rag-status-badge`, `.auto-memory-pill` từ `rag.css`) về `css/style.css` để tải ngay lúc khởi
+  động; `live.css` và `rag.css` chỉ còn style của modal tương ứng.
+- **`js/api-keys.js`:** Gọi `renderAllKeyContainers()` (Google, OpenRouter, Experiential Labs,
+  NVIDIA, Cohere) trong `initSettingsKeysUI()` khi nạp `partials/settings.html`.
+- Cache buster: `style.css ?v=91→92`, `live.css ?v=85→86`, `rag.css ?v=82→83`,
+  `api-keys.js ?v=83→84`.
+
 ## 2026-12-01 — Tối ưu Android APK & Giảm tải khởi động Web/PWA
 
 - **Android APK (nhanh & gọn hơn):**
