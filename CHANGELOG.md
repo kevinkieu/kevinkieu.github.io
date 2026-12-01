@@ -1,3 +1,12 @@
+## 2026-12-01 — Sửa sidebar search + robust auto-learn vector memory
+
+- **Sidebar search:** thêm nút “🔍 Tìm sâu” và đếm kết quả; gõ từ khóa lọc tab/dropdown ngay.
+- **Vector auto-learn:** fallback Google key, toast khi thiếu key/không phát hiện thông tin cá nhân,
+  prompt rõ ràng cho sở thích giải trí (whisky...).
+- Cache buster: `app.js ?v=214→215`, `send-pipeline.js ?v=8→9`, `rag.js ?v=78→79`,
+  `module-loader.js ?v=6→7`.
+- Kiểm tra: `npm test` 124/124 pass, `check-assets`, `check-map` OK.
+
 ## 2026-11-30 — Bảo toàn tab khi tắt/mở lại app
 
 - **`js/session-manager.js`:** `loadSess` khôi phục `openTabs` từ `localStorage.jarvis_tabs` (lọc id
