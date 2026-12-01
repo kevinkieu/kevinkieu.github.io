@@ -30,6 +30,13 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+    <!-- Phase A: warm up API origins used by chat/search (CORS fetch) -->
+    <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://openrouter.ai" crossorigin />
+    <link rel="preconnect" href="https://integrate.api.nvidia.com" crossorigin />
+    <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
+    <link rel="dns-prefetch" href="https://openrouter.ai" />
+    <link rel="dns-prefetch" href="https://integrate.api.nvidia.com" />
 
     <!-- GOOGLE GENAI (nạp trực tiếp từ CDN, gán vào window để mọi module dùng chung) -->
     <script type="module" fetchpriority="low">

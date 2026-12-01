@@ -13,6 +13,7 @@
     "sync-assets": "node scripts/sync-web-assets.js",
     "check-assets": "node scripts/sync-web-assets.js --check",
     "check-map": "node scripts/check-project-map.js",
+    "check-bundle": "node scripts/check-bundle-size.js",
     "build:web": "node scripts/build-web.mjs",
     "lint": "eslint . --ext .js,.mjs,.cjs",
     "lint:fix": "eslint . --ext .js,.mjs,.cjs --fix",

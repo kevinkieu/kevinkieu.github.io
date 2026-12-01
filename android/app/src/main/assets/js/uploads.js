@@ -45,7 +45,11 @@ async function compressImageIfNeeded(f) {
     const url = URL.createObjectURL(f);
     img.onload = () => {
       URL.revokeObjectURL(url);
-      const MAX_DIM = 1600;
+      // Phase A: Network Information API — nén mạnh hơn khi saveData hoặc mạng chậm.
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const saveData = !!(conn && conn.saveData);
+      const slowNet = !!(conn && (conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g'));
+      const MAX_DIM = saveData || slowNet ? 1024 : 1600;
       let { width, height } = img;
       if (width <= MAX_DIM && height <= MAX_DIM && f.size < 800 * 1024) return resolve(f);
       if (width > height) {

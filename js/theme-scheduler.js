@@ -98,7 +98,12 @@
   function refreshScheduler() {
     clearInterval(schedulerInterval);
     schedulerInterval =
-      currentMode === 'auto' ? setInterval(() => applyTheme('auto'), 60000) : null;
+      currentMode === 'auto'
+        ? setInterval(() => {
+            if (document.visibilityState !== 'visible') return;
+            applyTheme('auto');
+          }, 60000)
+        : null;
   }
 
   // Public API
@@ -155,6 +160,15 @@
       schedulerInterval = null;
     },
   };
+
+  // Phase A: apply theme immediately when tab becomes visible again.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && currentMode === 'auto') {
+      try {
+        applyTheme('auto');
+      } catch (e) {}
+    }
+  });
 
   // Initialize on DOM ready
   if (document.readyState === 'loading') {
