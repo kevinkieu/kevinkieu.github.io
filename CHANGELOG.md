@@ -1,3 +1,11 @@
+## 2026-12-01 — Ẩn mặc định #live-call-modal trước khi nạp live.css & sửa xuống dòng empty state
+
+- **`index.html` & `css/style.css`:** Thêm `style="display: none"` và rule
+  `#live-call-modal { display: none; }` trong `style.css` để modal Live Call không bị hiển thị mặc
+  định khi `live.css` chưa được nạp, giải phóng hoàn toàn layout desktop & mobile; sửa `\\A` → `\A`
+  ở `#chat-container:empty::before`.
+- Cache buster: `style.css ?v=92→93`.
+
 ## 2026-12-01 — Sửa vỡ layout mobile/UI sau khi lazy-load CSS
 
 - **`css/style.css`, `css/live.css`, `css/rag.css`:** Chuyển toàn bộ rule UI lõi và responsive

@@ -3283,8 +3283,11 @@ textarea:focus-visible {
 }
 
 /* --- Empty chat state (CSS-only, no JS) --- */
+#live-call-modal {
+  display: none;
+}
 #chat-container:empty::before {
-  content: '💬 Bắt đầu cuộc trò chuyện...\\A Gõ tin nhắn bên dưới hoặc dùng /help để xem lệnh.';
+  content: '💬 Bắt đầu cuộc trò chuyện...\A Gõ tin nhắn bên dưới hoặc dùng /help để xem lệnh.';
   white-space: pre-wrap;
   display: flex;
   flex-direction: column;
