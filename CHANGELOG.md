@@ -1,3 +1,15 @@
+## 2026-12-01 — Tắt View Transitions trên mobile/cảm ứng để chuyển phiên tức thì
+
+- **`js/session-manager.js`:** `switchSess` chỉ dùng `document.startViewTransition` trên desktop
+  (không cảm ứng, không native bridge, width > 768px, không prefers-reduced-motion); trên Android
+  WebView và thiết bị cảm ứng gọi `switchSessImpl` trực tiếp → không còn cross-fade toàn document
+  gây trễ. Không chờ `t.finished` (chỉ `updateCallbackDone`) để DOM sẵn sàng ngay, caller không bị
+  chặn bởi animation. `renderTabs` dùng `scrollIntoView({ behavior: 'auto' })` thay vì `smooth`;
+  giảm timeout `requestIdleCallback` 200ms → 50ms.
+- **`css/style.css`:** thêm rule tắt animation `::view-transition-old/new(root)` trên mobile/cảm ứng
+  /reduced-motion (belt-and-suspenders).
+- Cache buster: `session-manager.js ?v=8→9`, `style.css ?v=93→94`.
+
 ## 2026-12-01 — Ẩn mặc định #live-call-modal trước khi nạp live.css & sửa xuống dòng empty state
 
 - **`index.html` & `css/style.css`:** Thêm `style="display: none"` và rule

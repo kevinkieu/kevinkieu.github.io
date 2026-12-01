@@ -189,7 +189,7 @@ function renderTabs() {
   requestAnimationFrame(() => {
     const activeTab = DOM.tabsContainer?.querySelector('.tab-item.active');
     if (activeTab) {
-      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      activeTab.scrollIntoView({ behavior: 'auto', inline: 'nearest', block: 'nearest' });
     }
   });
 }
@@ -437,7 +437,7 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
   const __idle = () =>
     new Promise(resolve => {
       if (typeof requestIdleCallback === 'function')
-        requestIdleCallback(() => resolve(), { timeout: 200 });
+        requestIdleCallback(() => resolve(), { timeout: 50 });
       else setTimeout(resolve, 16);
     });
   const __firstEnd = Math.min(__rs + __batchSize, __total);
@@ -467,28 +467,10 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
   pinChatToBottom(seq);
 }
 
-// View Transitions (Pha 2): bọc chuyển phiên bằng document.startViewTransition nếu hỗ trợ.
+// Chuyển phiên: gọi trực tiếp, không bọc View Transitions (cross-fade toàn document gây trễ).
 async function switchSess(id) {
   const seq = ++__switchSeq;
-  const impl = () => switchSessImpl(id, seq);
-  if (
-    typeof document !== 'undefined' &&
-    typeof document.startViewTransition === 'function' &&
-    !window.__vtRunning
-  ) {
-    window.__vtRunning = true;
-    try {
-      const t = document.startViewTransition(impl);
-      if (t && t.updateCallbackDone) await t.updateCallbackDone;
-      if (t && t.finished) await t.finished.catch(() => {});
-      return;
-    } catch (e) {
-      console.warn('[ViewTransition] fallback:', e);
-    } finally {
-      window.__vtRunning = false;
-    }
-  }
-  await impl();
+  await switchSessImpl(id, seq);
 }
 
 // Phase 1 (A4): tải thêm tin nhắn cũ hơn cửa sổ đã render (giữ vị trí cuộn).
@@ -523,7 +505,7 @@ async function loadOlderMessages() {
     if (idx < __rs) {
       await new Promise(resolve => {
         if (typeof requestIdleCallback === 'function')
-          requestIdleCallback(() => resolve(), { timeout: 200 });
+          requestIdleCallback(() => resolve(), { timeout: 50 });
         else setTimeout(resolve, 16);
       });
     }
