@@ -1,3 +1,13 @@
+## 2026-12-01 — Sửa màn hình trống khi mở app trên Android (APK)
+
+- **`index.html`:** chuyển script `marked` từ blocking sang `defer` + `onerror` log, tránh CDN
+  chậm/offline làm treo first paint; thêm inline script (chỉ Android) unregister Service Worker cũ
+  và reload một lần nếu SW cũ còn điều khiển trang, tránh tải asset stale gây màn hình trống.
+- **`MainActivity.kt`:** tắt `ServiceWorkerController` trong WebView (APK chạy asset cục bộ, không
+  cần SW); ngăn SW cũ điều khiển trang và tải asset stale.
+- **`sw.js`:** bump `CACHE_NAME` v106→v107 để bust cache cũ trên web/PWA.
+- Cache buster: `index.html` (inline), `sw.js ?` (CACHE_NAME v107).
+
 ## 2026-12-01 — Tắt View Transitions trên mobile/cảm ứng để chuyển phiên tức thì
 
 - **`js/session-manager.js`:** `switchSess` chỉ dùng `document.startViewTransition` trên desktop

@@ -268,22 +268,11 @@ class MainActivity : AppCompatActivity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            try {
-                val swController = android.webkit.ServiceWorkerController.getInstance()
-                swController.setServiceWorkerClient(object : android.webkit.ServiceWorkerClient() {
-                    override fun shouldInterceptRequest(request: WebResourceRequest?): WebResourceResponse? {
-                        if (assetLoader != null && request != null) {
-                            return assetLoader!!.shouldInterceptRequest(request.url)
-                        }
-                        return null
-                    }
-                })
-            } catch (e: Exception) {
-                Log.w(TAG, "ServiceWorkerController init warning: ${e.message}")
-            }
-        }
-
+        // Không bật Service Worker trong WebView (APK chạy asset cục bộ, không cần SW).
+        // Việc tắt này cũng ngăn SW cũ (nếu còn sót từ bản trước) điều khiển trang và
+        // tải asset stale → gây màn hình trống khi mở app. Asset vẫn được phục vụ
+        // qua WebViewAssetLoader trong WebViewClient.shouldInterceptRequest.
+        // (không gọi ServiceWorkerController.getInstance())
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             val window = window

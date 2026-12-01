@@ -249,7 +249,7 @@ async function main() {
       swPath,
       swSrc.replace(
         /const CACHE_NAME = 'jarvis-ai-pwa-v[^']*';/,
-        `const CACHE_NAME = 'jarvis-ai-pwa-v106-${BUILD_HASH}';`
+        `const CACHE_NAME = 'jarvis-ai-pwa-v107-${BUILD_HASH}';`
       )
     );
   }

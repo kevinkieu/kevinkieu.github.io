@@ -50,6 +50,30 @@
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
     <link rel="stylesheet" href="./css/style.css?v=93" />
+
+    <!-- Android: dọn Service Worker cũ (nếu có) để tránh stale cache gây màn hình trống khi mở app.
+         Chạy đồng bộ sớm ở <head> để unregister trước khi các script defer/module khác nạp. -->
+    <script>
+      (function () {
+        try {
+          if (!window.JarvisNativeBridge) return;
+          if (!('serviceWorker' in navigator)) return;
+          var reloadedKey = '__jarvis_sw_cleaned';
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            return Promise.all((regs || []).map(function (r) { return r.unregister(); }));
+          }).then(function () {
+            // Nếu vẫn còn controller (SW cũ đang điều khiển trang này) → reload một lần
+            // để thoát khỏi SW control, tránh tải asset stale gây màn hình trống.
+            if (navigator.serviceWorker.controller && !sessionStorage.getItem(reloadedKey)) {
+              sessionStorage.setItem(reloadedKey, '1');
+              window.location.reload();
+            } else {
+              sessionStorage.removeItem(reloadedKey);
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <!-- DRAG & DROP OVERLAY (DESKTOP) -->
@@ -1478,10 +1502,14 @@
     <!-- JAVASCRIPT APPLICATION MODULES -->
     <!-- CDN JS nạp cuối body: không chặn first paint. marked phải có trước globals.js
          vì globals.js đặt marked.use({ breaks: true }). -->
+    <!-- marked: defer để không chặn first paint; nếu CDN lỗi/offline thì globals.js bỏ qua marked.use
+         và chat vẫn render (raw text). onerror chỉ log, không chặn các script defer khác. -->
     <script
+      defer
       src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
       integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
       crossorigin="anonymous"
+      onerror="console.warn('[marked] CDN không tải được — app vẫn chạy, markdown render thô.')"
     ></script>
     <script defer src="./js/perf-marks.js?v=2"></script>
     <script defer src="./js/sanitize.js?v=3"></script>

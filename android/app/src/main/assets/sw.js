@@ -1,5 +1,5 @@
 // Jarvis AI Service Worker for PWA
-const CACHE_NAME = 'jarvis-ai-pwa-v106';
+const CACHE_NAME = 'jarvis-ai-pwa-v107';
 // Vỏ ứng dụng + CSS lõi: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist), nên đây là
 // danh sách an toàn để dự phòng khi không đọc được index.html.
 // CSS phụ (live/tts/translate/rag/debug-overlay) được nạp theo nhu cầu qua module-loader.
