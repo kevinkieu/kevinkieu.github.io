@@ -1480,17 +1480,44 @@ DOM.searchInput.addEventListener('keydown', e => {
 });
 
 const sideSearchInput = $('sidebar-search-input');
+const sideSearchBtn = $('sidebar-search-btn');
+const sideSearchCount = $('sidebar-search-count');
 if (sideSearchInput) {
+  const updateSideSearchCount = () => {
+    if (!sideSearchCount) return;
+    const q = (sideSearchInput.value || '').trim();
+    if (!q) {
+      sideSearchCount.innerText = '';
+      return;
+    }
+    const matched = sessions.filter(s => sessionMatchesFilter(s, q)).length;
+    sideSearchCount.innerText = matched + '/' + sessions.length;
+  };
   // Gõ là lọc ngay danh sách phiên (tên, model, nội dung tin nhắn)
   sideSearchInput.addEventListener('input', () => {
     window.sessionFilter = sideSearchInput.value;
     renderSel();
+    renderTabs();
+    updateSideSearchCount();
   });
+  if (sideSearchBtn) {
+    sideSearchBtn.onclick = () => {
+      const q = (sideSearchInput.value || '').trim();
+      if (q && typeof window.openSearchModalWithQuery === 'function') {
+        window.openSearchModalWithQuery(q);
+      } else if (q) {
+        showToast('Đang mở tìm kiếm...', 'info');
+      }
+    };
+  }
+  updateSideSearchCount();
   sideSearchInput.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       sideSearchInput.value = '';
       window.sessionFilter = '';
       renderSel();
+      renderTabs();
+      if (sideSearchCount) sideSearchCount.innerText = '';
       sideSearchInput.blur();
       return;
     }
