@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Jarvis AI Banner](icon-512.png)
+![Jarvis AI Banner](icon-512.webp)
 
 **Trợ lý AI đa phương thức thông minh thế hệ mới tích hợp Gemini 3.8, Live Voice & Video Call, Thông
 dịch viên 2 chiều và Tra cứu Internet thời gian thực.**
@@ -116,7 +116,8 @@ _APK được build tự động bởi GitHub Actions khi push lên main/master.
 ### Cập nhật hiệu năng & hiện đại 2026-12-01 (Phase A–D)
 
 - **Phase A (nhẹ/nhanh):** WebP encode cho upload ảnh, lazy CSS, lazy images, tree-shake +
-  modulepreload trong build, content-visibility cho `.message-container`.
+  modulepreload trong build (đã gỡ `content-visibility: auto` trên `.message-container` để không làm
+  sai `scrollHeight` khi chuyển phiên).
 - **Phase B (nhanh):** requestIdleCallback cho auto-name/condense/auto-learn, WebView tuning (render
   priority, offscreenPreRaster, hardwareAccelerated).
 - **Phase C (hiện đại):** `<dialog>` native cho confirm-modal, File System Access API cho download,

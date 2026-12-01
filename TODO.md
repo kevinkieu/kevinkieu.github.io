@@ -1,6 +1,19 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-11-30. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-01. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-01) — Scroll fix & Tối ưu APK / Khởi động
+
+- [x] Sửa lỗi chuyển phiên bị nhảy scroll lên giữa lịch sử chat: gỡ `content-visibility: auto` trên
+      `.message-container`, thêm `__switchSeq` chống race và `pinChatToBottom()` trong
+      `js/session-manager.js`. (2026-12-01)
+- [x] Android APK: đổi `.commit()` → `.apply()` trong `MainActivity.kt`, thêm
+      `resConfigs "vi", "en"` vào `build.gradle`, nén icon `mipmap-*` và `icon-192`/`icon-512` sang
+      WebP lossless, loại `icon-180.png` khỏi APK `assets/`. (2026-12-01)
+- [x] Giảm tải khởi động: tách `#settings-modal`, `#max-medication-modal` (+ `#max-form-modal`),
+      `#daily-briefing-modal` sang `partials/`, lazy-load `medication.js` / `live.js` /
+      `briefing.js` / `export.js` + CSS phụ, và gộp 16 script `CLASSIC` pre-module thành
+      `classic.bundle.min.js`. (2026-12-01)
 
 ## Đang ưu tiên
 
