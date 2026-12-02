@@ -4,6 +4,12 @@ const __initSendPipeline = () => {
     // bên dưới đã gọi bD?.remove() trước khi khối let ở cuối handler chạy -> TDZ.
     let bD;
     if (isProcessing) return abortController?.abort();
+    // Bảo đảm thư viện Google GenAI đã nạp (lười từ CDN) trước khi gửi
+    if (navigator.onLine && typeof window.ensureGoogleGenAI === 'function') {
+      try {
+        await window.ensureGoogleGenAI();
+      } catch (_) {}
+    }
     const rawMsg = DOM.input.value.trim();
     if (rawMsg.startsWith('/') && executeChatSlashCommand(rawMsg)) {
       DOM.input.value = '';

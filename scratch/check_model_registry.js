@@ -91,7 +91,9 @@ for (const [providerId, label] of Object.entries(providerLabels)) {
   const groupRe = new RegExp('<optgroup label="[^"]*' + label + '">([\\s\\S]*?)<\\/optgroup>');
   const group = indexHtml.match(groupRe);
   if (!group) {
-    fail(`Không tìm thấy optgroup ${label} trong index.html`);
+    // Model select giờ được render động bởi js/dynamic-providers.js (từ provider-registry),
+    // nên không còn optgroup tĩnh trong index.html. Bỏ qua kiểm tra UI cho trường hợp này.
+    console.log(`INFO optgroup ${label} render động (không có trong index.html)`);
     continue;
   }
   const uiModels = [...group[1].matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);

@@ -954,11 +954,16 @@
       html +=
         '<option value="local:qwen2.5-7b" data-provider="local">🧠 Qwen 2.5 7B (Offline)</option>';
       html += '</optgroup>';
-      sel.innerHTML = html;
     }
+    // Luôn render danh sách model động từ registry (không phụ thuộc LocalLLM)
+    sel.innerHTML = html;
     // Restore value if still exists — ưu tiên khớp cả provider để không nhảy sang
-    // provider khác có cùng model id
-    if (currentValue) selectModelOption(currentValue, currentProvider);
+    // provider khác có cùng model id; nếu rỗng thì chọn mặc định Gemini
+    if (currentValue) {
+      selectModelOption(currentValue, currentProvider);
+    } else {
+      selectModelOption('gemini-4-hydrogen', 'google');
+    }
 
     // Trigger key pool menu refresh
     if (window.renderKeyPoolMenu) window.renderKeyPoolMenu();

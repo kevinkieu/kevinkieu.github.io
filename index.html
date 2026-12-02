@@ -38,13 +38,30 @@
     <link rel="dns-prefetch" href="https://openrouter.ai" />
     <link rel="dns-prefetch" href="https://integrate.api.nvidia.com" />
 
-    <!-- GOOGLE GENAI (nạp trực tiếp từ CDN, gán vào window để mọi module dùng chung) -->
+    <!-- GOOGLE GENAI: nạp lười từ CDN khi cần (không chặn first paint). window.ensureGoogleGenAI() sẽ được
+         gọi bởi các luồng dùng Gemini; trước đó Proxy trong globals.js báo lỗi rõ ràng. -->
     <script type="module" fetchpriority="low">
-      // Ghim version + nạp thẳng jsDelivr: bản build ESM của @google/genai import
-      // "/npm/p-retry@4.6.2/+esm" (đường dẫn từ gốc), nên nếu module đến từ esm.run
-      // thì đường dẫn đó thành esm.run/npm/... và 404. Nạp trực tiếp jsDelivr thì đúng.
-      import * as genai from 'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm';
-      window.GoogleGenAI = genai.GoogleGenAI || genai.default || genai;
+      window.ensureGoogleGenAI =
+        window.ensureGoogleGenAI ||
+        function () {
+          if (window.__genaiLoading) return window.__genaiLoading;
+          window.__genaiLoading = import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm')
+            .then(genai => {
+              window.GoogleGenAI = genai.GoogleGenAI || genai.default || genai;
+              return window.GoogleGenAI;
+            })
+            .catch(err => {
+              window.__genaiLoading = null;
+              throw err;
+            });
+          return window.__genaiLoading;
+        };
+      // Warm-up trong lúc rảnh để không chặn tương tác đầu tiên
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => window.ensureGoogleGenAI().catch(() => {}), { timeout: 6000 });
+      } else {
+        setTimeout(() => window.ensureGoogleGenAI().catch(() => {}), 2500);
+      }
     </script>
 
     <!-- MODULAR STYLESHEETS -->
@@ -331,43 +348,8 @@
             <!-- GEMINI MODEL SELECT -->
             <div style="margin-top: 6px">
               <span class="field-label">🤖 Model chat chính:</span>
-              <select id="model-select" class="modern-select">
-                <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen (Mới Nhất - Free Tier)</option>
-                <option value="gemini-3.6-flash">Gemini 3.6 Flash (Khuyên dùng - Nhanh & Chuẩn)</option>
-                <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Siêu nhanh & Tiết kiệm)</option>
-                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
-                <optgroup label="🌐 Experiential Labs">
-                  <option value="gpt-6-luna">⚡ GPT-6 Luna (Experiential)</option>
-                  <option value="deepseek-v4.1-flash">🧠 DeepSeek V4.1 Flash (Suy luận Free)</option>
-                  <option value="qwen4-max:free">🧠 Qwen4 Max (Suy luận)</option>
-                </optgroup>
-                <optgroup label="🟢 NVIDIA">
-                  <option value="nvidia/nemotron-3.5-lightning-30b-a3b">⚡ Nemotron 3.5 Lightning 30B A3B</option>
-                  <option value="nvidia/nemotron-3.5-bolt-e4b">⛅ Nemotron 3.5 Bolt E4B</option>
-                  <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">👁️ Nemotron 3.5 Super VL 120B A12B</option>
-                  <option value="nvidia/nemotron-3-ultra-550b-a55b">🧠 Nemotron 3 Ultra 550B A55B</option>
-                  <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning">🎧 Nemotron 3 Nano Omni 30B A3B</option>
-                </optgroup>
-                <optgroup label="🛰️ OpenRouter">
-                  <option value="nvidia/nemotron-3.5-lightning:free">⚡ Nemotron 3.5 Lightning (Free)</option>
-                  <option value="nvidia/nemotron-3.5-super-vl:free">👁️ Nemotron 3.5 Super VL (Free)</option>
-                  <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free">
-                    🎧 Nemotron 3 Nano Omni (Free)
-                  </option>
-                  <option value="particle-ai/particle-1:free">🧠 Particle-1 (Free)</option>
-                  <option value="baidu/ernie-5.5-flash-preview:free">🧠 ERNIE-5.5-Flash (Free)</option>
-                </optgroup>
-                <optgroup label="🤝 Cohere">
-                  <option value="command-a-plus-05-2026">⚡ Command A+ (Mixture of Experts)</option>
-                  <option value="command-a-reasoning-08-2025">🧠 Command A Reasoning</option>
-                </optgroup>
-                <optgroup label="🧠 Offline (WebLLM)">
-                  <option value="local:qwen2.5-0.5b">🧠 Qwen 2.5 0.5B (Offline, ~0.5GB, nhanh)</option>
-                  <option value="local:qwen2.5-1.5b">🧠 Qwen 2.5 1.5B (Offline, ~1GB)</option>
-                  <option value="local:qwen2.5-3b" selected>🧠 Qwen 2.5 3B (Offline, ~2GB)</option>
-                  <option value="local:qwen2.5-7b">🧠 Qwen 2.5 7B (Offline, ~4GB)</option>
-                </optgroup>
+              <select id="model-select" class="modern-select" aria-label="Model chat chính">
+                <!-- Options được render động bởi js/dynamic-providers.js từ model-registry.js -->
               </select>
             </div>
 
@@ -971,33 +953,51 @@
       <nav class="bottom-nav" id="bottom-nav" role="navigation" aria-label="Điều hướng chính">
         <div class="bottom-nav-list">
           <button class="bottom-nav-item" data-view="chat" aria-label="Trò chuyện" title="Trò chuyện">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
             <span>Chat</span>
           </button>
           <button class="bottom-nav-item" data-view="tts" aria-label="Studio TTS" title="Studio TTS">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="8" y1="22" x2="16" y2="22" />
+            </svg>
             <span>TTS</span>
           </button>
           <button class="bottom-nav-item" data-view="rag" aria-label="Kho tri thức" title="Kho tri thức">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
             <span>Tri thức</span>
-            <span class="bottom-nav-badge" id="rag-badge" style="display: none;"></span>
+            <span class="bottom-nav-badge" id="rag-badge" style="display: none"></span>
           </button>
           <button class="bottom-nav-item" data-view="settings" aria-label="Cài đặt" title="Cài đặt">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg class="icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
             <span>Cài đặt</span>
           </button>
           <button class="bottom-nav-item" data-view="sync" aria-label="Đồng bộ Cloud" title="Đồng bộ Cloud">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" /></svg>
             <span>Đồng bộ</span>
-            <span class="bottom-nav-badge" id="sync-badge" style="display: none;"></span>
+            <span class="bottom-nav-badge" id="sync-badge" style="display: none"></span>
           </button>
         </div>
       </nav>
 
       <!-- FAB - Floating Action Button (MOBILE) -->
       <button class="fab" id="fab-new-chat" aria-label="Tin nhắn mới" title="Tin nhắn mới">
-        <svg class="icon icon-lg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg class="icon icon-lg" viewBox="0 0 24 24">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
       </button>
 
       <!-- ==========================================
