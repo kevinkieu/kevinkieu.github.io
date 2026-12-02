@@ -12,6 +12,8 @@
 - [x] FAB không còn bị input panel che: đặt `bottom: 200px` (đo tại 390×844 → FAB bottom 644 <
       input top 652). (2026-12-02)
 - [x] Tab RAG xuống 2 hàng trên mobile (`css/rag.css` flex-wrap), hết cắt ngang. (2026-12-02)
+- [x] Hết khoảng trống lớn giữa khung nhập và Bottom Nav: `safe-area-inset-bottom` chỉ còn cộng một
+      lần (token `--bottom-nav-height`), panel cách nav đúng 10px. (2026-12-02)
 - [x] PWA: `sw.js` v108 (cache cleanup, background sync, periodic briefing sync, push, offline
       fallback), `manifest.json` 5 App Shortcuts + display_override + file handlers mở rộng.
       (2026-12-02)

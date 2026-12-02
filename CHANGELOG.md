@@ -1,3 +1,15 @@
+## 2026-12-02 — Sửa khoảng trống lớn giữa khung nhập và Bottom Nav trên mobile
+
+- **`css/style.css`:** `env(safe-area-inset-bottom)` bị cộng 3 lần cho vị trí khung nhập (padding
+  `body`, padding-bottom `.main-content` 70px, margin-bottom `.bottom-input-panel` 12px) trong khi
+  `.bottom-nav` chỉ cộng 1 lần → trên máy có thanh điều hướng hệ thống (~48px) khung nhập bị đẩy
+  lên, tạo khoảng trống ~114px. Đã gom về một nguồn duy nhất: token `--bottom-nav-height: 64px`,
+  `.main-content` chừa đúng `calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 10px)`,
+  bỏ padding-bottom của `body` và margin-bottom mobile của panel (về 0). Khoảng hở còn 10px cố
+  định ở mọi thiết bị, FAB vẫn cách panel 6px (đã đo ở inset 0 và inset 48px mô phỏng).
+- Cache buster: `style.css ?v=96→97`.
+- Đã `sync-web-assets` (82 file khớp), `check-assets` và `check-map` OK.
+
 ## 2026-12-02 — Hiện đại hóa giao diện, PWA offline và trải nghiệm chat
 
 - **`css/style.css`:** Viết lại Design System (tokens màu brand/semantic, radius, shadow, transition),

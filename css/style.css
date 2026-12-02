@@ -127,6 +127,9 @@
   --sidebar-collapsed-width: 64px;
   --header-height: 58px;
   --input-panel-max-height: 200px;
+  /* Chiều cao Bottom Nav (mobile). Chỉ khai báo một nơi để mọi offset
+     (padding .main-content, height .bottom-nav) không lệch nhau. */
+  --bottom-nav-height: 64px;
 
   --z-dropdown: 100;
   --z-sticky: 200;
@@ -272,7 +275,6 @@ body {
   line-height: 1.5;
   overflow: hidden;
   overscroll-behavior-y: none;
-  padding-bottom: env(safe-area-inset-bottom);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -747,7 +749,7 @@ textarea:focus-visible {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(64px + env(safe-area-inset-bottom));
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   background: var(--bg-glass);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -2315,8 +2317,12 @@ think {
   .bottom-nav { display: block; }
   .fab { display: flex; }
 
-  /* Main content adjusts for bottom nav */
-  .main-content { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  /* Main content adjusts for bottom nav: chừa đúng chiều cao nav + khe hở 10px,
+     KHÔNG cộng safe-area lần nữa (body/panel margin cũng không cộng) để panel
+     không bị đẩy lên tạo khoảng trống lớn trên máy có thanh điều hướng hệ thống. */
+  .main-content {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 10px);
+  }
 
   /* Header compact */
   .main-header {
@@ -2385,7 +2391,7 @@ think {
   /* Input panel */
   .bottom-input-panel {
     width: calc(100% - 16px);
-    margin-bottom: calc(12px + env(safe-area-inset-bottom));
+    margin-bottom: 0;
     padding: 8px 12px;
     border-radius: var(--radius-lg);
   }
