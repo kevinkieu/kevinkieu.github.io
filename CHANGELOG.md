@@ -3,10 +3,10 @@
 - **`css/style.css`:** Viết lại Design System (tokens màu brand/semantic, radius, shadow, transition),
   3 theme Light/Dark/Sepia, Bottom Navigation 5 tab + FAB cho mobile, sidebar 3 chế độ
   (drawer mobile / thu gọn tablet / cố định desktop), modal full-screen trên mobile, micro-interaction,
-  focus-visible, prefers-reduced-motion/contrast, print styles. FAB nâng lên `112px` để không bị
-  input panel che trên mobile (cuối cùng `200px` sau khi đo thực tế tại 390×844).
+  focus-visible, prefers-reduced-motion/contrast, print styles. FAB đặt ở `200px` (đo thực tế tại
+  390×844: bottom FAB 644 < input panel top 652) nên không còn bị input panel che.
 - **`index.html`:** Thêm Bottom Nav (Chat/TTS/Tri thức/Cài đặt/Đồng bộ) + FAB "Tin nhắn mới" kèm
-  handler inline; bump cache buster `style.css ?v=95`, `app.js ?v=218`, `chat-render.js ?v=82`,
+  handler inline; bump cache buster `style.css ?v=96`, `app.js ?v=218`, `chat-render.js ?v=82`,
   `offline-queue.js ?v=3`, `module-loader.js ?v=9`.
 - **`sw.js`:** Nâng `CACHE_NAME` v107→v108; stale-while-revalidate JS/CSS/CDN, network-first HTML
   và partials, cache-first ảnh, giới hạn số entry + dọn cache cũ 30 ngày, Background Sync
@@ -20,6 +20,7 @@
 - **`css/rag.css`:** Tab RAG xuống 2 hàng trên mobile, không bị cắt ngang; bump `?v=84`.
 - Test local: 63 file JS `node --check` OK, `check-models` OK, `check-map` OK, không có console error;
   gửi thật Gemini 3.5 Flash Lite thành công (SSE 200, optimistic UI stream, auto-name, follow-up chips).
+- Đã `sync-web-assets` (82 file khớp), commit `665fcfb` và push lên `origin/main`.
 
 ## 2026-12-01 — Sửa màn hình trống khi mở app trên Android (APK)
 

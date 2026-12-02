@@ -1,6 +1,27 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-12-01. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-02. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-02) — Hiện đại hóa UI / PWA / Chat
+
+- [x] Design System trong `css/style.css`: tokens màu/semantic/radius/shadow/transition, 3 theme
+      Light/Dark/Sepia, sidebar 3 chế độ (drawer / thu gọn / cố định), modal full-screen mobile,
+      focus-visible, prefers-reduced-motion/contrast, print styles. (2026-12-02)
+- [x] Bottom Navigation 5 tab (Chat, TTS, Tri thức, Cài đặt, Đồng bộ) + FAB "Tin nhắn mới" trên
+      mobile, kèm handler trong `index.html`. (2026-12-02)
+- [x] FAB không còn bị input panel che: đặt `bottom: 200px` (đo tại 390×844 → FAB bottom 644 <
+      input top 652). (2026-12-02)
+- [x] Tab RAG xuống 2 hàng trên mobile (`css/rag.css` flex-wrap), hết cắt ngang. (2026-12-02)
+- [x] PWA: `sw.js` v108 (cache cleanup, background sync, periodic briefing sync, push, offline
+      fallback), `manifest.json` 5 App Shortcuts + display_override + file handlers mở rộng.
+      (2026-12-02)
+- [x] Chat: Virtual Scroll IntersectionObserver (batch 20, buffer 200px) trong `chat-render.js`;
+      thinking `<details>` mặc định thu gọn. (2026-12-02)
+- [x] Offline queue tự flush khi có mạng (`FLUSH_OFFLINE_QUEUE`, `__jarvisSendQueuedMessage`).
+      (2026-12-02)
+- [x] Test local xanh (63 file JS, check-models, check-map, không console error), gửi thật
+      Gemini 3.5 Flash Lite SSE 200; sync 82 asset Android; commit `665fcfb`, push `main`.
+      (2026-12-02)
 
 ## Vừa hoàn thành (2026-12-01) — Scroll fix & Tối ưu APK / Khởi động
 
@@ -115,8 +136,8 @@
       skeleton, message bubble polish (css/style.css).
 - [x] Tier 4 Accessibility: `:focus-visible` outlines, `prefers-reduced-motion` override.
 - [x] Tier 5 Native feel: haptic feedback khi gửi tin / xóa tin / xóa phiên (navigator.vibrate).
-- [x] Tier 2/3 (message grouping, sticky header, virtual scroll, accent color picker, thêm theme)
-      chưa làm — để sau.
+- [x] ~~Tier 2/3: virtual scroll + thêm theme (Sepia)~~ — đã làm 2026-12-02 (xem mục đầu).
+- [ ] Tier 2/3 còn lại: message grouping, sticky header, accent color picker — để sau.
 
 ## Vừa hoàn thành (2026-11-29) — LLM/infra
 

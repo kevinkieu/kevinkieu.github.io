@@ -335,6 +335,6 @@
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
     "entries": 49,
     "last_change_date": "2026-12-02",
-    "latest_summary": "Hiện đại hóa UI/PWA/chat: Design System + Bottom Nav mobile, SW v108 + 5 App Shortcuts + Background Sync, Virtual Scroll, thinking accordion. See CHANGELOG.md."
+    "latest_summary": "Hiện đại hóa UI/PWA/chat: Design System + Bottom Nav/FAB mobile (FAB 200px), tab RAG 2 hàng, SW v108 + 5 App Shortcuts + Background Sync, Virtual Scroll, thinking accordion. Đã sync 82 asset Android, commit 665fcfb, push main. See CHANGELOG.md."
   }
 }
