@@ -1,3 +1,12 @@
+## 2026-12-02 — Giảm dải trống lớn phía dưới Bottom Nav trên máy có thanh điều hướng hệ thống
+
+- **`css/style.css`:** `.bottom-nav` dùng `env(safe-area-inset-bottom)` cho cả chiều cao lẫn
+  `padding-bottom` → trên máy có thanh điều hướng hệ thống lớn (safe-area ~48px) tạo dải trống
+  lớn phía dưới icon. Đã giới hạn còn tối đa 12px: `height: calc(64px + min(safe-area, 12px))`,
+  `padding-bottom: min(safe-area, 12px)`. Đồng bộ `.main-content` padding-bottom cùng giới hạn.
+- Cache buster: `style.css ?v=97→98`.
+- Đã `sync-web-assets` (82 file khớp), `check-assets` và `check-map` OK. Commit `5d34ce1`, push `origin/main`.
+
 ## 2026-12-02 — Sửa khoảng trống lớn giữa khung nhập và Bottom Nav trên mobile
 
 - **`css/style.css`:** `env(safe-area-inset-bottom)` bị cộng 3 lần cho vị trí khung nhập (padding
