@@ -1,3 +1,12 @@
+## 2026-12-02 — Tối ưu khởi động, render động model và hiệu năng mobile
+
+- **`index.html`:** bỏ tải `@google/genai` từ `<head>`, chuyển sang `window.ensureGoogleGenAI()` nạp lười từ CDN (warm-up trong `requestIdleCallback`/`setTimeout`); `send-pipeline.js` chờ thư viện sẵn sàng trước khi gửi (nếu online).
+- **`index.html` + `js/dynamic-providers.js`:** `#model-select` giờ render động từ registry (bỏ optgroup tĩnh), `rebuildModelSelect()` luôn gán `innerHTML` và chọn mặc định Gemini nếu rỗng.
+- **`css/style.css`:** tắt toàn bộ `backdrop-filter` trên mobile (`max-width: 768px`) và thêm `content-visibility: auto` + `contain-intrinsic-size` cho `.message-container`.
+- **`scratch/check_model_registry.js`:** chấp nhận trường hợp model select render động.
+- Cache buster: `style.css ?v=98→99`, `dynamic-providers.js ?v=86→87`, `send-pipeline.js ?v=10→11`.
+- Đã `sync-web-assets` (82 file khớp), `check-assets`, `check-models`, `build:web --check` và Vitest OK.
+
 ## 2026-12-02 — Giảm dải trống lớn phía dưới Bottom Nav trên máy có thanh điều hướng hệ thống
 
 - **`css/style.css`:** `.bottom-nav` dùng `env(safe-area-inset-bottom)` cho cả chiều cao lẫn

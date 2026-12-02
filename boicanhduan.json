@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=218, chat-render.js ?v=82, send-pipeline.js ?v=10, chat-format.js ?v=1, uploads.js ?v=3, msg-actions.js ?v=1, perf-marks.js ?v=2, module-loader.js ?v=9, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=86, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=80), sw cache jarvis-ai-pwa-v108, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=98, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=218, chat-render.js ?v=82, send-pipeline.js ?v=11, chat-format.js ?v=1, uploads.js ?v=3, msg-actions.js ?v=1, perf-marks.js ?v=2, module-loader.js ?v=9, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=80), sw cache jarvis-ai-pwa-v108, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=99, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -30,7 +30,7 @@
     "pattern": "Vanilla JS nhiều module dạng IIFE gắn lên window, không bundler; IndexedDB cho dữ liệu lớn, localStorage cho cấu hình/key; Android WebView chạy lại chính bộ asset web đã mirror.",
     "module_load_order": [
       "1. CDN: marked nạp cuối <body> (không chặn first paint); katex/auto-render, highlight.js, lamejs, pdf.js, html2pdf nạp theo nhu cầu qua js/lazy-libs.js; mermaid đã gỡ khỏi app",
-      "2. <script type=module> inline: import * as genai from 'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm' (ghim version, nạp thẳng jsDelivr) → window.GoogleGenAI",
+      "2. index.html: window.ensureGoogleGenAI() nạp lười @google/genai@3.6.1 từ CDN (warm-up trong requestIdleCallback/setTimeout) → window.GoogleGenAI; send-pipeline.js chờ thư viện sẵn sàng trước khi gửi",
       "3. cuối <body>, thứ tự bắt buộc: js/globals.js (classic script, khai báo $ / $$ / ls / ss / các biến toàn cục) → js/lazy-libs.js (classic) → js/modal-loader.js (classic, nạp HTML partial của 7 modal nặng: tts/translate/rag/sync/settings/medication/briefing) → js/module-loader.js (classic, nạp module & CSS phụ theo nhu cầu: tts/translate/rag/sync/medication/live/briefing/export + ensureCss) → các module phụ khởi động (search, extract, blob, quota, storage-manager, color-tags, follow-up-chips, selection-toolbar, web-share-target, key-config-sync, commands, cipher, database, session-cleanup) → js/provider-registry.js → js/model-registry.js → js/failover.js → js/offline-queue.js → js/perf-marks.js (classic, đo hiệu năng) → js/dynamic-providers.js → js/chat-render.js → js/app.js → js/send-pipeline.js (classic) → js/api-keys.js → js/eventBus.js",
       "Lý do: app.js giữ alias cho toàn bộ API mà model-registry.js/chat-render.js/globals.js xuất qua window, nên các file đó phải nạp trước; rag.js cần eventBus.js."
     ],
@@ -333,8 +333,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 51,
+    "entries": 52,
     "last_change_date": "2026-12-02",
-    "latest_summary": "Giảm dải trống lớn phía dưới Bottom Nav: giới hạn safe-area-inset-bottom còn tối đa 12px trong bottom-nav và .main-content; style.css ?v=98, đã sync 82 asset Android. See CHANGELOG.md."
+    "latest_summary": "Perf: nạp lười @google/genai từ CDN, render động #model-select từ dynamic-providers.js, tắt backdrop-filter trên mobile và content-visibility cho .message-container; bump style.css ?v=99, dynamic-providers.js ?v=87, send-pipeline.js ?v=11; đã sync 82 asset Android. See CHANGELOG.md."
   }
 }
