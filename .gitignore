@@ -32,3 +32,6 @@ dist/
 test-results/
 playwright-report/
 scratch/commit_msg.txt
+
+# Bản sao dự án để thử nghiệm (không đẩy lên repo)
+Jarvis Bak/

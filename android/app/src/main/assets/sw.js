@@ -1,8 +1,14 @@
-// Jarvis AI Service Worker for PWA
-const CACHE_NAME = 'jarvis-ai-pwa-v107';
-// Vỏ ứng dụng + CSS lõi: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist), nên đây là
-// danh sách an toàn để dự phòng khi không đọc được index.html.
-// CSS phụ (live/tts/translate/rag/debug-overlay) được nạp theo nhu cầu qua module-loader.
+// Jarvis AI Service Worker for PWA - v2.0 with Workbox-style strategies
+const CACHE_NAME = 'jarvis-ai-pwa-v108';
+const CACHE_MAX_AGE_DAYS = 30;
+const MAX_ENTRIES = {
+  static: 50,
+  cdn: 30,
+  partials: 20,
+  images: 100
+};
+
+// Vỏ ứng dụng + CSS lõi: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist)
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -13,18 +19,28 @@ const STATIC_ASSETS = [
   './css/style.css',
 ];
 
-// CHỈ những thư viện thật sự cần cho màn hình chat đầu tiên.
-// katex / highlight.js / lamejs / pdf.js / html2pdf được cache theo nhu cầu
-// (nhánh stale-while-revalidate bên dưới) thay vì tải sẵn ~1,5MB lúc cài.
+// CDN libs cần cho màn hình chat đầu tiên
 const CDN_LIBS = [
   'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
   'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm',
 ];
 
-// Nguồn sự thật duy nhất: asset mà chính index.html của BẢN ĐANG CHẠY tham chiếu.
-// Root trỏ ./js/*.js thô, dist trỏ ./js/*.min.js + app.bundle.min.js — nhờ vậy
-// precache không bao giờ lệch tên file và không cần suy đoán theo độ dài danh sách.
-// Trả về null khi không đọc được index.html (lúc đó chỉ precache vỏ + CSS).
+// Các domain bypass SW (direct network)
+const BYPASS_DOMAINS = [
+  'googleapis.com',
+  'tavily.com',
+  'jina.ai',
+  'serper.dev',
+  'brave.com',
+  'api.github.com',
+  'gist.githubusercontent.com',
+  'integrate.api.nvidia.com',
+  'freebuff.site',
+  'openrouter.ai',
+  'generativelanguage.googleapis.com'
+];
+
+// Nguồn sự thật duy nhất: asset mà chính index.html của BẢN ĐANG CHẠY tham chiếu
 async function discoverAssets() {
   const urls = new Set(STATIC_ASSETS);
   let found = 0;
@@ -32,7 +48,7 @@ async function discoverAssets() {
     const res = await fetch('./index.html', { cache: 'no-store' });
     if (res.ok) {
       const html = await res.text();
-      const re = /(?:src|href)="(\.\/[^"?#]+\.(?:js|css|json|png|svg|webp))(?:\?[^"]*)?"/g;
+      const re = /(?:src|href)="(\.\/[^"?#]+\.(?:js|css|json|png|svg|webp|woff2))(?:\?[^"]*)?"/g;
       let m;
       while ((m = re.exec(html))) {
         urls.add(m[1]);
@@ -43,13 +59,71 @@ async function discoverAssets() {
     console.warn('[SW] Không đọc được index.html, chỉ precache vỏ ứng dụng:', e);
   }
   if (!found) return null;
-  // Worker render markdown không nằm trong index.html (tạo bằng new Worker()).
-  // Các module lazy (tts, translate, rag-core, rag, sync, audio-worklet) KHÔNG
-  // precache: chúng vào cache theo nhánh stale-while-revalidate khi thực sự dùng.
   ['./js/markdown.worker.js'].forEach(u => urls.add(u));
   return Array.from(urls);
 }
 
+function shouldBypass(url) {
+  try {
+    const hostname = new URL(url).hostname;
+    return BYPASS_DOMAINS.some(d => hostname.includes(d));
+  } catch {
+    return false;
+  }
+}
+
+function cacheKeyFor(url) {
+  try {
+    const u = new URL(url, self.location.href);
+    u.searchParams.delete('v');
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+async function cachePutWithLimit(cacheName, request, response, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length >= maxEntries) {
+    // Xóa entry cũ nhất (FIFO)
+    await cache.delete(keys[0]);
+  }
+  await cache.put(request, response);
+}
+
+async function cleanupOldCaches() {
+  const keys = await caches.keys();
+  const now = Date.now();
+  for (const key of keys) {
+    if (key !== CACHE_NAME) {
+      // Xóa cache cũ hơn 7 ngày hoặc không phải cache hiện tại
+      const cache = await caches.open(key);
+      const requests = await cache.keys();
+      for (const req of requests) {
+        const res = await cache.match(req);
+        if (res) {
+          const dateHeader = res.headers.get('date');
+          const swDateHeader = res.headers.get('sw-cached-at');
+          let cacheTime = now;
+          if (dateHeader) cacheTime = new Date(dateHeader).getTime();
+          if (swDateHeader) cacheTime = parseInt(swDateHeader, 10);
+          const ageDays = (now - cacheTime) / (1000 * 60 * 60 * 24);
+          if (ageDays > CACHE_MAX_AGE_DAYS) {
+            await cache.delete(req);
+          }
+        }
+      }
+      // Xóa cache rỗng
+      const remaining = await cache.keys();
+      if (remaining.length === 0) {
+        await caches.delete(key);
+      }
+    }
+  }
+}
+
+// Install: precache shell + discovered assets
 self.addEventListener('install', event => {
   event.waitUntil(
     (async () => {
@@ -59,89 +133,111 @@ self.addEventListener('install', event => {
         const discovered = await discoverAssets();
         if (discovered) assets = discovered;
       } catch (_) {}
-      // Precache từng file: một file lỗi không làm hỏng toàn bộ install.
       const results = await Promise.allSettled(assets.map(u => cache.add(u)));
       const failed = results.filter(r => r.status === 'rejected').length;
       if (failed) console.warn(`[SW] ${failed}/${assets.length} asset precache thất bại`);
-      // CDN là best-effort (app vẫn chạy online nếu CDN lỗi lúc install).
       await Promise.allSettled(CDN_LIBS.map(u => cache.add(u)));
+      await self.skipWaiting();
     })()
   );
 });
 
+// Activate: cleanup old caches + claim clients
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches
       .keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => cleanupOldCaches())
       .then(() => self.clients.claim())
   );
 });
 
-// Query ?v= chỉ để bust cache; precache lưu không query nên phải chuẩn hoá key.
-function cacheKeyFor(url) {
-  try {
-    const u = new URL(url, self.location.href);
-    u.searchParams.delete('v');
-    return u.toString();
-  } catch (_) {
-    return url;
-  }
-}
+// Periodic cleanup (run daily)
+let cleanupInterval;
+self.addEventListener('message', event => {
+  const data = event.data || {};
 
-self.addEventListener('fetch', event => {
-  const url = event.request.url;
-
-  // Bỏ qua mọi scheme không phải http(s) (chrome-extension, moz-extension, data, blob…)
-  // để SW không cố cache tài nguyên của extension/trình duyệt (Phase 0)
-  if (!/^https?:/i.test(url)) return;
-  // Pass-through live API calls, search endpoints, and WebSockets directly
-  if (
-    url.includes('googleapis.com') ||
-    url.includes('tavily.com') ||
-    url.includes('jina.ai') ||
-    url.includes('serper.dev') ||
-    url.includes('brave.com') ||
-    url.includes('api.github.com') ||
-    url.includes('gist.githubusercontent.com') ||
-    url.includes('integrate.api.nvidia.com') ||
-    url.includes('freebuff.site')
-  ) {
+  // Skip waiting
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
     return;
   }
 
-  // Stale-while-revalidate for CDN libs (marked, katex, highlight, lamejs, @google/genai, pdf.js, html2pdf)
+  // Show notification
+  if (data.type === 'SHOW_NOTIFICATION' && self.Notification && Notification.permission === 'granted') {
+    self.registration.showNotification(data.title || 'Jarvis AI', {
+      body: data.body || '',
+      icon: './icon-192.webp',
+      badge: './icon-192.webp',
+      tag: data.tag || 'jarvis',
+      renotify: !!data.renotify,
+      actions: data.actions || [],
+      data: data.data || {}
+    });
+    return;
+  }
+
+  // Start/stop periodic cleanup
+  if (data.type === 'START_CLEANUP_INTERVAL') {
+    if (cleanupInterval) clearInterval(cleanupInterval);
+    cleanupInterval = setInterval(cleanupOldCaches, 24 * 60 * 60 * 1000);
+    console.log('[SW] Periodic cleanup started');
+    return;
+  }
+  if (data.type === 'STOP_CLEANUP_INTERVAL') {
+    if (cleanupInterval) clearInterval(cleanupInterval);
+    cleanupInterval = null;
+    console.log('[SW] Periodic cleanup stopped');
+    return;
+  }
+});
+
+// Fetch handler với các strategy khác nhau
+self.addEventListener('fetch', event => {
+  const url = event.request.url;
+
+  // Bỏ qua scheme không phải http(s)
+  if (!/^https?:/i.test(url)) return;
+
+  // Bypass API calls & WebSockets
+  if (shouldBypass(url)) return;
+
+  // CDN libs: stale-while-revalidate
   if (
     url.includes('esm.run') ||
     url.includes('cdnjs.cloudflare.com') ||
     url.includes('cdn.jsdelivr.net')
   ) {
     event.respondWith(
-      caches.match(cacheKeyFor(event.request.url)).then(cached => {
-        const fetchPromise = fetch(event.request)
-          .then(response => {
-            if (response && response.status === 200) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetchPromise;
-      })
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(cacheKeyFor(event.request.url)).then(cached => {
+          const fetchPromise = fetch(event.request)
+            .then(response => {
+              if (response && response.status === 200) {
+                const clone = response.clone();
+                clone.headers.set('sw-cached-at', Date.now().toString());
+                cache.put(event.request, clone);
+              }
+              return response;
+            })
+            .catch(() => cached);
+          return cached || fetchPromise;
+        })
+      )
     );
     return;
   }
 
-  // Partial HTML của modal (js/modal-loader.js): network-first để bản mới lên
-  // ngay, vẫn chạy offline nhờ bản đã cache.
+  // Partials HTML (modal): network-first
   if (url.includes('/partials/')) {
     event.respondWith(
       fetch(event.request)
         .then(response => {
           if (response && response.status === 200) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(cacheKeyFor(event.request.url), clone));
+            clone.headers.set('sw-cached-at', Date.now().toString());
+            caches.open(CACHE_NAME).then(cache => cachePutWithLimit(CACHE_NAME, cacheKeyFor(event.request.url), clone, MAX_ENTRIES.partials));
           }
           return response;
         })
@@ -150,53 +246,90 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Stale-while-revalidate for JS & CSS (instant load, background update)
+  // JS & CSS: stale-while-revalidate
   const isScriptOrStyle =
     url.includes('/js/') || url.includes('/css/') || url.endsWith('.js') || url.endsWith('.css');
   const isDocument = event.request.mode === 'navigate' || event.request.destination === 'document';
 
   if (isScriptOrStyle) {
     event.respondWith(
-      caches.match(cacheKeyFor(event.request.url)).then(cached => {
-        const fetchPromise = fetch(event.request)
-          .then(response => {
-            if (response && response.status === 200) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-            }
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetchPromise; // stale-while-revalidate
-      })
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(cacheKeyFor(event.request.url)).then(cached => {
+          const fetchPromise = fetch(event.request)
+            .then(response => {
+              if (response && response.status === 200) {
+                const clone = response.clone();
+                clone.headers.set('sw-cached-at', Date.now().toString());
+                cache.put(event.request, clone);
+              }
+              return response;
+            })
+            .catch(() => cached);
+          return cached || fetchPromise;
+        })
+      )
     );
     return;
   }
 
-  // Network-First for HTML (documents) so updates on GitHub Pages take effect immediately!
+  // HTML documents: network-first (để update GitHub Pages ngay lập tức)
   if (isDocument) {
     event.respondWith(
       fetch(event.request)
         .then(response => {
           if (response && response.status === 200) {
             const clone = response.clone();
+            clone.headers.set('sw-cached-at', Date.now().toString());
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
           }
           return response;
         })
-        .catch(() => {
-          return caches.match(cacheKeyFor(event.request.url)).then(cached => {
+        .catch(() =>
+          caches.match(cacheKeyFor(event.request.url)).then(cached => {
             if (cached) return cached;
+            // Offline fallback: trả về index.html
             return caches.match('./index.html');
-          });
-        })
+          })
+        )
     );
     return;
   }
 
-  // Cache-first for other static assets (icons, manifest)
+  // Images & other static: cache-first
+  if (event.request.destination === 'image' || url.includes('/assets/') || url.endsWith('.png') || url.endsWith('.webp') || url.endsWith('.svg') || url.endsWith('.woff2')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(cacheKeyFor(event.request.url)).then(response =>
+          response ||
+          fetch(event.request)
+            .then(fetchRes => {
+              if (fetchRes && fetchRes.status === 200) {
+                const clone = fetchRes.clone();
+                clone.headers.set('sw-cached-at', Date.now().toString());
+                cachePutWithLimit(CACHE_NAME, event.request, clone, MAX_ENTRIES.images);
+                return fetchRes;
+              }
+              return fetchRes;
+            })
+            .catch(() => caches.match('./icon-192.webp'))
+        )
+      )
+    );
+    return;
+  }
+
+  // Default: network-first with cache fallback
   event.respondWith(
-    caches.match(cacheKeyFor(event.request.url)).then(response => response || fetch(event.request))
+    fetch(event.request)
+      .then(response => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          clone.headers.set('sw-cached-at', Date.now().toString());
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(cacheKeyFor(event.request.url)))
   );
 });
 
@@ -213,43 +346,88 @@ self.addEventListener('sync', event => {
       })
     );
   }
+
+  // Periodic sync for briefing update
+  if (event.tag === 'periodic-briefing-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+        clients.forEach(c => {
+          try {
+            c.postMessage({ type: 'PERIODIC_BRIEFING_SYNC' });
+          } catch (_) {}
+        });
+      })
+    );
+  }
 });
 
-// Notification click: focus existing tab or open app
+// Notification click
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const action = event.action;
+  let targetUrl = './';
+
+  if (action === 'open-chat') targetUrl = './index.html?action=new-chat';
+  else if (action === 'open-live') targetUrl = './index.html?action=live';
+  else if (action === 'open-tts') targetUrl = './index.html?action=tts';
+  else if (action === 'open-rag') targetUrl = './index.html?action=rag';
+  else if (action === 'open-sync') targetUrl = './index.html?action=sync';
+
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
-      if (clients && clients.length) {
-        return clients[0].focus();
+      // Nếu app đã mở, focus tab đó
+      for (const client of clients) {
+        if (client.url.includes(self.location.origin) && 'focus' in client) {
+          client.postMessage({ type: 'NOTIFICATION_ACTION', action, url: targetUrl });
+          return client.focus();
+        }
       }
-      return self.clients.openWindow('./');
+      // Mở tab mới
+      return self.clients.openWindow(targetUrl);
     })
   );
 });
 
-// Allow a waiting service worker to activate immediately when the user accepts an update
-self.addEventListener('message', event => {
-  if (event && event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-    return;
-  }
+// Notification close
+self.addEventListener('notificationclose', event => {
+  // Analytics: notification dismissed
+  console.log('[SW] Notification dismissed:', event.notification.tag);
 });
 
-// Allow clients to trigger a notification via message
-self.addEventListener('message', event => {
-  const data = event.data || {};
-  if (
-    data.type === 'SHOW_NOTIFICATION' &&
-    self.Notification &&
-    Notification.permission === 'granted'
-  ) {
-    self.registration.showNotification(data.title || 'Jarvis AI', {
-      body: data.body || '',
-      icon: './icon-192.webp',
-      badge: './icon-192.webp',
-      tag: data.tag || 'jarvis',
-      renotify: !!data.renotify,
-    });
+// Push notification
+self.addEventListener('push', event => {
+  if (!event.data) return;
+
+  const data = event.data.json();
+  const options = {
+    body: data.body || '',
+    icon: './icon-192.webp',
+    badge: './icon-192.webp',
+    tag: data.tag || 'jarvis',
+    renotify: !!data.renotify,
+    actions: data.actions || [
+      { action: 'open-chat', title: '💬 Mở Chat' },
+      { action: 'dismiss', title: 'Đóng' }
+    ],
+    data: data.data || {},
+    requireInteraction: !!data.requireInteraction,
+    vibrate: data.vibrate || [100, 50, 100]
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Jarvis AI', options)
+  );
+});
+
+// Push subscription change
+self.addEventListener('pushsubscriptionchange', event => {
+  console.log('[SW] Push subscription changed:', event.oldSubscription);
+  // Re-subscribe logic would go here
+});
+
+// Start periodic cleanup on first fetch
+self.addEventListener('fetch', event => {
+  if (!cleanupInterval && event.request.mode === 'navigate') {
+    cleanupInterval = setInterval(cleanupOldCaches, 24 * 60 * 60 * 1000);
   }
 });

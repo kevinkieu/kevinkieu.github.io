@@ -49,7 +49,7 @@
 
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
-    <link rel="stylesheet" href="./css/style.css?v=93" />
+    <link rel="stylesheet" href="./css/style.css?v=96" />
 
     <!-- Android: dọn Service Worker cũ (nếu có) để tránh stale cache gây màn hình trống khi mở app.
          Chạy đồng bộ sớm ở <head> để unregister trước khi các script defer/module khác nạp. -->
@@ -967,6 +967,39 @@
         </div>
       </main>
 
+      <!-- BOTTOM NAVIGATION (MOBILE) -->
+      <nav class="bottom-nav" id="bottom-nav" role="navigation" aria-label="Điều hướng chính">
+        <div class="bottom-nav-list">
+          <button class="bottom-nav-item" data-view="chat" aria-label="Trò chuyện" title="Trò chuyện">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chat</span>
+          </button>
+          <button class="bottom-nav-item" data-view="tts" aria-label="Studio TTS" title="Studio TTS">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            <span>TTS</span>
+          </button>
+          <button class="bottom-nav-item" data-view="rag" aria-label="Kho tri thức" title="Kho tri thức">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Tri thức</span>
+            <span class="bottom-nav-badge" id="rag-badge" style="display: none;"></span>
+          </button>
+          <button class="bottom-nav-item" data-view="settings" aria-label="Cài đặt" title="Cài đặt">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Cài đặt</span>
+          </button>
+          <button class="bottom-nav-item" data-view="sync" aria-label="Đồng bộ Cloud" title="Đồng bộ Cloud">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <span>Đồng bộ</span>
+            <span class="bottom-nav-badge" id="sync-badge" style="display: none;"></span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- FAB - Floating Action Button (MOBILE) -->
+      <button class="fab" id="fab-new-chat" aria-label="Tin nhắn mới" title="Tin nhắn mới">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+
       <!-- ==========================================
          KHỐI 3: CÁC MODAL HỆ THỐNG
          ========================================== -->
@@ -1519,6 +1552,115 @@
       crossorigin="anonymous"
       onerror="console.warn('[marked] CDN không tải được — app vẫn chạy, markdown render thô.')"
     ></script>
+    <!-- Bottom Nav & FAB Handler (inline, runs early) -->
+    <script>
+      (function () {
+        'use strict';
+        var bottomNav = document.getElementById('bottom-nav');
+        var fab = document.getElementById('fab-new-chat');
+        var sidebar = document.getElementById('sidebar');
+        var sidebarOverlay = document.getElementById('sidebar-overlay');
+        var closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        // Bottom Navigation click handler
+        if (bottomNav) {
+          bottomNav.addEventListener('click', function (e) {
+            var item = e.target.closest('.bottom-nav-item');
+            if (!item) return;
+            var view = item.getAttribute('data-view');
+            // Update active state
+            bottomNav.querySelectorAll('.bottom-nav-item').forEach(function (i) {
+              i.classList.remove('active');
+            });
+            item.classList.add('active');
+
+            // Handle view switching
+            switch (view) {
+              case 'chat':
+                // Close sidebar if open, focus chat input
+                if (sidebar && sidebar.classList.contains('active')) {
+                  sidebar.classList.remove('active');
+                  if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+                }
+                var userInput = document.getElementById('user-input');
+                if (userInput) userInput.focus();
+                break;
+              case 'tts':
+                if (window.openTTSStudioModal) window.openTTSStudioModal();
+                break;
+              case 'rag':
+                if (window.openKnowledgeModal) window.openKnowledgeModal();
+                break;
+              case 'settings':
+                if (window.openSettingsModal) window.openSettingsModal();
+                break;
+              case 'sync':
+                if (window.openCloudSyncModal) window.openCloudSyncModal();
+                break;
+            }
+          });
+        }
+
+        // FAB click handler - New chat
+        if (fab) {
+          fab.addEventListener('click', function () {
+            if (window.newSess) window.newSess();
+            // Focus input after creating new session
+            setTimeout(function () {
+              var userInput = document.getElementById('user-input');
+              if (userInput) userInput.focus();
+            }, 100);
+          });
+        }
+
+        // Sync bottom nav active state with sidebar open/close
+        function updateBottomNavActive() {
+          if (!bottomNav) return;
+          var isSidebarOpen = sidebar && sidebar.classList.contains('active');
+          var chatItem = bottomNav.querySelector('[data-view="chat"]');
+          if (chatItem) {
+            if (isSidebarOpen) {
+              chatItem.classList.add('active');
+            } else {
+              // Don't remove active on desktop
+              if (window.innerWidth <= 768) {
+                chatItem.classList.remove('active');
+              }
+            }
+          }
+        }
+
+        // Listen for sidebar toggle
+        var toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+        if (toggleSidebarBtn) {
+          toggleSidebarBtn.addEventListener('click', function () {
+            setTimeout(updateBottomNavActive, 50);
+          });
+        }
+        if (closeSidebarBtn) {
+          closeSidebarBtn.addEventListener('click', function () {
+            setTimeout(updateBottomNavActive, 50);
+          });
+        }
+        if (sidebarOverlay) {
+          sidebarOverlay.addEventListener('click', function () {
+            setTimeout(updateBottomNavActive, 50);
+          });
+        }
+
+        // Initial state
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', updateBottomNavActive);
+        } else {
+          updateBottomNavActive();
+        }
+
+        // Handle resize
+        window.addEventListener('resize', function () {
+          updateBottomNavActive();
+        });
+      })();
+    </script>
     <script defer src="./js/perf-marks.js?v=2"></script>
     <script defer src="./js/sanitize.js?v=3"></script>
     <script defer src="./js/backoff.js?v=2"></script>
@@ -1535,7 +1677,7 @@
     <script defer src="./js/confirm-modal.js?v=4"></script>
     <script defer src="./js/lazy-libs.js?v=79"></script>
     <script defer src="./js/modal-loader.js?v=2"></script>
-    <script defer src="./js/module-loader.js?v=8"></script>
+    <script defer src="./js/module-loader.js?v=9"></script>
     <script type="module" src="./js/search.js?v=78"></script>
     <script type="module" src="./js/extract.js?v=76"></script>
     <script type="module" src="./js/blob.js?v=77"></script>
@@ -1556,16 +1698,16 @@
     <script type="module" src="./js/provider-registry.js?v=2"></script>
     <script type="module" src="./js/model-registry.js?v=77"></script>
     <script type="module" src="./js/failover.js?v=2"></script>
-    <script type="module" src="./js/offline-queue.js?v=2"></script>
+    <script type="module" src="./js/offline-queue.js?v=3"></script>
     <script type="module" src="./js/dynamic-providers.js?v=86"></script>
-    <script type="module" src="./js/chat-render.js?v=81"></script>
+    <script type="module" src="./js/chat-render.js?v=82"></script>
     <script type="module" src="./js/chat-format.js?v=2"></script>
     <script type="module" src="./js/uploads.js?v=3"></script>
     <script type="module" src="./js/msg-actions.js?v=3"></script>
     <script type="module" src="./js/persona-config.js?v=4"></script>
     <script type="module" src="./js/theme-scheduler.js?v=2"></script>
     <script type="module" src="./js/personalization.js?v=2"></script>
-    <script type="module" src="./js/app.js?v=217"></script>
+    <script type="module" src="./js/app.js?v=218"></script>
     <script defer src="./js/send-pipeline.js?v=10"></script>
     <script type="module" src="./js/api-keys.js?v=84"></script>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js

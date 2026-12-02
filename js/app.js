@@ -2038,6 +2038,80 @@ window.closeActiveModal = function () {
   return false;
 };
 
+// ==========================================================================
+// OFFLINE QUEUE FLUSH HANDLER
+// Được gọi bởi js/offline-queue.js khi SW báo có mạng trở lại (FLUSH_OFFLINE_QUEUE)
+// ==========================================================================
+window.__jarvisSendQueuedMessage = async function (item) {
+  // Gọi lại luồng gửi tin nhắn chính với nội dung từ hàng đợi
+  const { text, txtContent, model, engine, sessionId } = item;
+  if (!text && !txtContent) return;
+
+  // Tạm thời chuyển sang phiên đó nếu khác
+  const wasActive = activeId === sessionId;
+  if (!wasActive && sessions.some(s => s.id === sessionId)) {
+    switchSess(sessionId);
+  }
+
+  // Set model/engine
+  if (model) DOM.model.value = model;
+  if (engine) DOM.engineSel.value = engine;
+
+  // Điền nội dung vào input
+  DOM.input.value = text;
+  if (txtContent) {
+    // Gắn nội dung văn bản (từ file) - giả định processUploadFiles có thể xử lý
+    // Ở đây chỉ ghi nhận để sendMessage dùng
+    window.__jarvisQueuedTxtContent = txtContent;
+  }
+
+  // Gửi tin nhắn (gọi hàm sendMessage nội bộ)
+  // sendMessage là handler chính của nút Gửi (DOM.sendBtn.onclick)
+  // Ta gọi trực tiếp logic gửi thay vì click nút để tránh double-trigger
+  await sendMessage();
+
+  // Khôi phục input
+  DOM.input.value = '';
+  window.__jarvisQueuedTxtContent = null;
+
+  // Trở về phiên cũ nếu cần
+  if (!wasActive && sessions.some(s => s.id === activeId)) {
+    switchSess(activeId);
+  }
+};
+
+// Hàm gửi tin nhắn nội bộ (trích xuất từ DOM.sendBtn.onclick)
+async function sendMessage() {
+  // Logic gửi tin nhắn - gọi lại handler của nút Gửi
+  // Phải tạo AbortController mới
+  abortController = new AbortController();
+  isProcessing = true;
+
+  try {
+    // Lấy nội dung từ input (đã được set ở __jarvisSendQueuedMessage)
+    const rawMsg = DOM.input.value.trim();
+    const msg = rawMsg;
+    const txtContent = window.__jarvisQueuedTxtContent || '';
+    const filesData = []; // Offline queue chỉ lưu tin nhắn văn bản
+
+    if (!msg && !filesData.length && !txtContent) return;
+
+    // Gọi lại logic sendMessage từ send-pipeline.js
+    // send-pipeline.js là module riêng, ta phải gọi hàm export của nó
+    // Vì send-pipeline.js gán DOM.sendBtn.onclick, ta trigger click đó
+    DOM.sendBtn.click();
+
+    // Đợi cho đến khi isProcessing = false
+    while (isProcessing) {
+      await new Promise(r => setTimeout(r, 50));
+    }
+  } catch (e) {
+    console.warn('[Offline flush] sendMessage error:', e);
+    isProcessing = false;
+    throw e;
+  }
+}
+
 // Khởi tạo Max Medication Reminder khi DOM sẵn sàng
 const launchAppInits = () => {
   if (typeof window.initMaxMedicationReminder === 'function') window.initMaxMedicationReminder();

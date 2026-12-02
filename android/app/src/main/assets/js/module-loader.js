@@ -31,7 +31,7 @@
     },
     rag: {
       files: ['./js/rag-core.js?v=76', './js/rag.js?v=79'],
-      css: ['./css/rag.css?v=83'],
+      css: ['./css/rag.css?v=84'],
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },

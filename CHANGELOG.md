@@ -1,3 +1,26 @@
+## 2026-12-02 — Hiện đại hóa giao diện, PWA offline và trải nghiệm chat
+
+- **`css/style.css`:** Viết lại Design System (tokens màu brand/semantic, radius, shadow, transition),
+  3 theme Light/Dark/Sepia, Bottom Navigation 5 tab + FAB cho mobile, sidebar 3 chế độ
+  (drawer mobile / thu gọn tablet / cố định desktop), modal full-screen trên mobile, micro-interaction,
+  focus-visible, prefers-reduced-motion/contrast, print styles. FAB nâng lên `112px` để không bị
+  input panel che trên mobile (cuối cùng `200px` sau khi đo thực tế tại 390×844).
+- **`index.html`:** Thêm Bottom Nav (Chat/TTS/Tri thức/Cài đặt/Đồng bộ) + FAB "Tin nhắn mới" kèm
+  handler inline; bump cache buster `style.css ?v=95`, `app.js ?v=218`, `chat-render.js ?v=82`,
+  `offline-queue.js ?v=3`, `module-loader.js ?v=9`.
+- **`sw.js`:** Nâng `CACHE_NAME` v107→v108; stale-while-revalidate JS/CSS/CDN, network-first HTML
+  và partials, cache-first ảnh, giới hạn số entry + dọn cache cũ 30 ngày, Background Sync
+  `flush-offline-queue`, periodic briefing sync, push notification, offline fallback.
+- **`manifest.json`:** 5 App Shortcuts (Chat mới, Gọi Live, TTS, RAG, Đồng bộ),
+  `display_override: window-controls-overlay`, mở rộng file handlers, screenshots PWA.
+- **`js/chat-render.js`:** Virtual Scroll bằng IntersectionObserver (batch 20 tin, buffer 200px),
+  thinking block `<details>` mặc định thu gọn, giữ scroll position.
+- **`js/offline-queue.js` + `js/app.js`:** Lắng nghe message `FLUSH_OFFLINE_QUEUE` / `PERIODIC_BRIEFING_SYNC`
+  từ Service Worker; thêm `__jarvisSendQueuedMessage` để tự gửi lại tin khi có mạng.
+- **`css/rag.css`:** Tab RAG xuống 2 hàng trên mobile, không bị cắt ngang; bump `?v=84`.
+- Test local: 63 file JS `node --check` OK, `check-models` OK, `check-map` OK, không có console error;
+  gửi thật Gemini 3.5 Flash Lite thành công (SSE 200, optimistic UI stream, auto-name, follow-up chips).
+
 ## 2026-12-01 — Sửa màn hình trống khi mở app trên Android (APK)
 
 - **`index.html`:** chuyển script `marked` từ blocking sang `defer` + `onerror` log, tránh CDN

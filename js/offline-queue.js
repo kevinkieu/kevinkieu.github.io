@@ -168,4 +168,52 @@
 
   window.JarvisOfflineQueue = core;
   window.__jarvisOfflineQueueCore = core;
+
+  // Hàm flush hàng đợi - được gọi từ UI hoặc từ SW message
+  async function flushOfflineQueue() {
+    if (!core.isOnline()) {
+      console.log('[Offline queue] Offline, không flush');
+      return;
+    }
+    const queue = core.list();
+    const pending = queue.filter(it => it.status !== 'failed');
+    if (!pending.length) return;
+
+    for (const item of pending) {
+      if (!core.isOnline()) break;
+      core.update(item.id, { status: 'sending', attempts: item.attempts + 1 });
+      try {
+        // Gọi hàm gửi tin nhắn từ app.js (sẽ được gán sau khi app.js load)
+        if (window.__jarvisSendQueuedMessage) {
+          await window.__jarvisSendQueuedMessage(item);
+        }
+        core.remove(item.id);
+      } catch (err) {
+        const isOffline = core.isOfflineError(err);
+        core.update(item.id, {
+          status: isOffline ? 'queued' : 'failed',
+          lastError: String(err?.message || err)
+        });
+        if (isOffline) break; // Dừng nếu mất mạng
+      }
+    }
+    core.emit();
+  }
+
+  // Lắng nghe message từ Service Worker
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (event.data && event.data.type === 'FLUSH_OFFLINE_QUEUE') {
+        console.log('[Offline queue] Nhận FLUSH_OFFLINE_QUEUE từ SW');
+        flushOfflineQueue();
+      }
+      if (event.data && event.data.type === 'PERIODIC_BRIEFING_SYNC') {
+        console.log('[Offline queue] Nhận PERIODIC_BRIEFING_SYNC từ SW');
+        if (window.refreshDailyBriefing) window.refreshDailyBriefing();
+      }
+    });
+  }
+
+  // Expose flush function
+  window.JarvisOfflineQueue.flush = flushOfflineQueue;
 })();

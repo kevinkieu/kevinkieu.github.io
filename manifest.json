@@ -1,15 +1,16 @@
 {
   "name": "Jarvis AI Assistant",
   "short_name": "Jarvis AI",
-  "description": "Trợ lý AI đa năng thông minh với Gemini 3.8, Live Voice Call, Multi-Agent Arena và tra cứu Internet thời gian thực",
+  "description": "Trợ lý AI đa năng thông minh với Gemini 4 Hydrogen, Live Voice Call, RAG, TTS Studio và tìm kiếm web thời gian thực",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "theme_color": "#2563eb",
   "orientation": "any",
-  "categories": ["utilities", "productivity"],
+  "categories": ["utilities", "productivity", "ai"],
   "icons": [
     {
       "src": "./icon-180.png",
@@ -43,23 +44,25 @@
     {
       "action": "./index.html",
       "accept": {
-        "text/plain": [".txt", ".md", ".json", ".csv"],
-        "text/markdown": [".md"]
+        "text/plain": [".txt", ".md", ".json", ".csv", ".log"],
+        "text/markdown": [".md"],
+        "application/json": [".json"],
+        "image/*": [".png", ".jpg", ".jpeg", ".webp", ".gif"]
       },
       "icons": [{ "src": "./icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
     }
   ],
   "shortcuts": [
     {
-      "name": "Đấu trường Tranh biện AI",
-      "short_name": "AI Arena",
-      "description": "Mở Đấu trường Tranh biện Đa góc nhìn",
-      "url": "./index.html?action=arena",
+      "name": "Tin nhắn mới",
+      "short_name": "Chat mới",
+      "description": "Bắt đầu cuộc trò chuyện mới ngay lập tức",
+      "url": "./index.html?action=new-chat",
       "icons": [{ "src": "./icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
     },
     {
       "name": "Gọi Live AI Voice",
-      "short_name": "Live Call",
+      "short_name": "Gọi Live",
       "description": "Cuộc gọi thoại tương tác với Gemini AI",
       "url": "./index.html?action=live",
       "icons": [{ "src": "./icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
@@ -70,6 +73,44 @@
       "description": "Chuyển văn bản thành giọng nói và tải MP3",
       "url": "./index.html?action=tts",
       "icons": [{ "src": "./icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
+    },
+    {
+      "name": "Kho Tri thức RAG",
+      "short_name": "RAG",
+      "description": "Mở kho tri thức vector & tìm kiếm ngữ nghĩa",
+      "url": "./index.html?action=rag",
+      "icons": [{ "src": "./icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
+    },
+    {
+      "name": "Đồng bộ Cloud (Gist)",
+      "short_name": "Đồng bộ",
+      "description": "Đồng bộ dữ liệu lên GitHub Gist",
+      "url": "./index.html?action=sync",
+      "icons": [{ "src": "./icon-192.webp", "sizes": "192x192", "type": "image/webp" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshots/pwa-chat.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Giao diện chat chính"
+    },
+    {
+      "src": "./screenshots/pwa-mobile.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Giao diện mobile"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "protocol_handlers": [
+    {
+      "protocol": "web+jarvis",
+      "url": "./index.html?action=%s"
     }
   ]
 }
