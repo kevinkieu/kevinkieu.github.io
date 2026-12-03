@@ -15,7 +15,7 @@
     "versioning_script": "bump-version.js",
     "asset_sync": "scripts/sync-web-assets.js",
     "npm_scripts": {
-      "test": "npx vitest run — chạy toàn bộ test (test/*.test.js, 7 file / 82 test)",
+      "test": "npx vitest run — chạy toàn bộ test (test/*.test.js, 13 file / 124 test)",
       "test:watch": "npx vitest",
       "check-models": "node scratch/check_model_registry.js — đối chiếu optgroup model trong index.html ↔ COMPAT_PROVIDERS ↔ COMPAT_MODEL_OPTS",
       "smoke:openrouter": "node scratch/openrouter_nemotron_smoke.js — gọi thật OpenRouter khi có OPENROUTER_API_KEY",
@@ -63,7 +63,7 @@
     "lazy_cdn_libs": ["pdf.js (chỉ tải khi cần đọc PDF, qua js/lazy-libs.js)", "html2pdf.js (chỉ tải khi xuất PDF)"],
     "service_worker": {
       "file": "sw.js",
-      "cache": "jarvis-ai-pwa-v105",
+      "cache": "jarvis-ai-pwa-v108",
       "precache": "STATIC_ASSETS chỉ còn vỏ ứng dụng + css/style.css (index.html, manifest, icon-180.png, icon-192.webp, icon-512.webp) — an toàn cho cả bản root lẫn dist vì KHÔNG liệt kê tên file JS (dist đổi thành classic.bundle.min.js + send-pipeline.min.js + app.bundle.min.js). Precache thật lấy từ discoverAssets(): đọc chính index.html của bản đang chạy và precache đúng các asset nó tham chiếu, cộng ./js/markdown.worker.js (worker tạo bằng new Worker nên không có trong HTML). CSS phụ (live/tts/translate/rag/debug-overlay), module lazy (tts/translate/rag/sync/medication/live/briefing/export) và partial modal KHÔNG precache — cache khi thực sự dùng. CDN_LIBS chỉ marked + @google/genai.",
       "html": "network-first (để bản deploy GitHub Pages lên ngay), fallback cache → ./index.html",
       "js_css_cdn": "stale-while-revalidate",
