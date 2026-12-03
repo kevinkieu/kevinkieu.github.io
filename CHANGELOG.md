@@ -1,3 +1,12 @@
+## 2026-12-03 — Sửa lỗi bảng danh sách model trên Android không cuộn được
+
+- **`partials/settings.html`:** gỡ giới hạn `max-height: 2000px` trên `#dp-collapsible-content` (đổi
+  sang `max-height: none`) để nội dung danh sách model/provider không bị cắt khi danh sách dài.
+- **`css/style.css`:** bổ sung `.dp-list-scroll` (`max-height: 320px`, `overflow: auto`,
+  `-webkit-overflow-scrolling: touch`, `touch-action: pan-y pan-x`, `min-width: 560px` cho
+  `.dp-list` và `table`) giúp cuộn mượt cả hai chiều trên Android WebView.
+- Đã đồng bộ sang `android/app/src/main/assets/` (`css/style.css`, `partials/settings.html`).
+
 ## 2026-12-03 — Gỡ bỏ thanh điều hướng dưới cùng (bottom nav) trên mobile
 
 - **`index.html`:** xoá toàn bộ `<nav id="bottom-nav">` (5 item Chat/TTS/Tri thức/Cài đặt/Đồng bộ

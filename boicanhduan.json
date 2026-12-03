@@ -333,8 +333,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 52,
-    "last_change_date": "2026-12-02",
-    "latest_summary": "Perf: nạp lười @google/genai từ CDN, render động #model-select từ dynamic-providers.js, tắt backdrop-filter trên mobile và content-visibility cho .message-container; bump style.css ?v=99, dynamic-providers.js ?v=87, send-pipeline.js ?v=11; đã sync 82 asset Android. See CHANGELOG.md."
+    "entries": 53,
+    "last_change_date": "2026-12-03",
+    "latest_summary": "Fix: sửa lỗi bảng danh sách model trên Android không cuộn được — gỡ max-height: 2000px trên #dp-collapsible-content ở partials/settings.html và bổ sung CSS .dp-list-scroll trong css/style.css (đã đồng bộ android/app/src/main/assets/). See CHANGELOG.md."
   }
 }

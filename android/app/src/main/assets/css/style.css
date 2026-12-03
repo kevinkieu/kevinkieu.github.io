@@ -2811,6 +2811,22 @@ think {
   z-index: 50;
 }
 
+/* Dynamic provider/model list scroll containers (Android WebView fix) */
+.dp-list-scroll {
+  max-height: 320px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y pan-x;
+  border: 1px solid var(--border, #333);
+  border-radius: 8px;
+}
+.dp-list-scroll > .dp-list {
+  min-width: 560px;
+}
+.dp-list-scroll table {
+  min-width: 560px;
+}
+
 /* ==========================================================================
    END OF STYLESHEET
    ========================================================================== */
