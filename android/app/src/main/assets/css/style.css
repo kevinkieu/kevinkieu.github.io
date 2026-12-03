@@ -127,9 +127,6 @@
   --sidebar-collapsed-width: 64px;
   --header-height: 58px;
   --input-panel-max-height: 200px;
-  /* Chiều cao Bottom Nav (mobile). Chỉ khai báo một nơi để mọi offset
-     (padding .main-content, height .bottom-nav) không lệch nhau. */
-  --bottom-nav-height: 52px;
 
   --z-dropdown: 100;
   --z-sticky: 200;
@@ -767,87 +764,11 @@ textarea:focus-visible {
   -webkit-backdrop-filter: blur(2px);
 }
 
-/* ==========================================================================
-   10. BOTTOM NAVIGATION (MOBILE)
-   ========================================================================== */
-.bottom-nav {
-  display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--bottom-nav-height) + min(env(safe-area-inset-bottom), 12px));
-  background: var(--bg-glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-top: 1px solid var(--border);
-  z-index: var(--z-sticky);
-  padding-bottom: min(env(safe-area-inset-bottom), 12px);
-}
-
-.bottom-nav-list {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  height: 100%;
-  max-width: 100%;
-}
-
-.bottom-nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 0.625rem;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 6px 4px 2px;
-  transition: all var(--transition-fast);
-  min-height: 52px;
-  -webkit-tap-highlight-color: transparent;
-}
-.bottom-nav-item .icon {
-  width: 20px;
-  height: 20px;
-  stroke-width: 2.2;
-}
-.bottom-nav-item:hover,
-.bottom-nav-item:focus-visible {
-  color: var(--primary);
-  background: var(--primary-container);
-}
-.bottom-nav-item.active {
-  color: var(--primary);
-}
-.bottom-nav-item.active .icon {
-  stroke: var(--primary);
-}
-.bottom-nav-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  min-width: 16px;
-  height: 16px;
-  background: var(--danger);
-  color: white;
-  font-size: 0.625rem;
-  font-weight: 700;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-  transform: translate(50%, -50%);
-}
-
 /* FAB - Floating Action Button for Mobile */
 .fab {
   display: none;
   position: fixed;
-  bottom: calc(200px + env(safe-area-inset-bottom));
+  bottom: calc(148px + env(safe-area-inset-bottom));
   right: 16px;
   width: 56px;
   height: 56px;
@@ -2482,19 +2403,12 @@ think {
     display: none !important;
   }
 
-  /* Bottom Navigation shows */
-  .bottom-nav {
-    display: block;
-  }
   .fab {
     display: flex;
   }
 
-  /* Main content adjusts for bottom nav: chừa đúng chiều cao nav + khe hở 10px,
-     KHÔNG cộng safe-area lần nữa (body/panel margin cũng không cộng) để panel
-     không bị đẩy lên tạo khoảng trống lớn trên máy có thanh điều hướng hệ thống. */
   .main-content {
-    padding-bottom: calc(var(--bottom-nav-height) + min(env(safe-area-inset-bottom), 12px) + 10px);
+    padding-bottom: calc(min(env(safe-area-inset-bottom), 12px) + 10px);
   }
 
   /* Header compact */
@@ -2633,14 +2547,14 @@ think {
 
   /* Toast position */
   .toast {
-    bottom: calc(72px + env(safe-area-inset-bottom));
+    bottom: calc(20px + env(safe-area-inset-bottom));
     right: 12px;
     left: 12px;
     max-width: none;
     justify-content: center;
   }
   #scroll-to-top {
-    bottom: calc(122px + env(safe-area-inset-bottom));
+    bottom: calc(96px + env(safe-area-inset-bottom));
     right: 12px;
   }
 }
@@ -2699,9 +2613,6 @@ think {
   .mobile-only {
     display: none !important;
   }
-  .bottom-nav {
-    display: none !important;
-  }
   .fab {
     display: none !important;
   }
@@ -2714,7 +2625,6 @@ think {
   .sidebar,
   .main-header,
   .bottom-input-panel,
-  .bottom-nav,
   .fab,
   .modal-overlay-bg,
   .modal-box,

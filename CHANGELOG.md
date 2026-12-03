@@ -1,20 +1,39 @@
+## 2026-12-03 — Gỡ bỏ thanh điều hướng dưới cùng (bottom nav) trên mobile
+
+- **`index.html`:** xoá toàn bộ `<nav id="bottom-nav">` (5 item Chat/TTS/Tri thức/Cài đặt/Đồng bộ
+  cùng 2 badge) và inline script xử lý click/active-state/resize của nav; chỉ giữ handler FAB tạo
+  phiên mới. Các lối vào TTS/RAG/Settings/Sync vẫn có ở sidebar + header + input-tools như cũ.
+- **`css/style.css`:** xoá token `--bottom-nav-height` và toàn bộ section `.bottom-nav*`;
+  `.main-content` bỏ phần chừa chiều cao nav (chỉ giữ 10px + safe-area), `.fab` hạ từ 200px xuống
+  148px, `.toast` từ 72px xuống 20px, `#scroll-to-top` từ 122px xuống 96px; bỏ rule nav trong media
+  desktop và print.
+- Cache buster: `style.css ?v=100→101`.
+- Đã `sync-web-assets` + `check-assets`, `check-map`, `typecheck`, `lint`, `npm test` và `build:web`
+  OK.
+
 ## 2026-12-02 — Tối ưu khởi động, render động model và hiệu năng mobile
 
-- **`index.html`:** bỏ tải `@google/genai` từ `<head>`, chuyển sang `window.ensureGoogleGenAI()` nạp lười từ CDN (warm-up trong `requestIdleCallback`/`setTimeout`); `send-pipeline.js` chờ thư viện sẵn sàng trước khi gửi (nếu online).
-- **`index.html` + `js/dynamic-providers.js`:** `#model-select` giờ render động từ registry (bỏ optgroup tĩnh), `rebuildModelSelect()` luôn gán `innerHTML` và chọn mặc định Gemini nếu rỗng.
-- **`css/style.css`:** tắt toàn bộ `backdrop-filter` trên mobile (`max-width: 768px`) và thêm `content-visibility: auto` + `contain-intrinsic-size` cho `.message-container`.
+- **`index.html`:** bỏ tải `@google/genai` từ `<head>`, chuyển sang `window.ensureGoogleGenAI()` nạp
+  lười từ CDN (warm-up trong `requestIdleCallback`/`setTimeout`); `send-pipeline.js` chờ thư viện
+  sẵn sàng trước khi gửi (nếu online).
+- **`index.html` + `js/dynamic-providers.js`:** `#model-select` giờ render động từ registry (bỏ
+  optgroup tĩnh), `rebuildModelSelect()` luôn gán `innerHTML` và chọn mặc định Gemini nếu rỗng.
+- **`css/style.css`:** tắt toàn bộ `backdrop-filter` trên mobile (`max-width: 768px`) và thêm
+  `content-visibility: auto` + `contain-intrinsic-size` cho `.message-container`.
 - **`scratch/check_model_registry.js`:** chấp nhận trường hợp model select render động.
 - Cache buster: `style.css ?v=98→99`, `dynamic-providers.js ?v=86→87`, `send-pipeline.js ?v=10→11`.
-- Đã `sync-web-assets` (82 file khớp), `check-assets`, `check-models`, `build:web --check` và Vitest OK.
+- Đã `sync-web-assets` (82 file khớp), `check-assets`, `check-models`, `build:web --check` và Vitest
+  OK.
 
 ## 2026-12-02 — Giảm dải trống lớn phía dưới Bottom Nav trên máy có thanh điều hướng hệ thống
 
 - **`css/style.css`:** `.bottom-nav` dùng `env(safe-area-inset-bottom)` cho cả chiều cao lẫn
-  `padding-bottom` → trên máy có thanh điều hướng hệ thống lớn (safe-area ~48px) tạo dải trống
-  lớn phía dưới icon. Đã giới hạn còn tối đa 12px: `height: calc(64px + min(safe-area, 12px))`,
+  `padding-bottom` → trên máy có thanh điều hướng hệ thống lớn (safe-area ~48px) tạo dải trống lớn
+  phía dưới icon. Đã giới hạn còn tối đa 12px: `height: calc(64px + min(safe-area, 12px))`,
   `padding-bottom: min(safe-area, 12px)`. Đồng bộ `.main-content` padding-bottom cùng giới hạn.
 - Cache buster: `style.css ?v=97→98`.
-- Đã `sync-web-assets` (82 file khớp), `check-assets` và `check-map` OK. Commit `5d34ce1`, push `origin/main`.
+- Đã `sync-web-assets` (82 file khớp), `check-assets` và `check-map` OK. Commit `5d34ce1`, push
+  `origin/main`.
 
 ## 2026-12-02 — Sửa khoảng trống lớn giữa khung nhập và Bottom Nav trên mobile
 
@@ -23,33 +42,35 @@
   `.bottom-nav` chỉ cộng 1 lần → trên máy có thanh điều hướng hệ thống (~48px) khung nhập bị đẩy
   lên, tạo khoảng trống ~114px. Đã gom về một nguồn duy nhất: token `--bottom-nav-height: 64px`,
   `.main-content` chừa đúng `calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 10px)`,
-  bỏ padding-bottom của `body` và margin-bottom mobile của panel (về 0). Khoảng hở còn 10px cố
-  định ở mọi thiết bị, FAB vẫn cách panel 6px (đã đo ở inset 0 và inset 48px mô phỏng).
+  bỏ padding-bottom của `body` và margin-bottom mobile của panel (về 0). Khoảng hở còn 10px cố định
+  ở mọi thiết bị, FAB vẫn cách panel 6px (đã đo ở inset 0 và inset 48px mô phỏng).
 - Cache buster: `style.css ?v=96→97`.
 - Đã `sync-web-assets` (82 file khớp), `check-assets` và `check-map` OK.
 
 ## 2026-12-02 — Hiện đại hóa giao diện, PWA offline và trải nghiệm chat
 
-- **`css/style.css`:** Viết lại Design System (tokens màu brand/semantic, radius, shadow, transition),
-  3 theme Light/Dark/Sepia, Bottom Navigation 5 tab + FAB cho mobile, sidebar 3 chế độ
-  (drawer mobile / thu gọn tablet / cố định desktop), modal full-screen trên mobile, micro-interaction,
-  focus-visible, prefers-reduced-motion/contrast, print styles. FAB đặt ở `200px` (đo thực tế tại
-  390×844: bottom FAB 644 < input panel top 652) nên không còn bị input panel che.
+- **`css/style.css`:** Viết lại Design System (tokens màu brand/semantic, radius, shadow,
+  transition), 3 theme Light/Dark/Sepia, Bottom Navigation 5 tab + FAB cho mobile, sidebar 3 chế độ
+  (drawer mobile / thu gọn tablet / cố định desktop), modal full-screen trên mobile,
+  micro-interaction, focus-visible, prefers-reduced-motion/contrast, print styles. FAB đặt ở `200px`
+  (đo thực tế tại 390×844: bottom FAB 644 < input panel top 652) nên không còn bị input panel che.
 - **`index.html`:** Thêm Bottom Nav (Chat/TTS/Tri thức/Cài đặt/Đồng bộ) + FAB "Tin nhắn mới" kèm
   handler inline; bump cache buster `style.css ?v=96`, `app.js ?v=218`, `chat-render.js ?v=82`,
   `offline-queue.js ?v=3`, `module-loader.js ?v=9`.
-- **`sw.js`:** Nâng `CACHE_NAME` v107→v108; stale-while-revalidate JS/CSS/CDN, network-first HTML
-  và partials, cache-first ảnh, giới hạn số entry + dọn cache cũ 30 ngày, Background Sync
+- **`sw.js`:** Nâng `CACHE_NAME` v107→v108; stale-while-revalidate JS/CSS/CDN, network-first HTML và
+  partials, cache-first ảnh, giới hạn số entry + dọn cache cũ 30 ngày, Background Sync
   `flush-offline-queue`, periodic briefing sync, push notification, offline fallback.
 - **`manifest.json`:** 5 App Shortcuts (Chat mới, Gọi Live, TTS, RAG, Đồng bộ),
   `display_override: window-controls-overlay`, mở rộng file handlers, screenshots PWA.
 - **`js/chat-render.js`:** Virtual Scroll bằng IntersectionObserver (batch 20 tin, buffer 200px),
   thinking block `<details>` mặc định thu gọn, giữ scroll position.
-- **`js/offline-queue.js` + `js/app.js`:** Lắng nghe message `FLUSH_OFFLINE_QUEUE` / `PERIODIC_BRIEFING_SYNC`
-  từ Service Worker; thêm `__jarvisSendQueuedMessage` để tự gửi lại tin khi có mạng.
+- **`js/offline-queue.js` + `js/app.js`:** Lắng nghe message `FLUSH_OFFLINE_QUEUE` /
+  `PERIODIC_BRIEFING_SYNC` từ Service Worker; thêm `__jarvisSendQueuedMessage` để tự gửi lại tin khi
+  có mạng.
 - **`css/rag.css`:** Tab RAG xuống 2 hàng trên mobile, không bị cắt ngang; bump `?v=84`.
-- Test local: 63 file JS `node --check` OK, `check-models` OK, `check-map` OK, không có console error;
-  gửi thật Gemini 3.5 Flash Lite thành công (SSE 200, optimistic UI stream, auto-name, follow-up chips).
+- Test local: 63 file JS `node --check` OK, `check-models` OK, `check-map` OK, không có console
+  error; gửi thật Gemini 3.5 Flash Lite thành công (SSE 200, optimistic UI stream, auto-name,
+  follow-up chips).
 - Đã `sync-web-assets` (82 file khớp), commit `665fcfb` và push lên `origin/main`.
 
 ## 2026-12-01 — Sửa màn hình trống khi mở app trên Android (APK)
