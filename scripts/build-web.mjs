@@ -62,6 +62,7 @@ const LAZY = [
   'live.js',
   'briefing.js',
   'export.js',
+  'state.js',
 ];
 // File tĩnh khác cần có trong dist
 const EXTRA = [

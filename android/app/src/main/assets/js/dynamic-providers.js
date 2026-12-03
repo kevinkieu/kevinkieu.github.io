@@ -58,13 +58,21 @@
     const registry = window.PROVIDER_REGISTRY || {};
     const providers = {};
     const models = {};
-    const PROVIDER_TYPE = window.PROVIDER_TYPE || { GEMINI: 'gemini', OPENAI_COMPAT: 'openai_compat', EXPERIENTIAL_LABS: 'explabs' };
+    const PROVIDER_TYPE = window.PROVIDER_TYPE || {
+      GEMINI: 'gemini',
+      OPENAI_COMPAT: 'openai_compat',
+      EXPERIENTIAL_LABS: 'explabs',
+    };
     Object.values(registry).forEach(p => {
       providers[p.id] = {
         id: p.id,
         label: p.label,
-        type: p.type === PROVIDER_TYPE.GEMINI ? 'gemini' :
-              p.type === PROVIDER_TYPE.EXPERIENTIAL_LABS ? 'openai_compat' : 'openai_compat',
+        type:
+          p.type === PROVIDER_TYPE.GEMINI
+            ? 'gemini'
+            : p.type === PROVIDER_TYPE.EXPERIENTIAL_LABS
+              ? 'openai_compat'
+              : 'openai_compat',
         baseUrl: p.baseUrl || '',
         keyCount: p.keyCount,
         keyPrefix: p.keyPrefix,

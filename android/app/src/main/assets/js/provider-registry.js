@@ -549,8 +549,12 @@
       providers[p.id] = {
         id: p.id,
         label: p.label,
-        type: p.type === PROVIDER_TYPE.GEMINI ? 'gemini' :
-              p.type === PROVIDER_TYPE.EXPERIENTIAL_LABS ? 'openai_compat' : 'openai_compat',
+        type:
+          p.type === PROVIDER_TYPE.GEMINI
+            ? 'gemini'
+            : p.type === PROVIDER_TYPE.EXPERIENTIAL_LABS
+              ? 'openai_compat'
+              : 'openai_compat',
         baseUrl: p.baseUrl || '',
         keyCount: p.keyCount,
         keyPrefix: p.keyPrefix,

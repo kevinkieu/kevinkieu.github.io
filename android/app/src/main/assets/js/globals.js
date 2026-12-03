@@ -19,6 +19,8 @@ window.ssRef = ss;
 
 // --- GLOBAL STATE VARIABLES (initialized early for modules) ---
 // These are declared with let/var so they can be reassigned later by app.js
+// NOTE: Actual state lives in js/state.js (ES Module). This file mirrors it
+// to window.* for backward compatibility with classic scripts.
 let sessions = [];
 let activeId = null;
 let chatHistory = [];

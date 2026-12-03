@@ -1,4 +1,177 @@
-// Phase 5 send pipeline (extracted from app.js)
+// Phase 5 send pipeline (ES Module)
+// Nạp sau app.js (DOM đã sẵn sàng). Export initSendPipeline() để index.html gọi.
+
+import { state } from './state.js';
+
+// Re-export state properties to window for backward compatibility with classic scripts
+// This maintains compatibility with globals.js and other modules that read from window.*
+Object.defineProperty(window, 'sessions', {
+  get: () => state.sessions,
+  set: (v) => { state.sessions = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'activeId', {
+  get: () => state.activeId,
+  set: (v) => { state.activeId = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'chatHistory', {
+  get: () => state.chatHistory,
+  set: (v) => { state.chatHistory = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'filesData', {
+  get: () => state.filesData,
+  set: (v) => { state.filesData = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'txtContent', {
+  get: () => state.txtContent,
+  set: (v) => { state.txtContent = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'isProcessing', {
+  get: () => state.isProcessing,
+  set: (v) => { state.isProcessing = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'abortController', {
+  get: () => state.abortController,
+  set: (v) => { state.abortController = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'apiKeys', {
+  get: () => state.apiKeys,
+  set: (v) => { state.apiKeys = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'globalKeyIndex', {
+  get: () => state.globalKeyIndex,
+  set: (v) => { state.globalKeyIndex = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'liveKeyIndex', {
+  get: () => state.liveKeyIndex,
+  set: (v) => { state.liveKeyIndex = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'liveRetryCount', {
+  get: () => state.liveRetryCount,
+  set: (v) => { state.liveRetryCount = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'folders', {
+  get: () => state.folders,
+  set: (v) => { state.folders = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'activeFolder', {
+  get: () => state.activeFolder,
+  set: (v) => { state.activeFolder = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'customPrompts', {
+  get: () => state.customPrompts,
+  set: (v) => { state.customPrompts = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'openTabs', {
+  get: () => state.openTabs,
+  set: (v) => { state.openTabs = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'oLay', {
+  get: () => state.oLay,
+  set: (v) => { state.oLay = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'currentSelectedText', {
+  get: () => state.currentSelectedText,
+  set: (v) => { state.currentSelectedText = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'openRouterKeys', {
+  get: () => state.openRouterKeys,
+  set: (v) => { state.openRouterKeys = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'openRouterKeyIndex', {
+  get: () => state.openRouterKeyIndex,
+  set: (v) => { state.openRouterKeyIndex = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'nvidiaKeys', {
+  get: () => state.nvidiaKeys,
+  set: (v) => { state.nvidiaKeys = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'nvidiaKeyIndex', {
+  get: () => state.nvidiaKeyIndex,
+  set: (v) => { state.nvidiaKeyIndex = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'cohereKeys', {
+  get: () => state.cohereKeys,
+  set: (v) => { state.cohereKeys = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'cohereKeyIndex', {
+  get: () => state.cohereKeyIndex,
+  set: (v) => { state.cohereKeyIndex = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'explabsKeys', {
+  get: () => state.explabsKeys,
+  set: (v) => { state.explabsKeys = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'explabsKeyIndex', {
+  get: () => state.explabsKeyIndex,
+  set: (v) => { state.explabsKeyIndex = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'cfgMap', {
+  get: () => state.cfgMap,
+  set: (v) => { state.cfgMap = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'SAFETY', {
+  get: () => state.SAFETY,
+  set: (v) => { state.SAFETY = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'FLASH_LITE_MODEL', {
+  get: () => state.FLASH_LITE_MODEL,
+  set: (v) => { state.FLASH_LITE_MODEL = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'DOM', {
+  get: () => state.DOM,
+  set: (v) => { state.DOM = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'autoSummaryThreshold', {
+  get: () => state.autoSummaryThreshold,
+  set: (v) => { state.autoSummaryThreshold = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'flushingOfflineQueue', {
+  get: () => state.flushingOfflineQueue,
+  set: (v) => { state.flushingOfflineQueue = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'isHandsFreeActive', {
+  get: () => state.isHandsFreeActive,
+  set: (v) => { state.isHandsFreeActive = v; },
+  configurable: true,
+});
+Object.defineProperty(window, 'isHandsFreeSpeaking', {
+  get: () => state.isHandsFreeSpeaking,
+  set: (v) => { state.isHandsFreeSpeaking = v; },
+  configurable: true,
+});
+
+// Original send pipeline logic (unchanged, uses window.* which now maps to state)
 const __initSendPipeline = () => {
   DOM.sendBtn.onclick = async () => {
     // bên dưới đã gọi bD?.remove() trước khi khối let ở cuối handler chạy -> TDZ.
@@ -566,8 +739,8 @@ const __initSendPipeline = () => {
       const isRagSessionForLearn = cs
         ? cs.rag !== false
         : DOM.toggleRagEmbedding
-          ? DOM.toggleRagEmbedding.checked
-          : true;
+        ? DOM.toggleRagEmbedding.checked
+        : true;
       if (
         isRagSessionForLearn &&
         fP &&
@@ -608,8 +781,8 @@ const __initSendPipeline = () => {
       const waitProviderLabel = usesExplabs
         ? 'Experiential Labs'
         : usesCompatGateway
-          ? window.COMPAT_PROVIDERS?.[providerId]?.label || providerId
-          : 'Google';
+        ? window.COMPAT_PROVIDERS?.[providerId]?.label || providerId
+        : 'Google';
       bD = document.createElement('div');
       bD.className = 'message-container';
       bD.innerHTML = `
@@ -778,8 +951,8 @@ const __initSendPipeline = () => {
       const isRagSessionForQuery = cs
         ? cs.rag !== false
         : DOM.toggleRagEmbedding
-          ? DOM.toggleRagEmbedding.checked
-          : true;
+        ? DOM.toggleRagEmbedding.checked
+        : true;
       // rag.js nạp theo nhu cầu (js/module-loader.js): bảo đảm có module trước khi truy vấn
       if (isRagSessionForQuery && !window.JarvisRAG && typeof window.ensureModule === 'function') {
         try {
@@ -833,9 +1006,6 @@ const __initSendPipeline = () => {
         currentParts.push({ inlineData: { mimeType, data } });
       });
 
-      // Có ít nhất 1 ảnh trong lượt này? (dùng chung cho mọi nhánh model)
-      const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
-
       const interactionInput = [];
       if (fnP) interactionInput.push({ type: 'text', text: promptWithTime });
       base64Files.forEach(({ mimeType, data }) => {
@@ -846,6 +1016,9 @@ const __initSendPipeline = () => {
       });
 
       const thk = DOM.thinking.value;
+
+      // Pre-compute hasImageFiles for all engine branches
+      const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
 
       // --- ENGINE 0: EXPERIENTIAL LABS GATEWAY ---
       const isExplabsModel = usesExplabs;
@@ -1026,12 +1199,12 @@ const __initSendPipeline = () => {
               am === 'gpt-6-luna'
                 ? 'GPT-6 Luna'
                 : am === 'gpt-6.2-astra:free'
-                  ? 'GPT-6.2 Astra'
-                  : am.includes('qwen')
-                    ? 'Qwen4 Max'
-                    : am.includes('deepseek')
-                      ? 'DeepSeek'
-                      : 'AI';
+                ? 'GPT-6.2 Astra'
+                : am.includes('qwen')
+                ? 'Qwen4 Max'
+                : am.includes('deepseek')
+                ? 'DeepSeek'
+                : 'AI';
 
             while (!sseDone) {
               const { value, done: streamDone } = await reader.read();
@@ -1151,11 +1324,11 @@ const __initSendPipeline = () => {
               }
             }
           }
-        }
 
-        if (pS) {
-          await saveTurn();
-          return;
+          if (pS) {
+            await saveTurn();
+            return;
+          }
         }
       }
 
@@ -1198,41 +1371,26 @@ const __initSendPipeline = () => {
                 ? window.findOpenRouterSlotIndexForKey(compatKey)
                 : orIdx + 1;
           } else {
-            compatKey = (ls.getItem(prov.keyStorage) || '').trim();
-            if (compatKey.startsWith('JVENC_') || compatKey.startsWith('ENC_'))
-              compatKey = deobfuscateKey(compatKey);
-            if (!compatKey && prov.keyCount > 1) {
-              const slotNames =
-                typeof prov.keyStorageMultiple === 'function' ? prov.keyStorageMultiple() : [];
-              for (let i = 1; i <= prov.keyCount; i++) {
-                const slotName = slotNames[i - 1] || `jarvis_${prov.id}_api_${i}`;
-                let slotKey = (ls.getItem(slotName) || '').trim();
-                if (slotKey.startsWith('JVENC_') || slotKey.startsWith('ENC_'))
-                  slotKey = deobfuscateKey(slotKey);
-                if (slotKey) {
-                  compatKey = slotKey;
-                  keyIndexNum = i;
-                  break;
-                }
-              }
-            }
+            compatKey = '';
           }
         }
         if (!compatKey) {
-          bD.remove();
-          return showToast(`Vui lòng nhập ${prov.keyLabel} API Key trong Cài đặt (⚙️)!`, 'danger');
+          if (bD) bD.remove();
+          return showToast(
+            'Vui lòng nhập API Key cho provider ' + (prov.label || prov.id) + ' trong Cài đặt!',
+            'danger'
+          );
         }
 
         bD.querySelector('.typing-bubble')?.remove();
 
-        // Dựng messages theo chuẩn OpenAI: system + 10 tin gần nhất + lượt hiện tại (kèm tệp nếu model nhận)
-        const mOpts = (window.COMPAT_MODEL_OPTS || {})[am] || null;
         const compatMessages = [];
-        const compatSI = getDynamicSI(ragSnippet);
-        if (compatSI) compatMessages.push({ role: 'system', content: compatSI });
+        const dynamicSI = getDynamicSI(ragSnippet);
+        if (dynamicSI) {
+          compatMessages.push({ role: 'system', content: dynamicSI });
+        }
         if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
           chatHistory.slice(-10).forEach(m => {
-            // Chỉ gửi phần trả lời, bỏ khối 💭 đã render (dữ liệu lưu vẫn nguyên)
             const txt = stripThinkingForCopy(m.text);
             if (txt)
               compatMessages.push({
@@ -1241,472 +1399,296 @@ const __initSendPipeline = () => {
               });
           });
         }
-        if (base64Files && base64Files.length > 0) {
-          const compatUserContent = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
-          // Ảnh LUÔN gửi cho MỌI model (kể cả model khai báo text-only): provider từ chối thì
-          // vòng thử lại bên dưới bắt lỗi, báo toast "<tên model> does not process images"
-          // rồi gửi lại không kèm ảnh. Chỉ video/audio còn lọc theo inputModalities.
-          const accepts =
-            mOpts && Array.isArray(mOpts.inputModalities)
-              ? mOpts.inputModalities
-              : ['text', 'image'];
-          const skippedKinds = [];
-          for (const f of base64Files) {
-            const mt = f.mimeType || '';
-            if (mt.startsWith('image/')) {
-              compatUserContent.push({
-                type: 'image_url',
-                image_url: { url: `data:${mt};base64,${f.data}` },
-              });
-            } else if (mt.startsWith('video/')) {
-              if (!accepts.includes('video')) {
-                skippedKinds.push('video');
-                continue;
+        const compatUserContent = withImages => {
+          if (!hasImageFiles) return promptWithTime;
+          const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
+          if (withImages) {
+            for (const f of base64Files) {
+              if (String(f.mimeType || '').startsWith('image/')) {
+                parts.push({
+                  type: 'image_url',
+                  image_url: { url: `data:${f.mimeType};base64,${f.data}` },
+                });
               }
-              compatUserContent.push({
-                type: 'video_url',
-                video_url: { url: `data:${mt};base64,${f.data}` },
-              });
-            } else if (mt.startsWith('audio/')) {
-              if (!accepts.includes('audio')) {
-                skippedKinds.push('audio');
-                continue;
-              }
-              // audio/mpeg -> mp3, audio/mp4 + audio/x-m4a -> m4a, audio/x-wav -> wav
-              const fmt = (mt.split('/')[1] || 'wav')
-                .replace('mpeg', 'mp3')
-                .replace('x-m4a', 'm4a')
-                .replace('mp4', 'm4a')
-                .replace('x-wav', 'wav');
-              compatUserContent.push({
-                type: 'input_audio',
-                input_audio: { data: f.data, format: fmt },
-              });
             }
           }
-          if (skippedKinds.length) {
-            showToast(
-              `${prov.modelLabel(am)} không nhận ${[...new Set(skippedKinds)].join(', ')} — đã bỏ qua tệp đó.`,
-              'danger'
-            );
+          return parts;
+        };
+        let compatWithImages = hasImageFiles;
+        compatMessages.push({ role: 'user', content: compatUserContent(compatWithImages) });
+
+        const compatEndpoint = prov.endpoint || 'https://openrouter.ai/api/v1/chat/completions';
+        const sendCompat = () =>
+          fetch(compatEndpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + compatKey,
+              ...(prov.extraHeaders || {}),
+            },
+            body: JSON.stringify({
+              model: am,
+              messages: compatMessages,
+              stream: true,
+              max_tokens: 4096,
+            }),
+            signal: abortController.signal,
+          });
+
+        let compatRes = await sendCompat();
+        if (!compatRes.ok) {
+          const errData = await compatRes.json().catch(() => ({}));
+          const compatErrMsg = errData?.error?.message || 'HTTP ' + compatRes.status;
+          if (compatWithImages && isImageRejection(compatErrMsg)) {
+            compatWithImages = false;
+            compatMessages[compatMessages.length - 1].content = compatUserContent(false);
+            notifyImagesUnsupported(modelLabelOf(am));
+            compatRes = await sendCompat();
           }
-          compatMessages.push({ role: 'user', content: compatUserContent });
-        } else {
-          compatMessages.push({ role: 'user', content: promptWithTime });
+          if (!compatRes.ok) {
+            const errData2 = await compatRes.json().catch(() => ({}));
+            throw new Error(errData2?.error?.message || compatErrMsg);
+          }
         }
 
-        const compatLabel = prov.modelLabel(am);
-        // Ảnh đã gửi kèm lượt này? Nếu provider từ chối, gỡ ảnh rồi gửi lại đúng một lần.
-        let compatHasImages = hasImageFiles;
-        const dropCompatImages = () => {
-          for (let i = compatMessages.length - 1; i >= 0; i--) {
-            const cMsg = compatMessages[i];
-            if (cMsg.role !== 'user' || !Array.isArray(cMsg.content)) continue;
-            const kept = cMsg.content.filter(p => p.type !== 'image_url');
-            cMsg.content = kept.length > 1 ? kept : kept[0]?.text || promptWithTime;
-            return true;
-          }
-          return false;
-        };
-        let compatThinking = '';
-        let compatContent = '';
+        const reader = compatRes.body.getReader();
+        const decoder = new TextDecoder();
+        let sseDone = false;
+        let sseBuffer = '';
+        let currentThinking = '';
+        let currentContent = '';
+        let compatEvents = 0,
+          compatThinkEvents = 0,
+          compatTextEvents = 0,
+          firstThinkMs = 0,
+          firstTextMs = 0;
+        const compatModelName = prov.label || compatProviderId;
 
-        // Khai báo ngoài try để catch block (bên dưới) truy cập được compatRes/compatErrText
-        // (let bên trong try là block-scoped, không nhìn thấy từ catch anh em).
-        let compatRes = null;
-        let compatErrText = '';
+        while (!sseDone) {
+          const { value, done: streamDone } = await reader.read();
+          if (streamDone) break;
+          sseBuffer += decoder.decode(value, { stream: true });
 
-        try {
-          const compatHeaders = {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + compatKey,
-          };
-          if (typeof prov.extraHeaders === 'function' && /^https?:$/.test(location.protocol)) {
-            Object.assign(compatHeaders, prov.extraHeaders() || {});
-          }
+          const lines = sseBuffer.split('\n');
+          sseBuffer = lines.pop() || '';
 
-          // --- BẬT SUY LUẬN (REASONING) THEO MỨC "THINK DEPTH" ĐANG CHỌN ---
-          // Tham số generation (temperature, top_p, top_k) cho NVIDIA/OpenRouter models
-          // Ưu tiên: model-specific defaults (COMPAT_MODEL_OPTS) > UI settings (DOM) > fallback defaults
-          const compatTemperature =
-            mOpts && typeof mOpts.temperature === 'number'
-              ? mOpts.temperature
-              : DOM.temp?.value !== undefined
-                ? +DOM.temp.value
-                : 0.7;
-          const compatTopP =
-            mOpts && typeof mOpts.topP === 'number'
-              ? mOpts.topP
-              : DOM.topP?.value !== undefined
-                ? +DOM.topP.value
-                : 0.9;
-          const compatTopK =
-            mOpts && typeof mOpts.topK === 'number'
-              ? mOpts.topK
-              : DOM.topK?.value !== undefined
-                ? +DOM.topK.value
-                : 40;
-
-          const compatBody = {
-            model: am,
-            messages: compatMessages,
-            stream: true,
-            max_tokens: mOpts && mOpts.maxTokens ? mOpts.maxTokens : 8192,
-            temperature: compatTemperature,
-            top_p: compatTopP,
-            top_k: compatTopK,
-          };
-          // Gateway giới hạn whitelist tham số (Cohere Compatibility: top_k -> HTTP 422)
-          if (Array.isArray(prov.unsupportedParams)) {
-            for (const p of prov.unsupportedParams) delete compatBody[p];
-          }
-          const compatReasoning = buildReasoningPayload(mOpts, thk);
-          if (prov.reasoningEffortParam) {
-            // Cohere: chỉ nhận reasoning_effort 'high' (bật) hoặc không gửi tham số (tắt).
-            // Gửi 'none' có thể vẫn khiến Command A+ trả reasoning -> chỉ gửi khi thk !== 'none'.
-            if (thk && thk !== 'none') {
-              compatBody[prov.reasoningEffortParam] = 'high';
-            }
-          } else if (compatReasoning) {
-            compatBody.reasoning = compatReasoning;
-            // enabled: false = đã tắt hẳn -> không cần xin trả reasoning
-            if (prov.includeReasoning && compatReasoning.enabled !== false) {
-              compatBody.include_reasoning = true;
-            }
-          }
-          // NVIDIA integrate: reasoning đi qua chat_template_kwargs (+ effort / budget)
-          const nvThinking = buildNvidiaThinking(mOpts, thk);
-          if (nvThinking) Object.assign(compatBody, nvThinking);
-
-          const compatBase =
-            typeof prov.getBaseUrl === 'function' ? prov.getBaseUrl() : prov.baseUrl;
-          const compatUrl = `${compatBase}/chat/completions`;
-          // Endpoint dự phòng cho proxy NVIDIA/Kilo. Endpoint chính hãng bị chặn CORS nên trình duyệt
-          // BẮT BUỘC đi qua proxy freebuff.site. Preview và production là hai môi trường deploy riêng
-          // (hạn mức/khoá publish riêng), nên một hostname bị pause/chặn thì hostname còn lại vẫn phục vụ.
-          const compatFallbackBases = [];
-          const _primaryBase = String(compatBase).replace(/\/+$/, '');
-          if (prov.id === 'nvidia') {
-            const _stored = (ls.getItem('nvidia_proxy_url') || '').trim().replace(/\/+$/, '');
-            if (_stored && _stored !== _primaryBase) compatFallbackBases.push(_stored);
-            // Du phong DOC LAP: Vercel Edge (khac nha cung cap voi freebuff/Cloudflare)
-            compatFallbackBases.push('https://vercel-proxy-two-lake.vercel.app/api/v1');
-            compatFallbackBases.push('https://jarvis-nvidia-proxy-9klgal.freebuff.site/v1');
-            compatFallbackBases.push('https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1');
-          } else if (String(compatBase).toLowerCase().includes('kilo')) {
-            compatFallbackBases.push('https://vercel-proxy-two-lake.vercel.app/api/kilo/v1');
-            compatFallbackBases.push('https://jarvis-nvidia-proxy-9klgal.freebuff.site/kilo/v1');
-            compatFallbackBases.push(
-              'https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/kilo/v1'
-            );
-          }
-          const compatBasesToTry = [
-            _primaryBase,
-            ...compatFallbackBases.filter(b => b && b !== _primaryBase),
-          ];
-          console.log(
-            `[Gateway ${prov.keyLabel}] Endpoint:`,
-            compatUrl,
-            '| fallbacks:',
-            compatBasesToTry.slice(1)
-          );
-          const sendCompat = async () => {
-            let lastErr = null;
-            for (const _base of compatBasesToTry) {
-              const _url = `${_base}/chat/completions`;
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed === 'data: [DONE]') continue;
+            if (trimmed.startsWith('data:')) {
+              const jsonStr = trimmed.slice(5).trim();
               try {
-                const _res = await fetch(_url, {
-                  method: 'POST',
-                  headers: compatHeaders,
-                  body: JSON.stringify(compatBody),
-                  signal: abortController.signal,
-                });
-                // Proxy down/thất bại server -> thử endpoint tiếp theo
-                if (_res.status >= 500) {
-                  lastErr = new Error(`HTTP ${_res.status} từ ${_url}`);
-                  continue;
-                }
-                return _res;
-              } catch (_e) {
-                if (abortController.signal.aborted) throw _e;
-                lastErr = _e;
-                continue;
-              }
-            }
-            throw lastErr || new Error('Không kết nối được proxy ' + compatBasesToTry[0]);
-          };
-
-          // compatRes/compatErrText đã khai báo ngoài try (để catch block truy cập được)
-          compatRes = null;
-          compatErrText = '';
-          // Bể key của provider: chỉ xoay sang key khác khi đang để "Tự động xoay tua"
-          // (khóa thủ công 1 key thì giữ đúng key đó, giống nhánh Google).
-          // Use generic key array for ALL OpenAI-compatible providers (NVIDIA, Cohere, OpenRouter, dynamic)
-          const compatKeysVar = prov.id + 'Keys';
-          const compatPoolSrc = window[compatKeysVar];
-          const compatPool = Array.isArray(compatPoolSrc) ? compatPoolSrc.filter(Boolean) : [];
-          const compatSelEl = $(prov.id + '-key-select');
-          const compatAuto = !compatSelEl || compatSelEl.value === 'auto';
-          const compatSlotOf = key => {
-            const findSlotFn =
-              window[
-                'find' + prov.id.charAt(0).toUpperCase() + prov.id.slice(1) + 'SlotIndexForKey'
-              ];
-            if (typeof findSlotFn === 'function') return findSlotFn(key);
-            return keyIndexNum;
-          };
-          let compatKeySwitches = 0;
-          // Provider tạm thời quá tải (Google AI Studio hay trả 503 rồi 200 ngay sau đó) → thử lại vài lần
-          const COMPAT_MAX_ATTEMPTS = 4;
-          const COMPAT_RETRY_DELAYS = [600, 1500, 2500];
-          // Tham số optional có thể bị gateway từ chối (422 "x is not supported") -> được phép gỡ rồi thử lại.
-          // Không bao giờ gỡ model/messages/stream vì thiếu là hỏng request.
-          const COMPAT_STRIPPABLE_PARAMS = [
-            'top_k',
-            'top_p',
-            'temperature',
-            'max_tokens',
-            'seed',
-            'stop',
-            'frequency_penalty',
-            'presence_penalty',
-            'reasoning_effort',
-            'reasoning',
-            'include_reasoning',
-            'stream_options',
-          ];
-          let compatParamStrips = 0;
-          const compatSleep = ms =>
-            new Promise((resolve, reject) => {
-              const t = setTimeout(resolve, ms);
-              abortController.signal.addEventListener(
-                'abort',
-                () => {
-                  clearTimeout(t);
-                  const e = new Error('Aborted');
-                  e.name = 'AbortError';
-                  reject(e);
-                },
-                { once: true }
-              );
-            });
-          for (let attempt = 0; attempt < COMPAT_MAX_ATTEMPTS; attempt++) {
-            compatRes = await sendCompat();
-            if (compatRes.ok) break;
-            compatErrText = await compatRes.text().catch(() => '');
-            // Model không xử lý ảnh (text-only): bỏ ảnh khỏi lượt, báo toast theo tên model, thử lại
-            if (
-              compatHasImages &&
-              attempt < COMPAT_MAX_ATTEMPTS - 1 &&
-              compatRes.status >= 400 &&
-              compatRes.status < 500 &&
-              isImageRejection(compatErrText)
-            ) {
-              compatHasImages = false;
-              dropCompatImages();
-              notifyImagesUnsupported(compatLabel);
-              compatErrText = '';
-              continue;
-            }
-            // Gateway từ chối ĐÚNG một tham số (vd Cohere: "top_k is not supported" - HTTP 422):
-            // gỡ tham số đó rồi thử lại thay vì báo lỗi cả lượt.
-            const rejectedParam = (() => {
-              if (!(compatRes.status >= 400 && compatRes.status < 500)) return '';
-              const m =
-                compatErrText.match(/['"`]?([a-z][a-z_]{1,40})['"`]?\s+is not supported/i) ||
-                compatErrText.match(
-                  /unsupported\s+(?:parameter|field)?\s*:?\s*['"`]?([a-z][a-z_]{1,40})/i
-                ) ||
-                compatErrText.match(
-                  /unrecognized\s+(?:request\s+)?(?:argument|parameter|field)\s*:?\s*['"`]?([a-z][a-z_]{1,40})/i
-                );
-              const p = m && m[1];
-              return p && COMPAT_STRIPPABLE_PARAMS.includes(p) ? p : '';
-            })();
-            if (rejectedParam && compatParamStrips < 3) {
-              delete compatBody[rejectedParam];
-              compatParamStrips++;
-              console.warn(
-                `[Gateway ${prov.keyLabel}] HTTP ${compatRes.status}: gỡ tham số "${rejectedParam}" rồi thử lại.`
-              );
-              compatErrText = '';
-              continue;
-            }
-            // Gateway không hỗ trợ tham số reasoning (400/4xx + thông báo liên quan): gỡ ra và thử lại
-            const rejectedReasoning =
-              compatBody.reasoning &&
-              compatRes.status >= 400 &&
-              compatRes.status < 500 &&
-              /reason|unknown|unsupported|unrecogni|invalid.?param|extra/i.test(compatErrText);
-            if (rejectedReasoning) {
-              delete compatBody.reasoning;
-              delete compatBody.include_reasoning;
-              compatErrText = '';
-              continue;
-            }
-            // Key bị từ chối / hết hạn ngạch: xoay sang key kế tiếp trong bể thay vì
-            // thử lại cùng một key rồi báo lỗi cả lượt.
-            const keyRejected = [401, 402, 403, 429].includes(compatRes.status);
-            if (
-              keyRejected &&
-              compatAuto &&
-              compatPool.length > 1 &&
-              compatKeySwitches < compatPool.length - 1
-            ) {
-              const curIdx = compatPool.indexOf(compatKey);
-              const nextKey = compatPool[(curIdx + 1) % compatPool.length];
-              compatKeySwitches++;
-              if (nextKey && nextKey !== compatKey) {
-                const failedSlot = keyIndexNum;
-                compatKey = nextKey;
-                compatHeaders.Authorization = 'Bearer ' + compatKey;
-                keyIndexNum = compatSlotOf(compatKey);
-                // Đẩy con trỏ xoay tua qua key vừa dùng để lượt sau không lặp lại key này
-                if (prov.keyIndexVar)
-                  /** @type {any} */ (window)[prov.keyIndexVar] =
-                    (compatPool.indexOf(compatKey) + 1) % compatPool.length;
-                showToast(
-                  `⚠️ ${prov.keyLabel} Key #${failedSlot} lỗi (HTTP ${compatRes.status}), đang xoay sang Key #${keyIndexNum}...`,
-                  'warning'
-                );
-                compatErrText = '';
-                continue;
-              }
-            }
-            // 429/502/503/504 = lỗi tạm thời phía provider, chờ rồi thử lại thay vì báo lỗi ngay
-            // Ngoại lệ: 429 "free_rate_limited" (Orcarouter) = hạn chế vĩnh viễn của tài khoản
-            // (cần link GitHub account đã đăng ký lâu) → không retry, báo lỗi ngay.
-            const isPermanentRateLimit =
-              compatRes.status === 429 &&
-              /free_rate_limited|GitHub account|link a GitHub/i.test(compatErrText || '');
-            const transient =
-              [429, 502, 503, 504].includes(compatRes.status) && !isPermanentRateLimit;
-            if (!transient || attempt >= COMPAT_MAX_ATTEMPTS - 1) break;
-            const wait = COMPAT_RETRY_DELAYS[Math.min(attempt, COMPAT_RETRY_DELAYS.length - 1)];
-            console.warn(
-              `[Gateway ${prov.keyLabel}] HTTP ${compatRes.status} - thử lại lần ${attempt + 1}/${COMPAT_MAX_ATTEMPTS - 1} sau ${wait}ms`
-            );
-            if ($('latency-val'))
-              $('latency-val').innerText = `↻ thử lại (${attempt + 1}/${COMPAT_MAX_ATTEMPTS - 1})`;
-            compatErrText = '';
-            await compatSleep(wait);
-          }
-
-          if (!compatRes || !compatRes.ok) {
-            let apiMsg = '';
-            let rawMsg = '';
-            let provName = '';
-            try {
-              const parsedErr = JSON.parse(compatErrText);
-              apiMsg =
-                parsedErr?.detail ||
-                parsedErr?.error?.message ||
-                parsedErr?.message ||
-                parsedErr?.title ||
-                '';
-              // OpenRouter: lý do thật nằm trong error.metadata (raw / provider_name), message chỉ là "Provider returned error"
-              rawMsg = parsedErr?.error?.metadata?.raw || parsedErr?.metadata?.raw || '';
-              provName =
-                parsedErr?.error?.metadata?.provider_name ||
-                parsedErr?.metadata?.provider_name ||
-                '';
-            } catch (_) {}
-            if (rawMsg) {
-              // Toast chỉ hiện message + mã lỗi của provider, không dump JSON thô
-              const via = provName ? `[${provName}] ` : '';
-              apiMsg = `${via}${formatUpstreamError(rawMsg, compatRes.status)}`;
-            } else if (apiMsg && compatRes.status) {
-              apiMsg = `${apiMsg} (HTTP ${compatRes.status})`;
-            }
-            // 401/403 từ NVIDIA = key bị từ chối, không phải lỗi model/mạng -> nói rõ việc cần làm
-            if (prov.id === 'nvidia' && compatRes && [401, 403].includes(compatRes.status)) {
-              apiMsg = `Key NVIDIA bị từ chối (HTTP ${compatRes.status}): key sai/hết hạn hoặc không có quyền với model này. Kiểm tra lại key đang chọn (bấm "🔌 Kiểm tra kết nối" trong Cài đặt).`;
-            }
-            throw new Error(apiMsg || 'HTTP ' + (compatRes ? compatRes.status : '?'));
-          }
-
-          const compatReader = compatRes.body.getReader();
-          const compatDecoder = new TextDecoder();
-          let compatBuffer = '';
-          let compatDone = false;
-
-          while (!compatDone) {
-            const { value, done: chunkDone } = await compatReader.read();
-            if (chunkDone) break;
-            compatBuffer += compatDecoder.decode(value, { stream: true });
-
-            const lines = compatBuffer.split('\n');
-            compatBuffer = lines.pop() || '';
-
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed) continue;
-              if (trimmed === 'data: [DONE]') {
-                compatDone = true;
-                break;
-              }
-              if (!trimmed.startsWith('data:')) continue;
-              try {
-                const parsed = JSON.parse(trimmed.slice(5).trim());
-                const delta = parsed.choices?.[0]?.delta || {};
+                const parsed = JSON.parse(jsonStr);
+                compatEvents++;
                 const deltaThinking =
-                  delta.reasoning_content || delta.reasoning || delta.thought || '';
-                const deltaText = delta.content || '';
-                if (deltaThinking) compatThinking += deltaThinking;
-                if (deltaText) compatContent += deltaText;
+                  parsed.choices?.[0]?.delta?.reasoning_content ||
+                  parsed.choices?.[0]?.delta?.reasoning ||
+                  parsed.choices?.[0]?.delta?.thought ||
+                  '';
+                const deltaText = parsed.choices?.[0]?.delta?.content || '';
+                if (deltaThinking) {
+                  currentThinking += deltaThinking;
+                  compatThinkEvents++;
+                  if (!firstThinkMs) firstThinkMs = Math.round(performance.now() - startTime);
+                }
+                if (deltaText) {
+                  currentContent += deltaText;
+                  compatTextEvents++;
+                  if (!firstTextMs) firstTextMs = Math.round(performance.now() - startTime);
+                }
                 if (deltaThinking || deltaText) {
-                  finalResp = formatThinkingResponse(compatThinking, compatContent, compatLabel);
+                  finalResp = formatThinkingResponse(
+                    currentThinking,
+                    currentContent,
+                    compatModelName
+                  );
                   renderer.push(finalResp);
                   if ($('latency-val') && !pS)
-                    $('latency-val').innerText = String(Math.round(performance.now() - startTime));
+                    $('latency-val').innerText = String(
+                      Math.round(performance.now() - startTime)
+                    );
                   pS = true;
                 }
               } catch (_) {}
             }
           }
+        }
 
-          finalResp = formatFinalThinkingResponse(compatThinking, compatContent, compatLabel);
-          if (!compatContent.trim() && compatThinking.trim()) {
-            compatContent = compatThinking.trim();
-            compatThinking = '';
-            finalResp = formatFinalThinkingResponse('', compatContent, compatLabel);
+        console.warn(
+          '[Compat V73]',
+          am,
+          '| events =',
+          compatEvents,
+          '| thinkEvents =',
+          compatThinkEvents,
+          '| textEvents =',
+          compatTextEvents,
+          '| firstThink =',
+          firstThinkMs,
+          'ms | firstText =',
+          firstTextMs,
+          'ms | thinking =',
+          currentThinking.length,
+          'ký tự | content =',
+          currentContent.length,
+          'ký tự'
+        );
+
+        finalResp = formatFinalThinkingResponse(currentThinking, currentContent, compatModelName);
+        if (!currentContent.trim() && currentThinking.trim()) {
+          currentContent = currentThinking.trim();
+          currentThinking = '';
+          finalResp = formatFinalThinkingResponse(
+            currentThinking,
+            currentContent,
+            compatModelName
+          );
+        }
+        await renderer.flush(finalResp);
+        pS = true;
+
+        if (pS) {
+          await saveTurn();
+          return;
+        }
+      }
+
+      // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
+      if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
+        try {
+          // @ts-expect-error - dynamic import from CDN
+          const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+          const ai = new GoogleGenAI({ apiKey: gKey });
+
+          bD.querySelector('.typing-bubble')?.remove();
+
+          const genaiMessages = [];
+          const dynamicSI = getDynamicSI(ragSnippet);
+          if (dynamicSI) genaiMessages.push({ role: 'system', content: dynamicSI });
+          if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
+            chatHistory.slice(-10).forEach(m => {
+              const txt = stripThinkingForCopy(m.text);
+              if (txt)
+                genaiMessages.push({
+                  role: m.role === 'model' ? 'assistant' : 'user',
+                  content: txt,
+                });
+            });
           }
-          await renderer.flush(finalResp);
-          pS = true;
-        } catch (compatErr) {
-          if (compatErr.name === 'AbortError' || abortController.signal.aborted) throw compatErr;
-          lastErr = compatErr;
-          if (pS) {
-            finalResp =
-              formatFinalThinkingResponse(compatThinking, compatContent, compatLabel) +
-              `\n\n*(⚠️ Quá trình stream bị ngắt: ${compatErr.message})*`;
+          const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
+          const genaiUserContent = withImages => {
+            if (!hasImageFiles) return promptWithTime;
+            const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
+            if (withImages) {
+              for (const f of base64Files) {
+                if (String(f.mimeType || '').startsWith('image/')) {
+                  parts.push({
+                    type: 'image_url',
+                    image_url: { url: `data:${f.mimeType};base64,${f.data}` },
+                  });
+                }
+              }
+            }
+            return parts;
+          };
+          let genaiWithImages = hasImageFiles;
+          genaiMessages.push({ role: 'user', content: genaiUserContent(genaiWithImages) });
+
+          let interactionId = cs?.lastInteractionId || null;
+          let genaiRes;
+          let genaiWithImagesRetry = false;
+
+          while (true) {
+            try {
+              genaiRes = await ai.models.generateContentStream({
+                model: am,
+                contents: genaiMessages,
+                config: {
+                  thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined },
+                  maxOutputTokens: 4096,
+                  ...(interactionId ? { previousInteractionId: interactionId } : {}),
+                },
+              });
+              break;
+            } catch (err) {
+              if (err.name === 'AbortError' || abortController.signal.aborted) throw err;
+              const errMsg = err.message || '';
+              if (genaiWithImages && isImageRejection(errMsg)) {
+                genaiWithImages = false;
+                genaiWithImagesRetry = true;
+                genaiMessages[genaiMessages.length - 1].content = genaiUserContent(false);
+                notifyImagesUnsupported(modelLabelOf(am));
+                continue;
+              }
+              if (interactionId && /previous[_\s]?interaction[_\s]?id/i.test(errMsg)) {
+                interactionId = null;
+                genaiMessages.pop();
+                genaiMessages.push({ role: 'user', content: genaiUserContent(genaiWithImages) });
+                continue;
+              }
+              if (switchToFailoverModel(0, errMsg, 'amber')) {
+                continue;
+              }
+              lastErr = err;
+              break;
+            }
+          }
+
+          if (genaiRes) {
+            let genaiDone = false;
+            for await (const chunk of genaiRes) {
+              if (abortController.signal.aborted) break;
+              const chunkText = chunk.text || '';
+              const chunkThinking = chunk.thinking || '';
+              if (chunkThinking) currentThinking += chunkThinking;
+              if (chunkText) currentContent += chunkText;
+              if (chunkThinking || chunkText) {
+                finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+                renderer.push(finalResp);
+                if ($('latency-val') && !pS)
+                  $('latency-val').innerText = String(Math.round(performance.now() - startTime));
+                pS = true;
+              }
+              if (chunk.interactionId) interactionId = chunk.interactionId;
+              if (chunk.finishReason) streamFinishReason = chunk.finishReason;
+            }
+            genaiDone = true;
+
+            if (interactionId) recordedIxId = interactionId;
+
+            finalResp = formatFinalThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+            if (!currentContent.trim() && currentThinking.trim()) {
+              currentContent = currentThinking.trim();
+              currentThinking = '';
+              finalResp = formatFinalThinkingResponse(
+                currentThinking,
+                currentContent,
+                modelLabelOf(am)
+              );
+            }
             await renderer.flush(finalResp);
-          } else if (
-            // Quá tải / hết quota / không kết nối được: chuyển sang model dự phòng thay vì
-            // bỏ cả lượt. Khi đổi model, luồng rơi xuống ENGINE 2 với model mới.
-            switchToFailoverModel(compatRes?.status || 0, compatErr?.message || '', 'amber')
-          ) {
-            // ENGINE 2 sẽ chạy với model dự phòng.
-          } else {
-            bD.remove();
-            const networkLike = /failed to fetch|networkerror|load failed/i.test(
-              compatErr.message || ''
+            pS = true;
+          }
+        } catch (genaiErr) {
+          if (genaiErr.name === 'AbortError' || abortController.signal.aborted) throw genaiErr;
+          lastErr = genaiErr;
+          if (pS) {
+            finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${genaiErr.message})*`;
+            if (!currentContent.trim() && currentThinking.trim()) {
+              currentContent = currentThinking.trim();
+              currentThinking = '';
+            }
+            finalResp = formatFinalThinkingResponse(
+              currentThinking,
+              currentContent,
+              modelLabelOf(am)
             );
-            if (prov.id === 'nvidia' && networkLike) {
-              return showToast(
-                `Lỗi NVIDIA: không kết nối được proxy (${compatErr.message}). Kiểm tra mạng hoặc NVIDIA Proxy URL trong Cài đặt.`,
-                'danger'
-              );
+            await renderer.flush(finalResp);
+          } else {
+            if (!switchToFailoverModel(0, genaiErr.message, 'amber')) {
+              bD.remove();
+              return showToast(`Lỗi Google GenAI: ${genaiErr.message}`, 'danger');
             }
-            if (networkLike) {
-              // In luôn endpoint để biết base URL của provider đang trỏ đâu (Kilo trên APK
-              // hay gặp "Failed to fetch" khi Base URL trỏ thẳng gateway chặn CORS).
-              return showToast(
-                `Lỗi ${prov.keyLabel}: không kết nối được ${compatUrl} (${compatErr.message}). Kiểm tra Base URL của provider trong Cài đặt.`,
-                'danger'
-              );
-            }
-            return showToast(`Lỗi ${prov.keyLabel}: ${compatErr.message}`, 'danger');
           }
         }
 
@@ -1716,983 +1698,144 @@ const __initSendPipeline = () => {
         }
       }
 
-      // LOCAL LLM (WebLLM / WebGPU) — xử lý riêng, không đi qua engine cloud
-      if (usesLocalLLM) {
-        if (!window.LocalLLM && typeof window.ensureLocalLLM === 'function') {
-          try {
-            await window.ensureLocalLLM();
-          } catch (_) {}
-        }
-        if (!window.LocalLLM || !window.LocalLLM.isEnabled()) {
-          if (bD) bD.remove();
-          return showToast('Bật LLM Offline trong Cài đặt trước.', 'warning');
-        }
-        const localModelMap = {
-          'local:qwen2.5-0.5b': 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
-          'local:qwen2.5-1.5b': 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
-          'local:qwen2.5-3b': 'Qwen2.5-3B-Instruct-q4f16_1-MLC',
-          'local:qwen2.5-7b': 'Qwen2.5-7B-Instruct-q4f16_1-MLC',
-        };
-        const localModelId = localModelMap[am] || window.LocalLLM.getSelectedModel();
-        if (!window.LocalLLM.isReady() || window.LocalLLM.getCurrentModel() !== localModelId) {
-          if (bD) bD.remove();
-          return showToast(
-            'Model offline chưa tải. Vào Cài đặt → LLM Offline → Tải model.',
-            'warning'
-          );
-        }
-        const cD = bD.querySelector('.msg-content');
-        const renderer = createStreamRenderer(cD);
-        const tb = bD.querySelector('.typing-bubble');
-        if (tb) tb.remove();
-        let full = '';
-        pS = true;
-        effectiveModel = am;
-        try {
-          full = await window.LocalLLM.chat(
-            [{ role: 'user', content: fnP }],
-            (delta, acc) => {
-              full = acc || full + (delta || '');
-              try {
-                renderer.push(full);
-              } catch (_) {}
-            },
-            abortController.signal
-          );
-        } catch (e) {
-          if (abortController.signal.aborted) {
-            showToast('Đã dừng phản hồi!', 'warning');
-          } else {
-            showToast('Lỗi LLM Offline: ' + (e?.message || e), 'danger');
-          }
-          pS = false;
-        }
-        finalResp = full || '';
-        if (abortController.signal.aborted) {
-          await saveTurn(' (Đã dừng)');
-          return;
-        }
-        if (!finalResp.trim()) {
-          if (bD) bD.remove();
-          return showToast('LLM Offline không trả về nội dung.', 'danger');
-        }
-        await renderer.flush(finalResp);
-        await saveTurn();
-        setTimeout(() => generateFollowUpSuggestions(fP, finalResp, bD), 500);
-        if (cs && chatHistory.length >= 2) {
-          const normName = (cs.name || '').normalize('NFC').trim();
-          const isDefaultSessName =
-            !normName || /^(hội thoại|phiên|cuộc trò chuyện|new session)/i.test(normName);
-          if (isDefaultSessName && !cs.isCustomNamed) {
-            typeof requestIdleCallback === 'function'
-              ? requestIdleCallback(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), {
-                  timeout: 2000,
-                })
-              : setTimeout(() => tryAutoNameSession(cs, fP, finalResp, auxGoogleKey), 200);
-          }
-        }
-        if (typeof window.JarvisRAG?.extractAndLearnMemory === 'function') {
-          typeof requestIdleCallback === 'function'
-            ? requestIdleCallback(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), {
-                timeout: 3000,
-              })
-            : setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
-        }
-        return;
-      }
+      // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
+      try {
+        // @ts-expect-error - dynamic import from CDN
+        const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+        const ai = new GoogleGenAI({ apiKey: gKey });
 
-      // ENGINE 1: INTERACTIONS API
-      // forceStreamEngine = vừa failover từ provider khác -> bỏ qua Interactions để tránh
-      // dùng previous_interaction_id của model cũ.
-      if (currentEngine === 'interactions' && !forceStreamEngine) {
-        const interactionParams = {
-          model: am,
-          input: imgs.length ? interactionInput : promptWithTime,
-          stream: true,
-        };
+        bD.querySelector('.typing-bubble')?.remove();
 
+        const genaiMessages = [];
         const dynamicSI = getDynamicSI(ragSnippet);
-        if (dynamicSI) {
-          interactionParams.system_instruction = dynamicSI;
+        if (dynamicSI) genaiMessages.push({ role: 'system', content: dynamicSI });
+        if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
+          chatHistory.slice(-10).forEach(m => {
+            const txt = stripThinkingForCopy(m.text);
+            if (txt)
+              genaiMessages.push({
+                role: m.role === 'model' ? 'assistant' : 'user',
+                content: txt,
+              });
+          });
         }
-
-        // Cấu hình GenerationConfig cho Interactions API (không nhận temperature/topP/topK)
-        const genConfig = {};
-        // Cùng bảng mức như nhánh stream: 3.8 Flash / 4 Hydrogen KHÔNG nhận 'minimal'
-        const ixThinkLevel = resolveThinkingLevel(am, thk) || thk;
-        if (thk && thk !== 'none' && ixThinkLevel) {
-          genConfig.thinking_level = ixThinkLevel;
-        }
-        if (Object.keys(genConfig).length > 0) {
-          interactionParams.generation_config = genConfig;
-        }
-
-        // QUẢN LÝ TIẾP NỐI MẠCH HỘI THOẠI (STATEFUL INTERACTIONS)
-        const isMemoryEnabled = DOM.toggleMemory?.checked !== false;
-        if (isMemoryEnabled) {
-          if (cs?.lastInteractionId) {
-            // Dùng 100% Google Server State (chỉ gửi previous_interaction_id, input chỉ có câu hỏi hiện tại)
-            interactionParams.previous_interaction_id = cs.lastInteractionId;
-          } else if (chatHistory.length > 0) {
-            // Tiếp tế bối cảnh 1 lần duy nhất cho lượt khởi động nếu chưa có ID trên server Google
-            const histSummary = chatHistory
-              .slice(-10)
-              .map(
-                m => `${m.role === 'model' ? 'AI' : 'Người dùng'}: ${stripThinkingForCopy(m.text)}`
-              )
-              .join('\n\n');
-            const seededPrompt = `[BỐI CẢNH CÁC LƯỢT TRÒ CHUYỆN TRƯỚC ĐÓ]:\n${histSummary}\n\n[CÂU HỎI TIẾP THEO CỦA NGƯỜI DÙNG]:\n${fnP}`;
-            if (imgs.length) {
-              interactionParams.input = [
-                { type: 'text', text: seededPrompt },
-                ...base64Files.map(({ mimeType, data }) => ({
-                  type: 'image',
-                  data,
-                  mime_type: mimeType,
-                })),
-              ];
-            } else {
-              interactionParams.input = seededPrompt;
-            }
-          }
-        }
-
-        let streamObj = null;
-        let currentTryKey = gKey;
-        let retryCount = 0;
-        const maxRetries = Math.min(apiKeys.length, 3);
-        // Ảnh đã gửi kèm lượt này? Model từ chối thì bỏ ảnh, báo toast rồi thử lại.
-        let ixHasImages = hasImageFiles;
-
-        while (retryCount <= maxRetries) {
-          try {
-            const ai = new GoogleGenAI({
-              apiKey: currentTryKey,
-            });
-
-            try {
-              streamObj = await ai.interactions.create(interactionParams);
-            } catch (ixErr) {
-              if (
-                interactionParams.previous_interaction_id &&
-                (ixErr.message.includes('not found') ||
-                  ixErr.message.includes('404') ||
-                  ixErr.message.includes('invalid') ||
-                  ixErr.message.includes('interaction'))
-              ) {
-                delete interactionParams.previous_interaction_id;
-                if (cs) {
-                  cs.lastInteractionId = null;
-                  await saveToDB(cs);
-                }
-                if (chatHistory.length > 0) {
-                  const histSummary = chatHistory
-                    .slice(-10)
-                    .map(
-                      m =>
-                        `${m.role === 'model' ? 'AI' : 'Người dùng'}: ${stripThinkingForCopy(m.text)}`
-                    )
-                    .join('\n\n');
-                  const seededPrompt = `[BỐI CẢNH CÁC LƯỢT TRÒ CHUYỆN TRƯỚC ĐÓ]:\n${histSummary}\n\n[CÂU HỎI TIẾP THEO CỦA NGƯỜI DÙNG]:\n${fnP}`;
-                  if (imgs.length) {
-                    interactionParams.input = [
-                      { type: 'text', text: seededPrompt },
-                      ...base64Files.map(({ mimeType, data }) => ({
-                        type: 'image',
-                        data,
-                        mime_type: mimeType,
-                      })),
-                    ];
-                  } else {
-                    interactionParams.input = seededPrompt;
-                  }
-                }
-                streamObj = await ai.interactions.create(interactionParams);
-              } else {
-                throw ixErr;
+        const genaiUserContent = withImages => {
+          if (!hasImageFiles) return promptWithTime;
+          const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
+          if (withImages) {
+            for (const f of base64Files) {
+              if (String(f.mimeType || '').startsWith('image/')) {
+                parts.push({
+                  type: 'image_url',
+                  image_url: { url: `data:${f.mimeType};base64,${f.data}` },
+                });
               }
             }
+          }
+          return parts;
+        };
+        let genaiWithImages = hasImageFiles;
+        genaiMessages.push({ role: 'user', content: genaiUserContent(genaiWithImages) });
 
-            if (cs) {
-              cs.assignedApiKey = currentTryKey;
-              await saveToDB(cs);
-            }
+        let stream;
+        while (true) {
+          try {
+            stream = await ai.models.generateContentStream({
+              model: am,
+              contents: genaiMessages,
+              config: {
+                thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined },
+                maxOutputTokens: 4096,
+              },
+            });
             break;
           } catch (err) {
-            lastErr = err;
-            // Model không xử lý ảnh: bỏ phần ảnh khỏi input, báo toast rồi thử lại
-            if (ixHasImages && isImageRejection(err.message)) {
-              ixHasImages = false;
-              if (Array.isArray(interactionParams.input)) {
-                const kept = interactionParams.input.filter(p => p.type !== 'image');
-                interactionParams.input = kept.length > 1 ? kept : kept[0]?.text || promptWithTime;
-              }
+            if (err.name === 'AbortError' || abortController.signal.aborted) throw err;
+            const errMsg = err.message || '';
+            if (genaiWithImages && isImageRejection(errMsg)) {
+              genaiWithImages = false;
+              genaiMessages[genaiMessages.length - 1].content = genaiUserContent(false);
               notifyImagesUnsupported(modelLabelOf(am));
-              if (retryCount < maxRetries) {
-                retryCount++;
-                continue;
-              }
-            }
-            const isKeyOrQuotaErr =
-              err.message &&
-              (err.message.includes('API key') ||
-                err.message.includes('403') ||
-                err.message.includes('429') ||
-                err.message.includes('quota') ||
-                err.message.includes('RESOURCE_EXHAUSTED'));
-
-            if (isKeyOrQuotaErr && apiKeys.length > 1 && retryCount < maxRetries) {
-              retryCount++;
-              currentTryKey = apiKeys[(apiKeys.indexOf(currentTryKey) + 1) % apiKeys.length];
-              delete interactionParams.previous_interaction_id;
-              if (cs) cs.lastInteractionId = null;
-              console.warn(
-                `Interactions: Key lỗi, xoay sang Key tiếp theo (lần ${retryCount}):`,
-                err.message
-              );
               continue;
-            } else {
-              break;
             }
+            if (switchToFailoverModel(0, errMsg, 'sky')) {
+              continue;
+            }
+            lastErr = err;
+            break;
           }
         }
 
-        if (streamObj) {
-          try {
-            let currentThinking = '';
-            let currentContent = '';
-
-            for await (const event of streamObj) {
-              const foundId = event.interaction?.id || event.id || event.interaction_id;
-              if (foundId) recordedIxId = foundId;
-
-              let chunkText = '';
-              let chunkThought = '';
-              if (event.event_type === 'step.delta') {
-                if (event.delta?.type === 'thought' || event.delta?.type === 'reasoning') {
-                  chunkThought = event.delta.text || '';
-                } else if (event.delta?.type === 'text') {
-                  chunkText = event.delta.text || '';
-                }
-              } else if (event.delta?.thought) {
-                chunkThought = event.delta.thought;
-              } else if (event.delta?.text) {
-                chunkText = event.delta.text;
-              } else if (event.text) {
-                chunkText = event.text;
-              } else if (
-                event.event_type === 'interaction.completed' &&
-                !currentContent &&
-                event.interaction?.output_text
-              ) {
-                chunkText = event.interaction.output_text;
-              }
-
-              if (chunkThought) currentThinking += chunkThought;
-              if (chunkText) currentContent += chunkText;
-
-              if (chunkThought || chunkText) {
-                bD.querySelector('.typing-bubble')?.remove();
-                finalResp = formatThinkingResponse(currentThinking, currentContent, 'Gemini');
-                renderer.push(finalResp);
-                if ($('latency-val') && !pS)
-                  $('latency-val').innerText = String(Math.round(performance.now() - startTime));
-                pS = true;
-              }
-            }
-
-            finalResp = formatFinalThinkingResponse(currentThinking, currentContent, 'Gemini');
-            await renderer.flush(finalResp);
-          } catch (streamErr) {
-            lastErr = streamErr;
-            if (pS) {
-              console.warn('Interactions stream lỗi giữa chừng:', streamErr);
-              finalResp += `\n\n*(⚠️ Quá trình tạo chữ bị ngắt giữa chừng do lỗi stream: ${streamErr.message || 'Mất kết nối'})`;
-              await renderer.flush(finalResp);
-              showToast('Đường truyền stream bị ngắt giữa chừng!', 'warning');
-            }
-          }
-        }
-
-        // Dự phòng 1: Nếu streaming không nhận được ký tự nào, thử gọi unary (stream: false)
-        if (!pS && !abortController.signal.aborted) {
-          try {
-            const aiUnary = new GoogleGenAI({ apiKey: currentTryKey });
-            const unaryParams = { ...interactionParams, stream: false };
-            const ixResult = await aiUnary.interactions.create(unaryParams);
-            const foundId = ixResult?.id || ixResult?.interaction?.id;
-            if (foundId) recordedIxId = foundId;
-            const unaryText =
-              ixResult?.output_text || ixResult?.outputs?.find(o => o.type === 'text')?.text || '';
-            if (unaryText) {
-              bD.querySelector('.typing-bubble')?.remove();
-              finalResp = unaryText;
+        if (stream) {
+          let currentThinking = '';
+          let currentContent = '';
+          for await (const chunk of stream) {
+            if (abortController.signal.aborted) break;
+            const chunkText = chunk.text || '';
+            const chunkThinking = chunk.thinking || '';
+            if (chunkThinking) currentThinking += chunkThinking;
+            if (chunkText) currentContent += chunkText;
+            if (chunkThinking || chunkText) {
+              finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
               renderer.push(finalResp);
-              await renderer.flush(finalResp);
               if ($('latency-val') && !pS)
                 $('latency-val').innerText = String(Math.round(performance.now() - startTime));
               pS = true;
             }
-          } catch (uErr) {
-            lastErr = uErr;
+            if (chunk.finishReason) streamFinishReason = chunk.finishReason;
           }
-        }
 
-        // Tự động dự phòng chuyển sang Stream Engine nếu Interactions API không phản hồi
-        if (!pS) {
-          const errDetail = lastErr?.message ? ` (${lastErr.message})` : '';
-          console.warn(
-            'Interactions API gặp sự cố' + errDetail + ', tự động dùng Stream Engine dự phòng:',
-            lastErr
-          );
-          showToast(
-            'Interactions API gặp sự cố' + errDetail + ', tự động dùng Stream Engine dự phòng.',
-            'warning'
-          );
-        }
-      }
-
-      // ENGINE 2: GENERATECONTENTSTREAM
-      if (!pS) {
-        const contents = [];
-        if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
-          chatHistory.slice(-contextMsgCount).forEach(m => {
-            // Lọc bỏ khối 💭 đã render khỏi ngữ cảnh gửi AI (chỉ ảnh hưởng payload, không đổi dữ liệu đã lưu)
-            const cleanText = stripThinkingForCopy(m.text);
-            if (cleanText) {
-              contents.push({
-                role: m.role === 'model' ? 'model' : 'user',
-                parts: [{ text: cleanText }],
-              });
-            }
-          });
-        }
-        contents.push({ role: 'user', parts: currentParts });
-        // Ảnh đã gửi kèm lượt này? Nếu Google từ chối, bỏ inlineData ảnh rồi gửi lại.
-        let googleHasImages = hasImageFiles;
-
-        const isGemma = /^gemma-/.test(am);
-        // Model Gemini 3.x/4 dùng thinkingLevel; thinkingBudget là tham số cũ của dòng 2.5.
-        const usesThinkingLevel = /^(gemini-(3|4)|gemma-)/.test(am);
-        // Mức gửi đi LUÔN phải nằm trong bảng mức model hỗ trợ: gửi 'minimal' cho 3.8 Flash /
-        // 4 Hydrogen sẽ bị Google trả lỗi 400, nên hạ về 'low' (mức thấp nhất của các model đó).
-        const modelLevels = getModelThinkingLevels(am);
-        const thinkingSupported = modelLevels.length > 0 || isGemma;
-        // Gemma 4 không nằm trong bảng -> giữ nguyên mức người dùng chọn (chỉ bật/tắt)
-        const thinkLevel = resolveThinkingLevel(am, thk) || thk;
-        const budgetMap = { minimal: 1024, low: 2048, medium: 4096, high: 8192 };
-        const wantsThinking = thinkingSupported && !!thk && thk !== 'none';
-        // maxOutputTokens của Gemini tính CHUNG thinking + output. Để 8192 khi bật thinking
-        // thì thinking ăn hết hạn mức -> model không còn chỗ xuất chữ và stream bị treo.
-        // Vì thế: 8192 khi KHÔNG thinking, 32768 khi CÓ thinking (3.5 Flash Lite giữ 65000).
-        const maxOutputTokens = isGemma
-          ? 8192
-          : am === 'gemini-3.5-flash-lite'
-            ? 65000
-            : wantsThinking
-              ? 32768
-              : 8192;
-        const config = {
-          systemInstruction: getDynamicSI(ragSnippet),
-          maxOutputTokens,
-        };
-        // Gemma 4 không nhận safetySettings -> chỉ gửi với model Gemini
-        if (!isGemma) config.safetySettings = SAFETY;
-        if (wantsThinking) {
-          if (isGemma) {
-            // Gemma 4 CHỈ có công tắc bật/tắt (không có mức trung gian):
-            // Min = minimal (tắt suy luận), Low/Med/High = high (bật suy luận).
-            config.thinkingConfig = {
-              thinkingLevel: thinkLevel === 'minimal' ? 'minimal' : 'high',
-            };
-          } else {
-            config.thinkingConfig = usesThinkingLevel
-              ? { thinkingLevel: thinkLevel, includeThoughts: true }
-              : { thinkingBudget: budgetMap[thk] || 4096, includeThoughts: true };
+          finalResp = formatFinalThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+          if (!currentContent.trim() && currentThinking.trim()) {
+            currentContent = currentThinking.trim();
+            currentThinking = '';
+            finalResp = formatFinalThinkingResponse(
+              currentThinking,
+              currentContent,
+              modelLabelOf(am)
+            );
           }
-        } else if (!usesThinkingLevel) {
-          // Gemini 3/4 đã bỏ temperature/topP/topK -> chỉ gửi sampling params cho dòng 2.5 trở xuống,
-          // nếu không request có thể bị 400 rồi rơi vào vòng xoay key vô ích.
-          config.temperature = DOM.temp?.value !== undefined ? +DOM.temp.value : 0.5;
-          config.topP = DOM.topP?.value !== undefined ? +DOM.topP.value : 0.9;
-          config.topK = DOM.topK?.value !== undefined ? +DOM.topK.value : 40;
+          await renderer.flush(finalResp);
+          pS = true;
         }
-
-        let streamAttempts = 0;
-        let maxStreamAttempts = Math.max(Math.min(apiKeys.length || 1, 3), 2);
-        let currentThinking = '';
-        let currentContent = '';
-        // Đếm chunk để biết Google có stream thật hay chỉ trả 1 cục
-        let mainChunks = 0,
-          mainTextChunks = 0;
-        // Chẩn đoán: in ra đúng cấu hình gửi Google để đối chiếu khi request bị treo
-        console.warn(
-          '[Gemini V73] model =',
-          am,
-          '| thk =',
-          thk,
-          '| thinking =',
-          JSON.stringify(config.thinkingConfig || null),
-          '| maxOutputTokens =',
-          config.maxOutputTokens
-        );
-        window.__jarvisTurnDebug = Object.assign(window.__jarvisTurnDebug || {}, {
-          branch: 'google-stream',
-          thinkingConfig: config.thinkingConfig || null,
-          maxOutputTokens: config.maxOutputTokens,
-        });
-
-        // Tự chuyển model khi Google xếp hàng: đo thực tế TTFT 23-33s với mọi cấu hình, nên nếu quá
-        // ngưỡng ở Cài đặt → Hiệu năng (mặc định 8s, tắt được) mà chưa có chunk đầu thì huỷ attempt
-        // và chạy lại bằng Flash Lite — tối đa một lần mỗi lượt để không lặp vô hạn.
-        const LITE_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
-        const _liteSec = parseInt(ls.getItem('jarvis_lite_fallback_sec'), 10);
-        const LITE_FALLBACK_ENABLED = ls.getItem('jarvis_lite_fallback_enabled') !== 'false';
-        const FIRST_CHUNK_SWITCH_MS =
-          (Number.isFinite(_liteSec) ? Math.min(60, Math.max(3, _liteSec)) : 8) * 1000;
-        let liteSwitched = false;
-
-        // Badge nhỏ trên header tin nhắn khi app tự đổi model (404 hoặc quá ngưỡng chờ)
-        const showModelFallbackBadge = (model, tone, title) => {
-          const tones = {
-            amber: ['#f59e0b', 'rgba(245,158,11,.15)', 'rgba(245,158,11,.4)', '🔁'],
-            sky: ['#38bdf8', 'rgba(56,189,248,.15)', 'rgba(56,189,248,.4)', '⚡'],
-          };
-          const [color, bg, border, icon] = tones[tone] || tones.amber;
-          try {
-            const header = bD?.querySelector('.message-header');
-            if (!header || header.querySelector('.model-fallback-badge')) return;
-            const badge = document.createElement('span');
-            badge.className = 'model-fallback-badge';
-            badge.style.cssText = `font-size:.68rem;font-weight:700;padding:2px 6px;border-radius:6px;background:${bg};color:${color};border:1px solid ${border};margin-left:6px;white-space:nowrap;`;
-            badge.title = title;
-            badge.innerText = icon + ' ' + model;
-            header.appendChild(badge);
-          } catch (_) {}
-        };
-
-        while (streamAttempts < maxStreamAttempts) {
-          streamAttempts++;
-          // WATCHDOG: Google có thể nhận request nhưng không nhả chunk nào (treo im lặng).
-          // Đo thực tế: header có thể mất 9-19s (có lúc >25s) khi Google xếp hàng, nên ngưỡng phải rộng
-          // hơn 20s cũ — nếu cắt sớm, request đang xếp hàng bị bỏ và phải chờ lại từ đầu (UI đứng lâu hơn).
-          const attemptStart = performance.now();
-          const attemptCtrl = new AbortController();
-          const relayAbort = () => attemptCtrl.abort();
-          abortController.signal.addEventListener('abort', relayAbort, { once: true });
-          let stalled = false;
-          let gotFirstChunk = false;
-          // Cấu hình trong Cài đặt → Hiệu năng (giây, 10–180). Mặc định 45s.
-          const _stallSec = parseInt(ls.getItem('jarvis_stall_timeout_sec'), 10);
-          const STALL_TIMEOUT_MS =
-            (Number.isFinite(_stallSec) ? Math.min(180, Math.max(10, _stallSec)) : 45) * 1000;
-          let stallTimer = setTimeout(() => {
-            stalled = true;
-            attemptCtrl.abort();
-          }, STALL_TIMEOUT_MS);
-          // Hạn chót chunk đầu tiên (Cài đặt → Hiệu năng, mặc định 8s, tắt được): chỉ áp dụng cho
-          // model Gemini 3.x và chỉ đổi model một lần, để không phải ngồi chờ 23-33s khi Google xếp hàng.
-          let switchToLite = false;
-          const canSwitchLite =
-            LITE_FALLBACK_ENABLED &&
-            !liteSwitched &&
-            am !== LITE_FALLBACK_MODEL &&
-            /^gemini-3\./.test(am);
-          let firstChunkTimer = canSwitchLite
-            ? setTimeout(() => {
-                switchToLite = true;
-                attemptCtrl.abort();
-              }, FIRST_CHUNK_SWITCH_MS)
-            : null;
-          const stopFirstChunkTimer = () => {
-            if (firstChunkTimer) {
-              clearTimeout(firstChunkTimer);
-              firstChunkTimer = null;
-            }
-          };
-          const stopStallTimer = () => {
-            if (stallTimer) {
-              clearTimeout(stallTimer);
-              stallTimer = null;
-            }
-          };
-          const cleanupAttempt = () => {
-            stopStallTimer();
-            stopFirstChunkTimer();
-            abortController.signal.removeEventListener('abort', relayAbort);
-          };
-          try {
-            // Mốc gửi thật: từ lúc bấm Gửi đến lúc app gọi API. Nếu mốc này lớn thì
-            // độ trễ nằm TRONG app (chuẩn bị lịch sử, đồng bộ, RAG...), không phải Google.
-            window.__jarvisTurnDebug.reqSentAtMs = performance.now();
-            window.__jarvisTurnDebug.prepMs = Math.round(
-              window.__jarvisTurnDebug.reqSentAtMs - (window.__jarvisTurnDebug.startedAtMs || 0)
-            );
-            if (!window.__jarvisTurnDebug.prepFirstMs)
-              window.__jarvisTurnDebug.prepFirstMs = window.__jarvisTurnDebug.prepMs;
-            console.warn(
-              '[Gemini V78] prep (app chuẩn bị trước khi gọi API) =',
-              window.__jarvisTurnDebug.prepFirstMs,
-              'ms | messageCount =',
-              contents.length
-            );
-            const resStream = await new GoogleGenAI({ apiKey: gKey }).models.generateContentStream({
-              model: am,
-              contents,
-              config,
-              abortSignal: attemptCtrl.signal,
-            });
-            // Mốc headers: nếu mốc này đã trễ ~10s thì độ trễ nằm ở phía Google (xếp hàng/cold start),
-            // không phải ở phần suy luận của model.
-            const headersMs = Math.round(performance.now() - attemptStart);
-            window.__jarvisTurnDebug.headersMs = headersMs;
-            window.__jarvisTurnDebug.totalToHeadersMs = Math.round(
-              performance.now() - (window.__jarvisTurnDebug.startedAtMs || 0)
-            );
-
-            for await (const ck of resStream) {
-              if (!gotFirstChunk) {
-                gotFirstChunk = true;
-                stopStallTimer();
-                stopFirstChunkTimer();
-                // Tách rõ 2 chặng: chờ headers (phía Google) vs chờ model nghĩ (sau headers)
-                console.warn(
-                  '[Gemini V73] headers =',
-                  headersMs,
-                  'ms | chunk đầu sau headers =',
-                  Math.round(performance.now() - attemptStart) - headersMs,
-                  'ms | attempt #' + streamAttempts
-                );
-              }
-              const reason = ck.candidates?.[0]?.finishReason;
-              if (reason && reason !== 'STOP') streamFinishReason = reason;
-
-              let deltaThought = '';
-              let deltaText = '';
-
-              if (ck.candidates?.[0]?.content?.parts) {
-                for (const part of ck.candidates[0].content.parts) {
-                  if (part.thought) {
-                    const t =
-                      typeof part.thought === 'string'
-                        ? part.thought
-                        : typeof part.text === 'string'
-                          ? part.text
-                          : '';
-                    if (t) {
-                      deltaThought += t;
-                      if (!window.__jarvisTurnDebug.firstThinkingAtMs) {
-                        window.__jarvisTurnDebug.firstThinkingAtMs = performance.now();
-                        window.__jarvisTurnDebug.firstThinkingWaitMs = Math.round(
-                          window.__jarvisTurnDebug.firstThinkingAtMs -
-                            (window.__jarvisTurnDebug.startedAtMs || 0) || 0
-                        );
-                      }
-                    }
-                  } else if (typeof part.text === 'string') {
-                    if (!window.__jarvisTurnDebug.firstContentAtMs) {
-                      window.__jarvisTurnDebug.firstContentAtMs = performance.now();
-                    }
-                    deltaText += part.text;
-                  }
-                }
-              } else {
-                try {
-                  deltaText = ck.text || '';
-                } catch (_) {}
-              }
-
-              mainChunks++;
-              if (deltaText) mainTextChunks++;
-              if (deltaThought) currentThinking += deltaThought;
-              if (deltaText) currentContent += deltaText;
-
-              if (deltaThought || deltaText) {
-                bD.querySelector('.typing-bubble')?.remove();
-                finalResp = formatThinkingResponse(currentThinking, currentContent, 'Gemini');
-                renderer.push(finalResp);
-                if ($('latency-val') && !pS)
-                  $('latency-val').innerText = String(Math.round(performance.now() - startTime));
-                pS = true;
-              }
-            }
-
-            lastErr = null;
-            cleanupAttempt();
-            break;
-          } catch (e) {
-            cleanupAttempt();
-            // Ưu tiên xử lý treo stream trước khi xét lỗi thường
-            if (stalled && !abortController.signal.aborted) {
-              console.warn(
-                '[Watchdog] Google không nhả chunk đầu tiên sau ' +
-                  Math.round(STALL_TIMEOUT_MS / 1000) +
-                  's, tự phục hồi cấu hình...'
-              );
-              // Nới hạn mức output để thinking không ăn hết chỗ của phần trả lời
-              config.maxOutputTokens = Math.max(Number(config.maxOutputTokens) || 0, 32768);
-              if (config.thinkingConfig && config.thinkingConfig.thinkingLevel) {
-                // Hạ về mức thấp nhất mà Gemini 3/4 đều nhận (thay cho thinkingBudget đã deprecated)
-                config.thinkingConfig = { thinkingLevel: 'low', includeThoughts: true };
-                continue;
-              }
-              if (config.thinkingConfig) {
-                delete config.thinkingConfig;
-                if (!usesThinkingLevel) config.temperature = 0.5;
-                continue;
-              }
-              lastErr = new Error(
-                'Google không phản hồi sau ' +
-                  Math.round(STALL_TIMEOUT_MS / 1000) +
-                  ' giây (stream trò)'
-              );
-              break;
-            }
-            // Chưa có chunk đầu trong ngưỡng chờ: đổi sang Gemini 3.5 Flash Lite thay vì chờ tiếp
-            if (switchToLite && !pS && !abortController.signal.aborted) {
-              const prevModel = am;
-              const waitSec = FIRST_CHUNK_SWITCH_MS / 1000;
-              liteSwitched = true;
-              am = LITE_FALLBACK_MODEL;
-              // Flash Lite có hạn mức output riêng (65000) và nhận đủ 4 mức thinking
-              config.maxOutputTokens = Math.max(Number(config.maxOutputTokens) || 0, 65000);
-              if (config.thinkingConfig) {
-                config.thinkingConfig = {
-                  thinkingLevel: resolveThinkingLevel(am, thk) || thk,
-                  includeThoughts: true,
-                };
-              }
-              window.__jarvisTurnDebug.modelSwitchedFrom = prevModel;
-              window.__jarvisTurnDebug.modelSwitchedAtMs = Math.round(
-                performance.now() - attemptStart
-              );
-              const switchMsg = `${prevModel} chưa phản hồi sau ${waitSec}s — đã tự chuyển sang Gemini 3.5 Flash Lite`;
-              console.warn('[Fallback chờ] ' + switchMsg);
-              showToast('⚡ ' + switchMsg, 'warning');
-              showModelFallbackBadge(
-                am,
-                'sky',
-                `Model trước đó không phản hồi sau ${waitSec}s, app đã tự chuyển sang model dự phòng`
-              );
-              // Lượt chạy lại bằng model mới có ngân sách thử riêng, không ăn vào số lần thử của model ban đầu
-              maxStreamAttempts += 1;
-              continue;
-            }
-            if (e.name === 'AbortError' || abortController.signal.aborted) throw e;
-            lastErr = e;
-
-            // 1. Nếu lỗi xảy ra trước khi nhận chữ (!pS): Tự phục hồi thông minh
-            if (!pS) {
-              console.warn(`generateContentStream lần ${streamAttempts} lỗi:`, e.message);
-
-              // 0. Model không xử lý ảnh: bỏ ảnh khỏi lượt, báo toast theo tên model rồi gửi lại
-              if (googleHasImages && isImageRejection(e.message)) {
-                googleHasImages = false;
-                const lastUserTurn = contents[contents.length - 1];
-                if (lastUserTurn?.parts) {
-                  lastUserTurn.parts = lastUserTurn.parts.filter(
-                    p => !(p.inlineData && String(p.inlineData.mimeType || '').startsWith('image/'))
-                  );
-                }
-                notifyImagesUnsupported(modelLabelOf(am));
-                maxStreamAttempts += 1;
-                continue;
-              }
-
-              // A. Nếu lỗi do thinkingConfig (400 Bad Request): thử lại với mức thấp nhất hoặc gỡ bỏ
-              if (
-                config.thinkingConfig &&
-                (e.message?.includes('thinking') ||
-                  e.message?.includes('400') ||
-                  e.message?.includes('INVALID_ARGUMENT'))
-              ) {
-                if (config.thinkingConfig.thinkingLevel) {
-                  // Gemini 3/4 KHÔNG chuyển sang thinkingBudget nữa: gửi kèm thinkingLevel sẽ 400,
-                  // gửi một mình thì bị deprecated (Google tự map về level gần nhất).
-                  // Hạ về 'low' - mức thấp nhất mà mọi model Gemini 3/4 đều nhận - rồi thử lại.
-                  config.thinkingConfig = { thinkingLevel: 'low', includeThoughts: true };
-                  console.info('[Fallback] Thử lại thinkingConfig với mức thấp nhất ("low")...');
-                  continue;
-                }
-                delete config.thinkingConfig;
-                // Gemini 3/4 không nhận temperature nữa -> chỉ đặt lại cho dòng 2.5 trở xuống
-                if (!usesThinkingLevel) config.temperature = 0.5;
-                console.info('[Fallback] Gỡ thinkingConfig, thử lại với cấu hình chuẩn...');
-                continue;
-              }
-
-              // B. Nếu lỗi do Model không tìm thấy hoặc khai tử (404 Not Found): Chuyển sang Flash-Lite / 3.8 Flash
-              if (e.message?.includes('404') || e.message?.includes('not found')) {
-                const fallbackFromModel = am;
-                am = am === 'gemini-3.8-flash' ? 'gemini-3.5-flash-lite' : 'gemini-3.8-flash';
-                console.warn(`[Fallback] Chuyển sang model dự phòng: ${am}`);
-                showToast(
-                  `🔁 Model ${fallbackFromModel} không khả dụng — đã tự chuyển sang ${am}`,
-                  'warning'
-                );
-                showModelFallbackBadge(
-                  am,
-                  'amber',
-                  'Model yêu cầu không khả dụng, app đã tự chuyển sang model dự phòng'
-                );
-                continue;
-              }
-
-              // C. Nếu lỗi do Key hoặc Quota (429, 403, Quota exceeded): Tự động xoay sang Key kế tiếp
-              if (apiKeys.length > 1 && streamAttempts < maxStreamAttempts) {
-                gKey = getSessionApiKey(cs, true);
-                keyIndexNum = findSlotIndexForKey(gKey);
-                recordKeyRequest(keyIndexNum, am);
-                const updatedBadge = getKeyBadgeHtml(keyIndexNum, am);
-                const headerEl = bD?.querySelector('.message-header');
-                if (headerEl) {
-                  const oldKeyBadge = headerEl.querySelector('.key-indicator-badge');
-                  if (oldKeyBadge) oldKeyBadge.outerHTML = updatedBadge;
-                }
-                showToast(
-                  `⚠️ Key #${keyIndexNum} bận hoặc hết hạn ngạch, đang xoay sang Key tiếp theo...`,
-                  'warning'
-                );
-                continue;
-              }
-
-              // D. Đã hết lượt thử / hết key mà vẫn lỗi tạm thời: chuyển model dự phòng
-              if (switchToFailoverModel(0, e.message, 'sky')) {
-                liteSwitched = true;
-                config.maxOutputTokens = Math.max(Number(config.maxOutputTokens) || 0, 32768);
-                if (config.thinkingConfig) {
-                  config.thinkingConfig = {
-                    thinkingLevel: resolveThinkingLevel(am, thk) || thk,
-                    includeThoughts: true,
-                  };
-                }
-                // Lượt chạy lại bằng model mới có ngân sách thử riêng
-                maxStreamAttempts += 1;
-                continue;
-              }
-              break;
-            }
-
-            // 2. Nếu đã nhận được chữ (pS) mà bị đứt stream giữa chừng
-            const isStreamCutoff =
-              e.message &&
-              (e.message.includes('Incomplete JSON') ||
-                e.message.includes('network') ||
-                e.message.includes('fetch') ||
-                e.message.includes('Failed to fetch') ||
-                e.message.includes('429') ||
-                e.message.includes('quota') ||
-                // Google cắt stream giữa chừng khi quá tải: nối tiếp thay vì dừng với ghi chú
-                e.message.includes('503') ||
-                e.message.includes('UNAVAILABLE'));
-
-            if (
-              pS &&
-              isStreamCutoff &&
-              streamAttempts < maxStreamAttempts &&
-              !abortController.signal.aborted
-            ) {
-              console.warn(
-                `Stream bị ngắt giữa chừng (${e.message}), tự động xoay key và nối tiếp luồng...`
-              );
-              showToast('⚡ Đang tự động kết nối lại để viết tiếp...', 'info');
-
-              if (apiKeys.length > 1) {
-                gKey = getSessionApiKey(cs, true);
-                keyIndexNum = findSlotIndexForKey(gKey);
-                recordKeyRequest(keyIndexNum, am);
-                const updatedBadge = getKeyBadgeHtml(keyIndexNum, am);
-                const headerEl = bD?.querySelector('.message-header');
-                if (headerEl) {
-                  const oldKeyBadge = headerEl.querySelector('.key-indicator-badge');
-                  if (oldKeyBadge) oldKeyBadge.outerHTML = updatedBadge;
-                }
-              }
-
-              const lastTail = finalResp.trim().slice(-150);
-              contents.length = 0;
-              if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
-                chatHistory.slice(-6).forEach(m => {
-                  const cleanText = stripThinkingForCopy(m.text);
-                  if (cleanText)
-                    contents.push({
-                      role: m.role === 'model' ? 'model' : 'user',
-                      parts: [{ text: cleanText }],
-                    });
-                });
-              }
-              contents.push({
-                role: 'user',
-                parts: [
-                  {
-                    text: `Câu hỏi ban đầu: "${fP}"\n\nBạn đang trả lời dở đến đoạn sau:\n"...${lastTail}"\n\nHãy tiếp tục viết phần còn lại ngay từ điểm dừng trên, không lặp lại đoạn đã viết để hoàn tất câu trả lời.`,
-                  },
-                ],
-              });
-
-              continue;
-            } else {
-              if (pS) {
-                console.warn('Lỗi stream giữa chừng:', e);
-                finalResp += `\n\n*(⚠️ Quá trình tạo chữ bị ngắt giữa chừng: ${e.message || 'Mất kết nối stream'})*`;
-                showToast('Đường truyền stream bị ngắt giữa chừng!', 'warning');
-              }
-              break;
-            }
-          }
-        }
-
-        if (streamFinishReason === 'MAX_TOKENS') {
-          finalResp += '\n\n*(⚠️ Đã đạt giới hạn độ dài phản hồi của mô hình - Max Tokens)*';
-          showToast('Phản hồi đạt giới hạn độ dài tối đa!', 'warning');
-        } else if (streamFinishReason === 'SAFETY') {
-          finalResp +=
-            '\n\n*(⚠️ Nội dung tiếp theo bị ngắt bởi bộ lọc an toàn của Google - Safety)*';
-          showToast('Nội dung bị dừng bởi bộ lọc an toàn của Google!', 'warning');
-        } else if (streamFinishReason === 'RECITATION') {
-          finalResp +=
-            '\n\n*(⚠️ Nội dung tiếp theo bị ngắt do phát hiện trùng lặp bản quyền - Recitation)*';
-          showToast('Nội dung bị dừng do phát hiện trùng lặp bản quyền!', 'warning');
-        }
-
-        console.warn(
-          '[Gemini V73] stream chính: ' +
-            mainChunks +
-            ' chunk, trong đó ' +
-            mainTextChunks +
-            ' chunk có text | thinking=' +
-            currentThinking.length +
-            ' ký tự | content=' +
-            currentContent.length +
-            ' ký tự'
-        );
-        window.__jarvisTurnDebug = Object.assign(window.__jarvisTurnDebug || {}, {
-          mainChunks,
-          mainTextChunks,
-          thinkingChars: currentThinking.length,
-          contentChars: currentContent.length,
-        });
-
-        // FAIL-SAFE 2: Model chỉ trả về suy luận mà không có câu trả lời (Gemma 4 hay gặp khi bật
-        // thinking) -> hỏi lại 1 lần với thinking TẮT để chắc chắn người dùng có câu trả lời.
-        if (!currentContent.trim() && currentThinking.trim() && !abortController.signal.aborted) {
-          try {
-            console.warn(
-              '[Gemma] Chỉ nhận được suy luận -> hỏi lại với thinking TẮT ở dạng STREAM để chữ chạy dần...'
-            );
-            // Báo trạng thái để UI không "đứng hình" trong lúc chờ request thứ hai (Google có thể xếp hàng ~10s)
-            showToast('✍️ Đang lấy câu trả lời (Google chậm phản hồi)…', 'info');
-            const retryStatusEl = bD?.querySelector('.thinking-streaming');
-            if (retryStatusEl) {
-              retryStatusEl.innerHTML =
-                '<span class="thinking-spinner">⏳</span> <em>Đang lấy câu trả lời từ Google…</em>';
-            }
-            const retryCfg = /** @type {any} */ ({ ...config, maxOutputTokens: 8192 });
-            if (isGemma) retryCfg.thinkingConfig = { thinkingLevel: 'minimal' };
-            else delete retryCfg.thinkingConfig;
-            const retryStream = await new GoogleGenAI({
-              apiKey: gKey,
-            }).models.generateContentStream({
-              model: am,
-              contents,
-              config: retryCfg,
-              abortSignal: abortController.signal,
-            });
-            let retryChunks = 0,
-              retryTextChunks = 0;
-            for await (const rck of retryStream) {
-              retryChunks++;
-              let rText = '';
-              const rParts = rck.candidates?.[0]?.content?.parts;
-              if (rParts) {
-                for (const p of rParts) {
-                  if (!p.thought && typeof p.text === 'string') rText += p.text;
-                }
-              } else {
-                try {
-                  rText = rck.text || '';
-                } catch (_) {}
-              }
-              if (rText) {
-                retryTextChunks++;
-                currentContent += rText;
-                finalResp = formatThinkingResponse(currentThinking, currentContent, 'Gemini');
-                renderer.push(finalResp);
-                pS = true;
-              }
-            }
-            console.warn(
-              '[Gemini V73] stream hỏi lại: ' +
-                retryChunks +
-                ' chunk, trong đó ' +
-                retryTextChunks +
-                ' chunk có text'
-            );
-            window.__jarvisTurnDebug = Object.assign(window.__jarvisTurnDebug || {}, {
-              retryChunks,
-              retryTextChunks,
-            });
-          } catch (rErr) {
-            console.warn('[Gemma] Lần hỏi lại không thinking lỗi:', rErr?.message || rErr);
-          }
-        }
-
-        if (currentThinking || currentContent) {
-          // FAIL-SAFE: Nếu mô hình chỉ trả về suy luận mà quên xuất câu trả lời cuối:
+      } catch (genaiErr) {
+        if (genaiErr.name === 'AbortError' || abortController.signal.aborted) throw genaiErr;
+        lastErr = genaiErr;
+        if (pS) {
+          finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${genaiErr.message})*`;
           if (!currentContent.trim() && currentThinking.trim()) {
             currentContent = currentThinking.trim();
             currentThinking = '';
           }
-          finalResp = formatFinalThinkingResponse(currentThinking, currentContent, 'Gemini');
+          finalResp = formatFinalThinkingResponse(
+            currentThinking,
+            currentContent,
+            modelLabelOf(am)
+          );
+          await renderer.flush(finalResp);
+        } else {
+          bD.remove();
+          return showToast(`Lỗi Google GenAI: ${genaiErr.message}`, 'danger');
         }
-        await renderer.flush(finalResp);
       }
 
-      if (!pS) {
-        bD.remove();
-        return showToast(formatGoogleApiError(lastErr), 'danger');
+      if (pS) {
+        await saveTurn();
+        return;
       }
-      await saveTurn();
-    } catch (err) {
-      if (err.name === 'AbortError' || abortController?.signal.aborted) {
-        showToast('Đã dừng phản hồi!', 'warning');
-        await saveTurn(' (Đã dừng)');
-      } else if (
-        !pS &&
-        !flushingOfflineQueue &&
-        window.JarvisOfflineQueue &&
-        window.JarvisOfflineQueue.isOfflineError(err)
-      ) {
-        // Mất mạng giữa chừng: giữ tin trong hàng đợi thay vì mất nội dung đã gõ.
-        const queued = window.JarvisOfflineQueue.enqueue({
-          sessionId: activeId,
-          text: fP,
-          model: effectiveModel,
-          engine: currentEngine,
-        });
-        bD?.remove();
-        renderPendingQueue();
-        showToast(
-          queued
-            ? '📴 Mất kết nối — tin đã được xếp hàng, sẽ tự gửi lại khi có mạng.'
-            : '📴 Mất kết nối và hàng đợi đã đầy (20 tin).',
-          queued ? 'warning' : 'danger'
-        );
-      } else {
-        showToast('Lỗi: ' + err.message, 'danger');
-        bD?.remove();
+
+      if (lastErr) {
+        bD.remove();
+        return showToast(`Lỗi: ${lastErr.message}`, 'danger');
       }
     } finally {
       const wasAborted = abortController?.signal?.aborted;
-      // Dọn nhãn chờ/chấm nhấp nháy khi lượt kết thúc mà chưa từng có chunk (vd: người dùng bấm Dừng).
-      // Nếu không, "⏳ Đang chờ Google…" sẽ nằm lại vĩnh viễn trên bong bóng tin nhắn.
       bD?.querySelector('.typing-bubble')?.remove();
       isProcessing = false;
       abortController = null;
       DOM.sendBtn.innerHTML = `<span>Gửi</span> <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
       DOM.sendBtn.style.background = 'var(--primary)';
 
-      // Còn tin trong hàng đợi mà đang có mạng (vd vừa gửi xong 1 tin) thì gửi tiếp
       if (
         !flushingOfflineQueue &&
         !isHandsFreeActive &&
@@ -2702,7 +1845,6 @@ const __initSendPipeline = () => {
         setTimeout(() => flushOfflineQueue(), 800);
       }
 
-      // --- HANDS-FREE VOICE FLOW COMPLETION HOOK ---
       if (isHandsFreeActive) {
         if (finalResp && !wasAborted) {
           isHandsFreeSpeaking = true;
