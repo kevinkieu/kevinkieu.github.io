@@ -17,7 +17,7 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 [![JavaScript ES6+](https://img.shields.io/badge/Vanilla_JS-ES_Modules-f59e0b?style=for-the-badge&logo=javascript)](js/)
 [![WebSockets](https://img.shields.io/badge/WebSockets-BidiStreaming-8b5cf6?style=for-the-badge)](js/live.js)
 [![Platform](https://img.shields.io/badge/Platform-Web_|_PWA_|_Android-ec4899?style=for-the-badge)](android/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![License: UNLICENSED](https://img.shields.io/badge/License-UNLICENSED-lightgrey.svg?style=for-the-badge)](<>)
 
 [🇻🇳 Tiếng Việt](#-tiếng-việt) • [🇬🇧 English](#-english)
 
@@ -565,10 +565,6 @@ Jarvis AI/
 3. Open Jarvis AI ➔ Click the **Settings (⚙️)** icon ➔ Paste your keys ➔ Click **Save**.
 
 ---
-
-### 📜 License
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
 
 ---
 

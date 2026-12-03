@@ -9,7 +9,7 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   webServer: {
-    command: 'python -m http.server 8125 --bind 127.0.0.1',
+    command: 'python3 -m http.server 8125 --bind 127.0.0.1',
     url: 'http://127.0.0.1:8125/index.html',
     reuseExistingServer: true,
     timeout: 30000,
