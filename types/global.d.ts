@@ -43,7 +43,19 @@ interface Permissions {
 interface Navigator {
   standalone?: boolean;
   userAgentData?: { platform?: string };
+  connection?: any;
+  mozConnection?: any;
+  webkitConnection?: any;
 }
+
+// CustomEvent.detail được dùng rộng rãi qua addEventListener và hàm handler
+// nhận Event thường; khai báo optional để checkJs hiểu mà không ép kiểu cụ thể.
+interface Event {
+  detail?: any;
+}
+
+// Worker scope (classic worker) dùng importScripts để nạp script chéo.
+declare function importScripts(...urls: string[]): void;
 
 // --- AudioWorklet (worker scope) ---
 declare class AudioWorkletProcessor {

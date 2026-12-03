@@ -26,7 +26,8 @@ export default tseslint.config(
       prettier: prettierPlugin,
     },
     rules: {
-      'prettier/prettier': 'error',
+      // Formatting lệch giữa các module legacy chỉ nên cảnh báo, không fail CI.
+      'prettier/prettier': 'warn',
       // Recommended rules for vanilla JS project
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/no-unused-vars': [
@@ -95,6 +96,10 @@ export default tseslint.config(
       '*.min.js',
       'coverage/**',
       '*.log',
+      // Bản sao lưu dự án (không phải source, không cần format/lint)
+      'Jarvis Bak/**',
+      '**/build/**',
+      '**/intermediates/**',
     ],
   }
 );

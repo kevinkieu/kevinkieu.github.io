@@ -105,37 +105,37 @@ if (typeof formatUpstreamError !== 'undefined') window.formatUpstreamError = for
 
 // [Đã tách sang js/api-keys.js: initAPIKeys / initExternalConfigs + 3 button handlers + auto-init]
 // [Đã tách sang js/database.js: IndexedDB engine (db, initDB, saveToDB, getAllFromDB, clearAllDB, file/TTS stores)]
-// Giữ lại: syncSessionsToNative (native-only) + expose window.db/getDB do js/database.js gán khi initDB xong
+// Giữ lại: appSyncSessionsToNative (native-only) + expose window.db/getDB do js/database.js gán khi initDB xong
 let _nativeSyncTimer = null;
 
 // --- OFFLINE QUEUE UI ALIASES (js/offline-queue-ui.js) ---
-const renderPendingQueue = window.renderPendingQueue;
-const flushOfflineQueue = window.flushOfflineQueue;
+const appRenderPendingQueue = window.renderPendingQueue;
+const appFlushOfflineQueue = window.flushOfflineQueue;
 const dropQueuedItem = window.dropQueuedItem;
 const sendQueuedNow = window.sendQueuedNow;
 
 // --- HANDS-FREE ALIASES (js/hands-free.js) ---
-const stopHandsFreeVoice = window.stopHandsFreeVoice;
-const processHandsFreeAudioBlob = window.processHandsFreeAudioBlob;
-const startHandsFreeRecorder = window.startHandsFreeRecorder;
-const commitAndSendHandsFree = window.commitAndSendHandsFree;
-const toggleHandsFreeVoice = window.toggleHandsFreeVoice;
+const appStopHandsFreeVoice = window.stopHandsFreeVoice;
+const appProcessHandsFreeAudioBlob = window.processHandsFreeAudioBlob;
+const appStartHandsFreeRecorder = window.startHandsFreeRecorder;
+const appCommitAndSendHandsFree = window.commitAndSendHandsFree;
+const appToggleHandsFreeVoice = window.toggleHandsFreeVoice;
 
 // --- MESSAGE TTS ALIASES (js/message-tts.js) ---
-const stopCurrentSpeaking = window.stopCurrentSpeaking;
-const playTextAudio = window.playTextAudio;
+const appStopCurrentSpeaking = window.stopCurrentSpeaking;
+const appPlayTextAudio = window.playTextAudio;
 
 // --- SESSION MANAGER ALIASES (js/session-manager.js) ---
-const tryAutoNameSession = window.tryAutoNameSession;
-const renderCompactSummary = window.renderCompactSummary;
-const condenseSessionMemory = window.condenseSessionMemory;
-const renderTabs = window.renderTabs;
-const renderFolders = window.renderFolders;
-const loadSess = window.loadSess;
-const newSess = window.newSess;
-const switchSess = window.switchSess;
-const sessionMatchesFilter = window.sessionMatchesFilter;
-const renderSel = window.renderSel;
+const appTryAutoNameSession = window.tryAutoNameSession;
+const appRenderCompactSummary = window.renderCompactSummary;
+const appCondenseSessionMemory = window.condenseSessionMemory;
+const appRenderTabs = window.renderTabs;
+const appRenderFolders = window.renderFolders;
+const appLoadSess = window.loadSess;
+const appNewSess = window.newSess;
+const appSwitchSess = window.switchSess;
+const appSessionMatchesFilter = window.sessionMatchesFilter;
+const appRenderSel = window.renderSel;
 
 // --- DATABASE ALIASES (js/database.js) ---
 // database.js là IIFE (module), saveToDB/deleteFromDB không leak ra global scope.
@@ -154,9 +154,9 @@ const notifyUser = window.notifyUser;
 const updateThinkingVisibility = window.updateThinkingVisibility;
 
 // --- NATIVE SYNC ALIASES (js/native-sync.js) ---
-const syncSessionsToNative = window.syncSessionsToNative;
-const updateConfig = window.updateConfig;
-const scheduleAutoSync = window.scheduleAutoSync;
+const appSyncSessionsToNative = window.syncSessionsToNative;
+const appUpdateConfig = window.updateConfig;
+const appScheduleAutoSync = window.scheduleAutoSync;
 
 // --- DOM REFERENCES ---
 DOM = {
@@ -253,7 +253,7 @@ function wireCompactSettingsUI() {
       DOM.btnManualCompact.innerHTML = '⏳ Đang nén ngữ cảnh...';
       if (DOM.compactStatusMsg)
         DOM.compactStatusMsg.textContent = 'Đang tóm tắt các tin nhắn cũ...';
-      const ok = await condenseSessionMemory(cs, true);
+      const ok = await appCondenseSessionMemory(cs, true);
       DOM.btnManualCompact.disabled = false;
       DOM.btnManualCompact.innerHTML = label;
       if (DOM.compactStatusMsg)
@@ -283,7 +283,7 @@ function wireCompactSettingsUI() {
         DOM.compactStatusMsg.textContent = 'Đang tóm tắt lại toàn bộ hội thoại...';
       cs.summaryMemory = '';
       cs.lastCondensedLength = 0;
-      const ok = await condenseSessionMemory(cs, true);
+      const ok = await appCondenseSessionMemory(cs, true);
       if (!ok) {
         cs.summaryMemory = oldSummary;
         cs.lastCondensedLength = oldLastCond;
@@ -310,7 +310,7 @@ function wireCompactSettingsUI() {
       cs.summaryMemory = '';
       cs.lastCondensedLength = 0;
       await saveToDB(cs);
-      renderCompactSummary();
+      appRenderCompactSummary();
       if (DOM.compactStatusMsg)
         DOM.compactStatusMsg.textContent = 'Đã xoá bộ nhớ tóm tắt của phiên này.';
       showToast('🗑️ Đã xoá bộ nhớ tóm tắt!', 'success');
@@ -381,10 +381,10 @@ window.jarvisDebug = () => console.log(JSON.stringify(window.__jarvisTurnDebug |
 
 // [window.fallbackBrowserDownload / export*: do js/export.js + module-loader expose]
 // [window.saveToDB / getAllFromDB / clearAllDB / initDB / getDB: do js/database.js expose]
-window.switchSess = id => switchSess(id);
-window.renderSel = () => renderSel();
+window.switchSess = id => appSwitchSess(id);
+window.renderSel = () => appRenderSel();
 window.updateTokenCount = () => updateTokenCount();
-window.newSess = () => newSess();
+window.newSess = () => appNewSess();
 
 // --- TIỆN ÍCH CUỘN VÀ KÉO NGANG BẰNG CHUỘT TRÊN PC (HORIZONTAL MOUSE WHEEL & SAFE GRAB SCROLL) ---
 window.enableHorizontalScrollAndDrag(DOM.tabsContainer);
@@ -513,10 +513,10 @@ let handsFreeTranscribeController = null;
 
 // Hands-Free triggers
 const btnHandsFreeVoice = $('btn-hands-free-voice');
-if (btnHandsFreeVoice) btnHandsFreeVoice.onclick = () => toggleHandsFreeVoice();
+if (btnHandsFreeVoice) btnHandsFreeVoice.onclick = () => appToggleHandsFreeVoice();
 
 const btnToggleHfChip = $('btn-toggle-hands-free-chip');
-if (btnToggleHfChip) btnToggleHfChip.onclick = () => toggleHandsFreeVoice();
+if (btnToggleHfChip) btnToggleHfChip.onclick = () => appToggleHandsFreeVoice();
 
 const btnStopHf = $('btn-stop-hands-free');
 if (btnStopHf)
@@ -524,12 +524,12 @@ if (btnStopHf)
     if (typeof window.isLiveActive === 'function' && window.isLiveActive()) {
       if (typeof window.endLiveCall === 'function') window.endLiveCall();
     } else {
-      toggleHandsFreeVoice(false);
+      appToggleHandsFreeVoice(false);
     }
   };
 
 const btnSendHf = $('btn-send-hands-free');
-if (btnSendHf) btnSendHf.onclick = () => commitAndSendHandsFree();
+if (btnSendHf) btnSendHf.onclick = () => appCommitAndSendHandsFree();
 
 // --- COLOR TAGS CONTROLLER ---
 initColorTags();
@@ -771,7 +771,7 @@ window.openSettingsModal = async scrollTargetId => {
   const modal = $('settings-modal');
   if (modal) modal.style.display = 'flex';
   if ($('modal-overlay')) $('modal-overlay').style.display = 'block';
-  renderCompactSummary();
+  appRenderCompactSummary();
   // Phase 1 (A6): lazy-load LLM Offline module khi mở Cài đặt
   if (typeof window.ensureLocalLLM === 'function' && !window.LocalLLM) {
     window.ensureLocalLLM().catch(() => {});
@@ -1121,7 +1121,7 @@ window.addFileFromLib = async id => {
 
 // --- SESSIONS & TABS CONTROLLER ---
 
-$('btn-new-session').onclick = () => newSess();
+$('btn-new-session').onclick = () => appNewSess();
 
 $('btn-rename-session').onclick = async () => {
   const s = sessions.find(x => x.id === activeId);
@@ -1131,8 +1131,8 @@ $('btn-rename-session').onclick = async () => {
     s.name = n.trim();
     s.isCustomNamed = true;
     await saveToDB(s);
-    renderSel();
-    renderTabs();
+    appRenderSel();
+    appRenderTabs();
     showToast('✏️ Đã đổi tên phiên!');
   }
 };
@@ -1163,7 +1163,7 @@ $('btn-delete-session').onclick = async () => {
     await deleteFromDB(activeId);
     sessions = sessions.filter(x => x.id !== activeId);
     openTabs = openTabs.filter(x => x !== activeId);
-    await switchSess(sessions[0].id);
+    await appSwitchSess(sessions[0].id);
     showToast('🗑️ Đã xóa phiên!');
   }
 };
@@ -1178,7 +1178,7 @@ $('btn-move-up').onclick = async () => {
       sessions[i].orderIndex = i;
       await saveToDB(sessions[i]);
     }
-    renderSel();
+    appRenderSel();
     showToast('⬆️ Đã di chuyển phiên lên!');
   } else {
     showToast('Phiên đã ở vị trí trên cùng!', 'info');
@@ -1195,7 +1195,7 @@ $('btn-move-down').onclick = async () => {
       sessions[i].orderIndex = i;
       await saveToDB(sessions[i]);
     }
-    renderSel();
+    appRenderSel();
     showToast('⬇️ Đã di chuyển phiên xuống!');
   } else {
     showToast('Phiên đã ở vị trí dưới cùng!', 'info');
@@ -1254,7 +1254,7 @@ DOM.toggleMemory?.addEventListener('change', () => {
     DOM.sessionMemState.innerText = next ? 'BẬT' : 'TẮT';
     DOM.sessionMemState.style.color = next ? 'var(--success)' : 'var(--text-muted)';
   }
-  updateConfig();
+  appUpdateConfig();
   showToast(
     `Ngữ cảnh trò chuyện [Phiên này]: ${next ? 'ĐÃ BẬT' : 'ĐÃ TẮT'}`,
     next ? 'success' : 'warning'
@@ -1270,26 +1270,26 @@ function wireSettingsSlidersAndInputs() {
     DOM.temp.dataset.wired = '1';
     DOM.temp.addEventListener('input', () => {
       if (DOM.tempVal) DOM.tempVal.innerText = DOM.temp.value;
-      updateConfig();
+      appUpdateConfig();
     });
   }
   if (DOM.topP && DOM.topP.tagName && !DOM.topP.dataset.wired) {
     DOM.topP.dataset.wired = '1';
     DOM.topP.addEventListener('input', () => {
       if (DOM.toppVal) DOM.toppVal.innerText = DOM.topP.value;
-      updateConfig();
+      appUpdateConfig();
     });
   }
   if (DOM.topK && DOM.topK.tagName && !DOM.topK.dataset.wired) {
     DOM.topK.dataset.wired = '1';
     DOM.topK.addEventListener('input', () => {
       if (DOM.topkVal) DOM.topkVal.innerText = DOM.topK.value;
-      updateConfig();
+      appUpdateConfig();
     });
   }
   if (DOM.sysInst && !DOM.sysInst.dataset.wired) {
     DOM.sysInst.dataset.wired = '1';
-    DOM.sysInst.addEventListener('change', updateConfig);
+    DOM.sysInst.addEventListener('change', appUpdateConfig);
   }
 }
 wireSettingsSlidersAndInputs();
@@ -1430,7 +1430,7 @@ function wireImportAllInput() {
           if (typeof window.reloadMaxMedicationsFromStorage === 'function') {
             window.reloadMaxMedicationsFromStorage();
           }
-          await loadSess();
+          await appLoadSess();
           showToast('🎉 Đã khôi phục toàn bộ dữ liệu Jarvis AI thành công!');
         }
       } catch {
@@ -1567,14 +1567,14 @@ if (sideSearchInput) {
       sideSearchCount.innerText = '';
       return;
     }
-    const matched = sessions.filter(s => sessionMatchesFilter(s, q)).length;
+    const matched = sessions.filter(s => appSessionMatchesFilter(s, q)).length;
     sideSearchCount.innerText = matched + '/' + sessions.length;
   };
   // Gõ là lọc ngay danh sách phiên (tên, model, nội dung tin nhắn)
   sideSearchInput.addEventListener('input', () => {
     window.sessionFilter = sideSearchInput.value;
-    renderSel();
-    renderTabs();
+    appRenderSel();
+    appRenderTabs();
     updateSideSearchCount();
   });
   if (sideSearchBtn) {
@@ -1592,8 +1592,8 @@ if (sideSearchInput) {
     if (e.key === 'Escape') {
       sideSearchInput.value = '';
       window.sessionFilter = '';
-      renderSel();
-      renderTabs();
+      appRenderSel();
+      appRenderTabs();
       if (sideSearchCount) sideSearchCount.innerText = '';
       sideSearchInput.blur();
       return;
@@ -1628,12 +1628,12 @@ DOM.model.addEventListener('change', () => {
   if (savedThk && Array.from(DOM.thinking.options).some(o => o.value === savedThk)) {
     DOM.thinking.value = savedThk;
   }
-  updateConfig();
+  appUpdateConfig();
   updateKeyQuotaUI();
 });
-DOM.engineSel.addEventListener('change', updateConfig);
+DOM.engineSel.addEventListener('change', appUpdateConfig);
 [DOM.sysInst, DOM.toggleGlob, DOM.toggleSearch, DOM.searchEngineSel, DOM.thinking].forEach(el =>
-  el?.addEventListener?.('change', updateConfig)
+  el?.addEventListener?.('change', appUpdateConfig)
 );
 // key-pool-select has its own change handler in renderKeyPoolMenu which calls setGoogleKeySlot
 
@@ -1658,10 +1658,10 @@ if (DOM.btnToggleSessionMem) {
   };
 }
 
-if (DOM.selSession) DOM.selSession.onchange = e => switchSess(e.target.value);
+if (DOM.selSession) DOM.selSession.onchange = e => appSwitchSess(e.target.value);
 
 // BOOTSTRAP APP
-loadSess();
+appLoadSess();
 
 initSelectionToolbar();
 
@@ -1669,10 +1669,10 @@ initSelectionToolbar();
 // [Trạng thái chia sẻ: js/globals.js đã định nghĩa qua Object.defineProperty]
 
 // [window.clearAllDB / sanitizeSessionForBackup: do js/database.js + js/cipher.js expose]
-if (typeof renderFolders !== 'undefined') window.renderFolders = renderFolders;
-if (typeof renderTabs !== 'undefined') window.renderTabs = renderTabs;
+if (typeof appRenderFolders !== 'undefined') window.renderFolders = appRenderFolders;
+if (typeof appRenderTabs !== 'undefined') window.renderTabs = appRenderTabs;
 if (typeof saveToNativeBridge !== 'undefined') window.saveToNativeBridge = saveToNativeBridge;
-if (typeof scheduleAutoSync !== 'undefined') window.scheduleAutoSync = scheduleAutoSync;
+if (typeof appScheduleAutoSync !== 'undefined') window.scheduleAutoSync = appScheduleAutoSync;
 if (typeof getGoogleKeyNamesList !== 'undefined')
   window.getGoogleKeyNamesList = getGoogleKeyNamesList;
 if (typeof setGoogleKeyNamesList !== 'undefined')
@@ -1823,9 +1823,9 @@ exposeState(
   }
 );
 
-if (typeof renderSel !== 'undefined') window.renderSel = renderSel;
+if (typeof appRenderSel !== 'undefined') window.renderSel = appRenderSel;
 if (typeof updateTokenCount !== 'undefined') window.updateTokenCount = updateTokenCount;
-if (typeof newSess !== 'undefined') window.newSess = newSess;
+if (typeof appNewSess !== 'undefined') window.newSess = appNewSess;
 if (typeof processUploadFiles !== 'undefined') window.processUploadFiles = processUploadFiles;
 if (typeof formatGoogleApiError !== 'undefined') window.formatGoogleApiError = formatGoogleApiError;
 if (typeof getNowTime24h !== 'undefined') window.getNowTime24h = getNowTime24h;
@@ -1844,9 +1844,9 @@ if (typeof captureChatScroll !== 'undefined') window.captureChatScroll = capture
 if (typeof restoreChatScroll !== 'undefined') window.restoreChatScroll = restoreChatScroll;
 if (typeof copyRawText !== 'undefined') window.copyRawText = copyRawText;
 if (typeof getDynamicSI !== 'undefined') window.getDynamicSI = getDynamicSI;
-if (typeof tryAutoNameSession !== 'undefined') window.tryAutoNameSession = tryAutoNameSession;
-if (typeof condenseSessionMemory !== 'undefined')
-  window.condenseSessionMemory = condenseSessionMemory;
+if (typeof appTryAutoNameSession !== 'undefined') window.tryAutoNameSession = appTryAutoNameSession;
+if (typeof appCondenseSessionMemory !== 'undefined')
+  window.condenseSessionMemory = appCondenseSessionMemory;
 if (typeof forkSessionAt !== 'undefined') window.forkSessionAt = forkSessionAt;
 if (typeof openShareTargetModal !== 'undefined') window.openShareTargetModal = openShareTargetModal;
 if (typeof processSharedUrl !== 'undefined') window.processSharedUrl = processSharedUrl;
@@ -2050,7 +2050,7 @@ window.__jarvisSendQueuedMessage = async function (item) {
   // Tạm thời chuyển sang phiên đó nếu khác
   const wasActive = activeId === sessionId;
   if (!wasActive && sessions.some(s => s.id === sessionId)) {
-    switchSess(sessionId);
+    appSwitchSess(sessionId);
   }
 
   // Set model/engine
@@ -2076,7 +2076,7 @@ window.__jarvisSendQueuedMessage = async function (item) {
 
   // Trở về phiên cũ nếu cần
   if (!wasActive && sessions.some(s => s.id === activeId)) {
-    switchSess(activeId);
+    appSwitchSess(activeId);
   }
 };
 
