@@ -5,30 +5,7 @@
 (function () {
   'use strict';
 
-  // Wait for dependencies to be available
-  function waitForDependencies() {
-    return new Promise(resolve => {
-      const check = () => {
-        if (
-          window.$ &&
-          window.ls &&
-          window.showToast &&
-          window.DOM &&
-          window.oLay &&
-          window.updateKeyQuotaUI
-        ) {
-          resolve();
-        } else {
-          setTimeout(check, 50);
-        }
-      };
-      check();
-    });
-  }
-
-  async function init() {
-    await waitForDependencies();
-
+  function init() {
     const $ = window.$;
     const ls = window.ls;
     const showToast = window.showToast;

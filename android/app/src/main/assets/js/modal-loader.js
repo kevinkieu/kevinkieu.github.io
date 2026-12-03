@@ -29,9 +29,17 @@
     medication: './partials/medication.html',
     briefing: './partials/briefing.html',
   };
+  // CSS riêng cho từng partial (chỉ nạp khi modal lần đầu mở)
+  const PARTIAL_CSS = {
+    tts: './css/tts.css',
+    translate: './css/translate.css',
+    rag: './css/rag.css',
+  };
 
   const done = Object.create(null);
   const pending = Object.create(null);
+  const cssDone = Object.create(null);
+  const cssPending = Object.create(null);
 
   function mountTarget() {
     const overlay = document.getElementById('modal-overlay');
@@ -47,6 +55,32 @@
     const overlay = document.getElementById('modal-overlay');
     if (overlay && overlay.parentElement === target) target.insertBefore(frag, overlay);
     else target.appendChild(frag);
+  }
+
+  function loadCss(name) {
+    if (cssDone[name]) return Promise.resolve();
+    if (cssPending[name]) return cssPending[name];
+    const url = PARTIAL_CSS[name];
+    if (!url) return Promise.resolve();
+    cssPending[name] = fetch(url + '?v=' + VERSION, { credentials: 'same-origin' })
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' khi tải CSS ' + url);
+        return res.text();
+      })
+      .then(css => {
+        if (!css || !css.trim()) return;
+        const style = document.createElement('style');
+        style.textContent = css;
+        style.dataset.partialCss = name;
+        document.head.appendChild(style);
+        cssDone[name] = true;
+        delete cssPending[name];
+      })
+      .catch(err => {
+        delete cssPending[name];
+        console.warn('[ModalLoader] Không nạp được CSS "' + name + '":', err);
+      });
+    return cssPending[name];
   }
 
   /**
@@ -70,6 +104,7 @@
       .then(html => {
         if (!html || !html.trim()) throw new Error('Partial rỗng: ' + url);
         insert(html);
+        loadCss(name);
         done[name] = true;
         delete pending[name];
         try {
