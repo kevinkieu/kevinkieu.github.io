@@ -2827,6 +2827,27 @@ think {
   min-width: 560px;
 }
 
+/* Sidebar action row: 3 nút tròn (chỉ icon, không label) */
+.sidebar-action-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.btn-circle-action {
+  width: 44px !important;
+  height: 44px;
+  padding: 0;
+  border-radius: 50% !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 0;
+  color: white;
+  font-weight: 600;
+}
+
 /* ==========================================================================
    END OF STYLESHEET
    ========================================================================== */

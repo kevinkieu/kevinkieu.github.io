@@ -403,86 +403,48 @@
           <div id="session-msg-count" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500">
             0 tin nhắn
           </div>
-          <button
-            id="btn-open-cloud-sync"
-            class="btn"
-            onclick="openCloudSyncModal()"
-            style="
-              width: 100%;
-              padding: 9px;
-              background: linear-gradient(135deg, #0284c7, #2563eb);
-              color: white;
-              border: none;
-              font-weight: 600;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 6px;
-              border-radius: var(--radius-md);
-              box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
-            "
-          >
-            <svg class="icon icon-sm" viewBox="0 0 24 24">
-              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
-            </svg>
-            ☁️ Đồng bộ Cloud (Gist)
-          </button>
-          <!-- NÚT NHẮC THUỐC MAX (CHỈ HIỆN KHI CHẠY TRONG ANDROID APP) -->
-          <button
-            id="btn-sidebar-max-medication"
-            class="btn"
-            onclick="if (window.openMedicationTab) window.openMedicationTab();"
-            style="
-              display: none;
-              width: 100%;
-              margin-top: 6px;
-              padding: 9px;
-              background: linear-gradient(135deg, #ec4899, #f43f5e);
-              color: white;
-              border: none;
-              font-weight: 600;
-              align-items: center;
-              justify-content: center;
-              gap: 6px;
-              border-radius: var(--radius-md);
-              box-shadow: 0 2px 6px rgba(244, 63, 94, 0.35);
-            "
-            title="Nhắc nhở uống thuốc Max Care"
-          >
-            🐶 💊 Nhắc Uống Thuốc (Max)
-          </button>
-          <!-- PWA INSTALL BUTTON (CHỈ HIỂN KHI CHƯA CÀI & CÓ beforeinstallprompt) -->
-          <button
-            id="btn-pwa-install"
-            class="btn"
-            style="
-              display: none;
-              width: 100%;
-              margin-top: 6px;
-              padding: 10px;
-              background: linear-gradient(135deg, #8b5cf6, #6366f1);
-              color: white;
-              border: none;
-              font-weight: 600;
-              align-items: center;
-              justify-content: center;
-              gap: 8px;
-              border-radius: var(--radius-md);
-              box-shadow: 0 2px 8px rgba(139, 92, 246, 0.35);
-            "
-            title="Cài đặt Jarvis AI làm ứng dụng (PWA)"
-          >
-            📱 <span id="pwa-install-text">Cài đặt ứng dụng</span>
-          </button>
-          <button id="btn-open-settings" class="btn primary" style="width: 100%; padding: 10px">
-            <svg class="icon icon-sm" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
-              />
-            </svg>
-            Hệ thống & Cấu hình
-          </button>
+          <div class="sidebar-action-row">
+            <button
+              id="btn-open-cloud-sync"
+              class="btn btn-circle-action"
+              onclick="openCloudSyncModal()"
+              style="
+                background: linear-gradient(135deg, #0284c7, #2563eb);
+                border: none;
+                box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+              "
+              title="Đồng bộ Cloud (Gist)"
+              aria-label="Đồng bộ Cloud (Gist)"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+              </svg>
+            </button>
+            <!-- NÚT NHẮC THUỐC MAX (CHỈ HIỆN KHI CHẠY TRONG ANDROID APP) -->
+            <button
+              id="btn-sidebar-max-medication"
+              class="btn btn-circle-action"
+              onclick="if (window.openMedicationTab) window.openMedicationTab();"
+              style="
+                display: none;
+                background: linear-gradient(135deg, #ec4899, #f43f5e);
+                border: none;
+                box-shadow: 0 2px 6px rgba(244, 63, 94, 0.35);
+              "
+              title="Nhắc nhở uống thuốc Max Care"
+              aria-label="Nhắc uống thuốc Max"
+            >
+              🐶 💊
+            </button>
+            <button id="btn-open-settings" class="btn btn-circle-action primary" title="Hệ thống & Cấu hình" aria-label="Hệ thống & Cấu hình">
+              <svg class="icon icon-sm" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
       </aside>
 
