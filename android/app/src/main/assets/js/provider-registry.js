@@ -540,6 +540,82 @@
     return id === 'google' || id === 'explabs';
   }
 
+  // Build default providers/models for dynamic-providers.js (single source of truth)
+  function buildDefaultProviders() {
+    const providers = {};
+    const models = {};
+
+    Object.values(PROVIDER_REGISTRY).forEach(p => {
+      providers[p.id] = {
+        id: p.id,
+        label: p.label,
+        type: p.type === PROVIDER_TYPE.GEMINI ? 'gemini' :
+              p.type === PROVIDER_TYPE.EXPERIENTIAL_LABS ? 'openai_compat' : 'openai_compat',
+        baseUrl: p.baseUrl || '',
+        keyCount: p.keyCount,
+        keyPrefix: p.keyPrefix,
+        keyNamePrefix: p.keyNamePrefix,
+        extraHeaders: p.extraHeaders,
+        includeReasoning: p.includeReasoning,
+        unsupportedParams: p.unsupportedParams,
+        reasoningEffortParam: p.reasoningEffortParam,
+        models: p.models.map(m => ({
+          id: m.id,
+          label: m.label,
+          thinkingLevels: m.thinkingLevels,
+          defaultThinking: m.defaultThinking,
+          maxTokens: m.maxOutputTokens || m.maxTokens,
+          contextWindow: m.contextWindow,
+          temperature: m.temperature,
+          topP: m.topP,
+          topK: m.topK,
+          inputModalities: m.inputModalities,
+          noReasoning: m.noReasoning,
+          reasoningToggle: m.reasoningToggle,
+          reasoningAlwaysOn: m.reasoningAlwaysOn,
+          canDisable: m.canDisable,
+          reasoningBudgets: m.reasoningBudgets,
+          nvThinking: m.nvThinking,
+          offEffort: m.offEffort,
+          efforts: m.efforts,
+          levels: m.levels,
+          defaultEffort: m.defaultEffort,
+          apiMaxCompletionTokens: m.apiMaxCompletionTokens,
+          reasoning: m.reasoning,
+        })),
+      };
+
+      p.models.forEach(m => {
+        const compositeKey = p.id + '/' + m.id;
+        models[compositeKey] = {
+          id: m.id,
+          provider: p.id,
+          label: m.label,
+          maxTokens: m.maxOutputTokens || m.maxTokens,
+          contextWindow: m.contextWindow,
+          temperature: m.temperature,
+          topP: m.topP,
+          topK: m.topK,
+          inputModalities: m.inputModalities,
+          noReasoning: m.noReasoning,
+          reasoningToggle: m.reasoningToggle,
+          reasoningAlwaysOn: m.reasoningAlwaysOn,
+          canDisable: m.canDisable,
+          reasoningBudgets: m.reasoningBudgets,
+          nvThinking: m.nvThinking,
+          offEffort: m.offEffort,
+          efforts: m.efforts,
+          levels: m.levels,
+          defaultEffort: m.defaultEffort,
+          apiMaxCompletionTokens: m.apiMaxCompletionTokens,
+          reasoning: m.reasoning,
+        };
+      });
+    });
+
+    return { providers, models };
+  }
+
   // Lấy icon của provider
   function getProviderIcon(id) {
     const p = getProvider(id);
@@ -549,6 +625,9 @@
   // Xuất ra window
   window.PROVIDER_REGISTRY = PROVIDER_REGISTRY;
   window.PROVIDER_TYPE = PROVIDER_TYPE;
+  const _defaults = buildDefaultProviders();
+  window.DEFAULT_PROVIDERS = _defaults.providers;
+  window.DEFAULT_MODELS = _defaults.models;
   window.getProvider = getProvider;
   window.getAllProviders = getAllProviders;
   window.getProviderModels = getProviderModels;

@@ -49,256 +49,85 @@
     return !!canonicalKeyMeta(providerId);
   }
 
-  // --- DEFAULT STATIC PROVIDERS (fallback khi chưa có config động) ---
-  // Dùng để seed lần đầu, sau đó toàn bộ quản lý qua dynamic config
-  const DEFAULT_PROVIDERS = {
-    google: {
-      id: 'google',
-      label: 'Google Gemini',
-      type: 'gemini',
-      baseUrl: '',
-      keyCount: 10,
-      keyPrefix: 'jarvis_api',
-      keyNamePrefix: 'jarvis_api_name',
-      models: [
-        {
-          id: 'gemini-4-hydrogen',
-          label: 'Gemini 4 Hydrogen',
-          thinkingLevels: ['low', 'medium', 'high'],
-          defaultThinking: 'high',
-        },
-        {
-          id: 'gemini-3.6-flash',
-          label: 'Gemini 3.6 Flash',
-          thinkingLevels: ['minimal', 'low', 'medium', 'high'],
-          defaultThinking: 'medium',
-        },
-        {
-          id: 'gemini-3.8-flash',
-          label: 'Gemini 3.8 Flash',
-          thinkingLevels: ['low', 'medium', 'high'],
-          defaultThinking: 'medium',
-        },
-        {
-          id: 'gemini-3.5-flash-lite',
-          label: 'Gemini 3.5 Flash Lite',
-          thinkingLevels: ['minimal', 'low', 'medium', 'high'],
-          defaultThinking: 'minimal',
-        },
-        {
-          id: 'gemini-3.1-flash-lite',
-          label: 'Gemini 3.1 Flash Lite',
-          thinkingLevels: ['minimal', 'low', 'medium', 'high'],
-          defaultThinking: 'minimal',
-        },
-      ],
-    },
-    explabs: {
-      id: 'explabs',
-      label: 'Experiential Labs',
-      type: 'openai_compat',
-      baseUrl: 'https://api.experiential.ai/v1',
-      keyCount: 5,
-      keyPrefix: 'jarvis_explabs_api',
-      keyNamePrefix: 'jarvis_explabs_api_name',
-      extraHeaders: () => ({ 'HTTP-Referer': location.origin, 'X-Title': 'Jarvis AI' }),
-      includeReasoning: true,
-      models: [
-        { id: 'gpt-6-luna', label: 'GPT-6 Luna', reasoning: true },
-        { id: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash', reasoning: true },
-        { id: 'qwen4-max:free', label: 'Qwen4 Max', reasoning: true },
-      ],
-    },
-  };
-
-  const DEFAULT_MODELS = {
-    'nvidia/nemotron-3.5-lightning-30b-a3b': {
-      provider: 'nvidia',
-      label: 'Nemotron 3.5 Lightning 30B',
-      maxTokens: 65536,
-      contextWindow: 1000000,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text'],
-      noReasoning: true,
-    },
-    'nvidia/nemotron-3.5-bolt-e4b': {
-      provider: 'nvidia',
-      label: 'Nemotron 3.5 Bolt E4B',
-      maxTokens: 65536,
-      contextWindow: 1000000,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text'],
-      noReasoning: true,
-    },
-    'nvidia/nemotron-3.5-super-vl-120b-a12b': {
-      provider: 'nvidia',
-      label: 'Nemotron 3.5 Super VL 120B',
-      maxTokens: 1048576,
-      contextWindow: 1048576,
-      temperature: 0.6,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text', 'image', 'video'],
-      nvThinking: { effort: true },
-      levels: [
-        ['high', 'High'],
-        ['medium', 'Med'],
-        ['low', 'Low'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'nvidia/nemotron-3-ultra-550b-a55b': {
-      provider: 'nvidia',
-      label: 'Nemotron 3 Ultra 550B',
-      maxTokens: 32768,
-      contextWindow: 1048576,
-      temperature: 0.6,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text'],
-      nvThinking: {},
-      levels: [
-        ['high', 'Bật'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning': {
-      provider: 'nvidia',
-      label: 'Nemotron 3 Nano Omni 30B',
-      maxTokens: 131072,
-      contextWindow: 262144,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text', 'image', 'audio', 'video'],
-      nvThinking: { budget: { minimal: 1024, low: 4096, medium: 8192, high: 16384 } },
-      levels: [
-        ['high', 'High (16K)'],
-        ['medium', 'Med (8K)'],
-        ['low', 'Low (4K)'],
-        ['minimal', 'Min (1K)'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'nvidia/nemotron-3.5-lightning:free': {
-      provider: 'openrouter',
-      label: 'Nemotron 3.5 Lightning (Free)',
-      maxTokens: 65536,
-      contextWindow: 1000000,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text'],
-      reasoningToggle: true,
-      levels: [
-        ['high', 'Bật'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'nvidia/nemotron-3.5-super-vl:free': {
-      provider: 'openrouter',
-      label: 'Nemotron 3.5 Super VL (Free)',
-      maxTokens: 131072,
-      contextWindow: 1000000,
-      temperature: 0.6,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text', 'image', 'video'],
-      reasoningToggle: true,
-      levels: [
-        ['high', 'Bật'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free': {
-      provider: 'openrouter',
-      label: 'Nemotron 3 Nano Omni (Free)',
-      maxTokens: 65536,
-      contextWindow: 256000,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text', 'image', 'audio', 'video'],
-      reasoningBudgets: { minimal: 1024, low: 4096, medium: 8192, high: 16384 },
-      levels: [
-        ['high', 'High (~16K)'],
-        ['medium', 'Med (~8K)'],
-        ['low', 'Low (~4K)'],
-        ['minimal', 'Min (~1K)'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'particle-ai/particle-1:free': {
-      provider: 'openrouter',
-      label: 'Particle-1 (Free)',
-      maxTokens: 131072,
-      contextWindow: 1048576,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text', 'image'],
-      offEffort: 'none',
-      efforts: ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
-      defaultEffort: 'high',
-    },
-    'baidu/ernie-5.5-flash-preview:free': {
-      provider: 'openrouter',
-      label: 'ERNIE-5.5-Flash (Free)',
-      maxTokens: 921600,
-      contextWindow: 1024000,
-      apiMaxCompletionTokens: 921600,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text'],
-      reasoningAlwaysOn: true,
-      canDisable: false,
-      efforts: ['high'],
-      defaultEffort: 'high',
-    },
-    'command-a-plus-05-2026': {
-      provider: 'cohere',
-      label: 'Command A+',
-      maxTokens: 64000,
-      contextWindow: 128000,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text', 'image', 'video'],
-      reasoningToggle: true,
-      levels: [
-        ['high', 'Bật'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-    'command-a-reasoning-08-2025': {
-      provider: 'cohere',
-      label: 'Command A Reasoning',
-      maxTokens: 32000,
-      contextWindow: 256000,
-      temperature: 0.7,
-      topP: 0.9,
-      topK: 40,
-      inputModalities: ['text'],
-      reasoningToggle: true,
-      levels: [
-        ['high', 'Bật'],
-        ['none', 'Tắt'],
-      ],
-      defaultEffort: 'high',
-    },
-  };
+  // --- DEFAULT STATIC PROVIDERS & MODELS ---
+  // Đọc từ window.DEFAULT_PROVIDERS / window.DEFAULT_MODELS (được build từ PROVIDER_REGISTRY).
+  // Nếu chưa sẵn sàng (load order), fallback về hàm build tạm.
+  let DEFAULT_PROVIDERS = window.DEFAULT_PROVIDERS || {};
+  let DEFAULT_MODELS = window.DEFAULT_MODELS || {};
+  if (!Object.keys(DEFAULT_PROVIDERS).length) {
+    const registry = window.PROVIDER_REGISTRY || {};
+    const providers = {};
+    const models = {};
+    const PROVIDER_TYPE = window.PROVIDER_TYPE || { GEMINI: 'gemini', OPENAI_COMPAT: 'openai_compat', EXPERIENTIAL_LABS: 'explabs' };
+    Object.values(registry).forEach(p => {
+      providers[p.id] = {
+        id: p.id,
+        label: p.label,
+        type: p.type === PROVIDER_TYPE.GEMINI ? 'gemini' :
+              p.type === PROVIDER_TYPE.EXPERIENTIAL_LABS ? 'openai_compat' : 'openai_compat',
+        baseUrl: p.baseUrl || '',
+        keyCount: p.keyCount,
+        keyPrefix: p.keyPrefix,
+        keyNamePrefix: p.keyNamePrefix,
+        extraHeaders: p.extraHeaders,
+        includeReasoning: p.includeReasoning,
+        unsupportedParams: p.unsupportedParams,
+        reasoningEffortParam: p.reasoningEffortParam,
+        models: p.models.map(m => ({
+          id: m.id,
+          label: m.label,
+          thinkingLevels: m.thinkingLevels,
+          defaultThinking: m.defaultThinking,
+          maxTokens: m.maxOutputTokens || m.maxTokens,
+          contextWindow: m.contextWindow,
+          temperature: m.temperature,
+          topP: m.topP,
+          topK: m.topK,
+          inputModalities: m.inputModalities,
+          noReasoning: m.noReasoning,
+          reasoningToggle: m.reasoningToggle,
+          reasoningAlwaysOn: m.reasoningAlwaysOn,
+          canDisable: m.canDisable,
+          reasoningBudgets: m.reasoningBudgets,
+          nvThinking: m.nvThinking,
+          offEffort: m.offEffort,
+          efforts: m.efforts,
+          levels: m.levels,
+          defaultEffort: m.defaultEffort,
+          apiMaxCompletionTokens: m.apiMaxCompletionTokens,
+          reasoning: m.reasoning,
+        })),
+      };
+      p.models.forEach(m => {
+        const compositeKey = p.id + '/' + m.id;
+        models[compositeKey] = {
+          id: m.id,
+          provider: p.id,
+          label: m.label,
+          maxTokens: m.maxOutputTokens || m.maxTokens,
+          contextWindow: m.contextWindow,
+          temperature: m.temperature,
+          topP: m.topP,
+          topK: m.topK,
+          inputModalities: m.inputModalities,
+          noReasoning: m.noReasoning,
+          reasoningToggle: m.reasoningToggle,
+          reasoningAlwaysOn: m.reasoningAlwaysOn,
+          canDisable: m.canDisable,
+          reasoningBudgets: m.reasoningBudgets,
+          nvThinking: m.nvThinking,
+          offEffort: m.offEffort,
+          efforts: m.efforts,
+          levels: m.levels,
+          defaultEffort: m.defaultEffort,
+          apiMaxCompletionTokens: m.apiMaxCompletionTokens,
+          reasoning: m.reasoning,
+        };
+      });
+    });
+    DEFAULT_PROVIDERS = providers;
+    DEFAULT_MODELS = models;
+  }
 
   // --- HELPERS ---
   function generateId(prefix = 'prov') {
@@ -454,11 +283,18 @@
       console.warn('[DynamicProviders] Lỗi đọc models:', e);
     }
     // Migrate old format (flat modelId keys) to new composite format
+    // DEFAULT_MODELS từ provider-registry.js đã dùng composite key, nhưng để tương thích
+    // với dữ liệu cũ (key là model id phẳng), ta xử lý cả hai trường hợp.
     const oldModels = deepClone(DEFAULT_MODELS);
     const newModels = {};
-    Object.entries(oldModels).forEach(([modelId, m]) => {
-      const key = makeModelKey(m.provider, modelId);
-      newModels[key] = { ...m, id: modelId };
+    Object.entries(oldModels).forEach(([key, m]) => {
+      // Nếu key đã là composite (chứa '/') và m.id khớp, giữ nguyên
+      // Nếu key là model id phẳng (vd "nvidia/nemotron-3.5-bolt-e4b"), tạo composite key
+      const isCompositeKey = key.includes('/') && m.id && key.startsWith(m.provider + '/');
+      const modelId = isCompositeKey ? m.id : key;
+      const provider = m.provider;
+      const compositeKey = isCompositeKey ? key : makeModelKey(provider, modelId);
+      newModels[compositeKey] = { ...m, id: modelId };
     });
     return newModels;
   }
@@ -814,10 +650,14 @@
     // Ensure defaults exist
     if (!ls.getItem(STORAGE_KEYS.PROVIDERS)) setProviders(deepClone(DEFAULT_PROVIDERS));
     if (!ls.getItem(STORAGE_KEYS.MODELS)) {
-      // DEFAULT_MODELS: key là model id thật -> seed lại theo chuẩn composite key + id
+      // DEFAULT_MODELS từ provider-registry.js đã dùng composite key (provider/modelId).
+      // Cần xử lý cả 2 format: key đã là composite, hoặc key là model id phẳng.
       const seeded = {};
-      Object.entries(deepClone(DEFAULT_MODELS)).forEach(([mid, m]) => {
-        seeded[makeModelKey(m.provider, mid)] = { ...m, id: mid };
+      Object.entries(deepClone(DEFAULT_MODELS)).forEach(([key, m]) => {
+        const isCompositeKey = key.includes('/') && m.id && key.startsWith(m.provider + '/');
+        const modelId = isCompositeKey ? m.id : key;
+        const compositeKey = isCompositeKey ? key : makeModelKey(m.provider, modelId);
+        seeded[compositeKey] = { ...m, id: modelId };
       });
       setModels(seeded);
     }

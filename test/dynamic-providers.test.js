@@ -40,6 +40,7 @@ function addKilo() {
 describe('dynamic-providers.js — provider/model động (Kilo)', () => {
   beforeEach(() => {
     localStorage.clear();
+    loadModule('js/provider-registry.js');
     loadModule('js/model-registry.js');
     loadModule('js/dynamic-providers.js');
   });
