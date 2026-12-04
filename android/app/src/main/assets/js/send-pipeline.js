@@ -1556,7 +1556,7 @@ const __initSendPipeline = () => {
       // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
       if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
         try {
-          // @ts-ignore - dynamic import from CDN
+          // @ts-expect-error - dynamic import from CDN
           const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
           const ai = new GoogleGenAI({ apiKey: gKey });
 
@@ -1700,7 +1700,7 @@ const __initSendPipeline = () => {
 
       // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
       try {
-        // @ts-ignore - dynamic import from CDN
+        // @ts-expect-error - dynamic import from CDN
         const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
         const ai = new GoogleGenAI({ apiKey: gKey });
 

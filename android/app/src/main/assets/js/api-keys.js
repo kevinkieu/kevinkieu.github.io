@@ -21,17 +21,10 @@
   // --- cfgMap từ PROVIDER_REGISTRY + config hệ thống ---
   // provider-registry.js export window.buildCfgMap() cho OpenAI-compat providers
   // System configs (global context, search engines, proxy, temperature) vẫn khai báo ở đây
-  const SYSTEM_CFG_MAP = [
-    ['global-context-input', 'jarvis_global_context'],
-    ['tavily-key-input', 'tavily_api_key'],
-    ['serper-key-input', 'serper_api_key'],
-    ['auto-search-engine-input', 'auto_search_default_engine', 'tavily'],
-    ['web-extract-engine-input', 'web_extract_engine', 'auto'],
-    ['nvidia-proxy-url', 'nvidia_proxy_url'],
-    ['live-temperature', 'live_temperature', '0.7'],
-    ['stall-timeout-input', 'jarvis_stall_timeout_sec', '45'],
-    ['lite-fallback-input', 'jarvis_lite_fallback_sec', '8'],
-  ];
+  // Single source of truth: shared with key-config-sync.js (loaded earlier)
+  const SYSTEM_CFG_MAP = (window.SYSTEM_CFG_MAP && window.SYSTEM_CFG_MAP.length)
+    ? window.SYSTEM_CFG_MAP
+    : [];
 
   // Lấy cfgMap đầy đủ: system + dynamic providers
   function getFullCfgMap() {
@@ -172,31 +165,15 @@
   }
 
   // Built-in providers: keyPrefix/namePrefix từ registry hoặc fallback
+  // Single source of truth: provider-registry.js (fallback chỉ khi registry chưa nạp, e.g. test isolated)
   const getProviderMeta = providerId => {
     const p = typeof window.getProvider === 'function' ? window.getProvider(providerId) : null;
     if (p) return p;
-    // Fallback hardcoded (để tương thích ngược)
     const fallbacks = {
-      openrouter: {
-        keyPrefix: 'jarvis_openrouter_keys',
-        keyNamePrefix: 'jarvis_openrouter_keys_name',
-        keyCount: 5,
-      },
-      explabs: {
-        keyPrefix: 'jarvis_explabs_api',
-        keyNamePrefix: 'jarvis_explabs_api_name',
-        keyCount: 5,
-      },
-      nvidia: {
-        keyPrefix: 'jarvis_nvidia_keys',
-        keyNamePrefix: 'jarvis_nvidia_keys_name',
-        keyCount: 3,
-      },
-      cohere: {
-        keyPrefix: 'jarvis_cohere_keys',
-        keyNamePrefix: 'jarvis_cohere_keys_name',
-        keyCount: 3,
-      },
+      openrouter: { keyPrefix: 'jarvis_openrouter_keys', keyNamePrefix: 'jarvis_openrouter_keys_name', keyCount: 5 },
+      explabs: { keyPrefix: 'jarvis_explabs_api', keyNamePrefix: 'jarvis_explabs_api_name', keyCount: 5 },
+      nvidia: { keyPrefix: 'jarvis_nvidia_keys', keyNamePrefix: 'jarvis_nvidia_keys_name', keyCount: 3 },
+      cohere: { keyPrefix: 'jarvis_cohere_keys', keyNamePrefix: 'jarvis_cohere_keys_name', keyCount: 3 },
     };
     return fallbacks[providerId] || fallbacks.openrouter;
   };

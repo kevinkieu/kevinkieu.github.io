@@ -243,16 +243,23 @@ async function main() {
     }
     BUILD_HASH = hash.digest('hex').slice(0, 8);
     console.log('  build hash:', BUILD_HASH);
-    // Cập nhật CACHE_NAME trong dist/sw.js để evict cache cũ
+    // Cập nhật CACHE_NAME trong dist/sw.js để evict cache cũ.
+    // Số phiên bản cache đọc từ chính sw.js (bump-version.js chỉ sửa file đó), tránh
+    // cảnh build script giữ một con số cứng đã lệch với sw.js thật.
     const swPath = path.join(OUT, 'sw.js');
     const swSrc = fs.readFileSync(swPath, 'utf8');
-    fs.writeFileSync(
-      swPath,
-      swSrc.replace(
-        /const CACHE_NAME = 'jarvis-ai-pwa-v[^']*';/,
-        `const CACHE_NAME = 'jarvis-ai-pwa-v107-${BUILD_HASH}';`
-      )
-    );
+    const cacheVer = (swSrc.match(/const CACHE_NAME = 'jarvis-ai-pwa-v(\d+)/) || [])[1];
+    if (!cacheVer) {
+      console.warn('  ⚠️ không đọc được CACHE_NAME trong sw.js, giữ nguyên bản gốc');
+    } else {
+      fs.writeFileSync(
+        swPath,
+        swSrc.replace(
+          /const CACHE_NAME = 'jarvis-ai-pwa-v[^']*';/,
+          `const CACHE_NAME = 'jarvis-ai-pwa-v${cacheVer}-${BUILD_HASH}';`
+        )
+      );
+    }
   }
 
   // 5. index.html cho dist: gộp 16 classic pre-module thành classic.bundle.min.js, giữ send-pipeline.min.js sau app.bundle.min.js

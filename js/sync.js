@@ -1722,6 +1722,14 @@
   window.JarvisSync = {
     performSmartSync,
     scheduleAutoSync,
+    // Bể key provider: mở ra để test hồi quy vòng obfuscate JVENC_ (export → sync → restore).
+    getSlotKeysList,
+    setSlotKeysList,
+    getSlotKeyNamesList,
+    setSlotKeyNamesList,
+    mergeRemoteSlotKeys,
+    slotSettingsChanged,
+    decVal,
   };
 
   // Khởi tạo trạng thái modal Cloud Sync

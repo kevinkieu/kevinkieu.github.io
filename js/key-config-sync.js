@@ -62,20 +62,45 @@
 
   // --- EXTERNAL CONFIGS (system + dynamic providers) ---
   // cfgMap được build từ SYSTEM_CFG_MAP + provider-registry.js (buildCfgMap)
+  const SYSTEM_CFG_MAP = [
+    ['global-context-input', 'jarvis_global_context'],
+    ['tavily-key-input', 'tavily_api_key'],
+    ['serper-key-input', 'serper_api_key'],
+    ['auto-search-engine-input', 'auto_search_default_engine', 'tavily'],
+    ['web-extract-engine-input', 'web_extract_engine', 'auto'],
+    ['nvidia-proxy-url', 'nvidia_proxy_url'],
+    ['live-temperature', 'live_temperature', '0.7'],
+    ['stall-timeout-input', 'jarvis_stall_timeout_sec', '45'],
+    ['lite-fallback-input', 'jarvis_lite_fallback_sec', '8'],
+  ];
+  window.SYSTEM_CFG_MAP = SYSTEM_CFG_MAP;
+
   function getFullCfgMap() {
-    const systemMap = [
-      ['global-context-input', 'jarvis_global_context'],
-      ['tavily-key-input', 'tavily_api_key'],
-      ['serper-key-input', 'serper_api_key'],
-      ['auto-search-engine-input', 'auto_search_default_engine', 'tavily'],
-      ['web-extract-engine-input', 'web_extract_engine', 'auto'],
-      ['nvidia-proxy-url', 'nvidia_proxy_url'],
-      ['live-temperature', 'live_temperature', '0.7'],
-      ['stall-timeout-input', 'jarvis_stall_timeout_sec', '45'],
-      ['lite-fallback-input', 'jarvis_lite_fallback_sec', '8'],
-    ];
+    const systemMap = SYSTEM_CFG_MAP;
     const providerMap = typeof window.buildCfgMap === 'function' ? window.buildCfgMap() : [];
-    return [...systemMap, ...providerMap];
+    // Dynamic providers (Kilo, user-added): sync their keys/names/usage via this path too
+    const dynamicEntries = [];
+    try {
+      const dp = window.DynamicProviders;
+      const providers =
+        typeof dp?.getProviders === 'function' ? dp.getProviders() : dp?.providers || {};
+      Object.values(providers || {}).forEach(function (p) {
+        if (!p || !p.keyPrefix) return;
+        const count = p.keyCount || 1;
+        for (let i = 1; i <= count; i++) {
+          dynamicEntries.push([null, `${p.keyPrefix}_${i}`]);
+          dynamicEntries.push([null, `${p.keyNamePrefix}_${i}`]);
+        }
+        const usageKey =
+          typeof dp?.getProviderUsageKey === 'function'
+            ? dp.getProviderUsageKey(p.id || p.providerId)
+            : `jarvis_provider_${p.id || p.providerId}_usage`;
+        if (usageKey) dynamicEntries.push([null, usageKey]);
+      });
+    } catch (_) {
+      /* ignore */
+    }
+    return [...systemMap, ...providerMap, ...dynamicEntries];
   }
 
   function getExternalConfigsObj(obfuscate = false) {

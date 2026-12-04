@@ -35,7 +35,7 @@
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },
-    sync: { files: ['./js/sync.js?v=88'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: { files: ['./js/sync.js?v=89'], modal: 'sync', label: 'Đồng bộ Gist' },
     medication: {
       files: ['./js/medication.js?v=77'],
       modal: 'medication',
@@ -278,7 +278,7 @@
 
   // --- LAZY CLASSIC SCRIPTS (Phase 1, A6: local-llm.js) ---
   const CLASSIC_LAZY = {
-    'local-llm': { files: ['./js/local-llm.js?v=4'], label: 'LLM Offline' },
+    'local-llm': { files: ['./js/local-llm.js?v=5'], label: 'LLM Offline' },
   };
   const classicLoaded = Object.create(null);
   const classicPending = Object.create(null);

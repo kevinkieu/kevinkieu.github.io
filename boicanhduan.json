@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=219, chat-render.js ?v=82, send-pipeline.js ?v=11, chat-format.js ?v=2, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=9, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=80), sw cache jarvis-ai-pwa-v108, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=99, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=219, chat-render.js ?v=82, send-pipeline.js ?v=11, chat-format.js ?v=2, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=10, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=80), sw cache jarvis-ai-pwa-v108, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=99, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -203,6 +203,7 @@
       "files": {
         "js/eventBus.js": "Pub/sub nhẹ exposed as window.EventBus; phát app:ready khi module lõi sẵn sàng; nạp trước js/rag.js. Chỉ dùng cho tín hiệu nhẹ, không mang state lớn.",
         "js/rag-core.js": "Helper RAG dùng chung: cosine similarity, hybrid scoring, tokenize query; dùng bởi js/rag.js và js/rag.worker.js để ranking không lệch.",
+        "js/state.js": "Central state store (ES module): single source of truth cho state thay đổi được (sessions, activeId, chatHistory, apiKeys, folders, cờ UI), vẫn expose window.state cho các script cổ điển đọc.",
         "js/rag.worker.js": "Web Worker tính cosine + hybrid scoring ngoài main thread; importScripts js/rag-core.js; một message handler duy nhất.",
         "js/sync-merge.worker.js": "Web Worker cho Smart Sync merge (medications/medHistory) offload main thread; importScripts js/sync-merge.js; fallback window.SyncMerge."
       }
@@ -251,7 +252,7 @@
         "test/dynamic-providers.test.js": "Kiểm tra js/dynamic-providers.js với provider động Kilo: đăng ký provider/model vào runtime registry (baseUrl, COMPAT_MODEL_OPTS), resolveCompatProvider + modelLabel, bể key + obfuscate khi exportConfig, trùng model ID/provider lạ, xoá provider kéo theo model của nó, chuẩn hoá model id (11 test).",
         "scripts/sync-web-assets.js": "Danh sách file duy nhất để mirror web root → android/app/src/main/assets; hỗ trợ --source dist để mirror từ dist/ (APK); tự xoá file thừa/thư mục rỗng; --check để so sánh.",
         "scratch/perf-baseline.md": "Số đo hiệu năng khởi động TRƯỚC khi tối ưu (DCL, load, số file/byte JS nội bộ và CDN) để so sánh với kết quả sau khi lazy-load/gộp/minify; đo bằng performance.getEntriesByType + JarvisPerf.report().",
-        "scripts/build-web.mjs": "npm run build:web: esbuild gộp 32 module thành dist/js/app.bundle.min.js, gộp 16 script cổ điển pre-module thành dist/js/classic.bundle.min.js + minify send-pipeline.min.js, minify css và chép module lazy/worker/partials/icon; tự sinh dist/index.html kèm preload/modulepreload và CACHE_NAME v107.",
+        "scripts/build-web.mjs": "npm run build:web: esbuild gộp 32 module thành dist/js/app.bundle.min.js, gộp 16 script cổ điển pre-module thành dist/js/classic.bundle.min.js + minify send-pipeline.min.js, minify css và chép module lazy/worker/partials/icon; tự sinh dist/index.html kèm preload/modulepreload; CACHE_NAME trong dist/sw.js lấy số phiên bản hiện tại từ sw.js rồi ghép build hash.",
         "scripts/check-project-map.js": "npm run check-map: đối chiếu boicanhduan.json với cây file thật (mọi file trong js/, css/, test/, scripts/, worker/, scratch/ và file gốc phải được mô tả; mọi đường dẫn trong bản đồ phải còn tồn tại), hỗ trợ key dạng 'thư mục/*'.",
         "scripts/check-bundle-size.js": "Phase A: kiểm tra ngân sách kích thước bundle JS/CSS (mặc định 600KB JS), chạy sau build:web.",
         "scratch/check_model_registry.js": "npm run check-models: đối chiếu optgroup trong index.html với COMPAT_PROVIDERS/COMPAT_MODEL_OPTS.",
@@ -271,6 +272,9 @@
         "vercel-proxy/README.md": "Hướng dẫn deploy relay dự phòng, Base URL cho NVIDIA/Kilo và các lớp chặn bị dùng như proxy mở.",
         "test/sanitize.test.js": "Test js/sanitize.js thật với DOMParser của jsdom: script/iframe/onerror/href javascript:/data: URL/style url() bị chặn, Markdown hợp lệ và data-code được giữ.",
         "test/sync-merge.test.js": "Test js/sync-merge.js thật: hợp nhất tin hai máy không mất tin, tombstone không hồi sinh, thuốc/lịch sử uống thuốc theo updatedAt.",
+        "test/local-llm.test.js": "Test js/local-llm.js: mặc định tắt/chưa có model, bật-tắt + model đã chọn lưu localStorage, nhận diện thiếu WebGPU (không tải model), chat báo lỗi khi chưa tải, dispose/deleteCache an toàn.",
+        "test/persona-config.test.js": "Test js/persona-config.js: mặc định, save/reset (giữ giá trị false), JSON hỏng, buildTimeRule theo mốc thời gian truyền vào, buildCard (autoInject, hasCustomSI, cắt 600/400 ký tự, bật/tắt quy tắc).",
+        "test/jvenc-roundtrip.test.js": "Test hồi quy vòng mã hoá JVENC_ thật: cipher obfuscate/deobfuscate (UTF-8, ENC_ cũ) → key-config-sync (Google + external configs) → backup JSON của export.js (gồm provider động) → khôi phục plaintext, và bể key sync.js (setSlotKeysList/mergeRemoteSlotKeys/slotSettingsChanged/decVal).",
         "e2e/smoke.spec.js": "Playwright E2E smoke test: app load + button bindings + rename/delete session flow (confirm-modal).",
         "playwright.config.mjs": "Cấu hình Playwright: chromium headless, webServer python http.server 8125, chặn service worker để tránh cache stale."
       }
@@ -284,7 +288,6 @@
         "CHANGELOG.md": "Lịch sử thay đổi chi tiết, mới nhất ở trên cùng.",
         "TODO.md": "Danh sách việc còn lại/đã xong gần nhất (ví dụ gỡ model Gemma & Experiential Labs).",
         "README.md": "Hướng dẫn tổng quan dự án.",
-        "icon.png": "Icon app (nguồn).",
         "icon-180.png": "Icon PWA apple-touch-icon 180x180 cho Web/iOS (không đóng gói vào APK assets/).",
         "icon-192.webp": "Icon PWA/Android 192x192 (WebP lossless).",
         "icon-512.webp": "Icon PWA/Android 512x512 (WebP lossless).",

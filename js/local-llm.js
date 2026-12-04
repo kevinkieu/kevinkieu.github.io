@@ -55,7 +55,9 @@
 
   async function downloadModel(modelId, onProgress) {
     if (loading) throw new Error('Đang tải model, vui lòng chờ.');
-    if (!isWebGPUSupported()) throw new Error('Thiết bị/trình duyệt không hỗ trợ WebGPU.');
+    // isWebGPUSupported() là async: thiếu await thì điều kiện luôn sai (Promise luôn truthy)
+    // và model sẽ được "tải" dù máy không có WebGPU.
+    if (!(await isWebGPUSupported())) throw new Error('Thiết bị/trình duyệt không hỗ trợ WebGPU.');
     loading = true;
     try {
       const mod = await loadWebLLM();
