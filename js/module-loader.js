@@ -35,7 +35,7 @@
       modal: 'rag',
       label: 'Trí nhớ RAG',
     },
-    sync: { files: ['./js/sync.js?v=89'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: { files: ['./js/sync.js?v=90'], modal: 'sync', label: 'Đồng bộ Gist' },
     medication: {
       files: ['./js/medication.js?v=77'],
       modal: 'medication',

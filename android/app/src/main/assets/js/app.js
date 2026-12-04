@@ -1344,6 +1344,7 @@ window.clearActiveSession = async () => {
     chatHistory = [];
     const s = sessions.find(x => x.id === activeId);
     if (s) {
+      s.his = [];
       s.lastInteractionId = null;
       s.summaryMemory = '';
       await saveToDB(s);

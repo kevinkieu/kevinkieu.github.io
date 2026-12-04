@@ -1,4 +1,24 @@
-## 2026-12-04 — Fix dynamic provider sync + NVIDIA vision + dedup config map
+## 2026-12-04 — Fix mất lịch sử chat trên PC sau đồng bộ (split-brain state)
+
+- **Nguyên nhân gốc:** `globals.js` (classic) và `state.js`/`send-pipeline.js` (ESM) cùng publish
+  `window.sessions/activeId/chatHistory` nhưng trỏ vào **hai store khác nhau** → sau khi `sync.js`
+  kéo dữ liệu từ Cloud về và gán `window.sessions`, các module đọc qua `globals.js`
+  (`session-manager.js`, `send-pipeline.js`) vẫn dùng bản cũ → `chatHistory` bị gán `[]` và
+  `reRenderHistory()` ghi đè `his: []` xuống IndexedDB.
+- **`js/state.js`:** chuyển các thuộc tính mirror thành accessor đọc/ghi trực tiếp qua `window.*`
+  (nguồn duy nhất là `globals.js`); xoá block `Object.defineProperty(window, …)` ghi đè.
+- **`js/send-pipeline.js`:** xoá toàn bộ block redefine `window.*` trỏ sang `state.*`.
+- **`js/sync.js`:** khi ghi IndexedDB nay ghi đồng thời `chat_sessions` + `session_backup`; Startup
+  Sync đặt cờ/event `jarvis:startup-sync-done`.
+- **`js/chat-render.js`:** `reRenderHistory()` không ghi đè `s.his` bằng mảng rỗng; khôi phục
+  `chatHistory` từ phiên nếu cần.
+- **`js/app.js`:** `clearActiveSession()` đặt `s.his = []` trước khi lưu (tránh khôi phục dữ liệu
+  cũ).
+- **`js/session-cleanup.js`:** dời auto-cleanup chạy sau Startup Sync (fallback 12s).
+- Bump cache buster: `state.js?v=2`, `send-pipeline.js?v=14`, `app.js?v=220`, `chat-render.js?v=83`,
+  `session-cleanup.js?v=77`, `sync.js?v=90`, `sw.js` CACHE_NAME `v108→v109`.
+- Kiểm tra: `node --check` OK, `npm run check-models`/`check-map` PASS, `npm test` 157/157 PASS,
+  `sync-assets` OK.
 
 ## 2026-12-04 — Fix dynamic provider sync + NVIDIA vision + dedup config map
 

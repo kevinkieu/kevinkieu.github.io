@@ -3,173 +3,9 @@
 
 import { state } from './state.js';
 
-// Re-export state properties to window for backward compatibility with classic scripts
-// This maintains compatibility with globals.js and other modules that read from window.*
-Object.defineProperty(window, 'sessions', {
-  get: () => state.sessions,
-  set: (v) => { state.sessions = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'activeId', {
-  get: () => state.activeId,
-  set: (v) => { state.activeId = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'chatHistory', {
-  get: () => state.chatHistory,
-  set: (v) => { state.chatHistory = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'filesData', {
-  get: () => state.filesData,
-  set: (v) => { state.filesData = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'txtContent', {
-  get: () => state.txtContent,
-  set: (v) => { state.txtContent = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'isProcessing', {
-  get: () => state.isProcessing,
-  set: (v) => { state.isProcessing = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'abortController', {
-  get: () => state.abortController,
-  set: (v) => { state.abortController = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'apiKeys', {
-  get: () => state.apiKeys,
-  set: (v) => { state.apiKeys = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'globalKeyIndex', {
-  get: () => state.globalKeyIndex,
-  set: (v) => { state.globalKeyIndex = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'liveKeyIndex', {
-  get: () => state.liveKeyIndex,
-  set: (v) => { state.liveKeyIndex = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'liveRetryCount', {
-  get: () => state.liveRetryCount,
-  set: (v) => { state.liveRetryCount = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'folders', {
-  get: () => state.folders,
-  set: (v) => { state.folders = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'activeFolder', {
-  get: () => state.activeFolder,
-  set: (v) => { state.activeFolder = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'customPrompts', {
-  get: () => state.customPrompts,
-  set: (v) => { state.customPrompts = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'openTabs', {
-  get: () => state.openTabs,
-  set: (v) => { state.openTabs = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'oLay', {
-  get: () => state.oLay,
-  set: (v) => { state.oLay = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'currentSelectedText', {
-  get: () => state.currentSelectedText,
-  set: (v) => { state.currentSelectedText = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'openRouterKeys', {
-  get: () => state.openRouterKeys,
-  set: (v) => { state.openRouterKeys = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'openRouterKeyIndex', {
-  get: () => state.openRouterKeyIndex,
-  set: (v) => { state.openRouterKeyIndex = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'nvidiaKeys', {
-  get: () => state.nvidiaKeys,
-  set: (v) => { state.nvidiaKeys = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'nvidiaKeyIndex', {
-  get: () => state.nvidiaKeyIndex,
-  set: (v) => { state.nvidiaKeyIndex = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'cohereKeys', {
-  get: () => state.cohereKeys,
-  set: (v) => { state.cohereKeys = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'cohereKeyIndex', {
-  get: () => state.cohereKeyIndex,
-  set: (v) => { state.cohereKeyIndex = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'explabsKeys', {
-  get: () => state.explabsKeys,
-  set: (v) => { state.explabsKeys = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'explabsKeyIndex', {
-  get: () => state.explabsKeyIndex,
-  set: (v) => { state.explabsKeyIndex = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'cfgMap', {
-  get: () => state.cfgMap,
-  set: (v) => { state.cfgMap = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'SAFETY', {
-  get: () => state.SAFETY,
-  set: (v) => { state.SAFETY = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'FLASH_LITE_MODEL', {
-  get: () => state.FLASH_LITE_MODEL,
-  set: (v) => { state.FLASH_LITE_MODEL = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'DOM', {
-  get: () => state.DOM,
-  set: (v) => { state.DOM = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'autoSummaryThreshold', {
-  get: () => state.autoSummaryThreshold,
-  set: (v) => { state.autoSummaryThreshold = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'flushingOfflineQueue', {
-  get: () => state.flushingOfflineQueue,
-  set: (v) => { state.flushingOfflineQueue = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'isHandsFreeActive', {
-  get: () => state.isHandsFreeActive,
-  set: (v) => { state.isHandsFreeActive = v; },
-  configurable: true,
-});
-Object.defineProperty(window, 'isHandsFreeSpeaking', {
-  get: () => state.isHandsFreeSpeaking,
-  set: (v) => { state.isHandsFreeSpeaking = v; },
-  configurable: true,
-});
+// NOTE: window.* is owned by globals.js (loaded first). Do not redefine it here,
+// otherwise state splits from globals.js ("split-brain"). state.* accesses window.*
+// via accessors, so both stay in sync.
 
 // Original send pipeline logic (unchanged, uses window.* which now maps to state)
 const __initSendPipeline = () => {
@@ -739,8 +575,8 @@ const __initSendPipeline = () => {
       const isRagSessionForLearn = cs
         ? cs.rag !== false
         : DOM.toggleRagEmbedding
-        ? DOM.toggleRagEmbedding.checked
-        : true;
+          ? DOM.toggleRagEmbedding.checked
+          : true;
       if (
         isRagSessionForLearn &&
         fP &&
@@ -781,8 +617,8 @@ const __initSendPipeline = () => {
       const waitProviderLabel = usesExplabs
         ? 'Experiential Labs'
         : usesCompatGateway
-        ? window.COMPAT_PROVIDERS?.[providerId]?.label || providerId
-        : 'Google';
+          ? window.COMPAT_PROVIDERS?.[providerId]?.label || providerId
+          : 'Google';
       bD = document.createElement('div');
       bD.className = 'message-container';
       bD.innerHTML = `
@@ -951,8 +787,8 @@ const __initSendPipeline = () => {
       const isRagSessionForQuery = cs
         ? cs.rag !== false
         : DOM.toggleRagEmbedding
-        ? DOM.toggleRagEmbedding.checked
-        : true;
+          ? DOM.toggleRagEmbedding.checked
+          : true;
       // rag.js nạp theo nhu cầu (js/module-loader.js): bảo đảm có module trước khi truy vấn
       if (isRagSessionForQuery && !window.JarvisRAG && typeof window.ensureModule === 'function') {
         try {
@@ -1199,12 +1035,12 @@ const __initSendPipeline = () => {
               am === 'gpt-6-luna'
                 ? 'GPT-6 Luna'
                 : am === 'gpt-6.2-astra:free'
-                ? 'GPT-6.2 Astra'
-                : am.includes('qwen')
-                ? 'Qwen4 Max'
-                : am.includes('deepseek')
-                ? 'DeepSeek'
-                : 'AI';
+                  ? 'GPT-6.2 Astra'
+                  : am.includes('qwen')
+                    ? 'Qwen4 Max'
+                    : am.includes('deepseek')
+                      ? 'DeepSeek'
+                      : 'AI';
 
             while (!sseDone) {
               const { value, done: streamDone } = await reader.read();
@@ -1504,9 +1340,7 @@ const __initSendPipeline = () => {
                   );
                   renderer.push(finalResp);
                   if ($('latency-val') && !pS)
-                    $('latency-val').innerText = String(
-                      Math.round(performance.now() - startTime)
-                    );
+                    $('latency-val').innerText = String(Math.round(performance.now() - startTime));
                   pS = true;
                 }
               } catch (_) {}
@@ -1538,11 +1372,7 @@ const __initSendPipeline = () => {
         if (!currentContent.trim() && currentThinking.trim()) {
           currentContent = currentThinking.trim();
           currentThinking = '';
-          finalResp = formatFinalThinkingResponse(
-            currentThinking,
-            currentContent,
-            compatModelName
-          );
+          finalResp = formatFinalThinkingResponse(currentThinking, currentContent, compatModelName);
         }
         await renderer.flush(finalResp);
         pS = true;
@@ -1557,7 +1387,8 @@ const __initSendPipeline = () => {
       if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
         try {
           // @ts-expect-error - dynamic import from CDN
-          const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+          const { GoogleGenAI } =
+            await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
           const ai = new GoogleGenAI({ apiKey: gKey });
 
           bD.querySelector('.typing-bubble')?.remove();
@@ -1575,7 +1406,9 @@ const __initSendPipeline = () => {
                 });
             });
           }
-          const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
+          const hasImageFiles = base64Files.some(f =>
+            String(f.mimeType || '').startsWith('image/')
+          );
           const genaiUserContent = withImages => {
             if (!hasImageFiles) return promptWithTime;
             const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
@@ -1643,7 +1476,11 @@ const __initSendPipeline = () => {
               if (chunkThinking) currentThinking += chunkThinking;
               if (chunkText) currentContent += chunkText;
               if (chunkThinking || chunkText) {
-                finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+                finalResp = formatThinkingResponse(
+                  currentThinking,
+                  currentContent,
+                  modelLabelOf(am)
+                );
                 renderer.push(finalResp);
                 if ($('latency-val') && !pS)
                   $('latency-val').innerText = String(Math.round(performance.now() - startTime));
@@ -1656,7 +1493,11 @@ const __initSendPipeline = () => {
 
             if (interactionId) recordedIxId = interactionId;
 
-            finalResp = formatFinalThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+            finalResp = formatFinalThinkingResponse(
+              currentThinking,
+              currentContent,
+              modelLabelOf(am)
+            );
             if (!currentContent.trim() && currentThinking.trim()) {
               currentContent = currentThinking.trim();
               currentThinking = '';
@@ -1701,7 +1542,8 @@ const __initSendPipeline = () => {
       // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
       try {
         // @ts-expect-error - dynamic import from CDN
-        const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+        const { GoogleGenAI } =
+          await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
         const ai = new GoogleGenAI({ apiKey: gKey });
 
         bD.querySelector('.typing-bubble')?.remove();
@@ -1785,7 +1627,11 @@ const __initSendPipeline = () => {
             if (chunk.finishReason) streamFinishReason = chunk.finishReason;
           }
 
-          finalResp = formatFinalThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+          finalResp = formatFinalThinkingResponse(
+            currentThinking,
+            currentContent,
+            modelLabelOf(am)
+          );
           if (!currentContent.trim() && currentThinking.trim()) {
             currentContent = currentThinking.trim();
             currentThinking = '';

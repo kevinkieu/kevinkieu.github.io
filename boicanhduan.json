@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=219, chat-render.js ?v=82, send-pipeline.js ?v=11, chat-format.js ?v=2, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=10, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=88, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=80), sw cache jarvis-ai-pwa-v108, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=99, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=220, chat-render.js ?v=83, send-pipeline.js ?v=14, chat-format.js ?v=2, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=10, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=90, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=80, state.js ?v=2), sw cache jarvis-ai-pwa-v109, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=99, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -63,7 +63,7 @@
     "lazy_cdn_libs": ["pdf.js (chỉ tải khi cần đọc PDF, qua js/lazy-libs.js)", "html2pdf.js (chỉ tải khi xuất PDF)"],
     "service_worker": {
       "file": "sw.js",
-      "cache": "jarvis-ai-pwa-v108",
+      "cache": "jarvis-ai-pwa-v109",
       "precache": "STATIC_ASSETS chỉ còn vỏ ứng dụng + css/style.css (index.html, manifest, icon-180.png, icon-192.webp, icon-512.webp) — an toàn cho cả bản root lẫn dist vì KHÔNG liệt kê tên file JS (dist đổi thành classic.bundle.min.js + send-pipeline.min.js + app.bundle.min.js). Precache thật lấy từ discoverAssets(): đọc chính index.html của bản đang chạy và precache đúng các asset nó tham chiếu, cộng ./js/markdown.worker.js (worker tạo bằng new Worker nên không có trong HTML). CSS phụ (live/tts/translate/rag/debug-overlay), module lazy (tts/translate/rag/sync/medication/live/briefing/export) và partial modal KHÔNG precache — cache khi thực sự dùng. CDN_LIBS chỉ marked + @google/genai.",
       "html": "network-first (để bản deploy GitHub Pages lên ngay), fallback cache → ./index.html",
       "js_css_cdn": "stale-while-revalidate",
@@ -336,8 +336,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 53,
-    "last_change_date": "2026-12-03",
-    "latest_summary": "Fix: sửa lỗi bảng danh sách model trên Android không cuộn được — gỡ max-height: 2000px trên #dp-collapsible-content ở partials/settings.html và bổ sung CSS .dp-list-scroll trong css/style.css (đã đồng bộ android/app/src/main/assets/). See CHANGELOG.md."
+    "entries": 62,
+    "last_change_date": "2026-12-04",
+    "latest_summary": "Fix: mất lịch sử chat trên PC sau đồng bộ do split-brain state giữa globals.js và state.js/send-pipeline.js — hợp nhất nguồn sự thật qua accessor, sync.js ghi cả session_backup + Startup Sync flag, bảo vệ reRenderHistory/clearActiveSession/auto-cleanup. See CHANGELOG.md."
   }
 }

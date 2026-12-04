@@ -146,10 +146,30 @@
   function scheduleAutoCleanup() {
     if (window.__JARVIS_DISABLE_AUTOINIT__ === true) return;
     initToggle();
-    // Chờ app.js nạp xong sessions/IndexedDB rồi mới dọn (không chặn khởi động).
-    setTimeout(() => {
+    // Chờ Startup Sync (nếu có) hoàn tất để không xoá nhầm phiên trống trên máy
+    // này trước khi kịp nhận tin nhắn từ Cloud.
+    const run = () => {
       cleanupEmptySessions().catch(err => console.warn('[Auto-Cleanup] Lỗi:', err));
-    }, 4000);
+    };
+    if (window.__jarvisStartupSyncDone === true) {
+      setTimeout(run, 500);
+    } else {
+      let done = false;
+      const handler = () => {
+        if (done) return;
+        done = true;
+        window.removeEventListener('jarvis:startup-sync-done', handler);
+        setTimeout(run, 500);
+      };
+      window.addEventListener('jarvis:startup-sync-done', handler);
+      // Fallback: không chờ quá 12s
+      setTimeout(() => {
+        if (done) return;
+        done = true;
+        window.removeEventListener('jarvis:startup-sync-done', handler);
+        run();
+      }, 12000);
+    }
   }
 
   window.planSessionCleanup = planCleanup;

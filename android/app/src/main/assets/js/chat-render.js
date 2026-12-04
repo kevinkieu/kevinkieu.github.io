@@ -420,8 +420,18 @@
   // --- FULL RERENDER (with virtual scroll init) ---
   async function reRenderHistory() {
     const s = (window.sessions || []).find(x => x.id === window.activeId);
+    const ch = chatHistory();
     if (s) {
-      s.his = chatHistory();
+      // Bảo vệ: không ghi đè lịch sử phiên bằng mảng rỗng nếu phiên còn dữ liệu
+      // (tránh mất sạch chat khi state chưa đồng bộ).
+      if (Array.isArray(ch) && ch.length > 0) {
+        s.his = ch;
+      } else if (!Array.isArray(s.his) || s.his.length === 0) {
+        s.his = Array.isArray(ch) ? ch : [];
+      } else {
+        // chatHistory rỗng nhưng phiên còn dữ liệu: khôi phục chatHistory từ phiên
+        window.chatHistory = s.his.slice();
+      }
       await saveToDB(s);
       window.renderSel?.();
     }

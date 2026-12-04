@@ -1417,11 +1417,20 @@
           database = getDB();
         }
         if (database) {
+          const storeNames = [getSTORE_NAME()];
+          const backupName = window.BACKUP_STORE || 'session_backup';
+          if (database.objectStoreNames.contains(backupName))
+            storeNames.push(backupName);
           await new Promise((res, rej) => {
-            const tx = database.transaction(getSTORE_NAME(), 'readwrite');
+            const tx = database.transaction(storeNames, 'readwrite');
             const store = tx.objectStore(getSTORE_NAME());
             store.clear();
             finalSessions.forEach(s => store.put(s));
+            if (storeNames.length > 1) {
+              const bStore = tx.objectStore(backupName);
+              bStore.clear();
+              finalSessions.forEach(s => bStore.put(s));
+            }
             tx.oncomplete = () => res();
             tx.onerror = e => rej(e);
             tx.onabort = e => rej(e);
@@ -2167,7 +2176,16 @@
       ls.getItem('jarvis_gist_id')
     ) {
       console.log('[Auto-Sync] Kiểm tra và đồng bộ ngầm khi mở app...');
-      performSmartSync({ silent: true }).catch(() => {});
+      performSmartSync({ silent: true })
+        .catch(() => {})
+        .finally(() => {
+          window.__jarvisStartupSyncDone = true;
+          window.dispatchEvent(new Event('jarvis:startup-sync-done'));
+        });
+    } else {
+      // Không có cấu hình sync: vẫn đánh dấu hoàn tất để auto-cleanup không chờ mãi
+      window.__jarvisStartupSyncDone = true;
+      window.dispatchEvent(new Event('jarvis:startup-sync-done'));
     }
   }, 5000);
 })();

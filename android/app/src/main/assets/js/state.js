@@ -4,56 +4,44 @@
    ========================================================================== */
 
 // Expose to window for backward compatibility with classic scripts (globals.js, etc.)
-const state = {
-  // Core session/chat state
-  sessions: [],
-  activeId: null,
-  chatHistory: [],
-  filesData: [],
-  txtContent: '',
-  isProcessing: false,
-  abortController: null,
+const state = {};
 
-  // API Keys
-  apiKeys: [],
-  globalKeyIndex: 0,
-  liveKeyIndex: 0,
-  liveRetryCount: 0,
-
-  // Folders & prompts
-  folders: [],
-  activeFolder: 'All',
-  customPrompts: [],
-  openTabs: [],
-
-  // UI
-  oLay: null,
-  currentSelectedText: '',
-
-  // Provider-specific keys
-  openRouterKeys: [],
-  openRouterKeyIndex: 0,
-  nvidiaKeys: [],
-  nvidiaKeyIndex: 0,
-  cohereKeys: [],
-  cohereKeyIndex: 0,
-  explabsKeys: [],
-  explabsKeyIndex: 0,
-
-  // Config
-  cfgMap: [],
-  SAFETY: [],
-  FLASH_LITE_MODEL: '',
-
-  // DOM references (populated by app.js)
-  DOM: {},
-
-  // Feature flags
-  autoSummaryThreshold: 10,
-  flushingOfflineQueue: false,
-  isHandsFreeActive: false,
-  isHandsFreeSpeaking: false,
-};
+const __mirrorProps = [
+  'sessions', 'activeId', 'chatHistory', 'filesData', 'txtContent', 'isProcessing',
+  'abortController', 'apiKeys', 'globalKeyIndex', 'liveKeyIndex', 'liveRetryCount',
+  'folders', 'activeFolder', 'customPrompts', 'openTabs', 'oLay', 'currentSelectedText',
+  'openRouterKeys', 'openRouterKeyIndex', 'nvidiaKeys', 'nvidiaKeyIndex',
+  'cohereKeys', 'cohereKeyIndex', 'explabsKeys', 'explabsKeyIndex', 'cfgMap',
+  'SAFETY', 'FLASH_LITE_MODEL', 'DOM'
+];
+if (typeof window !== 'undefined') {
+  // Ensure backing storage exists (globals.js normally creates these as `let`).
+  const __defaults = {
+    sessions: [], activeId: null, chatHistory: [], filesData: [], txtContent: '',
+    isProcessing: false, abortController: null, apiKeys: [], globalKeyIndex: 0,
+    liveKeyIndex: 0, liveRetryCount: 0, folders: [], activeFolder: 'All',
+    customPrompts: [], openTabs: [], oLay: null, currentSelectedText: '',
+    openRouterKeys: [], openRouterKeyIndex: 0, nvidiaKeys: [], nvidiaKeyIndex: 0,
+    cohereKeys: [], cohereKeyIndex: 0, explabsKeys: [], explabsKeyIndex: 0,
+    cfgMap: [], SAFETY: [], FLASH_LITE_MODEL: '', DOM: {}
+  };
+  __mirrorProps.forEach(prop => {
+    if (window[prop] === undefined && Object.prototype.hasOwnProperty.call(__defaults, prop)) {
+      window[prop] = __defaults[prop];
+    }
+    Object.defineProperty(state, prop, {
+      get: () => window[prop],
+      set: (v) => { window[prop] = v; },
+      enumerable: true,
+      configurable: true,
+    });
+  });
+}
+// Non-mirrored (state-only) properties
+state.autoSummaryThreshold = 10;
+state.flushingOfflineQueue = false;
+state.isHandsFreeActive = false;
+state.isHandsFreeSpeaking = false;
 
 // Getters for backward compatibility with window.* access
 export function getState() {
@@ -137,26 +125,12 @@ export const setters = {
   isHandsFreeSpeaking: (v) => { state.isHandsFreeSpeaking = v; },
 };
 
-// Expose to window for backward compatibility with classic scripts
-// This allows globals.js and other classic scripts to read/write via window.state
+// Back state onto the single source of truth already published by globals.js
+// (window.* -> globals.js `let` variables). Do NOT redefine window.* here:
+// globals.js (loaded first, classic script) already owns those getters/setters,
+// and redefining them would create a second, desynced store ("split-brain").
 if (typeof window !== 'undefined') {
   window.__jarvisState = state;
-  // Also mirror key properties directly on window for legacy access
-  const mirrorProps = [
-    'sessions', 'activeId', 'chatHistory', 'filesData', 'txtContent', 'isProcessing',
-    'abortController', 'apiKeys', 'globalKeyIndex', 'liveKeyIndex', 'liveRetryCount',
-    'folders', 'activeFolder', 'customPrompts', 'openTabs', 'oLay', 'currentSelectedText',
-    'openRouterKeys', 'openRouterKeyIndex', 'nvidiaKeys', 'nvidiaKeyIndex',
-    'cohereKeys', 'cohereKeyIndex', 'explabsKeys', 'explabsKeyIndex', 'cfgMap',
-    'SAFETY', 'FLASH_LITE_MODEL', 'DOM'
-  ];
-  mirrorProps.forEach(prop => {
-    Object.defineProperty(window, prop, {
-      get: () => state[prop],
-      set: (v) => { state[prop] = v; },
-      configurable: true,
-    });
-  });
 }
 
 export { state };
