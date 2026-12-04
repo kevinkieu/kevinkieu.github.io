@@ -1395,14 +1395,13 @@ const __initSendPipeline = () => {
 
           const genaiMessages = [];
           const dynamicSI = getDynamicSI(ragSnippet);
-          if (dynamicSI) genaiMessages.push({ role: 'system', content: dynamicSI });
           if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
             chatHistory.slice(-10).forEach(m => {
               const txt = stripThinkingForCopy(m.text);
               if (txt)
                 genaiMessages.push({
-                  role: m.role === 'model' ? 'assistant' : 'user',
-                  content: txt,
+                  role: m.role === 'model' ? 'model' : 'user',
+                  parts: [{ text: txt }],
                 });
             });
           }
@@ -1410,14 +1409,12 @@ const __initSendPipeline = () => {
             String(f.mimeType || '').startsWith('image/')
           );
           const genaiUserContent = withImages => {
-            if (!hasImageFiles) return promptWithTime;
-            const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
+            const parts = /** @type {any[]} */ ([{ text: promptWithTime }]);
             if (withImages) {
               for (const f of base64Files) {
-                if (String(f.mimeType || '').startsWith('image/')) {
+                if (String(f.mimeType || '').startsWith('image/') && f.data) {
                   parts.push({
-                    type: 'image_url',
-                    image_url: { url: `data:${f.mimeType};base64,${f.data}` },
+                    inlineData: { mimeType: f.mimeType, data: f.data },
                   });
                 }
               }
@@ -1425,7 +1422,7 @@ const __initSendPipeline = () => {
             return parts;
           };
           let genaiWithImages = hasImageFiles;
-          genaiMessages.push({ role: 'user', content: genaiUserContent(genaiWithImages) });
+          genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
 
           let interactionId = cs?.lastInteractionId || null;
           let genaiRes;
@@ -1439,6 +1436,7 @@ const __initSendPipeline = () => {
                 config: {
                   thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined },
                   maxOutputTokens: 4096,
+                  ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
                   ...(interactionId ? { previousInteractionId: interactionId } : {}),
                 },
               });
@@ -1449,14 +1447,14 @@ const __initSendPipeline = () => {
               if (genaiWithImages && isImageRejection(errMsg)) {
                 genaiWithImages = false;
                 genaiWithImagesRetry = true;
-                genaiMessages[genaiMessages.length - 1].content = genaiUserContent(false);
+                genaiMessages[genaiMessages.length - 1].parts = genaiUserContent(false);
                 notifyImagesUnsupported(modelLabelOf(am));
                 continue;
               }
               if (interactionId && /previous[_\s]?interaction[_\s]?id/i.test(errMsg)) {
                 interactionId = null;
                 genaiMessages.pop();
-                genaiMessages.push({ role: 'user', content: genaiUserContent(genaiWithImages) });
+                genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
                 continue;
               }
               if (switchToFailoverModel(0, errMsg, 'amber')) {
@@ -1550,26 +1548,23 @@ const __initSendPipeline = () => {
 
         const genaiMessages = [];
         const dynamicSI = getDynamicSI(ragSnippet);
-        if (dynamicSI) genaiMessages.push({ role: 'system', content: dynamicSI });
         if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
           chatHistory.slice(-10).forEach(m => {
             const txt = stripThinkingForCopy(m.text);
             if (txt)
               genaiMessages.push({
-                role: m.role === 'model' ? 'assistant' : 'user',
-                content: txt,
+                role: m.role === 'model' ? 'model' : 'user',
+                parts: [{ text: txt }],
               });
           });
         }
         const genaiUserContent = withImages => {
-          if (!hasImageFiles) return promptWithTime;
-          const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
+          const parts = /** @type {any[]} */ ([{ text: promptWithTime }]);
           if (withImages) {
             for (const f of base64Files) {
-              if (String(f.mimeType || '').startsWith('image/')) {
+              if (String(f.mimeType || '').startsWith('image/') && f.data) {
                 parts.push({
-                  type: 'image_url',
-                  image_url: { url: `data:${f.mimeType};base64,${f.data}` },
+                  inlineData: { mimeType: f.mimeType, data: f.data },
                 });
               }
             }
@@ -1577,7 +1572,7 @@ const __initSendPipeline = () => {
           return parts;
         };
         let genaiWithImages = hasImageFiles;
-        genaiMessages.push({ role: 'user', content: genaiUserContent(genaiWithImages) });
+        genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
 
         let stream;
         while (true) {
@@ -1588,6 +1583,7 @@ const __initSendPipeline = () => {
               config: {
                 thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined },
                 maxOutputTokens: 4096,
+                ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
               },
             });
             break;
@@ -1596,7 +1592,7 @@ const __initSendPipeline = () => {
             const errMsg = err.message || '';
             if (genaiWithImages && isImageRejection(errMsg)) {
               genaiWithImages = false;
-              genaiMessages[genaiMessages.length - 1].content = genaiUserContent(false);
+              genaiMessages[genaiMessages.length - 1].parts = genaiUserContent(false);
               notifyImagesUnsupported(modelLabelOf(am));
               continue;
             }
