@@ -1419,8 +1419,7 @@
         if (database) {
           const storeNames = [getSTORE_NAME()];
           const backupName = window.BACKUP_STORE || 'session_backup';
-          if (database.objectStoreNames.contains(backupName))
-            storeNames.push(backupName);
+          if (database.objectStoreNames.contains(backupName)) storeNames.push(backupName);
           await new Promise((res, rej) => {
             const tx = database.transaction(storeNames, 'readwrite');
             const store = tx.objectStore(getSTORE_NAME());

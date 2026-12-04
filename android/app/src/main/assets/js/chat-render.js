@@ -18,7 +18,10 @@
   const escapeHtml = str =>
     typeof window.escapeHtml === 'function'
       ? window.escapeHtml(str)
-      : String(str == null ? '' : str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+      : String(str == null ? '' : str).replace(
+          /[&<>"']/g,
+          m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]
+        );
   const getKeyBadgeHtml = (slot, model) =>
     typeof window.getKeyBadgeHtml === 'function' ? window.getKeyBadgeHtml(slot, model) : '';
   const getNowTime24h = () =>
@@ -178,10 +181,13 @@
       if (thinkingHtml) el.insertAdjacentHTML('afterbegin', thinkingHtml);
 
       if (!window.hljs && typeof window.ensureLib === 'function') {
-        try { await window.ensureLib('highlight'); } catch (_) {}
+        try {
+          await window.ensureLib('highlight');
+        } catch (_) {}
       }
       el.querySelectorAll('pre code').forEach(block => {
-        if (window.hljs && typeof hljs.highlightElement === 'function') hljs.highlightElement(block);
+        if (window.hljs && typeof hljs.highlightElement === 'function')
+          hljs.highlightElement(block);
         const pre = block.parentElement;
         if (!pre.parentElement.classList.contains('code-block-wrapper')) {
           const wrapper = document.createElement('div');
@@ -216,10 +222,15 @@
     }
 
     if (!window.renderMathInElement && /\$\$?[^\s$]|\\\(/.test(t)) {
-      try { await window.ensureLib?.('katexAutoRender'); } catch (_) {}
+      try {
+        await window.ensureLib?.('katexAutoRender');
+      } catch (_) {}
     }
     window.renderMathInElement?.(el, {
-      delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+      ],
       throwOnError: false,
     });
   }
@@ -242,9 +253,10 @@
     const kNum = chatHistory()[i]?.keyIndex || chatHistory()[i]?.pinnedKey;
     const msgModel = chatHistory()[i]?.model;
     const keyBadge = sd !== 'user' && kNum ? getKeyBadgeHtml(kNum, msgModel) : '';
-    const ixBadge = sd !== 'user' && safeIxId
-      ? `<span class="interaction-id-badge" title="Interaction ID: ${safeIxId}">⚡ ID: ${safeIxId.slice(0, 8)}...</span>`
-      : '';
+    const ixBadge =
+      sd !== 'user' && safeIxId
+        ? `<span class="interaction-id-badge" title="Interaction ID: ${safeIxId}">⚡ ID: ${safeIxId.slice(0, 8)}...</span>`
+        : '';
     const pinnedBadge = isPinned ? `<span class="pinned-tag">📌 ĐÃ GHIM</span>` : '';
     const liveBadge = chatHistory()[i]?.isLiveCall
       ? `<span style="font-size:0.68rem;padding:2px 7px;border-radius:10px;background:rgba(16,185,129,0.15);color:#10b981;font-weight:600;margin-left:4px;border:1px solid rgba(16,185,129,0.3);">📞 Thoại Live</span>`
@@ -303,14 +315,17 @@
     const sentinelEl = createSentinel();
     chatEl.appendChild(sentinelEl);
 
-    observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.target === sentinelEl && entry.isIntersecting) {
-          loadMoreMessages();
-          break;
+    observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.target === sentinelEl && entry.isIntersecting) {
+            loadMoreMessages();
+            break;
+          }
         }
-      }
-    }, { root: chatEl, rootMargin: '200px', threshold: 0.1 });
+      },
+      { root: chatEl, rootMargin: '200px', threshold: 0.1 }
+    );
 
     observer.observe(sentinelEl);
   }
@@ -339,9 +354,10 @@
       const kNum = msg.keyIndex || msg.pinnedKey;
       const msgModel = msg.model;
       const keyBadge = msg.role === 'model' && kNum ? getKeyBadgeHtml(kNum, msgModel) : '';
-      const ixBadge = msg.role === 'model' && safeIxId
-        ? `<span class="interaction-id-badge" title="Interaction ID: ${safeIxId}">⚡ ID: ${safeIxId.slice(0, 8)}...</span>`
-        : '';
+      const ixBadge =
+        msg.role === 'model' && safeIxId
+          ? `<span class="interaction-id-badge" title="Interaction ID: ${safeIxId}">⚡ ID: ${safeIxId.slice(0, 8)}...</span>`
+          : '';
       const pinnedBadge = msg.pinned ? `<span class="pinned-tag">📌 ĐÃ GHIM</span>` : '';
       const liveBadge = msg.isLiveCall
         ? `<span style="font-size:0.68rem;padding:2px 7px;border-radius:10px;background:rgba(16,185,129,0.15);color:#10b981;font-weight:600;margin-left:4px;border:1px solid rgba(16,185,129,0.3);">📞 Thoại Live</span>`
@@ -445,7 +461,10 @@
     if (!text) return '';
     return text
       .replace(/<details\b[^>]*class="[^"]*thinking-block[^"]*"[^>]*>[\s\S]*?<\/details>\s*/gi, '')
-      .replace(/<details\b[^>]*>\s*<summary\b[^>]*class="[^"]*thinking-summary[^"]*"[^>]*>[\s\S]*?<\/details>\s*/gi, '')
+      .replace(
+        /<details\b[^>]*>\s*<summary\b[^>]*class="[^"]*thinking-summary[^"]*"[^>]*>[\s\S]*?<\/details>\s*/gi,
+        ''
+      )
       .replace(/<div\b[^>]*class="[^"]*thinking-streaming[^"]*"[^>]*>[\s\S]*?<\/div>\s*/gi, '')
       .replace(/<(?:thinking|thought)>[\s\S]*?<\/(?:thinking|thought)>\s*/gi, '')
       .replace(/<(?:thinking|thought)>[\s\S]*$/i, '')
@@ -460,7 +479,9 @@
     if (raw && raw.trim()) return stripThinkingForCopy(raw);
     const clone = el.cloneNode(true);
     clone
-      .querySelectorAll('.thinking-block, .thinking-streaming, .msg-actions, .code-copy-btn, .message-header')
+      .querySelectorAll(
+        '.thinking-block, .thinking-streaming, .msg-actions, .code-copy-btn, .message-header'
+      )
       .forEach(n => n.remove());
     return (clone.innerText || '').trim();
   }
@@ -488,5 +509,7 @@
   // Virtual scroll controls
   window.initVirtualScroll = initVirtualScroll;
   window.virtualScrollEnabled = () => virtualScrollEnabled;
-  window.setVirtualScrollEnabled = v => { virtualScrollEnabled = !!v; };
+  window.setVirtualScrollEnabled = v => {
+    virtualScrollEnabled = !!v;
+  };
 })();

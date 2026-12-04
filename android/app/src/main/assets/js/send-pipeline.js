@@ -575,8 +575,8 @@ const __initSendPipeline = () => {
       const isRagSessionForLearn = cs
         ? cs.rag !== false
         : DOM.toggleRagEmbedding
-        ? DOM.toggleRagEmbedding.checked
-        : true;
+          ? DOM.toggleRagEmbedding.checked
+          : true;
       if (
         isRagSessionForLearn &&
         fP &&
@@ -617,8 +617,8 @@ const __initSendPipeline = () => {
       const waitProviderLabel = usesExplabs
         ? 'Experiential Labs'
         : usesCompatGateway
-        ? window.COMPAT_PROVIDERS?.[providerId]?.label || providerId
-        : 'Google';
+          ? window.COMPAT_PROVIDERS?.[providerId]?.label || providerId
+          : 'Google';
       bD = document.createElement('div');
       bD.className = 'message-container';
       bD.innerHTML = `
@@ -787,8 +787,8 @@ const __initSendPipeline = () => {
       const isRagSessionForQuery = cs
         ? cs.rag !== false
         : DOM.toggleRagEmbedding
-        ? DOM.toggleRagEmbedding.checked
-        : true;
+          ? DOM.toggleRagEmbedding.checked
+          : true;
       // rag.js nạp theo nhu cầu (js/module-loader.js): bảo đảm có module trước khi truy vấn
       if (isRagSessionForQuery && !window.JarvisRAG && typeof window.ensureModule === 'function') {
         try {
@@ -1035,12 +1035,12 @@ const __initSendPipeline = () => {
               am === 'gpt-6-luna'
                 ? 'GPT-6 Luna'
                 : am === 'gpt-6.2-astra:free'
-                ? 'GPT-6.2 Astra'
-                : am.includes('qwen')
-                ? 'Qwen4 Max'
-                : am.includes('deepseek')
-                ? 'DeepSeek'
-                : 'AI';
+                  ? 'GPT-6.2 Astra'
+                  : am.includes('qwen')
+                    ? 'Qwen4 Max'
+                    : am.includes('deepseek')
+                      ? 'DeepSeek'
+                      : 'AI';
 
             while (!sseDone) {
               const { value, done: streamDone } = await reader.read();
@@ -1340,9 +1340,7 @@ const __initSendPipeline = () => {
                   );
                   renderer.push(finalResp);
                   if ($('latency-val') && !pS)
-                    $('latency-val').innerText = String(
-                      Math.round(performance.now() - startTime)
-                    );
+                    $('latency-val').innerText = String(Math.round(performance.now() - startTime));
                   pS = true;
                 }
               } catch (_) {}
@@ -1374,11 +1372,7 @@ const __initSendPipeline = () => {
         if (!currentContent.trim() && currentThinking.trim()) {
           currentContent = currentThinking.trim();
           currentThinking = '';
-          finalResp = formatFinalThinkingResponse(
-            currentThinking,
-            currentContent,
-            compatModelName
-          );
+          finalResp = formatFinalThinkingResponse(currentThinking, currentContent, compatModelName);
         }
         await renderer.flush(finalResp);
         pS = true;
@@ -1393,7 +1387,8 @@ const __initSendPipeline = () => {
       if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
         try {
           // @ts-expect-error - dynamic import from CDN
-          const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+          const { GoogleGenAI } =
+            await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
           const ai = new GoogleGenAI({ apiKey: gKey });
 
           bD.querySelector('.typing-bubble')?.remove();
@@ -1411,7 +1406,9 @@ const __initSendPipeline = () => {
                 });
             });
           }
-          const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
+          const hasImageFiles = base64Files.some(f =>
+            String(f.mimeType || '').startsWith('image/')
+          );
           const genaiUserContent = withImages => {
             if (!hasImageFiles) return promptWithTime;
             const parts = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
@@ -1479,7 +1476,11 @@ const __initSendPipeline = () => {
               if (chunkThinking) currentThinking += chunkThinking;
               if (chunkText) currentContent += chunkText;
               if (chunkThinking || chunkText) {
-                finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+                finalResp = formatThinkingResponse(
+                  currentThinking,
+                  currentContent,
+                  modelLabelOf(am)
+                );
                 renderer.push(finalResp);
                 if ($('latency-val') && !pS)
                   $('latency-val').innerText = String(Math.round(performance.now() - startTime));
@@ -1492,7 +1493,11 @@ const __initSendPipeline = () => {
 
             if (interactionId) recordedIxId = interactionId;
 
-            finalResp = formatFinalThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+            finalResp = formatFinalThinkingResponse(
+              currentThinking,
+              currentContent,
+              modelLabelOf(am)
+            );
             if (!currentContent.trim() && currentThinking.trim()) {
               currentContent = currentThinking.trim();
               currentThinking = '';
@@ -1537,7 +1542,8 @@ const __initSendPipeline = () => {
       // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
       try {
         // @ts-expect-error - dynamic import from CDN
-        const { GoogleGenAI } = await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+        const { GoogleGenAI } =
+          await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
         const ai = new GoogleGenAI({ apiKey: gKey });
 
         bD.querySelector('.typing-bubble')?.remove();
@@ -1621,7 +1627,11 @@ const __initSendPipeline = () => {
             if (chunk.finishReason) streamFinishReason = chunk.finishReason;
           }
 
-          finalResp = formatFinalThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
+          finalResp = formatFinalThinkingResponse(
+            currentThinking,
+            currentContent,
+            modelLabelOf(am)
+          );
           if (!currentContent.trim() && currentThinking.trim()) {
             currentContent = currentThinking.trim();
             currentThinking = '';

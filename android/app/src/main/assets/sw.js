@@ -5,7 +5,7 @@ const MAX_ENTRIES = {
   static: 50,
   cdn: 30,
   partials: 20,
-  images: 100
+  images: 100,
 };
 
 // Vỏ ứng dụng + CSS lõi: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist)
@@ -37,7 +37,7 @@ const BYPASS_DOMAINS = [
   'integrate.api.nvidia.com',
   'freebuff.site',
   'openrouter.ai',
-  'generativelanguage.googleapis.com'
+  'generativelanguage.googleapis.com',
 ];
 
 // Nguồn sự thật duy nhất: asset mà chính index.html của BẢN ĐANG CHẠY tham chiếu
@@ -165,7 +165,11 @@ self.addEventListener('message', event => {
   }
 
   // Show notification
-  if (data.type === 'SHOW_NOTIFICATION' && self.Notification && Notification.permission === 'granted') {
+  if (
+    data.type === 'SHOW_NOTIFICATION' &&
+    self.Notification &&
+    Notification.permission === 'granted'
+  ) {
     self.registration.showNotification(data.title || 'Jarvis AI', {
       body: data.body || '',
       icon: './icon-192.webp',
@@ -173,7 +177,7 @@ self.addEventListener('message', event => {
       tag: data.tag || 'jarvis',
       renotify: !!data.renotify,
       actions: data.actions || [],
-      data: data.data || {}
+      data: data.data || {},
     });
     return;
   }
@@ -237,7 +241,16 @@ self.addEventListener('fetch', event => {
           if (response && response.status === 200) {
             const clone = response.clone();
             clone.headers.set('sw-cached-at', Date.now().toString());
-            caches.open(CACHE_NAME).then(cache => cachePutWithLimit(CACHE_NAME, cacheKeyFor(event.request.url), clone, MAX_ENTRIES.partials));
+            caches
+              .open(CACHE_NAME)
+              .then(cache =>
+                cachePutWithLimit(
+                  CACHE_NAME,
+                  cacheKeyFor(event.request.url),
+                  clone,
+                  MAX_ENTRIES.partials
+                )
+              );
           }
           return response;
         })
@@ -296,22 +309,30 @@ self.addEventListener('fetch', event => {
   }
 
   // Images & other static: cache-first
-  if (event.request.destination === 'image' || url.includes('/assets/') || url.endsWith('.png') || url.endsWith('.webp') || url.endsWith('.svg') || url.endsWith('.woff2')) {
+  if (
+    event.request.destination === 'image' ||
+    url.includes('/assets/') ||
+    url.endsWith('.png') ||
+    url.endsWith('.webp') ||
+    url.endsWith('.svg') ||
+    url.endsWith('.woff2')
+  ) {
     event.respondWith(
       caches.open(CACHE_NAME).then(cache =>
-        cache.match(cacheKeyFor(event.request.url)).then(response =>
-          response ||
-          fetch(event.request)
-            .then(fetchRes => {
-              if (fetchRes && fetchRes.status === 200) {
-                const clone = fetchRes.clone();
-                clone.headers.set('sw-cached-at', Date.now().toString());
-                cachePutWithLimit(CACHE_NAME, event.request, clone, MAX_ENTRIES.images);
+        cache.match(cacheKeyFor(event.request.url)).then(
+          response =>
+            response ||
+            fetch(event.request)
+              .then(fetchRes => {
+                if (fetchRes && fetchRes.status === 200) {
+                  const clone = fetchRes.clone();
+                  clone.headers.set('sw-cached-at', Date.now().toString());
+                  cachePutWithLimit(CACHE_NAME, event.request, clone, MAX_ENTRIES.images);
+                  return fetchRes;
+                }
                 return fetchRes;
-              }
-              return fetchRes;
-            })
-            .catch(() => caches.match('./icon-192.webp'))
+              })
+              .catch(() => caches.match('./icon-192.webp'))
         )
       )
     );
@@ -407,16 +428,14 @@ self.addEventListener('push', event => {
     renotify: !!data.renotify,
     actions: data.actions || [
       { action: 'open-chat', title: '💬 Mở Chat' },
-      { action: 'dismiss', title: 'Đóng' }
+      { action: 'dismiss', title: 'Đóng' },
     ],
     data: data.data || {},
     requireInteraction: !!data.requireInteraction,
-    vibrate: data.vibrate || [100, 50, 100]
+    vibrate: data.vibrate || [100, 50, 100],
   };
 
-  event.waitUntil(
-    self.registration.showNotification(data.title || 'Jarvis AI', options)
-  );
+  event.waitUntil(self.registration.showNotification(data.title || 'Jarvis AI', options));
 });
 
 // Push subscription change
