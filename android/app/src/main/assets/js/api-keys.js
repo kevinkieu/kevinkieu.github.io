@@ -22,9 +22,8 @@
   // provider-registry.js export window.buildCfgMap() cho OpenAI-compat providers
   // System configs (global context, search engines, proxy, temperature) vẫn khai báo ở đây
   // Single source of truth: shared with key-config-sync.js (loaded earlier)
-  const SYSTEM_CFG_MAP = (window.SYSTEM_CFG_MAP && window.SYSTEM_CFG_MAP.length)
-    ? window.SYSTEM_CFG_MAP
-    : [];
+  const SYSTEM_CFG_MAP =
+    window.SYSTEM_CFG_MAP && window.SYSTEM_CFG_MAP.length ? window.SYSTEM_CFG_MAP : [];
 
   // Lấy cfgMap đầy đủ: system + dynamic providers
   function getFullCfgMap() {
@@ -170,10 +169,26 @@
     const p = typeof window.getProvider === 'function' ? window.getProvider(providerId) : null;
     if (p) return p;
     const fallbacks = {
-      openrouter: { keyPrefix: 'jarvis_openrouter_keys', keyNamePrefix: 'jarvis_openrouter_keys_name', keyCount: 5 },
-      explabs: { keyPrefix: 'jarvis_explabs_api', keyNamePrefix: 'jarvis_explabs_api_name', keyCount: 5 },
-      nvidia: { keyPrefix: 'jarvis_nvidia_keys', keyNamePrefix: 'jarvis_nvidia_keys_name', keyCount: 3 },
-      cohere: { keyPrefix: 'jarvis_cohere_keys', keyNamePrefix: 'jarvis_cohere_keys_name', keyCount: 3 },
+      openrouter: {
+        keyPrefix: 'jarvis_openrouter_keys',
+        keyNamePrefix: 'jarvis_openrouter_keys_name',
+        keyCount: 5,
+      },
+      explabs: {
+        keyPrefix: 'jarvis_explabs_api',
+        keyNamePrefix: 'jarvis_explabs_api_name',
+        keyCount: 5,
+      },
+      nvidia: {
+        keyPrefix: 'jarvis_nvidia_keys',
+        keyNamePrefix: 'jarvis_nvidia_keys_name',
+        keyCount: 3,
+      },
+      cohere: {
+        keyPrefix: 'jarvis_cohere_keys',
+        keyNamePrefix: 'jarvis_cohere_keys_name',
+        keyCount: 3,
+      },
     };
     return fallbacks[providerId] || fallbacks.openrouter;
   };

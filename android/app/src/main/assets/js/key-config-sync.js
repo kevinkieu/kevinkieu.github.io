@@ -82,7 +82,8 @@
     const dynamicEntries = [];
     try {
       const dp = window.DynamicProviders;
-      const providers = (typeof dp?.getProviders === 'function') ? dp.getProviders() : (dp?.providers || {});
+      const providers =
+        typeof dp?.getProviders === 'function' ? dp.getProviders() : dp?.providers || {};
       Object.values(providers || {}).forEach(function (p) {
         if (!p || !p.keyPrefix) return;
         const count = p.keyCount || 1;
@@ -90,12 +91,15 @@
           dynamicEntries.push([null, `${p.keyPrefix}_${i}`]);
           dynamicEntries.push([null, `${p.keyNamePrefix}_${i}`]);
         }
-        const usageKey = (typeof dp?.getProviderUsageKey === 'function')
-          ? dp.getProviderUsageKey(p.id || p.providerId)
-          : `jarvis_provider_${p.id || p.providerId}_usage`;
+        const usageKey =
+          typeof dp?.getProviderUsageKey === 'function'
+            ? dp.getProviderUsageKey(p.id || p.providerId)
+            : `jarvis_provider_${p.id || p.providerId}_usage`;
         if (usageKey) dynamicEntries.push([null, usageKey]);
       });
-    } catch (_) { /* ignore */ }
+    } catch (_) {
+      /* ignore */
+    }
     return [...systemMap, ...providerMap, ...dynamicEntries];
   }
 
