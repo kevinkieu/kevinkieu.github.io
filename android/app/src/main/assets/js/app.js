@@ -735,7 +735,7 @@ if ($('btn-enhance-prompt'))
             config: {
               safetySettings: SAFETY,
               maxOutputTokens: 400,
-              thinkingConfig: { thinkingLevel: 'minimal' },
+              ...(!/^gemini-3\.[15]-flash-lite/.test(m) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
             },
           });
           if (res && res.text) break;
@@ -915,7 +915,7 @@ DOM.btnAddUrl.onclick = async () => {
                 config: {
                   safetySettings: SAFETY,
                   maxOutputTokens: 700,
-                  thinkingConfig: { thinkingLevel: 'minimal' },
+                  ...(!/^gemini-3\.[15]-flash-lite/.test(m) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
                 },
               });
               if (res && res.text) break;

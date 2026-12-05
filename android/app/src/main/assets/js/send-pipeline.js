@@ -852,6 +852,7 @@ const __initSendPipeline = () => {
       });
 
       const thk = DOM.thinking.value;
+      const isFlashLite = /^gemini-3\.[15]-flash-lite/.test(am);
 
       // Pre-compute hasImageFiles for all engine branches
       const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
@@ -1434,7 +1435,7 @@ const __initSendPipeline = () => {
                 model: am,
                 contents: genaiMessages,
                 config: {
-                  thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined },
+                  ...(!isFlashLite ? { thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined } } : {}),
                   maxOutputTokens: 4096,
                   ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
                   ...(interactionId ? { previousInteractionId: interactionId } : {}),
@@ -1581,7 +1582,7 @@ const __initSendPipeline = () => {
               model: am,
               contents: genaiMessages,
               config: {
-                thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined },
+                ...(!isFlashLite ? { thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined } } : {}),
                 maxOutputTokens: 4096,
                 ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
               },
