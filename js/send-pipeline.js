@@ -1712,9 +1712,7 @@ const __initSendPipeline = () => {
       // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
       if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
         try {
-          // @ts-expect-error - dynamic import from CDN
-          const { GoogleGenAI } =
-            await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+          // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
           const ai = new GoogleGenAI({ apiKey: gKey });
 
           bD.querySelector('.typing-bubble')?.remove();
@@ -1770,6 +1768,7 @@ const __initSendPipeline = () => {
                   maxOutputTokens: 4096,
                   ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
                   ...(interactionId ? { previousInteractionId: interactionId } : {}),
+                  abortSignal: abortController.signal,
                 },
               });
               break;
@@ -1900,9 +1899,7 @@ const __initSendPipeline = () => {
 
       // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
       try {
-        // @ts-expect-error - dynamic import from CDN
-        const { GoogleGenAI } =
-          await import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm');
+        // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
         const ai = new GoogleGenAI({ apiKey: gKey });
 
         bD.querySelector('.typing-bubble')?.remove();
@@ -1951,6 +1948,7 @@ const __initSendPipeline = () => {
                     : {}),
                 maxOutputTokens: 4096,
                 ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
+                abortSignal: abortController.signal,
               },
             });
             break;
