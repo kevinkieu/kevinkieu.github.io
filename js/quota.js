@@ -249,7 +249,8 @@
     if (quotaLabel && quotaDot && quotaBtn) {
       const shortName = name.length > 7 ? name.slice(0, 7) + '..' : name;
       const bucketDisplay = curBucket === 'hydrogen' ? 'H4' : curBucket;
-      quotaLabel.innerText = `🔑 ${shortName}: ${count}/20 (${bucketDisplay})`;
+      quotaLabel.innerText = `${shortName} ${count}/20`;
+      quotaBtn.title = `Hạn ngạch ${bucketDisplay}: ${count}/20 hôm nay · Bấm để xem chi tiết 10 Key`;
       if (count < 15) {
         quotaDot.style.background = '#10b981';
         quotaBtn.style.borderColor = 'var(--border)';

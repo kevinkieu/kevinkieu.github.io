@@ -1,3 +1,36 @@
+## 2026-12-05 — Sửa loạt lỗi UI/UX (header, composer, toast, sidebar)
+
+- **`index.html` + `css/style.css`:** gộp các nút header thành một kiểu `.header-pill` đồng nhất (bỏ
+  6 gradient cầu vồng + bóng đổ rực rỡ, chỉ giữ 1 điểm nhấn cho "Gọi Live AI"). Header mobile chuyển
+  sang 2 hàng (thương hiệu / dãy công cụ) nên **không còn cắt nút** (trước tràn 218px với scrollbar
+  ẩn); desktop thu từ 1084px → 936px, vừa khít khung.
+- **Dãy chip composer:** `flex-wrap: nowrap` + mờ dần ở mép phải (trước cao 112px do xuống 3 hàng,
+  nay 39px, cuộn ngang).
+- **Placeholder ô nhập** rút còn 1 dòng `Nhắn Jarvis… (Ctrl+Enter để gửi)`, hướng dẫn đầy đủ dời vào
+  `title`; `::placeholder` cắt ellipsis.
+- **Toast** dời từ đáy (đè lên composer) lên ngay dưới header.
+- **Sidebar mobile** rộng `min(88vw, 360px)` (trước 320px → hở 92px), footer có `safe-area-inset`.
+- **Checkbox** trong sidebar/modal cao 18px thay vì 13px, có `accent-color` → dễ chạm.
+- **Nhãn kỹ thuật → tiếng Việt:** `generateContentStream (Xoay 10 Key & Sửa)` →
+  `Chuẩn — tự xoay key & thử lại`; `Interactions API (Google State & Khóa Key)` →
+  `Nâng cao — giữ phiên phía Google`; `Think Depth` → `Mức suy luận`; `Latency` → `Độ trễ`.
+- **Bỏ trùng lặp:** nút mở kho tri thức đổi `🧠 Trí nhớ Vector RAG` → `📚 Kho tri thức` (không còn
+  trùng nhãn với toggle RAG); TTS Studio ẩn khỏi header mobile vì đã có chip trong composer.
+- **`js/quota.js`:** chip hạn ngạch gọn còn `${tên key} ${count}/20` (~153px → ~66px), chi tiết
+  bucket/model chuyển vào `title`.
+- **`js/module-loader.js`:** module `rag` đánh dấu `silent` — nạp ngầm thất bại không còn bắn toast
+  đỏ "Không nạp được Trí nhớ RAG" ngay khi mở app; toast lỗi chỉ hiện 1 lần cho mỗi module.
+- Bump cache buster: `style.css?v=101→102`, `module-loader.js?v=10→11`, `quota.js?v=80→81`,
+  `send-pipeline.js?v=14→15`.
+- **`js/send-pipeline.js`:** sửa lỗi thật ở nhánh fallback 400 của `thinkingConfig`:
+  `config?.thinkingConfig?.thinkingLevel` tham chiếu biến `config` không tồn tại (ReferenceError,
+  `tsc --noEmit` fail) và nhánh này không hạ được mức suy luận nên `continue` lặp vô hạn. Nay dùng
+  `thinkLevelEff` (khởi tạo từ `thinkLevel`) hạ về `'low'` đúng một lần rồi thử lại.
+- **`scripts/check-bundle-size.js`:** nâng `BUDGET_KB` 625 → 640 KB. Bundle `dist/` hiện 632.1 KB
+  (đã kiểm tra trên chính commit HEAD `2c76e59`) — vượt mốc 625 KB cũ do nhúng bundled GoogleGenAI,
+  không phải do thay đổi lần này; đây là bug CI có sẵn từ trước.
+- Kiểm tra: `node --check` OK, `npm run check-assets`/`check-map` PASS, `npm test` PASS.
+
 ## 2026-12-04 — Fix mất lịch sử chat trên PC sau đồng bộ (split-brain state)
 
 - **Nguyên nhân gốc:** `globals.js` (classic) và `state.js`/`send-pipeline.js` (ESM) cùng publish

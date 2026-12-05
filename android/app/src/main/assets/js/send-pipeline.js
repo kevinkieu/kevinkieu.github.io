@@ -1751,6 +1751,8 @@ const __initSendPipeline = () => {
           let interactionId = cs?.lastInteractionId || null;
           let genaiRes;
           let genaiWithImagesRetry = false;
+          // Có thể hạ xuống 'low' khi model Gemini 3/4 từ chối 'minimal' (thinkLevel là const)
+          let thinkLevelEff = thinkLevel;
 
           while (true) {
             try {
@@ -1762,7 +1764,7 @@ const __initSendPipeline = () => {
                     ? {
                         thinkingConfig: /gemini-2\.5/i.test(am)
                           ? { thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined, includeThoughts: true }
-                          : { thinkingLevel: thinkLevel, includeThoughts: true },
+                          : { thinkingLevel: thinkLevelEff, includeThoughts: true },
                       }
                     : {}),
                   maxOutputTokens: 4096,
@@ -1791,12 +1793,14 @@ const __initSendPipeline = () => {
               // Fallback for thinkingConfig 400 errors (Gemini 3/4 không nhận 'minimal')
               if (
                 !isFlashLite &&
-                config?.thinkingConfig?.thinkingLevel &&
+                thinkLevelEff !== 'low' &&
+                !/gemini-2\.5/i.test(am) &&
                 (errMsg.includes('thinking') ||
                   errMsg.includes('400') ||
                   errMsg.includes('INVALID_ARGUMENT'))
               ) {
                 // Hạ thinkingLevel về 'low' - mức thấp nhất mọi model Gemini 3/4 đều nhận
+                thinkLevelEff = 'low';
                 genaiMessages.pop();
                 genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
                 // eslint-disable-next-line no-use-before-define

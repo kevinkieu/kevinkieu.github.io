@@ -34,6 +34,8 @@
       css: ['./css/rag.css?v=84'],
       modal: 'rag',
       label: 'Trí nhớ RAG',
+      // Nạp ngầm lúc rảnh: lỗi ở đây không nên bắn toast dọa người dùng.
+      silent: true,
     },
     sync: { files: ['./js/sync.js?v=90'], modal: 'sync', label: 'Đồng bộ Gist' },
     medication: {
@@ -94,6 +96,7 @@
 
   const loaded = Object.create(null);
   const pending = Object.create(null);
+  const toastShown = Object.create(null);
   const cssLoaded = Object.create(null);
 
   function ensureCss(href) {
@@ -174,7 +177,8 @@
       .catch(err => {
         delete pending[name];
         console.warn('[ModuleLoader] Không nạp được ' + name + ':', err);
-        if (typeof window.showToast === 'function') {
+        if (!mod.silent && !toastShown[name] && typeof window.showToast === 'function') {
+          toastShown[name] = true;
           window.showToast(
             'Không nạp được ' + (mod.label || name) + ' — kiểm tra kết nối mạng.',
             'danger'

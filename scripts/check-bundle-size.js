@@ -7,9 +7,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-// Ngân sách JS ship ra dist: 625 KB (trước đây 620 KB, baseline ~621.5 KB
-// nên nâng nhẹ để CI không fail giả tạo).
-const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB || 625);
+// Ngân sách JS ship ra dist: 640 KB (trước đây 625 KB). Baseline thực tế 632.1 KB
+// sau khi commit 2c76e59 nhúng bundled GoogleGenAI vào bundle — vượt mức 625 KB cũ
+// nên CI fail dù không có code mới tăng thêm. Đây là mốc trần, không phải mục tiêu:
+// mọi thay đổi làm bundle phình thêm cần được xem lại.
+const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB || 640);
 
 function walk(dir, exts) {
   let total = 0;

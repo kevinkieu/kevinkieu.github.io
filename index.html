@@ -66,7 +66,7 @@
 
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
-    <link rel="stylesheet" href="./css/style.css?v=101" />
+    <link rel="stylesheet" href="./css/style.css?v=102" />
 
     <!-- Android: dọn Service Worker cũ (nếu có) để tránh stale cache gây màn hình trống khi mở app.
          Chạy đồng bộ sớm ở <head> để unregister trước khi các script defer/module khác nạp. -->
@@ -143,7 +143,8 @@
               <input
                 type="text"
                 id="sidebar-search-input"
-                placeholder="🔍 Lọc phiên... (Enter: tìm sâu)"
+                placeholder="Lọc phiên…"
+                title="Enter để tìm sâu trong toàn bộ phiên"
                 class="modern-input"
               />
             </div>
@@ -252,7 +253,7 @@
                 "
                 title="Khi bật, tin nhắn chat có dán link sẽ tự động được bóc tách nội dung trước khi gửi cho model"
               >
-                <input type="checkbox" id="toggle-url-scrape" /> 🔗 Tự động bóc tách nội dung Link trong chat
+                <input type="checkbox" id="toggle-url-scrape" /> 🔗 Tự bóc tách Link trong chat
               </label>
               <label
                 style="
@@ -309,7 +310,7 @@
                 "
                 title="Tự động nén các tin nhắn cũ để duy trì trí nhớ vĩnh viễn"
               >
-                <input type="checkbox" id="toggle-auto-summary" checked /> 🧬 Nén trí nhớ dài hạn (Auto-Summary)
+                <input type="checkbox" id="toggle-auto-summary" checked /> 🧬 Nén trí nhớ dài hạn
               </label>
               <label
                 style="
@@ -323,7 +324,7 @@
                 "
                 title="Khai thác trí nhớ vĩnh cửu và tài liệu RAG bằng Gemini Embedding 2"
               >
-                <input type="checkbox" id="toggle-rag-embedding" checked /> 🧠 Trí nhớ Vector RAG (Gemini Embedding 2)
+                <input type="checkbox" id="toggle-rag-embedding" checked /> 🧠 Trí nhớ Vector RAG
               </label>
             </div>
             <button
@@ -342,7 +343,7 @@
               "
               title="Quản lý Kho Tri Thức Cá Nhân & RAG Studio"
             >
-              🧠 Trí nhớ Vector RAG
+              📚 Kho tri thức
             </button>
 
             <!-- GEMINI MODEL SELECT -->
@@ -357,13 +358,13 @@
             <div style="margin-top: 6px">
               <span class="field-label">⚡ Động cơ AI (Engine):</span>
               <select id="engine-select" class="modern-select">
-                <option value="stream" selected>🔄 generateContentStream (Xoay 10 Key & Sửa)</option>
-                <option value="interactions">🌐 Interactions API (Google State & Khóa Key)</option>
+                <option value="stream" selected>🔄 Chuẩn — tự xoay key &amp; thử lại</option>
+                <option value="interactions">🌐 Nâng cao — giữ phiên phía Google</option>
               </select>
             </div>
 
             <div style="margin-top: 6px">
-              <span class="field-label">🧠 Think Depth:</span>
+              <span class="field-label">🧠 Mức suy luận:</span>
               <select id="thinking-level" class="modern-select">
                 <option value="minimal" selected>Min (Tối thiểu)</option>
                 <option value="low">Low (Thấp)</option>
@@ -491,21 +492,8 @@
             <!-- CLOUD SYNC HEADER BUTTON (DESKTOP ONLY - ON MOBILE IT IS ON THE INPUT TOOLBAR) -->
             <button
               id="btn-cloud-sync-header"
-              class="btn mobile-hidden"
+              class="btn header-pill mobile-hidden"
               onclick="openCloudSyncModal()"
-              style="
-                background: linear-gradient(135deg, #0284c7, #2563eb);
-                color: white;
-                border: none;
-                border-radius: var(--radius-full);
-                padding: 6px 12px;
-                font-weight: 600;
-                font-size: 0.8rem;
-                box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
-                display: flex;
-                align-items: center;
-                gap: 5px;
-              "
               title="Đồng bộ Cloud Đa thiết bị (Gist)"
             >
               ☁️ <span id="header-sync-label">Đồng bộ</span>
@@ -518,21 +506,8 @@
             <!-- LIVE TRANSLATE DUAL SCREEN BUTTON -->
             <button
               id="btn-open-live-translate"
-              class="btn"
+              class="btn header-pill"
               onclick="openLiveTranslateModal()"
-              style="
-                background: linear-gradient(135deg, #0ea5e9, #2563eb);
-                color: white;
-                border: none;
-                border-radius: var(--radius-full);
-                padding: 6px 12px;
-                font-weight: 600;
-                font-size: 0.8rem;
-                box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
-                display: flex;
-                align-items: center;
-                gap: 5px;
-              "
               title="Thông dịch viên Đối thoại 2 chiều (Gemini 3.5 Live Translate)"
             >
               🌐 <span class="mobile-hidden">Dịch Live</span>
@@ -541,20 +516,8 @@
             <!-- LIVE CALL OPEN BUTTON (CIRCULAR COMPACT ON MOBILE) -->
             <button
               id="btn-live-call-open"
-              class="btn"
+              class="btn header-pill accent"
               onclick="startLiveVoiceCall()"
-              style="
-                background: linear-gradient(135deg, #10b981, #059669);
-                color: white;
-                border: none;
-                border-radius: var(--radius-full);
-                padding: 6px 12px;
-                font-weight: 600;
-                box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-                display: flex;
-                align-items: center;
-                gap: 5px;
-              "
               title="Gọi Live AI"
             >
               <svg class="icon icon-sm" viewBox="0 0 24 24">
@@ -568,21 +531,9 @@
             <!-- MAX MEDICATION REMINDER BUTTON (CHỈ HIỂN THỊ KHI CHẠY TRONG ANDROID APP) -->
             <button
               id="btn-open-max-medication"
-              class="btn"
+              class="btn header-pill"
               onclick="if (window.openMedicationTab) window.openMedicationTab();"
-              style="
-                display: none;
-                background: linear-gradient(135deg, #ec4899, #f43f5e);
-                color: white;
-                border: none;
-                border-radius: var(--radius-full);
-                padding: 6px 12px;
-                font-weight: 600;
-                font-size: 0.8rem;
-                box-shadow: 0 2px 8px rgba(244, 63, 94, 0.35);
-                align-items: center;
-                gap: 5px;
-              "
+              style="display: none"
               title="Max Care - Nhắc nhở uống thuốc & Thực phẩm chức năng"
             >
               🐶 <span class="mobile-hidden">Nhắc thuốc Max</span>
@@ -605,21 +556,8 @@
             <!-- TTS STUDIO BUTTON -->
             <button
               id="btn-tts-studio-header"
-              class="btn"
+              class="btn header-pill"
               onclick="openTTSStudioModal()"
-              style="
-                background: linear-gradient(135deg, #8b5cf6, #6366f1);
-                color: white;
-                border: none;
-                border-radius: var(--radius-full);
-                padding: 6px 12px;
-                font-weight: 600;
-                font-size: 0.8rem;
-                box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
-                display: flex;
-                align-items: center;
-                gap: 5px;
-              "
               title="Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)"
             >
               🎙️ <span class="mobile-hidden">Studio TTS</span>
@@ -629,21 +567,8 @@
             <!-- DAILY BRIEFING & MORNING ASSISTANT -->
             <button
               id="btn-open-briefing"
-              class="btn"
+              class="btn header-pill"
               onclick="openDailyBriefing()"
-              style="
-                background: linear-gradient(135deg, #f59e0b, #ea580c);
-                color: white;
-                border: none;
-                border-radius: var(--radius-full);
-                padding: 6px 12px;
-                font-weight: 600;
-                font-size: 0.8rem;
-                box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
-                display: flex;
-                align-items: center;
-                gap: 5px;
-              "
               title="Bản tin Ngày mới · Jarvis Briefing (Thời tiết, Tin nóng AI/Tech, Kế hoạch)"
             >
               🌅 <span class="mobile-hidden">Bản tin</span>
@@ -652,18 +577,7 @@
             <!-- VISUAL MEMORY / SECOND BRAIN BUTTON -->
             <button
               id="btn-open-memory-header"
-              class="btn"
-              style="
-                background: var(--bg-main);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-full);
-                padding: 5px 10px;
-                font-weight: 600;
-                font-size: 0.78rem;
-                display: flex;
-                align-items: center;
-                gap: 5px;
-              "
+              class="btn header-pill"
               title="Bộ Não Jarvis & Bản Đồ Tri Thức (Second Brain)"
             >
               🧠 <span class="mobile-hidden">Trí nhớ</span>
@@ -672,23 +586,7 @@
             <!-- KEY QUOTA INDICATOR (DISTRIBUTED G-COUNTER) -->
             <button
               id="btn-key-quota-header"
-              class="btn"
-              style="
-                background: var(--bg-main);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-full);
-                padding: 5px 11px;
-                font-weight: 600;
-                font-size: 0.78rem;
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                cursor: pointer;
-                transition: all 0.2s;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-                flex-shrink: 0;
-                white-space: nowrap;
-              "
+              class="btn header-pill"
               title="Hạn ngạch Google AI Studio (20 RPD cho 3.6/3.8 Flash) • Bấm hoặc gõ /quota để xem chi tiết 10 Key"
             >
               <span
@@ -699,12 +597,7 @@
             </button>
 
             <!-- QUICK COMMAND PALETTE BUTTON -->
-            <button
-              id="btn-trigger-cmd"
-              class="btn"
-              style="padding: 5px 9px; font-size: 0.78rem; gap: 4px"
-              title="Mở bảng lệnh nhanh (Ctrl+K)"
-            >
+            <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)">
               <svg class="icon icon-sm" viewBox="0 0 24 24">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
@@ -741,12 +634,7 @@
             </div>
 
             <!-- THEME BUTTON -->
-            <button
-              id="btn-theme"
-              class="btn"
-              style="padding: 5px 9px; font-size: 0.8rem"
-              title="Chuyển chế độ Sáng / Tối"
-            >
+            <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối">
               🌙 <span class="mobile-hidden">Tự động</span>
             </button>
           </div>
@@ -772,7 +660,7 @@
 
         <!-- LATENCY & TOKEN COUNTER BAR WITH PROGRESS BAR -->
         <div class="token-counter-bar">
-          <span>⏱️ Latency: <strong id="latency-val">0</strong>ms</span>
+          <span>⏱️ Độ trễ: <strong id="latency-val">0</strong>ms</span>
           <span>
             ~ <strong id="token-count">0</strong> tokens
             <div class="token-bar-track"><div id="token-bar-fill" class="token-bar-fill"></div></div>
@@ -827,7 +715,7 @@
               onclick="openKnowledgeModal()"
               title="Mở Kho Tri Thức Cá Nhân & RAG Studio"
             >
-              🧠 Trí nhớ Vector RAG
+              📚 Kho tri thức
             </button>
 
             <button
@@ -894,7 +782,8 @@
             <textarea
               id="user-input"
               rows="1"
-              placeholder="Nhập tin nhắn (Ctrl+Enter gửi, gõ #từ khóa# để tìm web khi bật Tìm kiếm Web, Ctrl+K mở lệnh)..."
+              placeholder="Nhắn Jarvis… (Ctrl+Enter để gửi)"
+              title="Ctrl+Enter gửi · #từ khóa# tìm web khi bật Tìm kiếm Web · Ctrl+K mở lệnh"
             ></textarea>
             <button
               id="btn-hands-free-voice"
@@ -1506,11 +1395,11 @@
     <script defer src="./js/confirm-modal.js?v=4"></script>
     <script defer src="./js/lazy-libs.js?v=79"></script>
     <script defer src="./js/modal-loader.js?v=2"></script>
-    <script defer src="./js/module-loader.js?v=10"></script>
+    <script defer src="./js/module-loader.js?v=11"></script>
     <script type="module" src="./js/search.js?v=78"></script>
     <script type="module" src="./js/extract.js?v=76"></script>
     <script type="module" src="./js/blob.js?v=77"></script>
-    <script type="module" src="./js/quota.js?v=80"></script>
+    <script type="module" src="./js/quota.js?v=81"></script>
     <script type="module" src="./js/storage-manager.js?v=81"></script>
     <script type="module" src="./js/color-tags.js?v=76"></script>
     <script type="module" src="./js/follow-up-chips.js?v=77"></script>
@@ -1538,7 +1427,7 @@
     <script type="module" src="./js/personalization.js?v=2"></script>
     <script type="module" src="./js/app.js?v=220"></script>
     <script type="module" src="./js/state.js?v=2"></script>
-    <script type="module" src="./js/send-pipeline.js?v=14"></script>
+    <script type="module" src="./js/send-pipeline.js?v=15"></script>
     <script type="module" src="./js/api-keys.js?v=84"></script>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js
          KHÔNG nạp ở đây nữa: js/module-loader.js nạp theo nhu cầu khi bấm tính năng hoặc lúc rảnh. -->
