@@ -853,6 +853,7 @@ const __initSendPipeline = () => {
 
       const thk = DOM.thinking.value;
       const isFlashLite = /^gemini-3\.[15]-flash-lite/.test(am);
+      const thinkLevel = window.resolveThinkingLevel?.(am, thk) || thk;
 
       // Pre-compute hasImageFiles for all engine branches
       const hasImageFiles = base64Files.some(f => String(f.mimeType || '').startsWith('image/'));
@@ -1762,8 +1763,8 @@ const __initSendPipeline = () => {
                   ...(!isFlashLite
                     ? {
                         thinkingConfig: /gemini-2\.5/i.test(am)
-                          ? { thinkingBudget: thk === 'minimal' ? 0 : undefined, includeThoughts: true }
-                          : { thinkingLevel: thk, includeThoughts: true },
+                          ? { thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined, includeThoughts: true }
+                          : { thinkingLevel: thinkLevel, includeThoughts: true },
                       }
                     : {}),
                   maxOutputTokens: 4096,
@@ -1786,6 +1787,21 @@ const __initSendPipeline = () => {
                 interactionId = null;
                 genaiMessages.pop();
                 genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
+                continue;
+              }
+              // Fallback for thinkingConfig 400 errors (Gemini 3/4 không nhận 'minimal')
+              if (
+                !isFlashLite &&
+                config?.thinkingConfig?.thinkingLevel &&
+                (errMsg.includes('thinking') ||
+                  errMsg.includes('400') ||
+                  errMsg.includes('INVALID_ARGUMENT'))
+              ) {
+                // Hạ thinkingLevel về 'low' - mức thấp nhất mọi model Gemini 3/4 đều nhận
+                genaiMessages.pop();
+                genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
+                // eslint-disable-next-line no-use-before-define
+                genaiRes = null;
                 continue;
               }
               if (switchToFailoverModel(0, errMsg, 'amber')) {
@@ -1929,8 +1945,8 @@ const __initSendPipeline = () => {
                 ...(!isFlashLite
                     ? {
                         thinkingConfig: /gemini-2\.5/i.test(am)
-                          ? { thinkingBudget: thk === 'minimal' ? 0 : undefined, includeThoughts: true }
-                          : { thinkingLevel: thk, includeThoughts: true },
+                          ? { thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined, includeThoughts: true }
+                          : { thinkingLevel: thinkLevel, includeThoughts: true },
                       }
                     : {}),
                 maxOutputTokens: 4096,
@@ -1945,6 +1961,19 @@ const __initSendPipeline = () => {
               genaiWithImages = false;
               genaiMessages[genaiMessages.length - 1].parts = genaiUserContent(false);
               notifyImagesUnsupported(modelLabelOf(am));
+              continue;
+            }
+            // Fallback for thinkingConfig 400 errors (Gemini 3/4 không nhận 'minimal')
+            if (
+              !isFlashLite &&
+              (errMsg.includes('thinking') ||
+                errMsg.includes('400') ||
+                errMsg.includes('INVALID_ARGUMENT'))
+            ) {
+              // Hạ thinkingLevel về 'low' - mức thấp nhất mọi model Gemini 3/4 đều nhận
+              genaiMessages.pop();
+              genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
+              stream = null;
               continue;
             }
             if (switchToFailoverModel(0, errMsg, 'sky')) {
