@@ -1759,7 +1759,13 @@ const __initSendPipeline = () => {
                 model: am,
                 contents: genaiMessages,
                 config: {
-                  ...(!isFlashLite ? { thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined } } : {}),
+                  ...(!isFlashLite
+                    ? {
+                        thinkingConfig: /gemini-2\.5/i.test(am)
+                          ? { thinkingBudget: thk === 'minimal' ? 0 : undefined, includeThoughts: true }
+                          : { thinkingLevel: thk, includeThoughts: true },
+                      }
+                    : {}),
                   maxOutputTokens: 4096,
                   ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
                   ...(interactionId ? { previousInteractionId: interactionId } : {}),
@@ -1795,10 +1801,24 @@ const __initSendPipeline = () => {
             for await (const chunk of genaiRes) {
               if (abortController.signal.aborted) break;
               const chunkText = chunk.text || '';
-              const chunkThinking = chunk.thinking || '';
+              let chunkThinking = '';
+              if (chunk.candidates?.[0]?.content?.parts) {
+                for (const part of chunk.candidates[0].content.parts) {
+                  if (part.thought) {
+                    const t = typeof part.thought === 'string' ? part.thought : (typeof part.text === 'string' ? part.text : '');
+                    if (t) chunkThinking += t;
+                  }
+                }
+              }
+              let chunkContent = chunkText;
+              if (!chunkContent && chunk.candidates?.[0]?.content?.parts) {
+                for (const part of chunk.candidates[0].content.parts) {
+                  if (!part.thought && typeof part.text === 'string') chunkContent += part.text;
+                }
+              }
               if (chunkThinking) currentThinking += chunkThinking;
-              if (chunkText) currentContent += chunkText;
-              if (chunkThinking || chunkText) {
+              if (chunkContent) currentContent += chunkContent;
+              if (chunkThinking || chunkContent) {
                 finalResp = formatThinkingResponse(
                   currentThinking,
                   currentContent,
@@ -1906,7 +1926,13 @@ const __initSendPipeline = () => {
               model: am,
               contents: genaiMessages,
               config: {
-                ...(!isFlashLite ? { thinkingConfig: { thinkingBudget: thk === 'minimal' ? 0 : undefined } } : {}),
+                ...(!isFlashLite
+                    ? {
+                        thinkingConfig: /gemini-2\.5/i.test(am)
+                          ? { thinkingBudget: thk === 'minimal' ? 0 : undefined, includeThoughts: true }
+                          : { thinkingLevel: thk, includeThoughts: true },
+                      }
+                    : {}),
                 maxOutputTokens: 4096,
                 ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
               },
@@ -1935,10 +1961,24 @@ const __initSendPipeline = () => {
           for await (const chunk of stream) {
             if (abortController.signal.aborted) break;
             const chunkText = chunk.text || '';
-            const chunkThinking = chunk.thinking || '';
+            let chunkThinking = '';
+            if (chunk.candidates?.[0]?.content?.parts) {
+              for (const part of chunk.candidates[0].content.parts) {
+                if (part.thought) {
+                  const t = typeof part.thought === 'string' ? part.thought : (typeof part.text === 'string' ? part.text : '');
+                  if (t) chunkThinking += t;
+                }
+              }
+            }
+            let chunkContent = chunkText;
+            if (!chunkContent && chunk.candidates?.[0]?.content?.parts) {
+              for (const part of chunk.candidates[0].content.parts) {
+                if (!part.thought && typeof part.text === 'string') chunkContent += part.text;
+              }
+            }
             if (chunkThinking) currentThinking += chunkThinking;
-            if (chunkText) currentContent += chunkText;
-            if (chunkThinking || chunkText) {
+            if (chunkContent) currentContent += chunkContent;
+            if (chunkThinking || chunkContent) {
               finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
               renderer.push(finalResp);
               if ($('latency-val') && !pS)
