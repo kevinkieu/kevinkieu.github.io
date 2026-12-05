@@ -2498,19 +2498,23 @@ think {
     overflow: visible;
   }
   .header-right .btn {
-    padding: 0 8px !important;
+    padding: 0 6px !important;
     font-size: 0.95rem !important;
-    min-width: 32px;
-    height: 32px;
+    min-width: 34px;
+    height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
+  /* Chip hạn ngạch chỉ giữ số đếm trên mobile để cả dải công cụ vừa đúng 1 hàng
+     (trước đây tên key làm chip rộng 94px khiến nút theme rơi xuống hàng thứ 3). */
+  #btn-key-quota-header .quota-key-name {
+    display: none;
+  }
   #btn-key-quota-header #key-quota-label {
-    max-width: 66px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    max-width: none;
+    overflow: visible;
   }
   /* TTS Studio đã có chip riêng trong dãy công cụ soạn tin → không lặp ở header mobile */
   #btn-tts-studio-header {

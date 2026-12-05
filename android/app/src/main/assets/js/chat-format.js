@@ -9,6 +9,22 @@ function createStreamRenderer(targetEl) {
   let pending = false,
     latest = '',
     rafId = null;
+  // Bám đáy khi stream: câu trả lời dài không bị khuất dưới khung chat.
+  // Chỉ ngừng bám khi người dùng chủ động cuộn lên (scrollTop khác giá trị mình vừa đặt).
+  const chatEl =
+    (typeof window !== 'undefined' && window.DOM && window.DOM.chat) ||
+    document.getElementById('chat-container');
+  let followBottom = true;
+  let lastAppliedTop = null;
+  const followTail = () => {
+    if (!chatEl) return;
+    if (lastAppliedTop !== null && Math.abs(chatEl.scrollTop - lastAppliedTop) > 4) {
+      followBottom = false;
+    }
+    if (!followBottom) return;
+    chatEl.scrollTop = chatEl.scrollHeight;
+    lastAppliedTop = chatEl.scrollTop;
+  };
   return {
     push: text => {
       latest = text;
@@ -34,6 +50,7 @@ function createStreamRenderer(targetEl) {
               typeof window.sanitizeHtml === 'function'
                 ? window.sanitizeHtml(parsed)
                 : window.escapeHtml(parsed);
+            followTail();
           } catch (_) {}
           pending = false;
         });
@@ -43,6 +60,7 @@ function createStreamRenderer(targetEl) {
       if (rafId) cancelAnimationFrame(rafId);
       pending = false;
       await renderMsgContent(targetEl, finalText);
+      followTail();
     },
   };
 }

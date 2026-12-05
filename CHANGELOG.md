@@ -1,3 +1,21 @@
+## 2026-12-05 — Sửa lỗi còn lại sau khi test thật trên trình duyệt (header, cuộn stream, chip gợi ý)
+
+- **Header mobile vẫn rơi xuống 3 hàng (cao 147px):** chip hạn ngạch rộng 94px (`Test 0/20`) đẩy nút
+  đổi giao diện xuống hàng thứ 3. `js/quota.js` nay tách nhãn thành 2 span (`quota-key-name` +
+  `quota-count`) và `css/style.css` ẩn tên key dưới 768px → chip còn ~56px; `padding` nút 8px → 6px.
+  Header mobile còn **101px, đúng 1 dải công cụ**, vừa cả màn 360px lẫn 390px (trước đó 147px, chiếm
+  17% màn hình).
+- **Chat không bám đáy khi trả lời:** `createStreamRenderer` (`js/chat-format.js`) chỉ render chữ mà
+  không cuộn, còn `js/send-pipeline.js` chỉ gọi `scrollIntoView` **một lần** lúc tạo bong bóng, nên
+  câu trả lời dài trôi khỏi màn hình (đo được lệch 363px ở câu trả lời có ảnh). Nay renderer tự bám
+  đáy mỗi frame và **chỉ dừng khi người dùng chủ động cuộn lên**; bỏ `behavior: 'smooth'` ở
+  `scrollIntoView` vì animation làm `scrollTop` lệch và tắt bám đáy ngay.
+- **Chip "💡 Gợi ý câu hỏi tiếp theo" bị khuất:** gợi ý được chèn vào DOM _sau_ khi stream xong nên
+  nằm dưới đáy khung chat (cắt 131px). `js/follow-up-chips.js` nay ghi nhận vị trí cuộn trước khi
+  chèn và cuộn xuống đáy nếu người dùng đang ở gần đáy.
+- Bump cache buster: `style.css?v=102→103`, `quota.js?v=81→82`, `follow-up-chips.js?v=77→78`,
+  `chat-format.js?v=2→3`, `send-pipeline.js?v=15→16`.
+
 ## 2026-12-05 — Sửa loạt lỗi UI/UX (header, composer, toast, sidebar)
 
 - **`index.html` + `css/style.css`:** gộp các nút header thành một kiểu `.header-pill` đồng nhất (bỏ

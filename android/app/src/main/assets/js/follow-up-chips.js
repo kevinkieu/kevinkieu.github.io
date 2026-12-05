@@ -132,7 +132,19 @@
           (container && container.querySelector('.bot-message')) ||
           container;
         if (fBox && target) {
+          // Gợi ý được thêm SAU khi câu trả lời đã stream xong: nếu người dùng đang ở
+          // gần đáy thì cuộn xuống để không bị khuất mất dải chip mới.
+          const chatEl = DOM.chat;
+          const wasAtBottom =
+            !chatEl || chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 120;
           target.appendChild(fBox);
+          if (wasAtBottom && chatEl) {
+            const toBottom = () => {
+              chatEl.scrollTop = chatEl.scrollHeight;
+            };
+            toBottom();
+            requestAnimationFrame(toBottom);
+          }
         }
       }
     } catch (err) {

@@ -638,7 +638,9 @@ const __initSendPipeline = () => {
           </div>
         `;
       DOM.chat.appendChild(bD);
-      bD.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Cuộn tức thời (không smooth) để createStreamRenderer bám đáy chính xác:
+      // animation smooth làm scrollTop lệch khỏi giá trị vừa đặt và tắt bám đáy ngay.
+      bD.scrollIntoView({ block: 'start' });
 
       const cD = bD.querySelector('.msg-content');
       const renderer = createStreamRenderer(cD);
