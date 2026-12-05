@@ -1384,6 +1384,38 @@ const __initSendPipeline = () => {
         }
       }
 
+      // --- ENGINE 0C: LOCAL LLM (WebLLM) ---
+      if (usesLocalLLM) {
+        bD.querySelector('.typing-bubble')?.remove();
+        const localMessages = [];
+        const dynamicSI = getDynamicSI(ragSnippet);
+        if (dynamicSI) localMessages.push({ role: 'system', content: dynamicSI });
+        if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
+          chatHistory.slice(-10).forEach(m => {
+            const txt = stripThinkingForCopy(m.text);
+            if (txt) localMessages.push({ role: m.role === 'model' ? 'assistant' : 'user', content: txt });
+          });
+        }
+        localMessages.push({ role: 'user', content: promptWithTime });
+        let localContent = '';
+        try {
+          localContent = await window.LocalLLM.chat(localMessages, (delta, full) => {
+            localContent = full;
+            finalResp = full;
+            renderer.push(finalResp);
+            if ($('latency-val') && !pS) $('latency-val').innerText = String(Math.round(performance.now() - startTime));
+            pS = true;
+          }, abortController.signal);
+        } catch (err) {
+          if (bD) bD.remove();
+          return showToast('Lỗi Local LLM: ' + (err?.message || err), 'danger');
+        }
+        finalResp = localContent || finalResp;
+        await renderer.flush(finalResp);
+        pS = true;
+        if (pS) { await saveTurn(); return; }
+      }
+
       // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
       if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
         try {

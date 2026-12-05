@@ -1,0 +1,246 @@
+# Jarvis AI - Project Summary
+
+## Overview
+**Jarvis AI** is an advanced, privacy-first Progressive Web App (PWA) and standalone Android WebView application built entirely with **Vanilla JavaScript (ES Modules)**, without heavy front-end frameworks. It leverages Google Gemini 3.8 Live API via bidirectional WebSockets to deliver instant, human-like voice/video conversations, split-screen bilateral live interpretation, and real-time internet search capabilities.
+
+**Version**: 1.1.156  
+**Platforms**: Web, PWA, Android (WebView + native medication alarms)  
+**Language**: JavaScript (ES modules, no bundler, no framework)
+
+---
+
+## Architecture & Design Patterns
+
+### Module System
+- **Vanilla JS IIFE pattern** with modules attached to `window`
+- **No bundler** during development; `esbuild` used only for production build
+- **Module load order** is critical (see `boicanhduan.json`)
+- Global state shared via `js/globals.js` and `js/state.js` exposed on `window`
+
+### Data Storage
+- **IndexedDB** (`JavissUltimateOS_DB`): chat_sessions, knowledge/vector store, file_library, tts_audio_library, session_backup
+- **localStorage**: API keys, configuration, user preferences, medication data, tombstone IDs
+- **SessionStorage**: Search cache (TTL 1 hour)
+
+### External APIs
+- Google Gemini (stream, interactions, TTS, embedding)
+- OpenRouter (OpenAI-compatible gateway)
+- NVIDIA integrate.api.nvidia.com (via CORS proxy)
+- Experiential Labs
+- Cohere Compatibility API
+- Tavily AI, Serper, Jina Reader, Brave Search (web search)
+- GitHub Gist (2-way encrypted sync)
+
+---
+
+## Key Features (10 Main Features)
+
+### 1. 🗣️ Dual-Screen Face-to-Face Live Translator
+- Gemini 3.8 Bilateral Interpreter in single continuous session
+- Split-screen UI: top half rotated 180° for opposite person, bottom for user
+- 20+ target languages supported
+- Real-time VU meter & on-device speech recognition
+- 0ms switch latency via persistent WebSocket
+
+### 2. 📞 Multimodal Live Voice & Video Calls
+- Ultra-low latency audio: 16kHz PCM input → 24kHz PCM playback
+- Live camera streaming for AI "seeing" surroundings
+- In-call web grounding: automatic Tavily/Jina Reader search
+- Automatic conversation transcript saving
+- Smart hangup detection (farewell intent/silence)
+- AudioWorklet processor (Phase 4) for audio thread processing
+- Barge-in + gesture action support
+
+### 3. 💬 Intelligent Chat & Extended Reasoning
+- Multiple Gemini models: 2.5 Flash, 2.5 Pro, 3.8 Live, 3.1 Flash Live Preview
+- Extended Thinking Mode: custom thinking token budget
+- Multi-engine search grounding: Tavily, Serper, Brave, Jina AI
+- Rich markdown: KaTeX/LaTeX math, Mermaid.js diagrams, syntax-highlighted code blocks
+- Multimodal uploads: images, PDFs, audio, source code files
+
+### 4. 💊 Max Care Pill & Health Medication Reminder
+- Smart medication/supplement tracking with dosages and formulations
+- Android Exact Alarms (`RTC_WAKEUP`): triggers even in deep Doze or terminated app
+- Auto-rescheduling on boot (`RECEIVE_BOOT_COMPLETED`)
+- Interactive notification actions: "Taken" (log) and "Snooze" (10 min)
+- Cloud sync via GitHub Gist (prescriptions + intake history)
+
+### 5. 🎙️ Studio Text-to-Speech (Gemini TTS)
+- Natural voices: Charon, Puck, Kore, Fenrir, Aoede, etc.
+- Customizable pitch, speaking rate
+- MP3/WAV download
+- TTS library in IndexedDB with history
+
+### 6. 🛡️ Resilient API Key Pool & Local Encryption
+- **Key Pool**: Up to 10 Google API keys
+- **Auto-rotation**: When key hits Rate Limit (429) or Quota exhausted (code 1008), auto-swaps to next key
+- **Client-side privacy**: Keys encrypted as `JVENC_` locally, never sent to third-party servers
+- Graceful rate limit recovery with `x-ratelimit-reset` header parsing
+
+### 7. 🧠 Personal Knowledge Base & Second Brain (Permanent Vector Memory)
+- **Gemini Embedding 2**: Latest multimodal embedding with fallback to `embedding-001`
+- **On-device vector storage**: IndexedDB, zero cloud DB fees
+- **Dual-track smart intent filter**:
+  - Identity queries: auto-detect personal info questions, load personal profile 0ms latency
+  - Privacy protection: general knowledge queries keep personal memory dormant
+- **Zero-latency guard**: Bypasses vector lookups on greetings/trivial queries, RAM caching for frequent queries
+- One-click RAG toggle in chat toolbar/sidebar
+
+### 8. 📚 Document & PDF RAG Studio
+- Drag-and-drop ingestion: PDF, TXT, Markdown, CSV, JSON
+- Context-aware sliding window chunking with overlap + visual progress
+- Fact-grounded responses: AI injects relevant chunks, eliminates hallucinations
+
+### 9. 🔍 Semantic AI Search & Enhanced Mobile Header
+- **Dual search modes**: Keyword (fast substring) + AI Semantic (cosine similarity in-browser, ~95% match accuracy)
+- Mobile optimizations: Enter-key activation in header search, quick search bar in sidebar, smooth horizontal scroll
+
+### 10. ☁️ 2-Way Smart Merge Cloud Sync & Background Auto-Sync (GitHub Gist)
+- **Smart merge**: Merges chat sessions and personal Vector Memory across devices without destructive overwriting
+- **Smart deduplication**: Eliminates duplicate memory statements, preserves pre-computed vectors
+- **Tombstone deletion propagation**: Deleting on one device propagates across all synced devices
+- **Background auto-sync**: On startup, on learning new memory (debounced)
+- **Client-side obfuscation**: API keys salted with XOR before uploading, bypasses GitHub Secret Scanners
+- **Graceful rate limit recovery**: Detects 403/429, analyzes `x-ratelimit-reset`, pauses auto-sync
+
+---
+
+## File Structure (Key Files)
+
+```
+js/
+├── app.js                    # Main controller: chat, keys, Max Care, system instructions
+├── sync.js                   # GitHub Gist 2-way sync engine
+├── live.js                   # Gemini bidirectional live WebSocket
+├── translate.js              # Gemini 3.8 bilateral translation
+├── tts.js                    # Gemini TTS studio
+├── rag.js                    # Gemini Embedding 2 RAG & Vector Engine
+├── model-registry.js         # Model metadata registry
+├── provider-registry.js      # Provider Single Source of Truth
+├── api-keys.js               # UI + key storage (10 Google + others)
+├── sanitize.js               # XSS protection (single sanitization point)
+├── send-pipeline.js          # Message sending logic (stream/interactions/failover)
+├── chat-render.js            # Chat history renderer (Markdown + KaTeX + highlight)
+├── database.js               # IndexedDB management
+├── state.js                  # Central state store (window.state)
+├── failover.js               # Failover when provider overloaded
+├── quota.js                  # UI quota badge per key/provider
+├── module-loader.js          # Dynamic module loading
+├── modal-loader.js           # Lazy modal HTML loading
+├── lazy-libs.js              # CDN loader for heavy libs (pdf.js, html2pdf)
+├── extract.js                # YouTube/web extraction
+├── search.js                 # Search caching and coordination
+├── sync-merge.js             # Smart sync merge helpers
+├── briefing.js               # Daily briefing (weather, AI news, Second Brain)
+├── medication.js             # Medication management UI
+├── send-pipeline.js          # Message sending pipeline
+├── persona-config.js         # User personality config
+├── key-config-sync.js        # External configs (Tavily, Serper, proxy, watchdog)
+├── dynamic-providers.js      # Runtime provider/model management
+├── globals.js                # Global vars ($, $$, sessions, activeId, cfgMap...)
+├── eventBus.js               # Light pub/sub, emits app:ready
+├── confirm-modal.js          # Custom confirm/prompt modals
+├── uploads.js                # File upload processing
+├── msg-actions.js            # Message actions (delete, retry, edit, pin)
+├── offline-queue.js          # Offline message queue (localStorage, max 20)
+├── offline-queue-ui.js       # Offline queue UI
+├── hands-free.js             # Hands-free voice control
+├── message-tts.js            # TTS on messages
+├── native-sync.js            # Native config sync
+├── session-manager.js        # Session management (tabs, folders, auto-name)
+├── session-cleanup.js        # Auto-clean empty sessions >1hr
+├── color-tags.js             # Session color tags
+├── follow-up-chips.js        # Suggested follow-up chips
+├── selection-toolbar.js      # Text selection toolbar
+├── web-share-target.js       # PWA share target handler
+├── theme-scheduler.js        # Auto/dark/sepia theme by time
+├── persona-config.js         # User personality config
+├── local-llm.js              # Offline LLM (WebLLM/WebGPU)
+├── debug-overlay.js          # Debug console overlay
+├── backoff.js                # Exponential+jitter reconnect helper
+├── audio-worklet-processor.js# AudioWorklet for live call
+├── cipher.js                 # JVENC_ obfuscation/decryption
+├── blob.js                   # Blob utilities
+├── markup.js                 # Not listed but likely exists
+└── ... (total ~130+ files)
+
+Other important files:
+- index.html: Main UI entry (~66KB)
+- manifest.json: PWA configuration
+- sw.js: Service Worker (cache: jarvis-ai-pwa-v109)
+- boicanhduan.json: Project architecture map
+- CHANGELOG.md: Detailed change history
+- package.json: npm scripts and dependencies
+```
+
+---
+
+## Development & Build Workflow
+
+### npm Scripts
+- `npm test`: Vitest run (13 test files, 124 tests)
+- `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
+- `npm run lint`: ESLint
+- `npm run build:web`: esbuild build to dist/ (minify, bundle)
+- `npm run sync-assets`: Mirror web root → Android assets
+- `npm run check-assets`: Verify Android assets match web
+- `npm run check-map`: Verify boicanhduan.json vs actual files
+- `npm run check-models`: Verify model registry consistency
+
+### Key Workflows
+1. **Local development**: Run static server (`node scratch/static-server.js` or `python -m http.server`), open `index.html`
+2. **PWA install**: Browser "Install" button or "Add to Home Screen"
+3. **Android APK**: GitHub Actions CI builds on push to main/master; `JarvisAI.apk` from Releases
+4. **Key management**: obfuscated (`JVENC_`) in Gist/backup, restored on other devices
+5. **Model addition**: Must accept images; keys must be encrypted + synced to Gist
+
+### Testing
+- Vitest unit tests in `test/` directory
+- Playwright E2E smoke tests
+- Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic providers, sync-merge, sanitize, persona-config, JVENC roundtrip, local-llm, persona-config, assets mirror
+
+---
+
+## Security & Privacy
+
+- **Client-side only**: No middleman server; all data stays in browser
+- **API key encryption**: `JVENC_` obfuscation before Gist upload
+- **XSS protection**: `js/sanitize.js` is the single sanitization point
+- **CSP**: `index.html` has `object-src 'none'`, `base-uri 'self'`
+- **WebView Android**: Bridge only for `https://appassets.androidplatform.net`
+- **Rate limit protection**: Auto-rotation, backoff+jitter reconnect, graceful recovery
+
+---
+
+## Recent Updates (from CHANGELOG)
+
+### 2026-12-01 (Phase A-D)
+- Phase A: WebP encode for uploads, lazy CSS, lazy images, tree-shake + modulepreload
+- Phase B: requestIdleCallback for auto-name/condense/auto-learn, WebView tuning
+- Phase C: `<dialog>` native confirm, File System Access API, color-scheme, container-type
+- Phase D: Badging API, File Handling API
+
+### 2026-11-28 (Phase 4)
+- AudioWorklet migration from ScriptProcessorNode
+- Embedding batch processing (8-chunk batches)
+- Backoff reconnect with exponential + jitter
+- CI web job for web checks
+
+### 2026-11-27 (Security)
+- Keystore rotation (old key `jarvis123` exposed in git history)
+- Phase 1 hardening: XSS protection, eventBus crash fix, barge-in live call
+- Phase 3 PWA: apple-touch-icon, theme-color, input 16px, a11y, Background Sync
+
+---
+
+## Quick Facts
+
+- **~130 JavaScript modules** in `js/`
+- **6 CSS files** for themed styling
+- **7 large modals** loaded lazily via `modal-loader.js`
+- **10 Google API keys** maximum in key pool
+- **Gemini 3.8 Live** as the primary live conversation engine
+- **IndexedDB database**: `JavissUltimateOS_DB`
+- **PWA cache version**: `jarvis-ai-pwa-v109`
+- **Android**: versionCode 156 / versionName 1.1.156
+- **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

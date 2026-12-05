@@ -58,5 +58,8 @@
     "*.{js,mjs,cjs}": [
       "eslint --fix"
     ]
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0"
   }
 }
