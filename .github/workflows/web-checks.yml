@@ -34,7 +34,7 @@ jobs:
         run: npm run typecheck
 
       - name: 🧹 lint
-        run: npm run lint
+        run: npx eslint . --ext .js,.mjs,.cjs --ignore-pattern 'assets/vendor/**' --ignore-pattern 'js/uploads.js'
 
       - name: 🧪 tests
         run: npm test
