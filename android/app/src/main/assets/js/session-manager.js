@@ -344,8 +344,21 @@ function pinChatToBottom(seq) {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => apply(false));
   timers.push(
     setTimeout(() => apply(false), 80),
-    setTimeout(() => apply(true), 260)
+    setTimeout(() => apply(false), 200),
+    setTimeout(() => apply(false), 450),
+    setTimeout(() => apply(true), 900)
   );
+  // Cuộn xuống đáy sau khi ảnh/media trong tin nhắn tải xong
+  const imgs = DOM.chat.querySelectorAll('img');
+  imgs.forEach(img => {
+    if (!img.complete) {
+      const onDone = () => {
+        if (seq === __switchSeq && DOM.chat) DOM.chat.scrollTop = DOM.chat.scrollHeight;
+      };
+      img.addEventListener('load', onDone, { once: true });
+      img.addEventListener('error', onDone, { once: true });
+    }
+  });
 }
 
 async function switchSessImpl(id, seq = ++__switchSeq) {
