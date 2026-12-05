@@ -877,7 +877,7 @@ const __initSendPipeline = () => {
         if (am === 'clef') {
           // Clef is Cloudflare Decision Model on /v1/systemone
           try {
-            const res = await fetch('https://api.experientiallabs.ai/v1/systemone', {
+            const res = await fetch('https://api.experiential.ai/v1/systemone', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -983,7 +983,7 @@ const __initSendPipeline = () => {
             const supportsReasoningEffort =
               am === 'qwen4-max:free' || am === 'gpt-6-luna' || am === 'deepseek-v4.1-flash';
             const sendExp = () =>
-              fetch('https://api.experientiallabs.ai/v1/chat/completions', {
+              fetch('https://api.experiential.ai/v1/chat/completions', {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -1064,7 +1064,10 @@ const __initSendPipeline = () => {
                       parsed.choices?.[0]?.delta?.reasoning ||
                       parsed.choices?.[0]?.delta?.thought ||
                       '';
-                    const deltaText = parsed.choices?.[0]?.delta?.content || '';
+                    const rawDelta = parsed.choices?.[0]?.delta?.content;
+                 const deltaText = Array.isArray(rawDelta)
+                   ? rawDelta.map(x => (typeof x === 'string' ? x : x?.text || '')).join('')
+                   : rawDelta || '';
                     if (deltaThinking) {
                       currentThinking += deltaThinking;
                       expThinkEvents++;
@@ -1176,6 +1179,7 @@ const __initSendPipeline = () => {
       const compatProviderId = getModelProvider(am);
       const prov = window.COMPAT_PROVIDERS?.[compatProviderId];
       if (prov) {
+        try {
         // Key đã được chọn + xoay tua ở đầu sendMessage; đây chỉ là lưới an toàn
         let compatKey = gKey;
         if (!compatKey) {
@@ -1254,7 +1258,7 @@ const __initSendPipeline = () => {
         let compatWithImages = hasImageFiles;
         compatMessages.push({ role: 'user', content: compatUserContent(compatWithImages) });
 
-        const compatEndpoint = prov.endpoint || 'https://openrouter.ai/api/v1/chat/completions';
+        const compatEndpoint = (prov.getBaseUrl?.() || prov.baseUrl || '').replace(/\/+$/, '') + '/chat/completions';
         const sendCompat = () =>
           fetch(compatEndpoint, {
             method: 'POST',
@@ -1322,7 +1326,8 @@ const __initSendPipeline = () => {
                   parsed.choices?.[0]?.delta?.reasoning ||
                   parsed.choices?.[0]?.delta?.thought ||
                   '';
-                const deltaText = parsed.choices?.[0]?.delta?.content || '';
+                const rawDelta2 = parsed.choices?.[0]?.delta?.content;
+                 const deltaText = Array.isArray(rawDelta2) ? rawDelta2.map(x => (typeof x === 'string' ? x : x?.text || '')).join('') : rawDelta2 || '';
                 if (deltaThinking) {
                   currentThinking += deltaThinking;
                   compatThinkEvents++;
@@ -1348,6 +1353,31 @@ const __initSendPipeline = () => {
             }
           }
         }
+
+         // Xử lý nốt phần còn lại trong sseBuffer
+         if (sseBuffer.trim()) {
+           const leftover = sseBuffer;
+           sseBuffer = '';
+           for (const line of leftover.split('\n')) {
+             const trimmed = line.trim();
+             if (!trimmed || trimmed === 'data: [DONE]') continue;
+             if (trimmed.startsWith('data:')) {
+               try {
+                 const parsed = JSON.parse(trimmed.slice(5).trim());
+                 const mc = parsed.choices?.[0]?.message?.content;
+                 if (mc && !currentContent) {
+                   const txt = Array.isArray(mc) ? mc.map(x => (typeof x === 'string' ? x : x?.text || '')).join('') : mc;
+                   currentContent += txt;
+                 }
+                 const dc = parsed.choices?.[0]?.delta?.content;
+                 if (dc && !currentContent) {
+                   const txt2 = Array.isArray(dc) ? dc.map(x => (typeof x === 'string' ? x : x?.text || '')).join('') : dc;
+                   currentContent += txt2;
+                 }
+               } catch (_) {}
+             }
+           }
+         }
 
         console.warn(
           '[Compat V73]',
@@ -1381,6 +1411,14 @@ const __initSendPipeline = () => {
         if (pS) {
           await saveTurn();
           return;
+        }
+        } catch (compatErr) {
+          if (compatErr?.name === 'AbortError' || abortController?.signal?.aborted) throw compatErr;
+          console.error('[compat] error:', compatErr);
+          if (!switchToFailoverModel(0, compatErr?.message || '', 'amber')) {
+            bD?.remove();
+            return showToast(`Lỗi provider: ${compatErr?.message || compatErr}`, 'danger');
+          }
         }
       }
 
@@ -1703,6 +1741,11 @@ const __initSendPipeline = () => {
         bD.remove();
         return showToast(`Lỗi: ${lastErr.message}`, 'danger');
       }
+    } catch (outerErr) {
+      if (outerErr?.name === 'AbortError' || abortController?.signal?.aborted) throw outerErr;
+      console.error('[send-pipeline] outer error:', outerErr);
+      bD?.remove();
+      showToast(`Lỗi: ${outerErr?.message || outerErr}`, 'danger');
     } finally {
       const wasAborted = abortController?.signal?.aborted;
       bD?.querySelector('.typing-bubble')?.remove();
