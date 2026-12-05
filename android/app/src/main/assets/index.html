@@ -45,7 +45,7 @@
         window.ensureGoogleGenAI ||
         function () {
           if (window.__genaiLoading) return window.__genaiLoading;
-          window.__genaiLoading = import('https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm')
+          window.__genaiLoading = import('./assets/vendor/genai.mjs')
             .then(genai => {
               window.GoogleGenAI = genai.GoogleGenAI || genai.default || genai;
               return window.GoogleGenAI;
@@ -1469,7 +1469,7 @@
          và chat vẫn render (raw text). onerror chỉ log, không chặn các script defer khác. -->
     <script
       defer
-      src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
+      src="assets/vendor/marked.min.js"
       integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
       crossorigin="anonymous"
       onerror="console.warn('[marked] CDN không tải được — app vẫn chạy, markdown render thô.')"

@@ -12,7 +12,7 @@
     // KaTeX CSS: chỉ tải khi có công thức (không chặn render ban đầu)
     katexCss: {
       label: 'KaTeX CSS',
-      url: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css',
+      url: 'assets/vendor/katex.min.css',
       integrity: 'sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV',
       kind: 'css',
       get: () => true,
@@ -20,33 +20,33 @@
     // highlight.js theme: chỉ tải khi có code block
     highlightCss: {
       label: 'highlight.js theme',
-      url: 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css',
+      url: 'assets/vendor/atom-one-dark.min.css',
       integrity: 'sha384-oaMLBGEzBOJx3UHwac0cVndtX5fxGQIfnAeFZ35RTgqPcYlbprH9o9PUV/F8Le07',
       kind: 'css',
       get: () => true,
     },
     pdfjs: {
       label: 'PDF.js',
-      url: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js',
+      url: 'assets/vendor/pdf.min.js',
       integrity: 'sha384-lrb5efVIYR2lZw+OsuztHZzP9wpGNrhui+0VlpiHb/iPcZSCDT3CeETsL9EMQ8ih',
       get: () => window.pdfjsLib,
     },
     html2pdf: {
       label: 'html2pdf',
-      url: 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+      url: 'assets/vendor/html2pdf.bundle.min.js',
       integrity: 'sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc',
       get: () => window.html2pdf,
     },
     // KaTeX: chỉ tải khi tin nhắn thực sự có công thức toán (~270KB)
     katex: {
       label: 'KaTeX',
-      url: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js',
+      url: 'assets/vendor/katex.min.js',
       integrity: 'sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8',
       get: () => window.katex,
     },
     katexAutoRender: {
       label: 'KaTeX auto-render',
-      url: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js',
+      url: 'assets/vendor/auto-render.min.js',
       integrity: 'sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05',
       dependsOn: 'katex',
       get: () => window.renderMathInElement,
@@ -54,14 +54,14 @@
     // highlight.js: chỉ cần ở luồng fallback khi Web Worker không render được
     highlight: {
       label: 'highlight.js',
-      url: 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js',
+      url: 'assets/vendor/highlight.min.js',
       integrity: 'sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp',
       get: () => window.hljs,
     },
     // lamejs: chỉ dùng khi xuất audio TTS thành MP3
     lamejs: {
       label: 'lamejs (MP3 encoder)',
-      url: 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js',
+      url: 'assets/vendor/lame.min.js',
       integrity: 'sha384-xuasJXVcyv3hZq0eYpelEkBC8l4yufatZXDsKuyCU2rqfhDCb+ftuE/mSfZAteiK',
       get: () => window.lamejs,
     },

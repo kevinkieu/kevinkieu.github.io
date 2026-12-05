@@ -43,7 +43,7 @@ if (SOURCE === 'dist' && !fs.existsSync(path.join(ROOT, 'index.html'))) {
 // Đích luôn là android assets (không phụ thuộc nguồn)
 const DEST = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets');
 // Thư mục cần mirror toàn bộ (đệ quy)
-const DIRS = ['js', 'css', 'partials'];
+const DIRS = ['js', 'css', 'partials', 'assets'];
 // File phẳng ở gốc dự án cần có trong assets
 const ROOT_FILES = ['index.html', 'manifest.json', 'sw.js', '.well-known/assetlinks.json'];
 // Icon: bỏ icon-180.png (chỉ dùng cho iOS Safari) và icon.png (ảnh nguồn 1.3MB) khỏi APK assets/
