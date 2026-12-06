@@ -45,22 +45,42 @@
         window.ensureGoogleGenAI ||
         function () {
           if (window.__genaiLoading) return window.__genaiLoading;
+          // Thử load từ local bundled file trước
           window.__genaiLoading = import('./assets/vendor/genai.mjs')
             .then(genai => {
               window.GoogleGenAI = genai.GoogleGenAI || genai.default || genai;
+              console.log('[GenAI] Loaded from local bundle');
               return window.GoogleGenAI;
             })
-            .catch(err => {
-              window.__genaiLoading = null;
-              throw err;
+            .catch(localErr => {
+              console.warn('[GenAI] Local bundle failed, trying CDN:', localErr.message);
+              // Fallback: load từ CDN (esm.sh)
+              return import('https://esm.sh/@google/genai@^1.0.0')
+                .then(genai => {
+                  window.GoogleGenAI = genai.GoogleGenAI || genai.default || genai;
+                  console.log('[GenAI] Loaded from CDN fallback');
+                  return window.GoogleGenAI;
+                })
+                .catch(cdnErr => {
+                  window.__genaiLoading = null;
+                  const msg = `GoogleGenAI load failed: local=${localErr.message}, cdn=${cdnErr.message}`;
+                  console.error('[GenAI]', msg);
+                  throw new Error(msg);
+                });
             });
           return window.__genaiLoading;
         };
       // Warm-up trong lúc rảnh để không chặn tương tác đầu tiên
       if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => window.ensureGoogleGenAI().catch(() => {}), { timeout: 6000 });
+        requestIdleCallback(
+          () => window.ensureGoogleGenAI().catch(err => console.warn('[GenAI] Warm-up failed:', err.message)),
+          { timeout: 6000 }
+        );
       } else {
-        setTimeout(() => window.ensureGoogleGenAI().catch(() => {}), 2500);
+        setTimeout(
+          () => window.ensureGoogleGenAI().catch(err => console.warn('[GenAI] Warm-up failed:', err.message)),
+          2500
+        );
       }
     </script>
 
