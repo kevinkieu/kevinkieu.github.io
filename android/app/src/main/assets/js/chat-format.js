@@ -9,6 +9,7 @@ function createStreamRenderer(targetEl) {
   let pending = false,
     latest = '',
     rafId = null;
+  let pushCount = 0;
   // Bám đáy khi stream: câu trả lời dài không bị khuất dưới khung chat.
   // Chỉ ngừng bám khi người dùng chủ động cuộn lên (scrollTop khác giá trị mình vừa đặt).
   const chatEl =
@@ -25,35 +26,41 @@ function createStreamRenderer(targetEl) {
     chatEl.scrollTop = chatEl.scrollHeight;
     lastAppliedTop = chatEl.scrollTop;
   };
+  const doRender = () => {
+    try {
+      let toRender = latest;
+      const hideThinking = isThinkingHidden();
+      if (hideThinking) {
+        toRender = toRender
+          .replace(/<(?:thinking|thought)>[\s\S]*?<\/(?:thinking|thought)>/gi, '')
+          .replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, '');
+      } else {
+        toRender = toRender.replace(
+          /<(?:thinking|thought)>([\s\S]*?)<\/(?:thinking|thought)>/gi,
+          (m, p1) => buildThinkingDetailsHtml(p1)
+        );
+        toRender = mergeAdjacentThinkingBlocks(toRender);
+      }
+      const parsed = marked.parse(toRender);
+      targetEl.innerHTML =
+        typeof window.sanitizeHtml === 'function'
+          ? window.sanitizeHtml(parsed)
+          : window.escapeHtml(parsed);
+      followTail();
+    } catch (_) {}
+    pending = false;
+  };
   return {
     push: text => {
       latest = text;
-      if (!pending) {
+      pushCount++;
+      // Render đồng bộ cho 3 push đầu (thinking counter) để hiển thị ngay lập tức
+      // Sau đó dùng requestAnimationFrame để batch các cập nhật nội dung
+      if (pushCount <= 3) {
+        doRender();
+      } else if (!pending) {
         pending = true;
-        rafId = requestAnimationFrame(() => {
-          try {
-            let toRender = latest;
-            const hideThinking = isThinkingHidden();
-            if (hideThinking) {
-              toRender = toRender
-                .replace(/<(?:thinking|thought)>[\s\S]*?<\/(?:thinking|thought)>/gi, '')
-                .replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, '');
-            } else {
-              toRender = toRender.replace(
-                /<(?:thinking|thought)>([\s\S]*?)<\/(?:thinking|thought)>/gi,
-                (m, p1) => buildThinkingDetailsHtml(p1)
-              );
-              toRender = mergeAdjacentThinkingBlocks(toRender);
-            }
-            const parsed = marked.parse(toRender);
-            targetEl.innerHTML =
-              typeof window.sanitizeHtml === 'function'
-                ? window.sanitizeHtml(parsed)
-                : window.escapeHtml(parsed);
-            followTail();
-          } catch (_) {}
-          pending = false;
-        });
+        rafId = requestAnimationFrame(doRender);
       }
     },
     flush: async finalText => {

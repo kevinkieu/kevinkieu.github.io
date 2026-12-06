@@ -742,6 +742,12 @@
         ls.setItem('jarvis_hide_deepseek_thinking', e.target.checked ? 'true' : 'false');
       };
     }
+    if ($('hide-thinking-checkbox')) {
+      $('hide-thinking-checkbox').checked = ls.getItem('jarvis_hide_thinking') === 'true';
+      $('hide-thinking-checkbox').onchange = e => {
+        ls.setItem('jarvis_hide_thinking', e.target.checked ? 'true' : 'false');
+      };
+    }
   }
 
   // --- LIVE TEMPERATURE + GLOBAL CONTEXT INPUT LISTENERS ---

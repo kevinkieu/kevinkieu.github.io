@@ -72,9 +72,15 @@
         };
       // Warm-up trong lúc rảnh để không chặn tương tác đầu tiên
       if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => window.ensureGoogleGenAI().catch(err => console.warn('[GenAI] Warm-up failed:', err.message)), { timeout: 6000 });
+        requestIdleCallback(
+          () => window.ensureGoogleGenAI().catch(err => console.warn('[GenAI] Warm-up failed:', err.message)),
+          { timeout: 6000 }
+        );
       } else {
-        setTimeout(() => window.ensureGoogleGenAI().catch(err => console.warn('[GenAI] Warm-up failed:', err.message)), 2500);
+        setTimeout(
+          () => window.ensureGoogleGenAI().catch(err => console.warn('[GenAI] Warm-up failed:', err.message)),
+          2500
+        );
       }
     </script>
 
