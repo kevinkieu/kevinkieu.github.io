@@ -1834,7 +1834,9 @@ const __initSendPipeline = () => {
             let genaiDone = false;
             let chunkCount = 0;
             // Ép dùng async iterator protocol để đảm bảo streaming thực sự
-            const iterator = genaiRes[Symbol.asyncIterator] ? genaiRes[Symbol.asyncIterator]() : genaiRes;
+            const iterator = genaiRes[Symbol.asyncIterator]
+              ? genaiRes[Symbol.asyncIterator]()
+              : genaiRes;
             while (true) {
               const { value: chunk, done } = await iterator.next();
               if (done || abortController.signal.aborted) break;
@@ -1877,7 +1879,10 @@ const __initSendPipeline = () => {
               if (chunk.finishReason) streamFinishReason = chunk.finishReason;
             }
             if (chunkCount <= 1) {
-              console.warn('[Google GenAI] Stream chỉ trả về 1 chunk - có thể không streaming thực sự. Chunk count:', chunkCount);
+              console.warn(
+                '[Google GenAI] Stream chỉ trả về 1 chunk - có thể không streaming thực sự. Chunk count:',
+                chunkCount
+              );
             }
             genaiDone = true;
 
