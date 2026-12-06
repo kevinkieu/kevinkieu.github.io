@@ -24,7 +24,8 @@ let liveSilenceTimer = null,
   liveSilenceInterval = null,
   liveFarewellDetected = false;
 let liveFarewellTimer = null,
-  liveSpeechRec = null;
+  liveSpeechRec = null,
+  liveConnectTimeout = null;
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -475,6 +476,10 @@ function cleanupLive() {
   isLiveSetupComplete = false;
   liveFarewellDetected = false;
   resetLiveSilenceTimer();
+  if (liveConnectTimeout) {
+    clearTimeout(liveConnectTimeout);
+    liveConnectTimeout = null;
+  }
   if (liveFarewellTimer) {
     clearTimeout(liveFarewellTimer);
     liveFarewellTimer = null;
@@ -601,7 +606,30 @@ async function startLiveVoiceCall(options = {}) {
     liveFarewellTimer = null;
   }
 
+  // Timeout toàn cục: nếu sau 15s chưa nhận setupComplete → báo lỗi rõ ràng thay vì treo "Đang kết nối" mãi
+  if (liveConnectTimeout) clearTimeout(liveConnectTimeout);
+  liveConnectTimeout = setTimeout(() => {
+    if (isLiveSetupComplete) return;
+    console.warn('[Live] Connection timeout after 15s');
+    const stEl = $('live-call-status');
+    const trEl = $('live-transcript');
+    const orbEl = $('live-orb');
+    if (stEl) stEl.innerText = 'Lỗi kết nối';
+    if (trEl)
+      trEl.innerHTML =
+        '<span>Không kết nối được tới máy chủ Live sau 15 giây. Kiểm tra mạng (4G/WiFi), VPN/proxy hoặc thử lại. Nếu vẫn lỗi, kiểm tra Key API còn quota.</span>';
+    if (orbEl) orbEl.className = 'live-orb';
+    if (isLiveMiniBar) {
+      const hfStatus = $('hf-status-text');
+      if (hfStatus)
+        hfStatus.innerHTML =
+          '<span style="color:#ef4444;font-weight:600;">❌ Live: Không kết nối được máy chủ</span>';
+    }
+    cleanupLive();
+  }, 15000);
+
   try {
+    console.log('[Live] Xin quyền micro & khởi tạo AudioContext...');
     liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (liveAudioCtx.state === 'suspended') await liveAudioCtx.resume();
     const actualSampleRate = liveAudioCtx.sampleRate;
@@ -614,9 +642,13 @@ async function startLiveVoiceCall(options = {}) {
         channelCount: 1,
       },
     });
+    console.log('[Live] Microphone granted, mở WebSocket...');
     liveWs = new WebSocket(
       `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`
     );
+    liveWs.onerror = ev => {
+      console.error('[Live] WebSocket error:', ev);
+    };
 
     liveWs.onopen = () => {
       const selectedLiveModel = $('live-model-select')?.value || 'models/gemini-3.8-live';
@@ -763,9 +795,32 @@ async function startLiveVoiceCall(options = {}) {
       try {
         const msg = JSON.parse(e.data instanceof Blob ? await e.data.text() : e.data);
 
+        if (msg.error) {
+          console.error('[Live] Server error:', msg.error);
+          const errMsg = msg.error?.message || msg.error?.status || JSON.stringify(msg.error);
+          if (liveConnectTimeout) {
+            clearTimeout(liveConnectTimeout);
+            liveConnectTimeout = null;
+          }
+          if (liveWs) {
+            try {
+              liveWs.onclose = null;
+              liveWs.close();
+            } catch {}
+          }
+          st.innerText = 'Lỗi kết nối';
+          tr.innerHTML = `<span>Máy chủ Live trả về lỗi: ${escapeHtml(String(errMsg))}</span>`;
+          cleanupLive();
+          return;
+        }
+
         if (msg.setupComplete || msg.serverContent?.setupComplete) {
           isLiveSetupComplete = true;
           liveRetryCount = 0;
+          if (liveConnectTimeout) {
+            clearTimeout(liveConnectTimeout);
+            liveConnectTimeout = null;
+          }
           if (isLiveMiniBar) {
             const hfStatus = $('hf-status-text');
             if (hfStatus)
