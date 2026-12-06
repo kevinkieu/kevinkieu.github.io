@@ -167,7 +167,10 @@
     const hideThinking = isThinkingHidden();
     if (hideThinking) {
       t = t
-        .replace(/<(?:think|thinking|thought|question|query)>[\s\S]*?<\/(?:think|thinking|thought|question|query)>/gi, '')
+        .replace(
+          /<(?:think|thinking|thought|question|query)>[\s\S]*?<\/(?:think|thinking|thought|question|query)>/gi,
+          ''
+        )
         .replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, '');
     } else {
       t = t.replace(

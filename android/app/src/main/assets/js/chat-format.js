@@ -46,7 +46,10 @@ function createStreamRenderer(targetEl) {
         typeof window.isThinkingHidden === 'function' ? window.isThinkingHidden() : false;
       if (hideThinking) {
         toRender = toRender
-          .replace(/<(?:think|thinking|thought|question|query)>[\s\S]*?<\/(?:think|thinking|thought|question|query)>/gi, '')
+          .replace(
+            /<(?:think|thinking|thought|question|query)>[\s\S]*?<\/(?:think|thinking|thought|question|query)>/gi,
+            ''
+          )
           .replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, '');
       } else {
         const buildDetails =
