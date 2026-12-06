@@ -193,7 +193,7 @@
         const isOffline = core.isOfflineError(err);
         core.update(item.id, {
           status: isOffline ? 'queued' : 'failed',
-          lastError: String(err?.message || err)
+          lastError: String(err?.message || err),
         });
         if (isOffline) break; // Dừng nếu mất mạng
       }

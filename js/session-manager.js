@@ -175,14 +175,15 @@ function renderTabs() {
   DOM.tabsContainer.innerHTML = tabsToShow
     .map(tId => {
       const s = sessions.find(x => x.id === tId);
-      const dot = s?.color ? `<span class="color-dot" style="background:${s.color};"></span>` : '';
-      return s
-        ? `<div class="tab-item ${tId === activeId ? 'active' : ''}" onclick="window.switchSess('${tId}')" title="${escapeHtml(s.name)}">
-          ${dot}
-          <span>${escapeHtml(s.name.substring(0, 16))}</span>
-          <span class="tab-close" onclick="window.closeTab('${tId}', event)" title="Đóng tab">×</span>
-        </div>`
-        : '';
+      // Nếu phiên không tồn tại trong sessions (đã xóa/chưa load), bỏ qua tab này
+      if (!s) return '';
+      const dot = s.color ? `<span class="color-dot" style="background:${s.color};"></span>` : '';
+      const tabName = (s.name || `Phiên ${tId.slice(0, 8)}`).substring(0, 16);
+      return `<div class="tab-item ${tId === activeId ? 'active' : ''}" onclick="window.switchSess('${tId}')" title="${escapeHtml(s.name || '')}">
+        ${dot}
+        <span>${escapeHtml(tabName)}</span>
+        <span class="tab-close" onclick="window.closeTab('${tId}', event)" title="Đóng tab">×</span>
+      </div>`;
     })
     .join('');
   ls.setItem('jarvis_tabs', JSON.stringify(openTabs));
@@ -482,6 +483,12 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
 
 // Chuyển phiên: gọi trực tiếp, không bọc View Transitions (cross-fade toàn document gây trễ).
 async function switchSess(id) {
+  if (!id) return;
+  const target = sessions.find(s => s.id === id);
+  if (!target) {
+    console.warn('[switchSess] Phiên không tồn tại:', id);
+    return;
+  }
   const seq = ++__switchSeq;
   await switchSessImpl(id, seq);
 }
@@ -576,7 +583,9 @@ function renderSel() {
     const active = sessions.find(s => s.id === activeId);
     v = active && !matched.includes(active) ? [active, ...matched] : matched;
   }
-  DOM.selSession.innerHTML = v.length
+
+  // Tạo HTML options mới
+  const newHtml = v.length
     ? v
         .map(s => {
           const dot = s.pinned ? '📌 ' : s.color ? '● ' : '';
@@ -584,7 +593,16 @@ function renderSel() {
         })
         .join('')
     : '<option value="">(Không có phiên khớp)</option>';
-  if (activeId) DOM.selSession.value = activeId;
+
+  // Chỉ cập nhật DOM nếu HTML thay đổi (tránh flicker, giữ focus/selection)
+  if (DOM.selSession.innerHTML !== newHtml) {
+    DOM.selSession.innerHTML = newHtml;
+  }
+  // Đảm bảo value đúng (trường hợp option đã có selected nhưng value chưa khớp)
+  if (activeId && DOM.selSession.value !== activeId) {
+    DOM.selSession.value = activeId;
+  }
+
   const curS = sessions.find(x => x.id === activeId);
   const kInfo =
     curS?.engine === 'interactions' && curS?.assignedApiKey

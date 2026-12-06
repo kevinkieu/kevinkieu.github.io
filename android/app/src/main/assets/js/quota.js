@@ -837,7 +837,11 @@
 
   function updateProviderQuotaUI(providerId, badgePrefix, usageFn) {
     badgePrefix = badgePrefix || providerId;
-    if (typeof usageFn !== 'function') usageFn = (i) => (window.getDynamicProviderUsageCount ? window.getDynamicProviderUsageCount(providerId, i) : 0);
+    if (typeof usageFn !== 'function')
+      usageFn = i =>
+        window.getDynamicProviderUsageCount
+          ? window.getDynamicProviderUsageCount(providerId, i)
+          : 0;
     const count = getProviderKeyCount(providerId);
     for (let i = 1; i <= count; i++) {
       const badge = $(`${badgePrefix}-key-badge-${i}`);
@@ -893,39 +897,43 @@
   }
 
   // --- GENERIC TRACKER CHO DYNAMIC PROVIDER ---
-const _dynamicUsageTrackers = new Map();
-function _makeDynamicTracker(providerId) {
-  const lsKey = `jarvis_${providerId}_usage`;
-  const tracker = createSlotUsageTracker(lsKey, () => {
-    if (typeof window.updateProviderQuotaUI === 'function') {
-      try { window.updateProviderQuotaUI(providerId, providerId, (i) => tracker.count(i)); } catch (_) {}
-    }
-  });
-  _dynamicUsageTrackers.set(providerId, tracker);
-  const cap = providerId.charAt(0).toUpperCase() + providerId.slice(1);
-  window['record' + cap + 'Request'] = (i, m) => tracker.record(i, m);
-  window['get' + cap + 'UsageCount'] = (i) => tracker.count(i);
-  window['load' + cap + 'UsageData'] = () => tracker.load();
-  window['set' + cap + 'UsageData'] = (d) => tracker.set(d);
-  window['mergeRemote' + cap + 'Usage'] = (u) => tracker.merge(u);
-  window['isLocal' + cap + 'UsageAhead'] = (u) => tracker.isAhead(u);
-  return tracker;
-}
-window.registerDynamicProviderUsage = function (providerId) {
-  if (!providerId) return null;
-  if (_dynamicUsageTrackers.has(providerId)) return _dynamicUsageTrackers.get(providerId);
-  return _makeDynamicTracker(providerId);
-};
-window.getDynamicProviderUsageCount = function (providerId, i) {
-  const t = _dynamicUsageTrackers.get(providerId) || window.registerDynamicProviderUsage(providerId);
-  return t ? t.count(i) : 0;
-};
-window.recordDynamicProviderRequest = function (providerId, i, m) {
-  const t = _dynamicUsageTrackers.get(providerId) || window.registerDynamicProviderUsage(providerId);
-  if (t) t.record(i, m);
-};
+  const _dynamicUsageTrackers = new Map();
+  function _makeDynamicTracker(providerId) {
+    const lsKey = `jarvis_${providerId}_usage`;
+    const tracker = createSlotUsageTracker(lsKey, () => {
+      if (typeof window.updateProviderQuotaUI === 'function') {
+        try {
+          window.updateProviderQuotaUI(providerId, providerId, i => tracker.count(i));
+        } catch (_) {}
+      }
+    });
+    _dynamicUsageTrackers.set(providerId, tracker);
+    const cap = providerId.charAt(0).toUpperCase() + providerId.slice(1);
+    window['record' + cap + 'Request'] = (i, m) => tracker.record(i, m);
+    window['get' + cap + 'UsageCount'] = i => tracker.count(i);
+    window['load' + cap + 'UsageData'] = () => tracker.load();
+    window['set' + cap + 'UsageData'] = d => tracker.set(d);
+    window['mergeRemote' + cap + 'Usage'] = u => tracker.merge(u);
+    window['isLocal' + cap + 'UsageAhead'] = u => tracker.isAhead(u);
+    return tracker;
+  }
+  window.registerDynamicProviderUsage = function (providerId) {
+    if (!providerId) return null;
+    if (_dynamicUsageTrackers.has(providerId)) return _dynamicUsageTrackers.get(providerId);
+    return _makeDynamicTracker(providerId);
+  };
+  window.getDynamicProviderUsageCount = function (providerId, i) {
+    const t =
+      _dynamicUsageTrackers.get(providerId) || window.registerDynamicProviderUsage(providerId);
+    return t ? t.count(i) : 0;
+  };
+  window.recordDynamicProviderRequest = function (providerId, i, m) {
+    const t =
+      _dynamicUsageTrackers.get(providerId) || window.registerDynamicProviderUsage(providerId);
+    if (t) t.record(i, m);
+  };
 
-window.getNvidiaUsageCount = getNvidiaUsageCount;
+  window.getNvidiaUsageCount = getNvidiaUsageCount;
   window.recordNvidiaRequest = recordNvidiaRequest;
   window.updateNvidiaQuotaUI = updateNvidiaQuotaUI;
   window.loadNvidiaUsageData = loadNvidiaUsageData;

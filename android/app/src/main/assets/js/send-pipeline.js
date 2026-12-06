@@ -75,7 +75,7 @@ const __initSendPipeline = () => {
         text: msg,
         txtContent,
         model: am,
-        providerId: (typeof getModelProvider === 'function' ? getModelProvider(am) : ''),
+        providerId: typeof getModelProvider === 'function' ? getModelProvider(am) : '',
         engine: currentEngine,
       });
       if (!queuedItem) {

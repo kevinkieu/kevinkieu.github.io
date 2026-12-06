@@ -1640,7 +1640,14 @@ if (DOM.btnToggleSessionMem) {
   };
 }
 
-if (DOM.selSession) DOM.selSession.onchange = e => appSwitchSess(e.target.value);
+if (DOM.selSession) {
+  DOM.selSession.onchange = e => {
+    const id = e.target.value;
+    if (!id) return; // bỏ qua giá trị rỗng (option placeholder)
+    if (!sessions.some(s => s.id === id)) return; // bỏ qua nếu phiên không tồn tại
+    appSwitchSess(id);
+  };
+}
 
 // BOOTSTRAP APP
 appLoadSess();

@@ -1,0 +1,533 @@
+{
+  "project": {
+    "name": "Jarvis AI",
+    "description": "Trợ lý AI cá nhân đa năng (PWA + Android WebView): chat đa model, live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
+    "type": ["PWA", "Vanilla JS app", "Android WebView app"],
+    "language": "JavaScript (ES modules, không bundler, không framework)",
+    "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
+    "version": "1.1.156 (Android versionCode 156)",
+    "architecture": "Vanilla JS nhiều module dạng IIFE gắn lên window, không bundler; IndexedDB cho dữ liệu lớn, localStorage cho cấu hình/key; Android WebView chạy lại chính bộ asset web đã mirror qua scripts/sync-web-assets.js"
+  },
+  "entry_points": {
+    "web": "index.html",
+    "pwa": ["manifest.json", "sw.js"],
+    "android": "android/app/src/main/java/com/kevinkieu/jarvisai/MainActivity.kt",
+    "build": "scripts/build-web.mjs (esbuild → dist/)",
+    "dev_server": "node scratch/static-server.js hoặc python -m http.server"
+  },
+  "npm_scripts": {
+    "test": "npx vitest run (13 file test, 124 test)",
+    "test:watch": "npx vitest",
+    "check-models": "node scratch/check_model_registry.js (đối chiếu optgroup ↔ COMPAT_PROVIDERS ↔ COMPAT_MODEL_OPTS)",
+    "smoke:openrouter": "node scratch/openrouter_nemotron_smoke.js",
+    "sync-assets": "node scripts/sync-web-assets.js (mirror web root → android/assets)",
+    "check-assets": "node scripts/sync-web-assets.js --check (exit 1 nếu lệch)",
+    "check-map": "node scripts/check-project-map.js (đối chiếu boicanhduan.json với cây file thật)",
+    "check-bundle": "node scripts/check-bundle-size.js (ngân sách JS 600KB)",
+    "build:web": "node scripts/build-web.mjs (esbuild gộp module, minify, sinh dist/index.html)",
+    "lint": "eslint . --ext .js,.mjs,.cjs",
+    "format": "prettier --write ."
+  },
+  "tech_stack": {
+    "frontend": "HTML/CSS/Vanilla JS (ES modules, IIFE pattern)",
+    "styling": "CSS Custom Properties (Design System), 4 theme: light/dark/sepia/auto, compact UI density",
+    "storage": {
+      "localStorage": "Cấu hình, API keys (obfuscate JVENC_ khi sync), session metadata, preferences",
+      "IndexedDB": "JavissUltimateOS_DB: chat_sessions, knowledge_vectors, file_library, tts_audio_library, session_backup",
+      "sessionStorage": "Search cache (TTL 1h)"
+    },
+    "pwa": "Service Worker (jarvis-ai-pwa-v109): network-first HTML/partials, stale-while-revalidate JS/CSS/CDN, bypass API endpoints",
+    "android": "WebViewAssetLoader phục vụ asset local, NativeStorageBridge (SharedPreferences), MedicationAlarmReceiver (AlarmManager/NotificationManager), JS Bridge (evaluateJavascript)"
+  },
+  "external_apis": [
+    {
+      "name": "Google Gemini",
+      "endpoints": [
+        "generateContentStream",
+        "Interactions API (BidiGenerateContent)",
+        "TTS",
+        "Embedding 2 (+ fallback embedding-001)"
+      ],
+      "auth": "10 API Keys xoay tự động (jarvis_api_1..10)",
+      "features": [
+        "Chat streaming",
+        "Live voice/video bidirectional",
+        "Thinking levels per model",
+        "Safety settings",
+        "Failover chain"
+      ]
+    },
+    {
+      "name": "OpenRouter",
+      "endpoints": ["OpenAI-compatible chat completions + streaming"],
+      "auth": "5 API Keys (jarvis_openrouter_keys_1..5)",
+      "models": ["openai/gpt-*, nvidia/*, z-ai/*, qwen/*, deepseek/*"]
+    },
+    {
+      "name": "NVIDIA",
+      "endpoints": ["integrate.api.nvidia.com/v1 (OpenAI-compatible)"],
+      "auth": "3 API Keys (jarvis_nvidia_keys_1..3)",
+      "proxy_required": true,
+      "proxy_urls": [
+        "https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1 (default)",
+        "worker/nvidia-proxy.js (Cloudflare Worker)",
+        "vercel-proxy/api/relay.js (Vercel Edge)"
+      ],
+      "models": ["Nemotron 3.5 Lightning/Bolt/Super VL/Ultra/Nano Omni"]
+    },
+    {
+      "name": "Experiential Labs",
+      "endpoints": ["OpenAI-compatible"],
+      "auth": "5 API Keys (jarvis_explabs_api_1..5)",
+      "models": ["gpt-6-luna, gpt-6.2-astra:free, deepseek-v4.1-flash, qwen4-max:free, clef"]
+    },
+    {
+      "name": "Cohere",
+      "endpoints": ["api.cohere.ai/compatibility/v1 (OpenAI-compatible)"],
+      "auth": "3 API Keys (jarvis_cohere_keys_1..3)",
+      "models": ["command-a-plus-05-2026, command-a-reasoning-08-2025"],
+      "reasoning": "reasoning_effort thay cho reasoning object"
+    },
+    {
+      "name": "Web Search",
+      "providers": ["Tavily AI Search", "Serper.dev Google Search"],
+      "usage": "Auto-search khi bật toggle + #từ khóa#, manual search modal"
+    },
+    {
+      "name": "Web Extraction",
+      "providers": ["Tavily Extract", "Jina Reader", "Proxy", "Search Assist"],
+      "usage": "Tự bóc tách link trong chat (toggle-url-scrape)"
+    },
+    {
+      "name": "GitHub Gist",
+      "usage": "Đồng bộ 2 chiều mã hoá (secret gist), Smart Merge đa thiết bị"
+    }
+  ],
+  "core_features": {
+    "chat_and_sessions": {
+      "description": "Hệ thống chat đa phiên, đa model với quản lý phiên nâng cao",
+      "capabilities": [
+        "Multi-session tabs (điều hướng ngang, kéo thả sắp xếp, đóng/mở)",
+        "Session folder (tổ chức phiên vào thư mục, tạo/xoá/đổi tên)",
+        "Auto-name session (tự đặt tên từ tin nhắn đầu)",
+        "Auto-summary / Compact long-context (nén ngữ cảnh dài hạn thành tóm tắt, ngưỡng configurable 6-200)",
+        "Fork session at message (tạo nhánh hội thoại từ 1 tin nhắn, lưu parentSessionId/forkAtIndex)",
+        "Pin message (ghim tin quan trọng, viền vàng + badge 📌)",
+        "Delete/Edit/Retry message (tombstone 90 ngày chống Smart Sync hồi sinh)",
+        "Color tag per session (6 màu + none, lưu vào session)",
+        "Follow-up chips (sinh câu hỏi gợi ý sau mỗi câu trả lời, click để điền input)",
+        "Selection toolbar (bôi đen văn bản → copy/ask again/translate/TTS)",
+        "Search within session (sidebar search + deep search modal)",
+        "Global semantic search (Gemini Embedding 2 vector search across chats + knowledge)",
+        "Context window control (số tin nhắn ngữ cảnh 1-200, mặc định 10)",
+        "Toggle global context / web search / memory / RAG per session",
+        "Model select dropdown (dynamic từ provider registry + user-added providers)",
+        "Engine select: Stream (generateContentStream + xoay key) vs Interactions (Google Interactions API)",
+        "Thinking level per model (minimal/low/medium/high, auto-resolve theo khả năng model)",
+        "Key pool selector (1 menu dùng chung, tự đổi danh sách key theo nền tảng của model đang chọn)",
+        "Token/latency counter bar với progress bar",
+        "Offline queue (localStorage jarvis_offline_queue, max 20 tin, auto flush khi online)"
+      ],
+      "ui_components": [
+        "Sidebar: session list, folder tree, model/engine/thinking/key controls, session actions",
+        "Header: app title, cloud sync status, live translate, live call, max medication, TTS, briefing, memory, key quota, command palette (Ctrl+K), global search, theme toggle",
+        "Chat area: centered max-width 860px, message bubbles user/bot, thinking blocks (details.thinking-block), deep research accordion, code blocks with copy btn, markdown + KaTeX + highlight.js",
+        "Input panel: textarea auto-resize, attachment preview drawer, tool chips (attach, session memory, RAG memory, knowledge, TTS), hands-free banner, offline queue badge, send button"
+      ]
+    },
+    "multimodal_live_voice_video": {
+      "description": "Cuộc gọi thời gian thực hai chiều với Gemini Live (BidiGenerateContent WebSocket)",
+      "capabilities": [
+        "Voice streaming: PCM 16kHz in / 24kHz out qua AudioWorkletProcessor",
+        "Camera streaming: getUserMedia video track gửi lên Gemini",
+        "Speech recognition: nhận dạng lời nói realtime",
+        "Silence/goodbye detection: tự cúp máy khi im lặng hoặc nói tạm biệt",
+        "Tool calls: search_web / read_url trong cuộc gọi",
+        "Key rotation: xoay key khi mất kết nối",
+        "Transcript: ghi nhận hội thoại vào chat history",
+        "Barge-in: ngắt trả lời AI khi user nói",
+        "Gesture actions: shake/3-finger-hold/2-finger-double-tap/edge-swipe trong live call",
+        "Voice selection: 6 giọng (Aoede, Charon, Puck, Kore, Fenrir, Leda)",
+        "Model select: gemini-3.8-live / gemini-3.8-live-extended-thinking",
+        "Search engine select: Tavily / Serper",
+        "Key select: auto / specific key",
+        "Mobile-first UI: fullscreen modal với orb visualizer, transcript box, control bar"
+      ],
+      "files": [
+        "js/live.js",
+        "js/audio-worklet-processor.js",
+        "js/backoff.js",
+        "css/live.css",
+        "partials/live-call modal in index.html"
+      ]
+    },
+    "live_translate_dual_screen": {
+      "description": "Phiên dịch trực tiếp mặt đối mặt 2 màn hình (Guest / User), xoay 180° cho khách",
+      "capabilities": [
+        "Dual screen layout: top half rotated 180° cho khách, bottom half cho user",
+        "Guest language selector (mặc định English US)",
+        "User language: Vietnamese (fixed)",
+        "Model: Gemini 3.8 Live / 3.5 Live Translate Preview",
+        "VU meter: hiển thị mức âm thanh realtime",
+        "SpeechRecognition: fallback local cho transcript",
+        "Flip button: xoay ngược hiển thị khách",
+        "Mic buttons: riêng biệt cho guest và user",
+        "Status pills: hiển thị trạng thái sẵn sàng/đang nghe/đang dịch"
+      ],
+      "files": ["js/translate.js", "css/translate.css", "partials/translate.html"]
+    },
+    "tts_studio": {
+      "description": "Gemini TTS Studio Pro - chuyển văn bản thành giọng nói chuyên nghiệp",
+      "capabilities": [
+        "2 chế độ: Đơn thoại (1 giọng) / Hội thoại A/B (2 giọng xen kẽ)",
+        "20+ giọng đọc: 10 nam (Charon, Puck, Fenrir, Enceladus, Alnilam, Rasalgethi, Iapetus, Algieba, Algenib, Orus, Schedar) + 10 nữ (Aoede, Kore, Leda, Zephyr, Autonoe, Callirrhoe, Despina, Galatea, Thalassa)",
+        "4 phương ngữ Việt: Nam chuẩn Sài Gòn, Bắc chuẩn Hà Nội, Trung Huế-Đà Nẵng, Phát thanh toàn quốc",
+        "8 sắc thái biểu cảm: Tự nhiên, Bản tin TV, Kể chuyện, Podcast chill, Hào hứng/Quảng cáo, Thì thầm/ASMR, Nghiêm túc/Học thuật",
+        "5 tốc độ đọc: 0.85x → 1.5x",
+        "Expression tags toolbar: <whisper>, <chuckle>, <sigh>, <gasp>, <shout>, <pause>, <emphasis>, <cheerful>, <sad>",
+        "Preset chips: Bản tin, Kể chuyện, Quảng cáo, Podcast A/B",
+        "Real-time stats: ký tự, từ, ước lượng thời lượng",
+        "Progress bar khi generate",
+        "Canvas visualizer (waveform) khi phát",
+        "Playback speed control: 0.75x - 2x",
+        "Export: MP3 (lamejs, 96kbps) + WAV (gốc)",
+        "Persistent library: IndexedDB (tts_audio_library), lịch sử nghe/tải/xoá",
+        "Model: gemini-3.8-flash-lite-tts (khuyên dùng) / gemini-3.8-flash-tts",
+        "Key strategy: auto rotate 10 keys / chọn key cụ thể"
+      ],
+      "files": ["js/tts.js", "css/tts.css", "partials/tts.html"]
+    },
+    "knowledge_base_rag": {
+      "description": "Second Brain + RAG Studio powered by Gemini Embedding 2",
+      "capabilities": [
+        "Personal Memory (Second Brain): thêm/sửa/xoá mẩu trí nhớ có category (personal/work/project/hobbies/rules), auto-learn từ chat (ChatGPT Memory style)",
+        "Persona synthesis: Jarvis tự tổng hợp chân dung người dùng từ trí nhớ",
+        "Visual category filter pills",
+        "Document & PDF RAG Studio: drag-drop upload / paste text, hỗ trợ PDF/TXT/MD/CSV/JSON/PNG/JPG/WEBP/MP3/WAV/MP4/WEBM",
+        "Chunking with overlap, embedding bằng gemini-embedding-2 (fallback embedding-001)",
+        "IndexedDB vector store (Jarvis_Vector_DB/knowledge_vectors)",
+        "Hybrid search: cosine similarity + lexical (tokenize), worker offload (js/rag.worker.js)",
+        "Intent filtering: tự nhận diện câu hỏi về bản thân → ưu tiên personal memory",
+        "Auto-index progress bar, cancel support",
+        "RAG Tester modal: nhập câu hỏi → xem top matches với độ tương đồng configurable (40-90%)",
+        "Retrieved details modal: hiển thị các mẩu tri thức/tài liệu đã nạp vào context",
+        "Per-session toggle: bật/tắt RAG embedding",
+        "Backup & sync: vector store đi kèm backup JSON + Gist sync"
+      ],
+      "files": ["js/rag.js", "js/rag-core.js", "js/rag.worker.js", "css/rag.css", "partials/rag.html"]
+    },
+    "cloud_sync_gist": {
+      "description": "GitHub Gist 2-way sync với Smart Merge đa thiết bị",
+      "capabilities": [
+        "Secret Gist (private), PAT scope: gist only",
+        "Smart Merge: merge messages theo id/chữ ký, tôn trọng tombstone (không hồi sinh tin đã xoá), merge sessions/folders/knowledge/medications/medHistory/keys/usage",
+        "Auto-sync nền: khi mở app + khi AI học trí nhớ mới",
+        "3 nút bấm: Đồng bộ 2 chiều (Smart) / Ghi đè Cloud (Backup) / Ghi đè Máy (Restore)",
+        "Provider/model dynamic: đẩy settings.dynamicProviders (định nghĩa + key obfuscate + tên + usage) lên Gist ở cả 2 luồng push",
+        "Conflict resolution: isLocalAhead so sánh usage counter + key count",
+        "Rate limit handling: exponential backoff + retry",
+        "Sync status header: last sync time, pending changes badge",
+        "Multi-device guide: PC tạo Gist → copy Gist ID → Phone nhập PAT + Gist ID → bật Auto Sync"
+      ],
+      "files": ["js/sync.js", "js/sync-merge.js", "js/sync-merge.worker.js", "partials/sync.html"]
+    },
+    "medication_reminder_max_care": {
+      "description": "Tủ thuốc + nhắc uống theo cữ (mô phỏng Max Care), chỉ bật UI trong Android app",
+      "capabilities": [
+        "3 tabs: Hôm nay (timeline liều), Tủ thuốc (grid cards), Lịch sử (stats + timeline)",
+        "Thêm thuốc: tên (quick chips), dạng (viên/nang/siro/tiêm/nhỏ mắt/bột), liều lượng, giờ nhắc (quick chips 08:00/12:00/17:30/20:30 + custom time), thời điểm so với bữa ăn (6 options), ghi chú",
+        "Native alarms: AlarmManager + NotificationManager (Kotlin), RECEIVE_BOOT_COMPLETED đặt lại lịch",
+        "Notification actions: Đã uống / Hoãn (ghi nhận vào lịch sử native)",
+        "Progress card: hôm nay đã uống X/Y liều, % progress bar",
+        "Mascot Max (🐶): speech bubble động, avatar",
+        "Stats: tổng lần uống, chuỗi duy trì ngày liên tiếp",
+        "Test notification button (chuông 3s)",
+        "Clear history",
+        "Sync: medications + medHistory qua Gist (merge by updatedAt + deletedMedIds)",
+        "JS Bridge: scheduleMedicationAlarm/cancelMedicationAlarm/rescheduleAllMedications/markMedicationTakenNative/testMedicationReminder"
+      ],
+      "files": [
+        "js/medication.js",
+        "partials/medication.html",
+        "android/app/src/main/java/com/kevinkieu/jarvisai/MedicationAlarmReceiver.kt",
+        "android/app/src/main/java/com/kevinkieu/jarvisai/MainActivity.kt (NativeStorageBridge)"
+      ]
+    },
+    "daily_briefing": {
+      "description": "Bản tin ngày mới: thời tiết, tin nóng AI/Tech, kế hoạch từ Second Brain",
+      "capabilities": [
+        "Weather: vị trí GPS hoặc nhập thành phố",
+        "AI/Tech news: Tavily/Serper search",
+        "Second Brain integration: nhắc nhở từ personal memory",
+        "TTS read aloud: dùng Jarvis TTS Studio",
+        "Actions: Copy, Refresh, Discuss (đưa vào chat), Change location, GPS location",
+        "Loading state with progress messages"
+      ],
+      "files": ["js/briefing.js", "partials/briefing.html"]
+    },
+    "personalization_persona": {
+      "description": "Cá nhân hóa người dùng + Tính cách Jarvis (config-driven, không hardcode)",
+      "capabilities": [
+        "User Profile: tên, vai trò, phong cách trả lời, sở thích, ghi chú (localStorage jarvis_persona_profile)",
+        "Long-term Facts: kho facts dài hạn (jarvis_facts, max 30 fact khi chèn prompt)",
+        "UI Density: comfortable/compact (class body.compact-ui)",
+        "Jarvis Persona Config: danh tính mặc định, phong cách/xưng hô, 3 quy tắc bật/tắt (mốc thời gian thực, bảo vệ đời tư, buộc viết câu trả lời sau suy luận), autoInject thẻ tính cách",
+        "Backup & Sync: đi kèm backup JSON + Gist sync (settings.personaProfile/factsStore/uiDensity/personaConfig)",
+        "buildPromptBlock(): sinh khối [HỒ SƠ NGƯỜI DÙNG] + [SỰ KIỆN/FACTS DÀI HẠN] cho getDynamicSI và briefing"
+      ],
+      "files": ["js/persona-config.js", "js/personalization.js", "Settings modal persona fieldset"]
+    },
+    "dynamic_providers_models": {
+      "description": "Quản lý Provider & Model runtime qua UI, không cần sửa code",
+      "capabilities": [
+        "Add/Edit/Delete Provider: ID, label, base URL, key count (1-20), key prefix, extra headers, reasoning config",
+        "Add/Edit/Delete Model: ID, label, provider, max input/output, generation params (JSON)",
+        "Storage: localStorage jarvis_dynamic_providers / jarvis_dynamic_models",
+        "Key storage: dùng prefix từ provider-registry.js (keyStorageMultiple prefix_1..N)",
+        "Obfuscate keys: JVENC_ khi sync Gist/backup",
+        "Auto-init DOMContentLoaded: buildRuntimeRegistry() → ghi đè window.COMPAT_PROVIDERS/COMPAT_MODEL_OPTS/EXPLABS_MODELS → rebuildModelSelect()",
+        "selectModelOption(modelId, providerId): chọn option khớp cả value lẫn data-provider",
+        "Save/Delete provider/model → scheduleAutoSync(3000) đẩy lên Gist ngay",
+        "normalizeCompatBaseUrl(): chuyển ai-gateway.kilo.ai → proxy /kilo/v1 (CORS)",
+        "Load provider/model into form: bỏ qua ô thiếu trong DOM, cuộn/tô sáng form + toast"
+      ],
+      "files": [
+        "js/dynamic-providers.js",
+        "js/provider-registry.js",
+        "js/model-registry.js",
+        "Settings modal DP section"
+      ]
+    },
+    "web_search_extraction": {
+      "description": "Tìm kiếm & trích xuất nội dung web đa engine",
+      "capabilities": [
+        "Tavily AI Search (tối ưu LLM) + Serper.dev Google Search",
+        "Auto-search engine rotation (executeLiveSearch xoay tua)",
+        "Cache sessionStorage TTL 1 giờ",
+        "Extract quoted keywords: #từ khóa# trong chat",
+        "URL scrape: Tavily Extract → Jina Reader → Proxy → Search Assist",
+        "YouTube extraction: noembed + oEmbed fallback + Tavily/Serper assist",
+        "Toggle auto-search, toggle auto-url-scrape, toggle memory, toggle RAG"
+      ],
+      "files": ["js/search.js", "js/extract.js", "Sidebar toggles"]
+    },
+    "command_palette": {
+      "description": "Bảng lệnh nhanh (Ctrl+K) + thư viện prompt mẫu + slash commands",
+      "capabilities": [
+        "Fuzzy search commands/actions",
+        "Prompt library modal: thêm/sửa/xoá prompt cá nhân",
+        "Slash commands: /new, /live, /clear, /compare, /theme, /help...",
+        "Keyboard shortcuts: Ctrl+K mở palette, Ctrl+Enter gửi tin"
+      ],
+      "files": ["js/commands.js", "Command palette modal in index.html", "Prompt library modal in index.html"]
+    },
+    "export_import_backup": {
+      "description": "Xuất hội thoại + Sao lưu toàn bộ cấu hình ra JSON (mã hoá key)",
+      "capabilities": [
+        "Export: PDF (html2pdf), Word (docx), Markdown, JSON backup",
+        "Backup JSON: sessions, knowledge vectors, API keys (obfuscate JVENC_), provider/model dynamic definitions, key names + usage, persona, facts, UI density, medications",
+        "Import: khôi phục từ JSON → gọi DynamicProviders.init() để provider/model tự thêm hoạt động ngay",
+        "Android Native Download: saveBlobViaNative bridge",
+        "Clear active session"
+      ],
+      "files": ["js/export.js", "js/cipher.js (JVENC_ obfuscate)", "Settings modal Data Export section"]
+    },
+    "local_llm_webllm": {
+      "description": "LLM Offline (WebLLM / WebGPU) chạy trong trình duyệt",
+      "capabilities": [
+        "Wrapper @mlc-ai/web-llm",
+        "Models: Qwen2.5 0.5B/1.5B/3B/7B (q4f16_1-MLC)",
+        "WebGPU required (Android Chrome mới, PC yếu GPU không chạy)",
+        "Streaming generate, delete cache",
+        "Settings UI: toggle enable, model select, download/delete, progress bar, WebGPU status"
+      ],
+      "files": ["js/local-llm.js", "Settings modal Local LLM fieldset"]
+    },
+    "gesture_controls": {
+      "description": "Điều khiển cử chỉ (Shake, 3-finger-hold, 2-finger-double-tap, edge-swipe)",
+      "capabilities": [
+        "GestureManager: detect + register action + persist config",
+        "Default shake (tránh conflict screenshot hệ thống)",
+        "Actions: debug overlay, live call, TTS, translate, medication, sync, briefing, new session, toggle sidebar",
+        "Settings UI: tab trong Settings modal, live preview, reset defaults, test shake",
+        "Debug Overlay: capture console.log/warn/error, filter, copy, clear, drag, resize (trigger bằng shake)"
+      ],
+      "files": [
+        "js/gesture-manager.js",
+        "js/gesture-settings.js",
+        "js/debug-overlay.js",
+        "css/debug-overlay.css",
+        "Settings modal Gesture fieldset"
+      ]
+    },
+    "theme_scheduler": {
+      "description": "Chuyển theme theo lịch (auto/light/dark/sepia)",
+      "capabilities": [
+        "4 modes: auto/light/dark/sepia",
+        "Schedule: lightStart/sepiaStart/darkStart (mặc định 6h/18h/22h)",
+        "setInterval 60s áp theme khi ở chế độ auto",
+        "Xử lý qua nửa đêm",
+        "data-theme trên <html>, cập nhật nút #btn-theme, event 'theme-changed'"
+      ],
+      "files": ["js/theme-scheduler.js"]
+    },
+    "accessibility_performance": {
+      "description": "Truy cập & hiệu năng",
+      "capabilities": [
+        "prefers-reduced-motion: tắt animation/transition",
+        "Mobile WebView: tắt backdrop-filter để giảm GPU",
+        "Focus-visible: outline + box-shadow cho keyboard navigation",
+        "Checkbox kích thước chạm 18x18px (trước 13px)",
+        "ARIA labels, role=dialog, aria-modal cho modal",
+        "Service Worker: precache vỏ app + style.css, network-first HTML/partials",
+        "Lazy load: CDN libs (pdf.js, html2pdf), CSS phụ, module lazy, partial modal",
+        "Performance marks: html/globals-ready/app-ready/first-render + lazy:* (js/perf-marks.js)",
+        "Stall watchdog: jarvis_stall_timeout_sec (10-180s, default 45s) → hạ thinkingLevel → low → bỏ thinkingConfig → retry",
+        "Lite fallback: jarvis_lite_fallback_sec (3-60s, default 8s) + enabled toggle → chuyển gemini-3.5-flash-lite, badge ⚡",
+        "Model 404 fallback: gemini-3.8-flash ↔ gemini-3.5-flash-lite, badge 🔁",
+        "Key rotation: 429/403/quota → xoay key Google tiếp theo",
+        "Gateway retry: 429/502/503/504 → 4 lần (600/1500/2500ms)",
+        "Debug hooks: window.__jarvisTurnDebug + jarvisDebug() (prepMs, headersMs/TTFT, firstThinkingWaitMs, firstContentAtMs, modelSwitchedFrom/AtMs)"
+      ]
+    }
+  },
+  "ui_ux_details": {
+    "design_system": {
+      "color_tokens": "CSS Custom Properties (--color-brand-*, --color-success-*, --color-danger-*, --primary, --accent, --bg-*, --border*, --text-*, --shadow-*, --radius-*, --transition-*)",
+      "themes": ["light (default)", "dark", "sepia", "auto (theo lịch)"],
+      "density": "comfortable (default) / compact (class body.compact-ui)",
+      "typography": "--font-sans (system), --font-mono (code), --chat-font-size (15.5px default)",
+      "icons": "Inline SVG (.icon, .icon-sm/.icon-lg/.icon-xl), stroke=currentColor"
+    },
+    "layout": {
+      "desktop": "Sidebar (300px fixed) + Main content (flex:1), header 58px, input panel bottom",
+      "mobile": "Sidebar slide-in (overlay + FAB), header pill buttons horizontal scroll, input panel rounded xl",
+      "chat_container": "Centered max-width 860px, gap 24px, content-visibility: auto",
+      "message_bubbles": "User: primary bg, right-align, 85% max-width; Bot: card bg, border, 100% width, 6px bottom-left radius",
+      "thinking_blocks": "details.thinking-block (collapsible, purple border-left, streaming indicator)",
+      "deep_research": "Card với header collapsible, steps với dot status, sources preview"
+    },
+    "components": {
+      "buttons": ".btn (primary/danger/warning/success/ghost, sm/lg/full-width), .icon-btn, .header-pill (header buttons), .fab (mobile FAB)",
+      "inputs": ".modern-input, .modern-select (custom arrow SVG), .modern-textarea, .slider-row (range + label)",
+      "chips": ".color-chip-btn (session color), .follow-up-chip, .tool-chip (input toolbar), .tts-chip-btn, .tts-expr-btn",
+      "modals": ".modal-box (centered, max-width, scroll body), .modal-header (title + close), .modal-scroll-body, .modal-overlay-bg (backdrop)",
+      "tabs": "#tabs-container (horizontal scroll, drag reorder), .tab-item (active border-bottom primary)",
+      "badges": ".pulse-dot (online), .version-badge, .rag-status-badge, .auto-memory-pill, .deep-research .dr-badge",
+      "progress": ".token-bar-track/fill, .tts-progress-track/fill, .rag-progress-track/fill, .max-progress-bar-bg/fill",
+      "toast": "showToast(msg, type) - bottom center, auto-dismiss, Notification API fallback"
+    },
+    "interactions": {
+      "keyboard_shortcuts": [
+        "Ctrl+K: Command palette",
+        "Ctrl+Enter: Send message",
+        "Escape: Close modal/palette",
+        "Enter in sidebar search: Deep search"
+      ],
+      "drag_drop": [
+        "Sidebar tabs reorder (cursor grab/grabbing)",
+        "Input tools scroll (horizontal drag)",
+        "File drop overlay (desktop)",
+        "RAG doc drop zone"
+      ],
+      "gestures": ["Shake (default), 3-finger-hold, 2-finger-double-tap, edge-swipe → configurable actions"],
+      "scroll": "Chat container: touch-action pan-y, -webkit-overflow-scrolling touch, overscroll-behavior-x none"
+    },
+    "mobile_specific": {
+      "fab": "Bottom-right floating action button (new chat)",
+      "sidebar_overlay": "Backdrop blur khi sidebar mở",
+      "header_pills": "Horizontal scroll, compact icon+text",
+      "input_panel": "Rounded xl, backdrop blur, safe-area-inset-bottom",
+      "tts_modal": "Segmented tabs (Editor/Settings/History) cho mobile",
+      "translate_modal": "Dual screen layout (top rotated 180°)",
+      "live_call_modal": "Fullscreen, orb visualizer, bottom control bar"
+    }
+  },
+  "data_flow_and_state": {
+    "globals": "js/globals.js: $, $$, ls, ss, sessions, activeId, chatHistory, DOM refs, cfgMap, SAFETY, apiKeys, keyIndex, medData....publish qua window.defineProperty (getter/setter)",
+    "state_module": "js/state.js: Central state store (ES module), single source of truth, expose window.state",
+    "event_bus": "js/eventBus.js: Pub/sub nhẹ (window.EventBus), emit app:ready khi module lõi sẵn sàng",
+    "module_load_order": [
+      "1. CDN: marked (end of body), katex/highlight/lamejs/pdf.js/html2pdf (lazy via lazy-libs.js)",
+      "2. window.ensureGoogleGenAI() (lazy import @google/genai@3.6.1, warm-up requestIdleCallback)",
+      "3. End of <body> (classic scripts): globals.js → lazy-libs.js → modal-loader.js → module-loader.js → module phụ (search, extract, blob, quota, storage-manager, color-tags, follow-up-chips, selection-toolbar, web-share-target, key-config-sync, commands, cipher, database, session-cleanup) → provider-registry.js → model-registry.js → failover.js → offline-queue.js → perf-marks.js → dynamic-providers.js → chat-render.js → app.js → send-pipeline.js → api-keys.js → eventBus.js"
+    ],
+    "lazy_loading": {
+      "modal_loader": "js/modal-loader.js: ensure('tts'|'translate'|'rag'|'sync'|'settings'|'medication'|'briefing') → fetch partials/*.html?v=N → inject before #modal-overlay",
+      "module_loader": "js/module-loader.js: ensureModule('tts'|'translate'|'rag'|'sync'|'medication'|'live'|'briefing'|'export') → ModalLoader.ensure + ensureCss → inject <script type=module>",
+      "lazy_libs": "js/lazy-libs.js: ensureLib('pdfjs'|'html2pdf')"
+    }
+  },
+  "security": {
+    "csp": "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; frame-src 'self' https:;",
+    "sanitize": "js/sanitize.js: allowlist tags/attrs, block on*, javascript:, data: (except images), style url()/expression(); DOMParser (works offline in APK)",
+    "key_obfuscation": "JVENC_ prefix khi lưu Gist/backup, deobfuscate khi đọc; áp dụng cho TẤT CẢ provider keys (Google, OpenRouter, Explabs, NVIDIA, Cohere, Dynamic)",
+    "android_webview": "Mixed content never allow, file access disabled, universal access from file URLs disabled, third-party cookies disabled"
+  },
+  "testing_and_quality": {
+    "unit_tests": "vitest + jsdom (13 file, 124 test): api-key-validation, blob, extract, markdown-worker, refactored-modules, search, session-cleanup, offline-queue, failover, dynamic-providers, local-llm, jvenc-roundtrip, persona-config, sanitize, sync-merge",
+    "e2e_tests": "Playwright (chromium headless): smoke app load + button bindings + rename/delete session flow",
+    "checks": [
+      "check-models (registry consistency)",
+      "check-assets (android mirror parity)",
+      "check-map (boicanhduan.json vs file tree)",
+      "check-bundle (JS budget 600KB)",
+      "lint + format + typecheck"
+    ]
+  },
+  "android_specific": {
+    "build": "Gradle (AGP 8.2.2), versionCode/versionName trong app/build.gradle, bump-version.js sync cache buster ?v= + sw cache version",
+    "assets": "scripts/sync-web-assets.js mirror web root → android/app/src/main/assets (82 files,exclude icon-180.png); CI build: npm run build:web → mirror dist/",
+    "manifest": "Permissions: RECORD_AUDIO, CAMERA, POST_NOTIFICATIONS (API 33+), RECEIVE_BOOT_COMPLETED, INTERNET",
+    "webview": "WebViewAssetLoader (https://appassets.androidplatform.net/assets/), NativeStorageBridge (SharedPreferences), JS Bridge (evaluateJavascript)",
+    "medication_alarms": "MedicationAlarmReceiver.kt: AlarmManager.setExactAndAllowWhileIdle, NotificationManager, BootReceiver reschedule",
+    "install": "install-phone.bat (ADB USB), install-phone-wifi.bat (ADB Wi-Fi), GitHub Release APK"
+  },
+  "ci_cd": {
+    "github_actions": ".github/workflows/build-apk.yml: build APK, upload artifact, create release",
+    "vercel_proxy": "vercel-proxy/api/relay.js (Edge Function, CORS relay cho NVIDIA/Kilo, allowlist origin, payload <4.5MB)",
+    "cloudflare_worker": "worker/nvidia-proxy.js (template deploy NVIDIA + Kilo proxy)"
+  },
+  "file_structure_summary": {
+    "root": [
+      "index.html",
+      "manifest.json",
+      "sw.js",
+      "package.json",
+      "boicanhduan.json",
+      "CHANGELOG.md",
+      "TODO.md",
+      "README.md",
+      "AGENTS.md",
+      "bump-version.js",
+      "eslint.config.js",
+      "tsconfig.json",
+      "prettier.config.js",
+      "vitest.config.mjs",
+      "playwright.config.mjs"
+    ],
+    "css": ["style.css (core), live.css, tts.css, translate.css, rag.css, debug-overlay.css"],
+    "js": [
+      "globals.js, lazy-libs.js, modal-loader.js, module-loader.js, confirm-modal.js, chat-ui-helpers.js, ui-notify.js, session-manager.js, hands-free.js, message-tts.js, native-sync.js, offline-queue-ui.js, send-pipeline.js, perf-marks.js, key-config-sync.js, persona-config.js, personalization.js, theme-scheduler.js, color-tags.js, follow-up-chips.js, selection-toolbar.js, web-share-target.js, storage-manager.js, session-cleanup.js, gesture-settings.js, local-llm.js, provider-registry.js, model-registry.js, offline-queue.js, failover.js, chat-format.js, uploads.js, msg-actions.js, dynamic-providers.js, chat-render.js, app.js, database.js, api-keys.js, commands.js, search.js, extract.js, blob.js, markdown.worker.js, export.js, cipher.js, quota.js, briefing.js, medication.js, sanitize.js, sync-merge.js, eventBus.js, rag-core.js, state.js, rag.worker.js, sync-merge.worker.js, live.js, audio-worklet-processor.js, backoff.js, gesture-manager.js, debug-overlay.js, tts.js, translate.js, rag.js"
+    ],
+    "partials": ["tts.html, translate.html, sync.html, settings.html, rag.html, medication.html, briefing.html"],
+    "android": [
+      "app/src/main/java/.../MainActivity.kt, MedicationAlarmReceiver.kt, AndroidManifest.xml, build.gradle, assets/ (mirrored)"
+    ],
+    "worker": ["nvidia-proxy.js, sites.deploy.json"],
+    "vercel-proxy": ["api/relay.js, vercel.json, package.json, README.md"],
+    "scripts": ["sync-web-assets.js, check-project-map.js, check-bundle-size.js, build-web.mjs"],
+    "scratch": [
+      "static-server.js, perf-baseline.md, check_model_registry.js, openrouter_nemotron_smoke.js, nvidia-proxy.js, kilo-proxy.js, test_browser.js, ep.json, or_models.json"
+    ],
+    "test": ["setup.js, *.test.js (13 files), e2e/smoke.spec.js"],
+    "ui-audit": ["screenshots"]
+  },
+  "key_rules_for_new_model_or_provider": [
+    "1. Model mới PHẢI nhận ảnh: mọi nhánh gửi (Gemini stream, Interactions, gateway OpenAI-compat, Explabs) đều gắn ảnh; inputModalities chỉ lọc video/audio; nếu provider từ chối ảnh → toast '<model> does not process images (không xử lý ảnh)' → retry không ảnh (modelLabelOf, isImageRejection, notifyImagesUnsupported)",
+    "2. Provider mới PHẢI có API key obfuscate (JVENC_) + sync Gist/backup: storage keys jarvis_<provider>_api_1..N + jarvis_<provider>_api_name_1..N + jarvis_<provider>_usage; khai báo trong api-keys.js (cfgMap, UI fields), sync.js (get/set/merge/isLocalAhead/push/pull/restore), export.js (keys+names+usage, obfuscate check *api_*), key-config-sync.js (externalConfigs), quota.js (badge+counter)",
+    "3. Model: index.html optgroup/option → model-registry.js (COMPAT_PROVIDERS, COMPAT_MODEL_OPTS, EXPLABS_MODELS) → npm run check-models",
+    "4. Provider: index.html key fieldset + optgroup → api-keys.js → app.js (key selection/rotation) → quota.js → sync.js → export.js → key-config-sync.js → model-registry.js",
+    "5. Verify: node --check on touched JS, npm run check-models, npm run sync-assets, npm run check-assets, npm run check-map, update CHANGELOG.md + boicanhduan.json"
+  ]
+}
