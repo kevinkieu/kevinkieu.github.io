@@ -66,17 +66,15 @@ function createStreamRenderer(targetEl) {
       }
       // Giữ trạng thái mở của khối suy luận nếu người dùng đã bấm xem trong lúc đang stream
       const wasThinkingOpen = !!targetEl.querySelector('details.thinking-block[open]');
+      // Nội dung từ formatThinkingResponse/formatFinalThinkingResponse đã là HTML (có thẻ <div>, <details>, <em>…)
+      // Không được escapeHtml hay parse như markdown. Nếu marked chưa load, chỉ truyền qua để sanitizeHtml xử lý.
       const mdParse =
         typeof window.marked?.parse === 'function'
           ? window.marked.parse.bind(window.marked)
-          : s => (typeof window.escapeHtml === 'function' ? window.escapeHtml(s) : s);
+          : s => s;
       const parsed = mdParse(toRender);
       targetEl.innerHTML =
-        typeof window.sanitizeHtml === 'function'
-          ? window.sanitizeHtml(parsed)
-          : typeof window.escapeHtml === 'function'
-            ? window.escapeHtml(parsed)
-            : parsed;
+        typeof window.sanitizeHtml === 'function' ? window.sanitizeHtml(parsed) : parsed;
       if (wasThinkingOpen) {
         const det = targetEl.querySelector('details.thinking-block');
         if (det) det.setAttribute('open', '');
