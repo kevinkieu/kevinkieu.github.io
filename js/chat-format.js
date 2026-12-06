@@ -9,7 +9,6 @@ function createStreamRenderer(targetEl) {
   let pending = false,
     latest = '',
     rafId = null;
-  let pushCount = 0;
   // Bám đáy khi stream: câu trả lời dài không bị khuất dưới khung chat.
   // Chỉ ngừng bám khi người dùng chủ động cuộn lên (scrollTop khác giá trị mình vừa đặt).
   const chatEl =
@@ -53,12 +52,8 @@ function createStreamRenderer(targetEl) {
   return {
     push: text => {
       latest = text;
-      pushCount++;
-      // Render đồng bộ cho 3 push đầu (thinking counter) để hiển thị ngay lập tức
-      // Sau đó dùng requestAnimationFrame để batch các cập nhật nội dung
-      if (pushCount <= 3) {
-        doRender();
-      } else if (!pending) {
+      // Dùng requestAnimationFrame để batch render, cho phép browser paint giữa các frame
+      if (!pending) {
         pending = true;
         rafId = requestAnimationFrame(doRender);
       }
