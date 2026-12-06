@@ -107,11 +107,24 @@
   function mergeThinkingSegments(thinking, content) {
     let merged = (thinking || '').trim();
     const rest = String(content || '')
-      .replace(/<(?:thinking|thought)>([\s\S]*?)(?:<\/(?:thinking|thought)>|$)/gi, (m, seg) => {
-        const clean = (seg || '').trim();
-        if (clean) merged = merged ? `${merged}\n\n${clean}` : clean;
-        return '';
-      })
+      // Các thẻ thinking truyền thống
+      .replace(
+        /<(?:think|thinking|thought|question|query)>([\s\S]*?)(?:<\/(?:think|thinking|thought|question|query)>|$)/gi,
+        (m, seg) => {
+          const clean = (seg || '').trim();
+          if (clean) merged = merged ? `${merged}\n\n${clean}` : clean;
+          return '';
+        }
+      )
+      // reasoning_content từ NVIDIA/OpenRouter (plain text trong content)
+      .replace(
+        /\[REASONING[_\s]CONTENT\]:\s*([\s\S]*?)(?=\n\n|\n?$|\[END_REASONING\])/gi,
+        (m, seg) => {
+          const clean = (seg || '').trim();
+          if (clean) merged = merged ? `${merged}\n\n${clean}` : clean;
+          return '';
+        }
+      )
       .trim();
     return { thinking: merged, content: rest };
   }
@@ -154,11 +167,15 @@
     const hideThinking = isThinkingHidden();
     if (hideThinking) {
       t = t
-        .replace(/<(?:thinking|thought)>[\s\S]*?<\/(?:thinking|thought)>/gi, '')
+        .replace(
+          /<(?:think|thinking|thought|question|query)>[\s\S]*?<\/(?:think|thinking|thought|question|query)>/gi,
+          ''
+        )
         .replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, '');
     } else {
-      t = t.replace(/<(?:thinking|thought)>([\s\S]*?)<\/(?:thinking|thought)>/gi, (m, p1) =>
-        buildThinkingDetailsHtml(p1)
+      t = t.replace(
+        /<(?:think|thinking|thought|question|query)>([\s\S]*?)<\/(?:think|thinking|thought|question|query)>/gi,
+        (m, p1) => buildThinkingDetailsHtml(p1)
       );
       t = t.replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, m => {
         thinkingHtml += m;
@@ -466,8 +483,8 @@
         ''
       )
       .replace(/<div\b[^>]*class="[^"]*thinking-streaming[^"]*"[^>]*>[\s\S]*?<\/div>\s*/gi, '')
-      .replace(/<(?:thinking|thought)>[\s\S]*?<\/(?:thinking|thought)>\s*/gi, '')
-      .replace(/<(?:thinking|thought)>[\s\S]*$/i, '')
+      .replace(/<(?:think|thinking|thought)>[\s\S]*?<\/(?:think|thinking|thought)>\s*/gi, '')
+      .replace(/<(?:think|thinking|thought)>[\s\S]*$/i, '')
       .trim();
   }
 

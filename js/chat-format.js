@@ -8,7 +8,9 @@
 function createStreamRenderer(targetEl) {
   let pending = false,
     latest = '',
-    rafId = null;
+    rafId = null,
+    fallbackTimerId = null,
+    hasRendered = false;
   // Bám đáy khi stream: câu trả lời dài không bị khuất dưới khung chat.
   // Chỉ ngừng bám khi người dùng chủ động cuộn lên (scrollTop khác giá trị mình vừa đặt).
   const chatEl =
@@ -25,42 +27,86 @@ function createStreamRenderer(targetEl) {
     chatEl.scrollTop = chatEl.scrollHeight;
     lastAppliedTop = chatEl.scrollTop;
   };
+  const clearScheduled = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (fallbackTimerId) {
+      clearTimeout(fallbackTimerId);
+      fallbackTimerId = null;
+    }
+    pending = false;
+  };
   const doRender = () => {
+    clearScheduled();
     try {
       let toRender = latest;
-      const hideThinking = isThinkingHidden();
+      const hideThinking =
+        typeof window.isThinkingHidden === 'function' ? window.isThinkingHidden() : false;
       if (hideThinking) {
         toRender = toRender
-          .replace(/<(?:thinking|thought)>[\s\S]*?<\/(?:thinking|thought)>/gi, '')
+          .replace(
+            /<(?:think|thinking|thought|question|query)>[\s\S]*?<\/(?:think|thinking|thought|question|query)>/gi,
+            ''
+          )
           .replace(/<details class="thinking-block">[\s\S]*?<\/details>/gi, '');
       } else {
+        const buildDetails =
+          typeof window.buildThinkingDetailsHtml === 'function'
+            ? window.buildThinkingDetailsHtml
+            : s => s;
         toRender = toRender.replace(
-          /<(?:thinking|thought)>([\s\S]*?)<\/(?:thinking|thought)>/gi,
-          (m, p1) => buildThinkingDetailsHtml(p1)
+          /<(?:think|thinking|thought|question|query)>([\s\S]*?)<\/(?:think|thinking|thought|question|query)>/gi,
+          (m, p1) => buildDetails(p1)
         );
-        toRender = mergeAdjacentThinkingBlocks(toRender);
+        if (typeof window.mergeAdjacentThinkingBlocks === 'function') {
+          toRender = window.mergeAdjacentThinkingBlocks(toRender);
+        }
       }
-      const parsed = marked.parse(toRender);
+      // Giữ trạng thái mở của khối suy luận nếu người dùng đã bấm xem trong lúc đang stream
+      const wasThinkingOpen = !!targetEl.querySelector('details.thinking-block[open]');
+      const mdParse =
+        typeof window.marked?.parse === 'function'
+          ? window.marked.parse.bind(window.marked)
+          : s => (typeof window.escapeHtml === 'function' ? window.escapeHtml(s) : s);
+      const parsed = mdParse(toRender);
       targetEl.innerHTML =
         typeof window.sanitizeHtml === 'function'
           ? window.sanitizeHtml(parsed)
-          : window.escapeHtml(parsed);
+          : typeof window.escapeHtml === 'function'
+            ? window.escapeHtml(parsed)
+            : parsed;
+      if (wasThinkingOpen) {
+        const det = targetEl.querySelector('details.thinking-block');
+        if (det) det.setAttribute('open', '');
+      }
+      hasRendered = true;
       followTail();
-    } catch (_) {}
-    pending = false;
+    } catch (err) {
+      console.warn('[StreamRenderer] doRender error:', err);
+      try {
+        targetEl.textContent = latest;
+      } catch (_) {}
+    }
   };
   return {
     push: text => {
       latest = text;
-      // Dùng requestAnimationFrame để batch render, cho phép browser paint giữa các frame
+      // Render ngay lập tức cho khung đầu tiên để thanh suy nghĩ/chữ đầu hiện ra không trễ
+      if (!hasRendered && text) {
+        doRender();
+        return;
+      }
+      // Dùng requestAnimationFrame để batch render, kèm setTimeout dự phòng nếu rAF bị throttle
       if (!pending) {
         pending = true;
         rafId = requestAnimationFrame(doRender);
+        fallbackTimerId = setTimeout(doRender, 50);
       }
     },
     flush: async finalText => {
-      if (rafId) cancelAnimationFrame(rafId);
-      pending = false;
+      clearScheduled();
       await renderMsgContent(targetEl, finalText);
       followTail();
     },
@@ -75,11 +121,16 @@ function formatThinkingResponse(currentThinking, currentContent, modelDisplayNam
   let displayThinking = mergedSegments.thinking;
   let displayContent = mergedSegments.content;
 
+  const safeModelName =
+    typeof window.escapeHtml === 'function'
+      ? window.escapeHtml(modelDisplayName)
+      : String(modelDisplayName || 'AI');
+
   if (hideThinking) {
     if (displayContent) {
       return displayContent;
     } else {
-      return `<div class="thinking-streaming"><span class="thinking-spinner">⏳</span> <em>${modelDisplayName} đang suy nghĩ...</em></div>`;
+      return `<div class="thinking-streaming"><span class="thinking-spinner">⏳</span> <em>${safeModelName} đang suy nghĩ...</em></div>`;
     }
   } else {
     const clean = displayThinking.trim();
@@ -91,7 +142,7 @@ function formatThinkingResponse(currentThinking, currentContent, modelDisplayNam
         thinkingBlock ? thinkingBlock + '\n\n' + displayContent : displayContent
       );
     } else if (clean) {
-      return `<div class="thinking-streaming"><span class="thinking-spinner">⏳</span> <em>${modelDisplayName} đang suy luận (${words.toLocaleString('vi-VN')} từ • ~${tokens.toLocaleString('vi-VN')} tokens)...</em></div>`;
+      return `<div class="thinking-streaming"><span class="thinking-spinner">⏳</span> <em>${safeModelName} đang suy luận (${words.toLocaleString('vi-VN')} từ • ~${tokens.toLocaleString('vi-VN')} tokens)...</em></div>`;
     }
     return '';
   }

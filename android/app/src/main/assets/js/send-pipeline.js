@@ -9,6 +9,61 @@ import { state } from './state.js';
 
 // Original send pipeline logic (unchanged, uses window.* which now maps to state)
 const __initSendPipeline = () => {
+  // Helper: trích xuất delta thinking & text từ chunk OpenAI-compat / OpenRouter / NVIDIA / ExLabs
+  const extractCompatDelta = delta => {
+    if (!delta) return { deltaThinking: '', deltaText: '' };
+    let deltaThinking = delta.reasoning_content || delta.reasoning || delta.thought || '';
+    if (!deltaThinking && Array.isArray(delta.reasoning_details)) {
+      deltaThinking = delta.reasoning_details
+        .map(x => (typeof x === 'string' ? x : x?.text || x?.summary || ''))
+        .join('');
+    }
+    let deltaText = '';
+    const rawContent = delta.content;
+    if (Array.isArray(rawContent)) {
+      for (const part of rawContent) {
+        if (typeof part === 'string') {
+          deltaText += part;
+        } else if (part && typeof part === 'object') {
+          if (part.type === 'thinking' || part.type === 'thought' || part.type === 'reasoning') {
+            deltaThinking += part.thinking || part.text || '';
+          } else if (typeof part.text === 'string') {
+            deltaText += part.text;
+          }
+        }
+      }
+    } else if (typeof rawContent === 'string') {
+      deltaText = rawContent;
+    }
+    return { deltaThinking, deltaText };
+  };
+
+  // Helper: trích xuất chunkThinking & chunkContent từ chunk Google GenAI
+  const extractGenAIChunkParts = chunk => {
+    let chunkThinking = '';
+    let chunkContent = '';
+    const parts = chunk?.candidates?.[0]?.content?.parts;
+    if (Array.isArray(parts)) {
+      for (const part of parts) {
+        if (part.thought) {
+          const t =
+            typeof part.thought === 'string'
+              ? part.thought
+              : typeof part.text === 'string'
+                ? part.text
+                : '';
+          if (t) chunkThinking += t;
+        } else if (typeof part.text === 'string') {
+          chunkContent += part.text;
+        }
+      }
+    }
+    if (!chunkContent && chunk?.text) {
+      chunkContent = chunk.text;
+    }
+    return { chunkThinking, chunkContent };
+  };
+
   // Helper: lấy provider cho modelId — dùng ở nhiều nơi (offline queue, image retry, modelLabelOf)
   const getModelProvider = modelId => {
     const mid = String(modelId || '').trim();
@@ -876,7 +931,7 @@ const __initSendPipeline = () => {
           return;
         }
 
-        bD.querySelector('.typing-bubble')?.remove();
+        // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
 
         if (am === 'clef') {
           // Clef is Cloudflare Decision Model on /v1/systemone
@@ -1063,15 +1118,9 @@ const __initSendPipeline = () => {
                   try {
                     const parsed = JSON.parse(jsonStr);
                     expEvents++;
-                    const deltaThinking =
-                      parsed.choices?.[0]?.delta?.reasoning_content ||
-                      parsed.choices?.[0]?.delta?.reasoning ||
-                      parsed.choices?.[0]?.delta?.thought ||
-                      '';
-                    const rawDelta = parsed.choices?.[0]?.delta?.content;
-                    const deltaText = Array.isArray(rawDelta)
-                      ? rawDelta.map(x => (typeof x === 'string' ? x : x?.text || '')).join('')
-                      : rawDelta || '';
+                    const { deltaThinking, deltaText } = extractCompatDelta(
+                      parsed.choices?.[0]?.delta
+                    );
                     if (deltaThinking) {
                       currentThinking += deltaThinking;
                       expThinkEvents++;
@@ -1083,6 +1132,7 @@ const __initSendPipeline = () => {
                       if (!firstTextMs) firstTextMs = Math.round(performance.now() - startTime);
                     }
                     if (deltaThinking || deltaText) {
+                      if (!pS) bD.querySelector('.typing-bubble')?.remove();
                       finalResp = formatThinkingResponse(
                         currentThinking,
                         currentContent,
@@ -1240,7 +1290,7 @@ const __initSendPipeline = () => {
           return showToast(`Vui lòng nhập ${prov.keyLabel} API Key trong Cài đặt (⚙️)!`, 'danger');
         }
 
-        bD.querySelector('.typing-bubble')?.remove();
+        // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
 
         // Dựng messages theo chuẩn OpenAI: system + 10 tin gần nhất + lượt hiện tại (kèm tệp nếu model nhận)
         const mOpts = (window.COMPAT_MODEL_OPTS || {})[am] || null;
@@ -1630,43 +1680,61 @@ const __initSendPipeline = () => {
             throw new Error(apiMsg || 'HTTP ' + (compatRes ? compatRes.status : '?'));
           }
 
-          const compatReader = compatRes.body.getReader();
-          const compatDecoder = new TextDecoder();
-          let compatBuffer = '';
-          let compatDone = false;
+          const compatContentType = compatRes.headers?.get?.('content-type') || '';
+          if (
+            compatContentType.includes('application/json') &&
+            !compatContentType.includes('event-stream')
+          ) {
+            // Provider bỏ qua stream: true và trả về JSON 1 cục -> đọc JSON để không bị mất nội dung
+            const jsonPayload = await compatRes.json().catch(() => null);
+            const msgObj = jsonPayload?.choices?.[0]?.message || jsonPayload?.choices?.[0]?.delta;
+            if (msgObj) {
+              const { deltaThinking, deltaText } = extractCompatDelta(msgObj);
+              compatThinking = deltaThinking;
+              compatContent = deltaText;
+            }
+            bD.querySelector('.typing-bubble')?.remove();
+          } else {
+            const compatReader = compatRes.body.getReader();
+            const compatDecoder = new TextDecoder();
+            let compatBuffer = '';
+            let compatDone = false;
 
-          while (!compatDone) {
-            const { value, done: chunkDone } = await compatReader.read();
-            if (chunkDone) break;
-            compatBuffer += compatDecoder.decode(value, { stream: true });
+            while (!compatDone) {
+              const { value, done: chunkDone } = await compatReader.read();
+              if (chunkDone) break;
+              compatBuffer += compatDecoder.decode(value, { stream: true });
 
-            const lines = compatBuffer.split('\n');
-            compatBuffer = lines.pop() || '';
+              const lines = compatBuffer.split('\n');
+              compatBuffer = lines.pop() || '';
 
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed) continue;
-              if (trimmed === 'data: [DONE]') {
-                compatDone = true;
-                break;
-              }
-              if (!trimmed.startsWith('data:')) continue;
-              try {
-                const parsed = JSON.parse(trimmed.slice(5).trim());
-                const delta = parsed.choices?.[0]?.delta || {};
-                const deltaThinking =
-                  delta.reasoning_content || delta.reasoning || delta.thought || '';
-                const deltaText = delta.content || '';
-                if (deltaThinking) compatThinking += deltaThinking;
-                if (deltaText) compatContent += deltaText;
-                if (deltaThinking || deltaText) {
-                  finalResp = formatThinkingResponse(compatThinking, compatContent, compatLabel);
-                  renderer.push(finalResp);
-                  if ($('latency-val') && !pS)
-                    $('latency-val').innerText = String(Math.round(performance.now() - startTime));
-                  pS = true;
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+                if (trimmed === 'data: [DONE]') {
+                  compatDone = true;
+                  break;
                 }
-              } catch (_) {}
+                if (!trimmed.startsWith('data:')) continue;
+                try {
+                  const parsed = JSON.parse(trimmed.slice(5).trim());
+                  const { deltaThinking, deltaText } = extractCompatDelta(
+                    parsed.choices?.[0]?.delta || parsed.choices?.[0]?.message
+                  );
+                  if (deltaThinking) compatThinking += deltaThinking;
+                  if (deltaText) compatContent += deltaText;
+                  if (deltaThinking || deltaText) {
+                    if (!pS) bD.querySelector('.typing-bubble')?.remove();
+                    finalResp = formatThinkingResponse(compatThinking, compatContent, compatLabel);
+                    renderer.push(finalResp);
+                    if ($('latency-val') && !pS)
+                      $('latency-val').innerText = String(
+                        Math.round(performance.now() - startTime)
+                      );
+                    pS = true;
+                  }
+                } catch (_) {}
+              }
             }
           }
 
@@ -1727,7 +1795,7 @@ const __initSendPipeline = () => {
           // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
           const ai = new GoogleGenAI({ apiKey: gKey });
 
-          bD.querySelector('.typing-bubble')?.remove();
+          // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
 
           const genaiMessages = [];
           const dynamicSI = getDynamicSI(ragSnippet);
@@ -1841,30 +1909,11 @@ const __initSendPipeline = () => {
               const { value: chunk, done } = await iterator.next();
               if (done || abortController.signal.aborted) break;
               chunkCount++;
-              const chunkText = chunk.text || '';
-              let chunkThinking = '';
-              if (chunk.candidates?.[0]?.content?.parts) {
-                for (const part of chunk.candidates[0].content.parts) {
-                  if (part.thought) {
-                    const t =
-                      typeof part.thought === 'string'
-                        ? part.thought
-                        : typeof part.text === 'string'
-                          ? part.text
-                          : '';
-                    if (t) chunkThinking += t;
-                  }
-                }
-              }
-              let chunkContent = chunkText;
-              if (!chunkContent && chunk.candidates?.[0]?.content?.parts) {
-                for (const part of chunk.candidates[0].content.parts) {
-                  if (!part.thought && typeof part.text === 'string') chunkContent += part.text;
-                }
-              }
+              const { chunkThinking, chunkContent } = extractGenAIChunkParts(chunk);
               if (chunkThinking) currentThinking += chunkThinking;
               if (chunkContent) currentContent += chunkContent;
               if (chunkThinking || chunkContent) {
+                if (!pS) bD.querySelector('.typing-bubble')?.remove();
                 finalResp = formatThinkingResponse(
                   currentThinking,
                   currentContent,
@@ -1939,7 +1988,7 @@ const __initSendPipeline = () => {
         // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
         const ai = new GoogleGenAI({ apiKey: gKey });
 
-        bD.querySelector('.typing-bubble')?.remove();
+        // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
 
         const genaiMessages = [];
         const dynamicSI = getDynamicSI(ragSnippet);
@@ -1970,6 +2019,7 @@ const __initSendPipeline = () => {
         genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
 
         let stream;
+        let thinkLevelEff2 = thinkLevel;
         while (true) {
           try {
             stream = await ai.models.generateContentStream({
@@ -1983,7 +2033,7 @@ const __initSendPipeline = () => {
                             thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
                             includeThoughts: true,
                           }
-                        : { thinkingLevel: thinkLevel, includeThoughts: true },
+                        : { thinkingLevel: thinkLevelEff2, includeThoughts: true },
                     }
                   : {}),
                 maxOutputTokens: 4096,
@@ -2004,11 +2054,14 @@ const __initSendPipeline = () => {
             // Fallback for thinkingConfig 400 errors (Gemini 3/4 không nhận 'minimal')
             if (
               !isFlashLite &&
+              thinkLevelEff2 !== 'low' &&
+              !/gemini-2\.5/i.test(am) &&
               (errMsg.includes('thinking') ||
                 errMsg.includes('400') ||
                 errMsg.includes('INVALID_ARGUMENT'))
             ) {
               // Hạ thinkingLevel về 'low' - mức thấp nhất mọi model Gemini 3/4 đều nhận
+              thinkLevelEff2 = 'low';
               genaiMessages.pop();
               genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
               stream = null;
@@ -2027,30 +2080,11 @@ const __initSendPipeline = () => {
           let currentContent = '';
           for await (const chunk of stream) {
             if (abortController.signal.aborted) break;
-            const chunkText = chunk.text || '';
-            let chunkThinking = '';
-            if (chunk.candidates?.[0]?.content?.parts) {
-              for (const part of chunk.candidates[0].content.parts) {
-                if (part.thought) {
-                  const t =
-                    typeof part.thought === 'string'
-                      ? part.thought
-                      : typeof part.text === 'string'
-                        ? part.text
-                        : '';
-                  if (t) chunkThinking += t;
-                }
-              }
-            }
-            let chunkContent = chunkText;
-            if (!chunkContent && chunk.candidates?.[0]?.content?.parts) {
-              for (const part of chunk.candidates[0].content.parts) {
-                if (!part.thought && typeof part.text === 'string') chunkContent += part.text;
-              }
-            }
+            const { chunkThinking, chunkContent } = extractGenAIChunkParts(chunk);
             if (chunkThinking) currentThinking += chunkThinking;
             if (chunkContent) currentContent += chunkContent;
             if (chunkThinking || chunkContent) {
+              if (!pS) bD.querySelector('.typing-bubble')?.remove();
               finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
               renderer.push(finalResp);
               if ($('latency-val') && !pS)
