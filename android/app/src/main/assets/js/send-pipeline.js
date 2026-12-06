@@ -9,6 +9,25 @@ import { state } from './state.js';
 
 // Original send pipeline logic (unchanged, uses window.* which now maps to state)
 const __initSendPipeline = () => {
+  // Helper: lấy provider cho modelId — dùng ở nhiều nơi (offline queue, image retry, modelLabelOf)
+  const getModelProvider = modelId => {
+    const mid = String(modelId || '').trim();
+    // 1. Nếu là model ĐANG CHỌN trong dropdown: lấy đúng option đang được chọn.
+    const selOpt = DOM.model?.options?.[DOM.model.selectedIndex];
+    if (selOpt && String(selOpt.value).trim() === mid && selOpt.dataset?.provider)
+      return selOpt.dataset.provider;
+    // 2. Model không phải model đang chọn (tin nhắn cũ): tìm option theo value
+    const opt = Array.from(DOM.model?.options || []).find(o => o.value === mid);
+    if (opt?.dataset?.provider) return opt.dataset.provider;
+    // 3. Fallback to resolveCompatProvider
+    const cp = typeof resolveCompatProvider === 'function' ? resolveCompatProvider(mid) : null;
+    if (cp?.provider) return cp.provider.id;
+    // 4. Check Explabs
+    const expModels = Array.isArray(window.EXPLABS_MODELS) ? window.EXPLABS_MODELS : [];
+    if (expModels.includes(mid)) return 'explabs';
+    return 'google';
+  };
+
   DOM.sendBtn.onclick = async () => {
     // bên dưới đã gọi bD?.remove() trước khi khối let ở cuối handler chạy -> TDZ.
     let bD;
@@ -70,12 +89,13 @@ const __initSendPipeline = () => {
         showToast('📴 Đang ngoại tuyến — chưa có nội dung để xếp hàng.', 'warning');
         return;
       }
+
       const queuedItem = window.JarvisOfflineQueue.enqueue({
         sessionId: activeId,
         text: msg,
         txtContent,
         model: am,
-        providerId: typeof getModelProvider === 'function' ? getModelProvider(am) : '',
+        providerId: getModelProvider(am),
         engine: currentEngine,
       });
       if (!queuedItem) {
@@ -102,27 +122,7 @@ const __initSendPipeline = () => {
 
     // --- ẢNH: mọi model đều được gửi kèm ảnh; nếu provider/nền tảng từ chối thì báo
     // toast theo đúng TÊN model đang chọn và gửi lại lượt đó không kèm ảnh. ---
-    // Helper: lấy provider cho modelId — ưu tiên data-provider của option trong #model-select (optgroup),
-    // fallback resolveCompatProvider
-    const getModelProvider = modelId => {
-      const mid = String(modelId || '').trim();
-      // 1. Nếu là model ĐANG CHỌN trong dropdown: lấy đúng option đang được chọn.
-      //    Model id có thể trùng giữa nhiều provider (vd particle-ai/particle-1:free
-      //    ở OpenRouter và Kilo) — .find() theo value sẽ luôn lấy option đầu tiên.
-      const selOpt = DOM.model?.options?.[DOM.model.selectedIndex];
-      if (selOpt && String(selOpt.value).trim() === mid && selOpt.dataset?.provider)
-        return selOpt.dataset.provider;
-      // 2. Model không phải model đang chọn (tin nhắn cũ): tìm option theo value
-      const opt = Array.from(DOM.model?.options || []).find(o => o.value === mid);
-      if (opt?.dataset?.provider) return opt.dataset.provider;
-      // 3. Fallback to resolveCompatProvider
-      const cp = typeof resolveCompatProvider === 'function' ? resolveCompatProvider(mid) : null;
-      if (cp?.provider) return cp.provider.id;
-      // 4. Check Explabs
-      const expModels = Array.isArray(window.EXPLABS_MODELS) ? window.EXPLABS_MODELS : [];
-      if (expModels.includes(mid)) return 'explabs';
-      return 'google';
-    };
+    // getModelProvider đã định nghĩa ở trên (dùng cho offline queue)
 
     const modelLabelOf = id => {
       const mid = String(id || '').trim();
