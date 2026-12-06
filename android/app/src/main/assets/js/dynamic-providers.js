@@ -706,6 +706,7 @@
       const indexVarName = keyIndexVarMap[p.id] || p.keyIndexVar;
       window[varName] = keys;
       /** @type {any} */ (window)[indexVarName] = 0;
+       if (typeof window.registerDynamicProviderUsage === 'function') window.registerDynamicProviderUsage(p.id);
     });
 
     // Rebuild model select options in UI

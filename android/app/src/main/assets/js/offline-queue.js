@@ -40,6 +40,7 @@
       text,
       txtContent: typeof item.txtContent === 'string' ? item.txtContent : '',
       model: String(item.model || ''),
+      providerId: String(item.providerId || ''),
       engine: String(item.engine || 'stream'),
       createdAt: Number(item.createdAt) || 0,
       attempts: Number(item.attempts) || 0,

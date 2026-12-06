@@ -75,6 +75,7 @@ const __initSendPipeline = () => {
         text: msg,
         txtContent,
         model: am,
+        providerId: typeof getModelProvider === 'function' ? getModelProvider(am) : '',
         engine: currentEngine,
       });
       if (!queuedItem) {
@@ -803,7 +804,7 @@ const __initSendPipeline = () => {
         typeof window.JarvisRAG.retrieveContext === 'function'
       ) {
         try {
-          const ragRes = await window.JarvisRAG.retrieveContext(fP, gKey);
+          const ragRes = await window.JarvisRAG.retrieveContext(fP, auxGoogleKey);
           if (typeof ragRes === 'string') {
             ragSnippet = ragRes;
           } else if (ragRes) {

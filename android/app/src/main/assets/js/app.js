@@ -86,17 +86,7 @@ applyFontSize(currentFontSize);
 // --- EXPORT & TOOLS PROXIES (Đã chuyển sang js/export.js và js/tools.js) ---
 
 // [Đã tách sang js/api-keys.js: render container 10 API keys + init + handlers]
-// cfgMap vẫn giữ tại đây (getExternalConfigsObj dùng) và publish lên window
-cfgMap = [
-  ['global-context-input', 'jarvis_global_context'],
-  ['tavily-key-input', 'tavily_api_key'],
-  ['serper-key-input', 'serper_api_key'],
-  ['auto-search-engine-input', 'auto_search_default_engine', 'tavily'],
-  ['web-extract-engine-input', 'web_extract_engine', 'auto'],
-  ['nvidia-proxy-url', 'nvidia_proxy_url'],
-  ['live-temperature', 'live_temperature', '0.7'],
-];
-if (typeof cfgMap !== 'undefined') window.cfgMap = cfgMap;
+// cfgMap owned by key-config-sync.js (SYSTEM_CFG_MAP + buildCfgMap + dynamic) — single source of truth.
 
 // Rút gọn lỗi thô của provider: OpenRouter thường trả metadata.raw là 1 khối JSON
 // (vd Google: {"error":{"code":503,"message":"...","status":"UNAVAILABLE"}}).
@@ -391,20 +381,7 @@ window.enableHorizontalScrollAndDrag(DOM.tabsContainer);
 window.enableHorizontalScrollAndDrag(document.querySelector('.input-tools-scroll'));
 window.enableHorizontalScrollAndDrag($('image-preview-grid'));
 
-Object.defineProperty(window, 'apiKeys', {
-  get: () => apiKeys,
-  set: v => {
-    apiKeys = v;
-  },
-  configurable: true,
-});
-Object.defineProperty(window, 'globalKeyIndex', {
-  get: () => globalKeyIndex,
-  set: v => {
-    globalKeyIndex = v;
-  },
-  configurable: true,
-});
+// window.apiKeys / window.globalKeyIndex owned by globals.js (single source of truth) — do not redefine here.
 Object.defineProperty(window, 'liveKeyIndex', {
   get: () => liveKeyIndex,
   set: v => {

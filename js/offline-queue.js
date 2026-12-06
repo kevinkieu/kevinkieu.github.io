@@ -40,6 +40,7 @@
       text,
       txtContent: typeof item.txtContent === 'string' ? item.txtContent : '',
       model: String(item.model || ''),
+      providerId: String(item.providerId || ''),
       engine: String(item.engine || 'stream'),
       createdAt: Number(item.createdAt) || 0,
       attempts: Number(item.attempts) || 0,
@@ -192,7 +193,7 @@
         const isOffline = core.isOfflineError(err);
         core.update(item.id, {
           status: isOffline ? 'queued' : 'failed',
-          lastError: String(err?.message || err)
+          lastError: String(err?.message || err),
         });
         if (isOffline) break; // Dừng nếu mất mạng
       }
