@@ -964,7 +964,26 @@ async function startLiveVoiceCall(options = {}) {
     };
   } catch (err) {
     st.innerText = 'Lỗi kết nối';
-    tr.innerHTML = `<span>${err.message}</span>`;
+    let msg = err?.message || String(err);
+    // Phân tích lỗi getUserMedia/WebSocket để hiển thị thông báo hữu ích
+    const name = err?.name || '';
+    if (name === 'NotAllowedError' || /permission/i.test(msg)) {
+      msg =
+        'Quyền micro bị từ chối. Hãy vào Cài đặt Android → Ứng dụng → Jarvis AI → Quyền → Microphone → Cho phép, sau đó thử lại.';
+    } else if (name === 'NotFoundError') {
+      msg = 'Không tìm thấy micro trên thiết bị này.';
+    } else if (name === 'NotReadableError') {
+      msg =
+        'Micro đang được ứng dụng khác sử dụng. Hãy đóng các app dùng mic (ghi âm, gọi điện...) rồi thử lại.';
+    } else if (name === 'NotSupportedError') {
+      msg = 'Trình duyệt/WebView không hỗ trợ thu âm từ micro.';
+    } else if (name === 'AbortError') {
+      msg =
+        'Quyền micro bị từ chối tạm thời (AbortError). Hãy thử lại hoặc cấp quyền trong Cài đặt.';
+    } else if (/secure|https|localhost/i.test(msg)) {
+      msg = 'Live Call yêu cầu ngữ cảnh bảo mật (HTTPS hoặc localhost).';
+    }
+    tr.innerHTML = `<span>${escapeHtml(msg)}</span>`;
     cleanupLive();
   }
 }

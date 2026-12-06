@@ -509,7 +509,11 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     val origin = request?.origin
                     val originStr = origin?.toString() ?: ""
-                    if (!LOCAL_ORIGIN.equals(originStr, ignoreCase = true)) {
+                    Log.d(TAG, "onPermissionRequest: origin=$originStr, resources=${request?.resources?.joinToString()}")
+                    // So khớp origin theo prefix (WebView có thể trả về có hoặc không có dấu / ở cuối)
+                    val isLocal = originStr.startsWith(LOCAL_ORIGIN, ignoreCase = true)
+                    if (!isLocal) {
+                        Log.w(TAG, "onPermissionRequest: origin không hợp lệ, deny: $originStr")
                         request?.deny()
                         return@runOnUiThread
                     }
@@ -519,7 +523,13 @@ class MainActivity : AppCompatActivity() {
                             granted.add(res)
                         }
                     }
-                    if (granted.isEmpty()) request?.deny() else request?.grant(granted.toTypedArray())
+                    if (granted.isEmpty()) {
+                        Log.w(TAG, "onPermissionRequest: không có resource nào được hỗ trợ, deny")
+                        request?.deny()
+                    } else {
+                        Log.d(TAG, "onPermissionRequest: grant ${granted.joinToString()}")
+                        request?.grant(granted.toTypedArray())
+                    }
                 }
             }
 

@@ -16,14 +16,14 @@
     "dev_server": "node scratch/static-server.js hoặc python -m http.server"
   },
   "npm_scripts": {
-    "test": "npx vitest run (13 file test, 124 test)",
+    "test": "npx vitest run (17 file test, 162 test)",
     "test:watch": "npx vitest",
     "check-models": "node scratch/check_model_registry.js (đối chiếu optgroup ↔ COMPAT_PROVIDERS ↔ COMPAT_MODEL_OPTS)",
     "smoke:openrouter": "node scratch/openrouter_nemotron_smoke.js",
     "sync-assets": "node scripts/sync-web-assets.js (mirror web root → android/assets)",
     "check-assets": "node scripts/sync-web-assets.js --check (exit 1 nếu lệch)",
     "check-map": "node scripts/check-project-map.js (đối chiếu boicanhduan.json với cây file thật)",
-    "check-bundle": "node scripts/check-bundle-size.js (ngân sách JS 600KB)",
+    "check-bundle": "node scripts/check-bundle-size.js (ngân sách JS 640KB)",
     "build:web": "node scripts/build-web.mjs (esbuild gộp module, minify, sinh dist/index.html)",
     "lint": "eslint . --ext .js,.mjs,.cjs",
     "format": "prettier --write ."
@@ -33,7 +33,7 @@
     "styling": "CSS Custom Properties (Design System), 4 theme: light/dark/sepia/auto, compact UI density",
     "storage": {
       "localStorage": "Cấu hình, API keys (obfuscate JVENC_ khi sync), session metadata, preferences",
-      "IndexedDB": "JavissUltimateOS_DB: chat_sessions, knowledge_vectors, file_library, tts_audio_library, session_backup",
+      "IndexedDB": "JavissUltimateOS_DB: chat_sessions, file_library, tts_audio_library, session_backup, error_log; Jarvis_Vector_DB (DB riêng): knowledge_vectors",
       "sessionStorage": "Search cache (TTL 1h)"
     },
     "pwa": "Service Worker (jarvis-ai-pwa-v109): network-first HTML/partials, stale-while-revalidate JS/CSS/CDN, bypass API endpoints",
@@ -147,7 +147,7 @@
         "Transcript: ghi nhận hội thoại vào chat history",
         "Barge-in: ngắt trả lời AI khi user nói",
         "Gesture actions: shake/3-finger-hold/2-finger-double-tap/edge-swipe trong live call",
-        "Voice selection: 6 giọng (Aoede, Charon, Puck, Kore, Fenrir, Leda)",
+        "Voice selection: 5 giọng (Aoede, Charon, Puck, Kore, Fenrir)",
         "Model select: gemini-3.8-live / gemini-3.8-live-extended-thinking",
         "Search engine select: Tavily / Serper",
         "Key select: auto / specific key",
@@ -180,9 +180,9 @@
       "description": "Gemini TTS Studio Pro - chuyển văn bản thành giọng nói chuyên nghiệp",
       "capabilities": [
         "2 chế độ: Đơn thoại (1 giọng) / Hội thoại A/B (2 giọng xen kẽ)",
-        "20+ giọng đọc: 10 nam (Charon, Puck, Fenrir, Enceladus, Alnilam, Rasalgethi, Iapetus, Algieba, Algenib, Orus, Schedar) + 10 nữ (Aoede, Kore, Leda, Zephyr, Autonoe, Callirrhoe, Despina, Galatea, Thalassa)",
+        "20 giọng đọc: 11 nam (Charon, Puck, Fenrir, Enceladus, Alnilam, Rasalgethi, Iapetus, Algieba, Algenib, Orus, Schedar) + 9 nữ (Aoede, Kore, Leda, Zephyr, Autonoe, Callirrhoe, Despina, Galatea, Thalassa)",
         "4 phương ngữ Việt: Nam chuẩn Sài Gòn, Bắc chuẩn Hà Nội, Trung Huế-Đà Nẵng, Phát thanh toàn quốc",
-        "8 sắc thái biểu cảm: Tự nhiên, Bản tin TV, Kể chuyện, Podcast chill, Hào hứng/Quảng cáo, Thì thầm/ASMR, Nghiêm túc/Học thuật",
+        "7 sắc thái biểu cảm: Tự nhiên, Bản tin TV, Kể chuyện, Podcast chill, Hào hứng/Quảng cáo, Thì thầm/ASMR, Nghiêm túc/Học thuật",
         "5 tốc độ đọc: 0.85x → 1.5x",
         "Expression tags toolbar: <whisper>, <chuckle>, <sigh>, <gasp>, <shout>, <pause>, <emphasis>, <cheerful>, <sad>",
         "Preset chips: Bản tin, Kể chuyện, Quảng cáo, Podcast A/B",
@@ -448,43 +448,44 @@
     "state_module": "js/state.js: Central state store (ES module), single source of truth, expose window.state",
     "event_bus": "js/eventBus.js: Pub/sub nhẹ (window.EventBus), emit app:ready khi module lõi sẵn sàng",
     "module_load_order": [
-      "1. CDN: marked (end of body), katex/highlight/lamejs/pdf.js/html2pdf (lazy via lazy-libs.js)",
-      "2. window.ensureGoogleGenAI() (lazy import @google/genai@3.6.1, warm-up requestIdleCallback)",
-      "3. End of <body> (classic scripts): globals.js → lazy-libs.js → modal-loader.js → module-loader.js → module phụ (search, extract, blob, quota, storage-manager, color-tags, follow-up-chips, selection-toolbar, web-share-target, key-config-sync, commands, cipher, database, session-cleanup) → provider-registry.js → model-registry.js → failover.js → offline-queue.js → perf-marks.js → dynamic-providers.js → chat-render.js → app.js → send-pipeline.js → api-keys.js → eventBus.js"
+      "1. <head>: window.ensureGoogleGenAI() (lazy import assets/vendor/genai.mjs, fallback CDN esm.sh @google/genai@^1.0.0, warm-up requestIdleCallback)",
+      "2. End of <body> (classic defer scripts): assets/vendor/marked.min.js → perf-marks.js → sanitize.js → backoff.js → sync-merge.js → globals.js → chat-ui-helpers.js → ui-notify.js → session-manager.js → hands-free.js → message-tts.js → native-sync.js → offline-queue-ui.js → confirm-modal.js → lazy-libs.js → modal-loader.js → module-loader.js",
+      "3. <script type=\"module\"> tiếp theo: search.js → extract.js → blob.js → quota.js → storage-manager.js → color-tags.js → follow-up-chips.js → selection-toolbar.js → web-share-target.js → key-config-sync.js → commands.js → cipher.js → database.js → session-cleanup.js → gesture-manager.js → gesture-settings.js → debug-overlay.js → provider-registry.js → model-registry.js → failover.js → offline-queue.js → dynamic-providers.js → chat-render.js → chat-format.js → uploads.js → msg-actions.js → persona-config.js → theme-scheduler.js → personalization.js → app.js → state.js → send-pipeline.js → api-keys.js → eventBus.js"
     ],
     "lazy_loading": {
       "modal_loader": "js/modal-loader.js: ensure('tts'|'translate'|'rag'|'sync'|'settings'|'medication'|'briefing') → fetch partials/*.html?v=N → inject before #modal-overlay",
       "module_loader": "js/module-loader.js: ensureModule('tts'|'translate'|'rag'|'sync'|'medication'|'live'|'briefing'|'export') → ModalLoader.ensure + ensureCss → inject <script type=module>",
-      "lazy_libs": "js/lazy-libs.js: ensureLib('pdfjs'|'html2pdf')"
+      "lazy_libs": "js/lazy-libs.js: ensureLib('katex'|'katexCss'|'highlightCss'|'pdfjs'|'html2pdf'|'lamejs'|...) — toàn bộ lib nặng self-host trong assets/vendor/ (không dùng CDN), nạp theo nhu cầu"
     }
   },
   "security": {
-    "csp": "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; frame-src 'self' https:;",
+    "csp": "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' https:;",
     "sanitize": "js/sanitize.js: allowlist tags/attrs, block on*, javascript:, data: (except images), style url()/expression(); DOMParser (works offline in APK)",
     "key_obfuscation": "JVENC_ prefix khi lưu Gist/backup, deobfuscate khi đọc; áp dụng cho TẤT CẢ provider keys (Google, OpenRouter, Explabs, NVIDIA, Cohere, Dynamic)",
     "android_webview": "Mixed content never allow, file access disabled, universal access from file URLs disabled, third-party cookies disabled"
   },
   "testing_and_quality": {
-    "unit_tests": "vitest + jsdom (13 file, 124 test): api-key-validation, blob, extract, markdown-worker, refactored-modules, search, session-cleanup, offline-queue, failover, dynamic-providers, local-llm, jvenc-roundtrip, persona-config, sanitize, sync-merge",
+    "unit_tests": "vitest + jsdom (17 file, 162 test): api-key-validation, assets-mirror, blob, chat-format, dynamic-providers, extract, failover, jvenc-roundtrip, local-llm, markdown.worker, offline-queue, persona-config, refactored-modules, sanitize, search, session-cleanup, sync-merge",
     "e2e_tests": "Playwright (chromium headless): smoke app load + button bindings + rename/delete session flow",
     "checks": [
       "check-models (registry consistency)",
       "check-assets (android mirror parity)",
       "check-map (boicanhduan.json vs file tree)",
-      "check-bundle (JS budget 600KB)",
+      "check-bundle (JS budget 640KB)",
       "lint + format + typecheck"
     ]
   },
   "android_specific": {
-    "build": "Gradle (AGP 8.2.2), versionCode/versionName trong app/build.gradle, bump-version.js sync cache buster ?v= + sw cache version",
-    "assets": "scripts/sync-web-assets.js mirror web root → android/app/src/main/assets (82 files,exclude icon-180.png); CI build: npm run build:web → mirror dist/",
-    "manifest": "Permissions: RECORD_AUDIO, CAMERA, POST_NOTIFICATIONS (API 33+), RECEIVE_BOOT_COMPLETED, INTERNET",
+    "build": "Gradle (AGP 8.5.2), versionCode/versionName trong app/build.gradle, bump-version.js sync cache buster ?v= + sw cache version",
+    "assets": "scripts/sync-web-assets.js mirror web root → android/app/src/main/assets (93 files, exclude icon-180.png + icon.png); CI build: npm run build:web → mirror dist/",
+    "manifest": "Permissions: INTERNET, ACCESS_NETWORK_STATE, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, CAMERA, READ_EXTERNAL_STORAGE (maxSdkVersion 32), SCHEDULE_EXACT_ALARM, USE_EXACT_ALARM, POST_NOTIFICATIONS, VIBRATE, WAKE_LOCK, RECEIVE_BOOT_COMPLETED",
     "webview": "WebViewAssetLoader (https://appassets.androidplatform.net/assets/), NativeStorageBridge (SharedPreferences), JS Bridge (evaluateJavascript)",
+    "quick_settings_tile": "JarvisTileService.kt: Quick Settings tile — chạm mở app + auto-start Live call (ACTION_AUTO_START_WAKEWORD)",
     "medication_alarms": "MedicationAlarmReceiver.kt: AlarmManager.setExactAndAllowWhileIdle, NotificationManager, BootReceiver reschedule",
     "install": "install-phone.bat (ADB USB), install-phone-wifi.bat (ADB Wi-Fi), GitHub Release APK"
   },
   "ci_cd": {
-    "github_actions": ".github/workflows/build-apk.yml: build APK, upload artifact, create release",
+    "github_actions": ".github/workflows/build-apk.yml (build APK + release), deploy-pages.yml (GitHub Pages), tests.yml (check-models/check-map/check-assets + vitest + build:web/check-bundle), web-checks.yml (Web checks PWA)",
     "vercel_proxy": "vercel-proxy/api/relay.js (Edge Function, CORS relay cho NVIDIA/Kilo, allowlist origin, payload <4.5MB)",
     "cloudflare_worker": "worker/nvidia-proxy.js (template deploy NVIDIA + Kilo proxy)"
   },
@@ -508,11 +509,11 @@
     ],
     "css": ["style.css (core), live.css, tts.css, translate.css, rag.css, debug-overlay.css"],
     "js": [
-      "globals.js, lazy-libs.js, modal-loader.js, module-loader.js, confirm-modal.js, chat-ui-helpers.js, ui-notify.js, session-manager.js, hands-free.js, message-tts.js, native-sync.js, offline-queue-ui.js, send-pipeline.js, perf-marks.js, key-config-sync.js, persona-config.js, personalization.js, theme-scheduler.js, color-tags.js, follow-up-chips.js, selection-toolbar.js, web-share-target.js, storage-manager.js, session-cleanup.js, gesture-settings.js, local-llm.js, provider-registry.js, model-registry.js, offline-queue.js, failover.js, chat-format.js, uploads.js, msg-actions.js, dynamic-providers.js, chat-render.js, app.js, database.js, api-keys.js, commands.js, search.js, extract.js, blob.js, markdown.worker.js, export.js, cipher.js, quota.js, briefing.js, medication.js, sanitize.js, sync-merge.js, eventBus.js, rag-core.js, state.js, rag.worker.js, sync-merge.worker.js, live.js, audio-worklet-processor.js, backoff.js, gesture-manager.js, debug-overlay.js, tts.js, translate.js, rag.js"
+      "globals.js, lazy-libs.js, modal-loader.js, module-loader.js, confirm-modal.js, chat-ui-helpers.js, ui-notify.js, session-manager.js, hands-free.js, message-tts.js, native-sync.js, offline-queue-ui.js, send-pipeline.js, perf-marks.js, key-config-sync.js, persona-config.js, personalization.js, theme-scheduler.js, color-tags.js, follow-up-chips.js, selection-toolbar.js, web-share-target.js, storage-manager.js, session-cleanup.js, gesture-settings.js, local-llm.js, provider-registry.js, model-registry.js, offline-queue.js, failover.js, chat-format.js, uploads.js, msg-actions.js, dynamic-providers.js, chat-render.js, app.js, database.js, api-keys.js, commands.js, search.js, extract.js, blob.js, markdown.worker.js, export.js, cipher.js, quota.js, briefing.js, medication.js, sanitize.js, sync.js, sync-merge.js, eventBus.js, rag-core.js, state.js, rag.worker.js, sync-merge.worker.js, live.js, audio-worklet-processor.js, backoff.js, gesture-manager.js, debug-overlay.js, tts.js, translate.js, rag.js"
     ],
     "partials": ["tts.html, translate.html, sync.html, settings.html, rag.html, medication.html, briefing.html"],
     "android": [
-      "app/src/main/java/.../MainActivity.kt, MedicationAlarmReceiver.kt, AndroidManifest.xml, build.gradle, assets/ (mirrored)"
+      "app/src/main/java/.../MainActivity.kt, MedicationAlarmReceiver.kt, JarvisTileService.kt, AndroidManifest.xml, build.gradle, assets/ (mirrored)"
     ],
     "worker": ["nvidia-proxy.js, sites.deploy.json"],
     "vercel-proxy": ["api/relay.js, vercel.json, package.json, README.md"],
@@ -520,7 +521,8 @@
     "scratch": [
       "static-server.js, perf-baseline.md, check_model_registry.js, openrouter_nemotron_smoke.js, nvidia-proxy.js, kilo-proxy.js, test_browser.js, ep.json, or_models.json"
     ],
-    "test": ["setup.js, *.test.js (13 files), e2e/smoke.spec.js"],
+    "test": ["setup.js, *.test.js (17 files)"],
+    "e2e": ["smoke.spec.js (thư mục e2e/ ở gốc repo, chạy bằng Playwright)"],
     "ui-audit": ["screenshots"]
   },
   "key_rules_for_new_model_or_provider": [
