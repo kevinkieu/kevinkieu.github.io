@@ -74,9 +74,7 @@ function createStreamRenderer(targetEl) {
           : s => s;
       const parsed = mdParse(toRender);
       targetEl.innerHTML =
-        typeof window.sanitizeHtml === 'function'
-          ? window.sanitizeHtml(parsed)
-          : parsed;
+        typeof window.sanitizeHtml === 'function' ? window.sanitizeHtml(parsed) : parsed;
       if (wasThinkingOpen) {
         const det = targetEl.querySelector('details.thinking-block');
         if (det) det.setAttribute('open', '');
