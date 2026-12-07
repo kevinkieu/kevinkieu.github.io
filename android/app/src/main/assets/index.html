@@ -26,10 +26,6 @@
     <!-- CDN STYLESHEETS (nhẹ, cần cho hiển thị công thức và tô màu code) -->
     <!-- Katex + highlight CSS nay duoc tai theo nhu cau qua js/lazy-libs.js (ensureLib('katexCss'/'highlightCss')). -->
     <!-- PRECONNECT: warm up CDN origins early (Phase 0) -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
     <!-- Phase A: warm up API origins used by chat/search (CORS fetch) -->
     <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
     <link rel="preconnect" href="https://openrouter.ai" crossorigin />
@@ -55,7 +51,7 @@
             .catch(localErr => {
               console.warn('[GenAI] Local bundle failed, trying CDN:', localErr.message);
               // Fallback: load từ CDN (esm.sh)
-              return import('https://esm.sh/@google/genai@^1.0.0')
+              return import('https://esm.sh/@google/genai@^3.7.0')
                 .then(genai => {
                   window.GoogleGenAI = genai.GoogleGenAI || genai.default || genai;
                   console.log('[GenAI] Loaded from CDN fallback');
@@ -1447,8 +1443,17 @@
     <script type="module" src="./js/personalization.js?v=2"></script>
     <script type="module" src="./js/app.js?v=220"></script>
     <script type="module" src="./js/state.js?v=2"></script>
+    <script type="module" src="./js/storage/sqlite.js?v=1"></script>
+    <script type="module" src="./js/storage/migration-importer.js?v=1"></script>
+    <script type="module" src="./js/storage/session-store.js?v=1"></script>
     <script type="module" src="./js/send-pipeline.js?v=16"></script>
-    <script type="module" src="./js/api-keys.js?v=84"></script>
+    <script type="module" src="./js/crypto/keystore.js?v=1"></script>
+    <script type="module" src="./js/crypto/key-storage.js?v=1"></script>
+    <script type="module" src="./js/api-keys.js?v=85"></script>
+    <!-- Phase 2.0: Svelte island (status pill) -->
+    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=2" />
+    <div id="svelte-root"></div>
+    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=2"></script>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js
          KHÔNG nạp ở đây nữa: js/module-loader.js nạp theo nhu cầu khi bấm tính năng hoặc lúc rảnh. -->
     <script type="module" src="./js/eventBus.js?v=76"></script>

@@ -95,6 +95,7 @@ export default tseslint.config(
       'build/**',
       '*.min.js',
       'coverage/**',
+      'assets/vendor/**',
       '*.log',
       // Bản sao lưu dự án (không phải source, không cần format/lint)
       'Jarvis Bak/**',

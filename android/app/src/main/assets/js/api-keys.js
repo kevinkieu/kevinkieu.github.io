@@ -705,6 +705,71 @@
     if (typeof window.updateCohereQuotaUI === 'function') window.updateCohereQuotaUI();
   }
 
+  // --- ASYNC DECRYPT PASS (Phase 1.1, opt-in encrypted at-rest) ---
+  // Khi có passphrase, giải mã các slot JVKS_ đã lưu và cập nhật window.* + input.
+  async function decryptStoredKeys() {
+    const sks = window.secureKeyStorage;
+    if (!sks) return;
+    const pass = sks.getPassphrase();
+    if (!pass) return;
+
+    // Google
+    try {
+      const keys = [];
+      for (let i = 1; i <= 10; i++) {
+        let k = readRawKey(i);
+        if (k.startsWith('JVKS_')) {
+          try {
+            k = await sks.loadKey(`jarvis_api_${i}`, k);
+          } catch {
+            k = '';
+          }
+          const el = $(`api-key-${i}`);
+          if (el) el.value = k;
+        }
+        if (k) keys.push(k);
+      }
+      window.apiKeys = keys;
+      window.globalKeyIndex = 0;
+    } catch (e) {
+      console.warn('[keys] decrypt google failed:', e);
+    }
+
+    const decryptPool = async (meta, readRaw, keyElPrefix, windowArr, windowIdx, inputPrefix) => {
+      try {
+        const keys = [];
+        for (let i = 1; i <= meta.keyCount; i++) {
+          let k = readRaw(i);
+          if (k.startsWith('JVKS_')) {
+            try {
+              k = await sks.loadKey(`${meta.keyPrefix}_${i}`, k);
+            } catch {
+              k = '';
+            }
+            const el = $(`${keyElPrefix}-${i}`);
+            if (el) el.value = k;
+          }
+          if (k) keys.push(k);
+        }
+        const win = /** @type {any} */ (window);
+        win[windowArr] = keys;
+        win[windowIdx] = 0;
+      } catch (e) {
+        console.warn(`[keys] decrypt ${windowArr} failed:`, e);
+      }
+    };
+    await decryptPool(
+      OR_META,
+      readRawOrKey,
+      'openrouter-key',
+      'openRouterKeys',
+      'openRouterKeyIndex'
+    );
+    await decryptPool(EL_META, readRawElKey, 'explabs-key', 'explabsKeys', 'explabsKeyIndex');
+    await decryptPool(NV_META, readRawNvKey, 'nvidia-key', 'nvidiaKeys', 'nvidiaKeyIndex');
+    await decryptPool(CO_META, readRawCoKey, 'cohere-key', 'cohereKeys', 'cohereKeyIndex');
+  }
+
   // --- INIT EXTERNAL CONFIGURATIONS ---
   function initExternalConfigs() {
     const cfgMap = getFullCfgMap();
@@ -776,13 +841,16 @@
   }
 
   // --- SAVE KEYS BUTTON HANDLER ---
-  function handleSaveKeys() {
+  async function handleSaveKeys() {
+    const sks = window.secureKeyStorage;
+    const pass = sks ? sks.getPassphrase() : '';
     // Google 10 keys
     for (let i = 1; i <= 10; i++) {
       const val = $(`api-key-${i}`)?.value.trim() || '';
       const nameVal = $(`api-key-name-${i}`)?.value.trim() || '';
-      ls.setItem(`jarvis_api_${i}`, val);
-      ls.setItem(`huanmu_api_${i}`, val);
+      const stored = pass && val ? await sks.storeKey(`jarvis_api_${i}`, val) : val;
+      ls.setItem(`jarvis_api_${i}`, stored);
+      ls.setItem(`huanmu_api_${i}`, stored);
       ls.setItem(`jarvis_api_name_${i}`, nameVal);
       ls.setItem(`huanmu_api_name_${i}`, nameVal);
     }
@@ -804,28 +872,36 @@
     for (let i = 1; i <= OR_META.keyCount; i++) {
       const orVal = $(`openrouter-key-${i}`)?.value.trim() || '';
       const orName = $(`openrouter-key-name-${i}`)?.value.trim() || '';
-      ls.setItem(`${OR_META.keyPrefix}_${i}`, orVal);
+      const orStored =
+        pass && orVal && sks ? await sks.storeKey(`${OR_META.keyPrefix}_${i}`, orVal) : orVal;
+      ls.setItem(`${OR_META.keyPrefix}_${i}`, orStored);
       ls.setItem(`${OR_META.keyNamePrefix}_${i}`, orName);
     }
     // Experiential Labs keys
     for (let i = 1; i <= EL_META.keyCount; i++) {
       const elVal = $(`explabs-key-${i}`)?.value.trim() || '';
       const elName = $(`explabs-key-name-${i}`)?.value.trim() || '';
-      ls.setItem(`${EL_META.keyPrefix}_${i}`, elVal);
+      const elStored =
+        pass && elVal && sks ? await sks.storeKey(`${EL_META.keyPrefix}_${i}`, elVal) : elVal;
+      ls.setItem(`${EL_META.keyPrefix}_${i}`, elStored);
       ls.setItem(`${EL_META.keyNamePrefix}_${i}`, elName);
     }
     // NVIDIA keys
     for (let i = 1; i <= NV_META.keyCount; i++) {
       const nvVal = $(`nvidia-key-${i}`)?.value.trim() || '';
       const nvName = $(`nvidia-key-name-${i}`)?.value.trim() || '';
-      ls.setItem(`${NV_META.keyPrefix}_${i}`, nvVal);
+      const nvStored =
+        pass && nvVal && sks ? await sks.storeKey(`${NV_META.keyPrefix}_${i}`, nvVal) : nvVal;
+      ls.setItem(`${NV_META.keyPrefix}_${i}`, nvStored);
       ls.setItem(`${NV_META.keyNamePrefix}_${i}`, nvName);
     }
     // Cohere keys
     for (let i = 1; i <= CO_META.keyCount; i++) {
       const coVal = $(`cohere-key-${i}`)?.value.trim() || '';
       const coName = $(`cohere-key-name-${i}`)?.value.trim() || '';
-      ls.setItem(`${CO_META.keyPrefix}_${i}`, coVal);
+      const coStored =
+        pass && coVal && sks ? await sks.storeKey(`${CO_META.keyPrefix}_${i}`, coVal) : coVal;
+      ls.setItem(`${CO_META.keyPrefix}_${i}`, coStored);
       ls.setItem(`${CO_META.keyNamePrefix}_${i}`, coName);
     }
 
@@ -1130,6 +1206,7 @@
   window.handleCheckNvidiaDuplicates = handleCheckNvidiaDuplicates;
   window.handleCheckCohereDuplicates = handleCheckCohereDuplicates;
   window.handleSaveKeys = handleSaveKeys;
+  window.decryptStoredKeys = decryptStoredKeys;
   window.handleCheckKeys = handleCheckKeys;
   window.handleCheckDuplicates = handleCheckDuplicates;
   window.handleCheckOpenRouterKeys = handleCheckOpenRouterKeys;
@@ -1145,6 +1222,144 @@
     initCohereKeys();
     wireSettingsKeyInputs();
     wireSettingsKeyButtons();
+    wireKeystoreUI();
+    wireSqliteMigrationUI();
+    // Phase 1.1: async decrypt pass (opt-in, no-op nếu không có passphrase)
+    if (typeof decryptStoredKeys === 'function') decryptStoredKeys();
+  }
+
+  function wireSqliteMigrationUI() {
+    const status = $('sqlite-migration-status');
+    const setMsg = (t, c) => {
+      if (status) {
+        status.innerText = t;
+        status.style.color = c || 'var(--text-muted)';
+      }
+    };
+    const toggleSqlite = $('toggle-use-sqlite');
+    if (toggleSqlite && !toggleSqlite.dataset.wired) {
+      toggleSqlite.dataset.wired = '1';
+      toggleSqlite.checked =
+        typeof window.useSqliteSessions === 'function' ? window.useSqliteSessions() : false;
+      toggleSqlite.onchange = () => {
+        if (typeof window.setUseSqliteSessions === 'function')
+          window.setUseSqliteSessions(toggleSqlite.checked);
+        const msg = $('sqlite-migration-status');
+        if (msg)
+          msg.innerText = toggleSqlite.checked ? '✅ SQLite phiên: BẬT' : '⏸️ SQLite phiên: TẮT';
+      };
+    }
+    const btnMig = $('btn-migrate-sqlite');
+    if (btnMig && !btnMig.dataset.wired) {
+      btnMig.dataset.wired = '1';
+      btnMig.onclick = async () => {
+        if (!window.migrationImporter) {
+          setMsg('⚠️ Module chưa nạp', 'var(--danger)');
+          return;
+        }
+        setMsg('⏳ Đang migrate...', 'var(--text-muted)');
+        try {
+          const res = await window.migrationImporter.run();
+          if (res.skipped) setMsg('ℹ️ Đã migrate trước đó', 'var(--text-muted)');
+          else
+            setMsg(
+              `✅ ${res.sessions} phiên, ${res.messages} tin, ${res.memories} ký ức, ${res.files} tệp`,
+              'var(--success)'
+            );
+        } catch (e) {
+          setMsg('❌ ' + (e && e.message ? e.message : e), 'var(--danger)');
+        }
+      };
+    }
+    const btnStatus = $('btn-sqlite-status');
+    if (btnStatus && !btnStatus.dataset.wired) {
+      btnStatus.dataset.wired = '1';
+      btnStatus.onclick = async () => {
+        const adapter = window.sqliteAdapter;
+        if (!adapter) {
+          setMsg('⚠️ SQLite chưa nạp', 'var(--danger)');
+          return;
+        }
+        if (!adapter.isSqliteSupported()) {
+          setMsg('⚠️ OPFS/WASM không hỗ trợ', 'var(--danger)');
+          return;
+        }
+        try {
+          const h = await adapter.openOpfsDb('jarvis.db');
+          const rows = await adapter.querySql(h, 'SELECT key,value FROM meta');
+          const meta = {};
+          rows.forEach(r => (meta[r.key] = r.value));
+          await adapter.closeSqlite(h);
+          setMsg(
+            meta.migrated_from_idb === '1'
+              ? `✅ Đã migrate (${meta.counts || ''})`
+              : 'ℹ️ Chưa migrate',
+            'var(--text-muted)'
+          );
+        } catch (e) {
+          setMsg('❌ ' + (e && e.message ? e.message : e), 'var(--danger)');
+        }
+      };
+    }
+  }
+
+  function wireKeystoreUI() {
+    const input = $('keystore-passphrase-input');
+    const status = $('keystore-status-msg');
+    const sks = window.secureKeyStorage;
+    if (!sks) return;
+    const current = sks.getPassphrase();
+    if (input && current) input.value = current;
+    const setMsg = (t, c) => {
+      if (status) {
+        status.innerText = t;
+        status.style.color = c;
+      }
+    };
+    const btnSet = $('btn-set-passphrase');
+    if (btnSet && !btnSet.dataset.wired) {
+      btnSet.dataset.wired = '1';
+      btnSet.onclick = () => {
+        const p = input ? input.value.trim() : '';
+        if (!p) {
+          setMsg('⚠️ Passphrase trống', 'var(--danger)');
+          return;
+        }
+        sks.setPassphrase(p);
+        setMsg('✅ Đã đặt passphrase', 'var(--success)');
+      };
+    }
+    const btnMig = $('btn-migrate-encrypted');
+    if (btnMig && !btnMig.dataset.wired) {
+      btnMig.dataset.wired = '1';
+      btnMig.onclick = async () => {
+        const p = sks.getPassphrase();
+        if (!p) {
+          setMsg('⚠️ Đặt passphrase trước', 'var(--danger)');
+          return;
+        }
+        let total = 0;
+        for (const prefix of ['jarvis', 'openrouter', 'explabs', 'nvidia', 'cohere']) {
+          // map provider → keyPrefix actually used
+        }
+        total += await sks.migratePlainToEncrypted('jarvis_api', 10);
+        total += await sks.migratePlainToEncrypted('jarvis_openrouter_keys', OR_META.keyCount);
+        total += await sks.migratePlainToEncrypted('jarvis_explabs_api', EL_META.keyCount);
+        total += await sks.migratePlainToEncrypted('jarvis_nvidia_keys', NV_META.keyCount);
+        total += await sks.migratePlainToEncrypted('jarvis_cohere_keys', CO_META.keyCount);
+        setMsg(`✅ Đã migrate ${total} slot`, 'var(--success)');
+        if (typeof window.initAPIKeys === 'function') window.initAPIKeys();
+      };
+    }
+    const btnClear = $('btn-clear-passphrase');
+    if (btnClear && !btnClear.dataset.wired) {
+      btnClear.dataset.wired = '1';
+      btnClear.onclick = () => {
+        sks.setPassphrase('');
+        if (input) input.value = '';
+        setMsg('✅ Đã tắt mã hoá (key còn JVKS_ cũ, giải mã không được)', 'var(--warning)');
+      };
+    }
   }
 
   // Tự khởi tạo khi module chạy và khi partial settings được nạp

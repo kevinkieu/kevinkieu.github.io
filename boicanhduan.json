@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=220, chat-render.js ?v=83, send-pipeline.js ?v=16, chat-format.js ?v=3, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=11, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=90, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=82, state.js ?v=2), sw cache jarvis-ai-pwa-v109, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=103, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
+    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=220, chat-render.js ?v=83, send-pipeline.js ?v=16, chat-format.js ?v=3, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=11, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=87, sync.js ?v=90, rag.js ?v=79, api-keys.js ?v=84, provider-registry.js ?v=2, storage-manager.js ?v=81, export.js ?v=81, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, gesture-manager.js ?v=3, gesture-settings.js ?v=3, debug-overlay.js ?v=3, globals.js ?v=78, native-sync.js ?v=3, session-manager.js ?v=9, quota.js ?v=82, state.js ?v=2), sw cache jarvis-ai-pwa-v110, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=103, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -30,7 +30,7 @@
     "pattern": "Vanilla JS nhiều module dạng IIFE gắn lên window, không bundler; IndexedDB cho dữ liệu lớn, localStorage cho cấu hình/key; Android WebView chạy lại chính bộ asset web đã mirror.",
     "module_load_order": [
       "1. CDN: marked nạp cuối <body> (không chặn first paint); katex/auto-render, highlight.js, lamejs, pdf.js, html2pdf nạp theo nhu cầu qua js/lazy-libs.js; mermaid đã gỡ khỏi app",
-      "2. index.html: window.ensureGoogleGenAI() nạp lười @google/genai@3.6.1 từ CDN (warm-up trong requestIdleCallback/setTimeout) → window.GoogleGenAI; send-pipeline.js chờ thư viện sẵn sàng trước khi gửi",
+      "2. index.html: window.ensureGoogleGenAI() nạp lười ./assets/vendor/genai.mjs (bản @google/genai 3.7.0 vendored, fallback esm.sh ^3.7.0) → window.GoogleGenAI; send-pipeline.js chờ thư viện sẵn sàng trước khi gửi",
       "3. cuối <body>, thứ tự bắt buộc: js/globals.js (classic script, khai báo $ / $$ / ls / ss / các biến toàn cục) → js/lazy-libs.js (classic) → js/modal-loader.js (classic, nạp HTML partial của 7 modal nặng: tts/translate/rag/sync/settings/medication/briefing) → js/module-loader.js (classic, nạp module & CSS phụ theo nhu cầu: tts/translate/rag/sync/medication/live/briefing/export + ensureCss) → các module phụ khởi động (search, extract, blob, quota, storage-manager, color-tags, follow-up-chips, selection-toolbar, web-share-target, key-config-sync, commands, cipher, database, session-cleanup) → js/provider-registry.js → js/model-registry.js → js/failover.js → js/offline-queue.js → js/perf-marks.js (classic, đo hiệu năng) → js/dynamic-providers.js → js/chat-render.js → js/app.js → js/send-pipeline.js (classic) → js/api-keys.js → js/eventBus.js",
       "Lý do: app.js giữ alias cho toàn bộ API mà model-registry.js/chat-render.js/globals.js xuất qua window, nên các file đó phải nạp trước; rag.js cần eventBus.js."
     ],
@@ -58,13 +58,13 @@
       "katex + auto-render",
       "highlight.js",
       "lamejs",
-      "@google/genai 3.6.1 (pinned, via cdn.jsdelivr.net)"
+      "@google/genai 3.7.0 (vendored tại assets/vendor/genai.mjs; lazy-libs tải KaTeX/pdf.js/… từ assets/vendor/)"
     ],
     "lazy_cdn_libs": ["pdf.js (chỉ tải khi cần đọc PDF, qua js/lazy-libs.js)", "html2pdf.js (chỉ tải khi xuất PDF)"],
     "service_worker": {
       "file": "sw.js",
-      "cache": "jarvis-ai-pwa-v109",
-      "precache": "STATIC_ASSETS chỉ còn vỏ ứng dụng + css/style.css (index.html, manifest, icon-180.png, icon-192.webp, icon-512.webp) — an toàn cho cả bản root lẫn dist vì KHÔNG liệt kê tên file JS (dist đổi thành classic.bundle.min.js + send-pipeline.min.js + app.bundle.min.js). Precache thật lấy từ discoverAssets(): đọc chính index.html của bản đang chạy và precache đúng các asset nó tham chiếu, cộng ./js/markdown.worker.js (worker tạo bằng new Worker nên không có trong HTML). CSS phụ (live/tts/translate/rag/debug-overlay), module lazy (tts/translate/rag/sync/medication/live/briefing/export) và partial modal KHÔNG precache — cache khi thực sự dùng. CDN_LIBS chỉ marked + @google/genai.",
+      "cache": "jarvis-ai-pwa-v110",
+      "precache": "STATIC_ASSETS chỉ còn vỏ ứng dụng + css/style.css (index.html, manifest, icon-180.png, icon-192.webp, icon-512.webp) — an toàn cho cả bản root lẫn dist vì KHÔNG liệt kê tên file JS (dist đổi thành classic.bundle.min.js + send-pipeline.min.js + app.bundle.min.js). Precache thật lấy từ discoverAssets(): đọc chính index.html của bản đang chạy và precache đúng các asset nó tham chiếu, cộng ./js/markdown.worker.js (worker tạo bằng new Worker nên không có trong HTML). STATIC_ASSETS kèm ./assets/vendor/marked.min.js + highlight.min.js (markdown worker dùng bản vendored). CSS phụ (live/tts/translate/rag/debug-overlay), module lazy (tts/translate/rag/sync/medication/live/briefing/export) và partial modal KHÔNG precache — cache khi thực sự dùng. discoverAssets() chấp nhận đường dẫn tương đối không có ./ và loại URL tuyệt đối; không còn CDN_LIBS (toàn bộ lib đã vendored local).",
       "html": "network-first (để bản deploy GitHub Pages lên ngay), fallback cache → ./index.html",
       "js_css_cdn": "stale-while-revalidate",
       "partials": "network-first + fallback cache cho /partials/*.html (markup modal luôn mới, vẫn chạy offline sau lần đầu)",
@@ -148,14 +148,25 @@
         "js/search.js": "Cache tìm kiếm (sessionStorage, TTL 1 giờ), Tavily AI Search, Serper Google Search, điều phối executeLiveSearch (xoay tua engine), extractQuotedKeywords.",
         "js/extract.js": "Trích xuất YouTube (noembed + oEmbed fallback + Tavily/Serper assist) và trang web (Tavily Extract → Jina Reader → Proxy → Search Assist); phụ thuộc js/search.js.",
         "js/blob.js": "Blob & Share utilities: blobToBase64, base64ToBlob, downloadBlob, saveBlobViaNative (cầu Android), shareContent, copyToClipboard.",
-        "js/markdown.worker.js": "Web Worker cho marked.parse() + hljs.highlight() (giao thức {type:'RENDER', token, markdown} → {token, success, html}); fallback về main thread nếu worker lỗi/timeout; không dùng DOM API.",
+        "js/markdown.worker.js": "Web Worker cho marked.parse() + hljs.highlight() (giao thức {type:'RENDER', token, markdown} → {token, success, html}); fallback về main thread nếu worker lỗi/timeout; không dùng DOM API; importScripts dùng assets/vendor local (không CDN).",
         "js/export.js": "Xuất hội thoại PDF/Word/Markdown, sao lưu toàn bộ cấu hình và phiên ra JSON (mã hoá key), lưu qua Android Native Download. Backup JSON gồm cả định nghĩa provider/model động và bể key + tên gợi nhớ + usage của từng provider tự thêm, key obfuscate JVENC_ như key Google.",
         "js/cipher.js": "Mã hoá/giải mã key dạng JVENC_ (chỉ để tương thích backup cũ, không phải bảo mật thật) và che key trong lịch sử chat.",
         "js/quota.js": "UI hạn ngạch key: badge + popover lượt dùng theo key cho Google/OpenRouter/Experiential Labs/NVIDIA/Cohere; nhận diện provider (nhãn, icon, tên key) từ COMPAT_PROVIDERS.",
         "js/briefing.js": "Daily briefing: thời tiết, điểm tin AI, nhắc nhở từ Second Brain, đọc bản tin bằng TTS; dùng AUX_FALLBACK_MODELS khi model chính lỗi.",
         "js/medication.js": "Tủ thuốc + lịch uống theo cữ, nhắc nhở và lịch sử; chỉ bật UI trong app Android native hoặc khi bật thủ công.",
         "js/sanitize.js": "Lá chắn XSS duy nhất: sanitizeHtml/sanitizeInto lọc allowlist thẻ + thuộc tính, chặn on*, javascript:, data: (trừ ảnh), style có url()/expression(); dùng DOMParser nên chạy offline trong APK. Nạp trước globals.js.",
-        "js/sync-merge.js": "Helper thuần cho Smart Sync: msgSig/msgKey, mergeMessages (hợp nhất tin theo id/chữ ký, tôn trọng tombstone), mergeSessions, mergeMedications (updatedAt + deletedMedIds), mergeMedHistory. Có test riêng."
+        "js/sync-merge.js": "Helper thuần cho Smart Sync: msgSig/msgKey, mergeMessages (hợp nhất tin theo id/chữ ký, tôn trọng tombstone), mergeSessions, mergeMedications (updatedAt + deletedMedIds), mergeMedHistory. Có test riêng.",
+        "js/message-search.js": "Inverted index nhẹ cho tin nhắn (Phase 0), bước đệm trước SQLite FTS5.",
+        "js/mcp-client.js": "MCP client minimal JSON-RPC 2.0 over HTTP (Phase 0).",
+        "js/storage/opfs.js": "OPFS probe + helpers (Phase 1).",
+        "js/crypto/keystore.js": "Encrypted keystore AES-GCM+PBKDF2 (Phase 1).",
+        "js/storage/idb.js": "IndexedDB facade async (Phase 1), swap point cho SQLite.",
+        "js/storage/migrations.js": "Migration runner versioned (Phase 1).",
+        "js/storage/sqlite.js": "wa-sqlite + OPFS adapter POC (Phase 1).",
+        "js/rag/vector-index.js": "HNSW vector index wrapper (Phase 1.1).",
+        "js/crypto/key-storage.js": "Encrypted key storage adapter (Phase 1.1).",
+        "js/storage/migration-importer.js": "One-shot importer IndexedDB -> SQLite (Phase 1.2).",
+        "js/storage/session-store.js": "Session store strangler shim IDB<->SQLite (Phase 1.3b)."
       }
     },
     {
@@ -253,14 +264,13 @@
         "test/chat-format.test.js": "Kiểm tra js/chat-format.js + js/chat-render.js: thinking-streaming counter khi reasoning, trích thẻ <question> cho NVIDIA/dynamic, chuyển sang thinking-block khi có text, createStreamRenderer render ngay push đầu & giữ open state, fallback khi marked missing (11 test).",
         "scripts/sync-web-assets.js": "Danh sách file duy nhất để mirror web root → android/app/src/main/assets; hỗ trợ --source dist để mirror từ dist/ (APK); tự xoá file thừa/thư mục rỗng; --check để so sánh.",
         "scratch/perf-baseline.md": "Số đo hiệu năng khởi động TRƯỚC khi tối ưu (DCL, load, số file/byte JS nội bộ và CDN) để so sánh với kết quả sau khi lazy-load/gộp/minify; đo bằng performance.getEntriesByType + JarvisPerf.report().",
-        "scripts/build-web.mjs": "npm run build:web: esbuild gộp 32 module thành dist/js/app.bundle.min.js, gộp 16 script cổ điển pre-module thành dist/js/classic.bundle.min.js + minify send-pipeline.min.js, minify css và chép module lazy/worker/partials/icon; tự sinh dist/index.html kèm preload/modulepreload; CACHE_NAME trong dist/sw.js lấy số phiên bản hiện tại từ sw.js rồi ghép build hash.",
+        "scripts/build-web.mjs": "npm run build:web: esbuild gộp 32 module thành dist/js/app.bundle.min.js, gộp 16 script cổ điển pre-module thành dist/js/classic.bundle.min.js + minify send-pipeline.min.js, minify css và chép module lazy/worker/partials/icon + thư mục assets/ (vendor libs); tự sinh dist/index.html kèm preload/modulepreload; CACHE_NAME trong dist/sw.js lấy số phiên bản hiện tại từ sw.js rồi ghép build hash.",
         "scripts/check-project-map.js": "npm run check-map: đối chiếu boicanhduan.json với cây file thật (mọi file trong js/, css/, test/, scripts/, worker/, scratch/ và file gốc phải được mô tả; mọi đường dẫn trong bản đồ phải còn tồn tại), hỗ trợ key dạng 'thư mục/*'.",
         "scripts/check-bundle-size.js": "Phase A: kiểm tra ngân sách kích thước bundle JS/CSS (mặc định 600KB JS), chạy sau build:web.",
         "scratch/check_model_registry.js": "npm run check-models: đối chiếu optgroup trong index.html với COMPAT_PROVIDERS/COMPAT_MODEL_OPTS.",
         "scratch/openrouter_nemotron_smoke.js": "npm run smoke:openrouter: gọi thật OpenRouter cho các model Nemotron khi có OPENROUTER_API_KEY.",
         "scratch/nvidia-proxy.js": "Proxy Node local (CORS + stream) cho NVIDIA integrate API khi chạy web.",
         "scratch/kilo-proxy.js": "Proxy Node local (CORS + stream) cho Kilo ai-gateway.kilo.ai (cổng 8141) — gateway này không trả Access-Control-Allow-Origin nên trình duyệt báo 'Failed to fetch'.",
-
         "scratch/static-server.js": "Static server nhỏ dùng khi preview web app ở localhost.",
         "scratch/test_browser.js": "Helper smoke test trình duyệt nhanh.",
         "scratch/ep.json": "Dữ liệu tạm (endpoint/provider) dùng khi kiểm tra model.",
@@ -277,7 +287,15 @@
         "test/persona-config.test.js": "Test js/persona-config.js: mặc định, save/reset (giữ giá trị false), JSON hỏng, buildTimeRule theo mốc thời gian truyền vào, buildCard (autoInject, hasCustomSI, cắt 600/400 ký tự, bật/tắt quy tắc).",
         "test/jvenc-roundtrip.test.js": "Test hồi quy vòng mã hoá JVENC_ thật: cipher obfuscate/deobfuscate (UTF-8, ENC_ cũ) → key-config-sync (Google + external configs) → backup JSON của export.js (gồm provider động) → khôi phục plaintext, và bể key sync.js (setSlotKeysList/mergeRemoteSlotKeys/slotSettingsChanged/decVal).",
         "e2e/smoke.spec.js": "Playwright E2E smoke test: app load + button bindings + rename/delete session flow (confirm-modal).",
-        "playwright.config.mjs": "Cấu hình Playwright: chromium headless, webServer python http.server 8125, chặn service worker để tránh cache stale."
+        "playwright.config.mjs": "Cấu hình Playwright: chromium headless, webServer python http.server 8125, chặn service worker để tránh cache stale.",
+        "test/message-search.test.js": "Test inverted index message-search.",
+        "test/mcp-client.test.js": "Test MCP client.",
+        "test/keystore.test.js": "Test encrypted keystore.",
+        "test/idb.test.js": "Test IndexedDB facade.",
+        "test/migrations.test.js": "Test migration runner.",
+        "test/key-storage.test.js": "Test encrypted key storage.",
+        "test/vector-index.test.js": "Test HNSW vector index (skip nếu WASM không có).",
+        "test/migration-importer.test.js": "Test migration importer (skip nếu OPFS không có)."
       }
     },
     {
@@ -337,8 +355,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 62,
-    "last_change_date": "2026-12-04",
-    "latest_summary": "Fix: mất lịch sử chat trên PC sau đồng bộ do split-brain state giữa globals.js và state.js/send-pipeline.js — hợp nhất nguồn sự thật qua accessor, sync.js ghi cả session_backup + Startup Sync flag, bảo vệ reRenderHistory/clearActiveSession/auto-cleanup. See CHANGELOG.md."
+    "entries": 63,
+    "last_change_date": "2026-12-07",
+    "latest_summary": "Phase A hiện đại hoá an toàn: SW v110 bỏ CDN precache + discoverAssets nhận path không có ./ và loại URL tuyệt đối; markdown.worker dùng assets/vendor local; build-web copy assets/ vào dist (trước deploy Pages/APK thiếu vendor libs); bỏ preconnect CDN; genai fallback esm.sh ^3.7.0; manifest bỏ screenshots 404; Android allowBackup=false; husky v9 prepare. See CHANGELOG.md."
   }
 }

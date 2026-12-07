@@ -10,11 +10,9 @@
    Xử lý code block bằng regex + hljs.highlight (không phải highlightElement).
    ========================================================================== */
 
-// Import libraries via importScripts (Service Worker already caches them)
-importScripts(
-  'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'
-);
+// Import thư viện local đã vendor sẵn trong repo (offline-friendly, không phụ thuộc CDN).
+// importScripts resolve tương đối theo URL của worker (/js/markdown.worker.js) → ../assets/...
+importScripts('../assets/vendor/marked.min.js', '../assets/vendor/highlight.min.js');
 
 // Configure marked
 marked.setOptions({

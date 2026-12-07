@@ -185,6 +185,66 @@
     return dot / (Math.sqrt(normA) * Math.sqrt(normB));
   }
 
+  // --- HNSW VECTOR INDEX (Phase 1.1, opt-in) ---
+  let _hnswCache = { key: null, index: null };
+  async function ensureVectorIndexFactory() {
+    if (typeof window.createVectorIndex === 'function') return window.createVectorIndex;
+    if (window.__vectorIndexLoading) return window.__vectorIndexLoading;
+    window.__vectorIndexLoading = new Promise(resolve => {
+      try {
+        const s = document.createElement('script');
+        s.type = 'module';
+        s.src = './js/rag/vector-index.js';
+        s.onload = () =>
+          resolve(typeof window.createVectorIndex === 'function' ? window.createVectorIndex : null);
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+    return window.__vectorIndexLoading;
+  }
+
+  async function narrowWithHnsw(queryVector, allItems, topK) {
+    const factory = await ensureVectorIndexFactory();
+    if (typeof factory !== 'function') return null;
+    const key = allItems.length + ':' + queryVector.length;
+    if (!_hnswCache.index || _hnswCache.key !== key) {
+      let vi = null;
+      // 1) Thử load index đã persist (IndexedDB-backed) nếu có
+      try {
+        const { VectorIndex } = await import('./rag/vector-index.js');
+        vi = await VectorIndex.load(queryVector.length, 'rag', Math.max(allItems.length + 16, 64));
+        if (vi && vi.size() !== allItems.length) vi = null; // stale
+      } catch (e) {
+        console.warn('[RAG] HNSW load failed, rebuilding:', e);
+        vi = null;
+      }
+      // 2) Xây mới nếu chưa có
+      if (!vi) {
+        vi = await factory(queryVector.length, Math.max(allItems.length + 16, 64));
+        for (const it of allItems) {
+          if (it && it.vector && Array.isArray(it.vector)) {
+            try {
+              vi.add(it.id, it.vector);
+            } catch (e) {
+              /* duplicate id or full index */
+            }
+          }
+        }
+        try {
+          await vi.save('rag');
+        } catch (e) {
+          console.warn('[RAG] HNSW save failed:', e);
+        }
+      }
+      _hnswCache = { key, index: vi };
+    }
+    const res = _hnswCache.index.search(queryVector, Math.min(topK * 6, allItems.length));
+    return new Set((res || []).map(r => r.id));
+  }
+
   // --- API KEY RETRIEVAL ---
   function getActiveApiKey() {
     if (window.apiKeys && Array.isArray(window.apiKeys) && window.apiKeys.length) {
@@ -729,8 +789,21 @@
     const queryVector = await getEmbedding(cleanQuery, { taskType, apiKey });
     if (!queryVector) return [];
 
-    const allItems = await getAllVectorItems(type);
+    let allItems = await getAllVectorItems(type);
     if (!allItems.length) return [];
+
+    // Phase 1.1: HNSW candidate narrowing (opt-in, graceful fallback).
+    // Giảm số item phải tính cosine/lexical từ N xuống ~topK*6 khi kho lớn.
+    if (allItems.length > 200 && window.__useHnswIndex !== false) {
+      try {
+        const cand = await narrowWithHnsw(queryVector, allItems, topK);
+        if (cand && cand.size > 0 && cand.size < allItems.length) {
+          allItems = allItems.filter(it => cand.has(it.id));
+        }
+      } catch (e) {
+        console.warn('[RAG] HNSW narrowing thất bại, dùng toàn bộ kho:', e);
+      }
+    }
 
     // Kho lớn: tính cosine + lexical boost trong Worker để UI không giật.
     if (allItems.length >= RAG_WORKER_MIN_ITEMS) {

@@ -18,6 +18,16 @@ test('rename session flow works', async ({ page }) => {
   await expect(page.locator('select').first()).toContainText('Phiên Playwright');
 });
 
+test('command palette opens with Ctrl+K and closes with Esc', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  const input = page.locator('.cp-input');
+  await expect(input).toBeVisible({ timeout: 5000 });
+  await expect(input).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(input).not.toBeVisible();
+});
+
 test('delete session flow works', async ({ page }) => {
   await page.goto('/');
   await page.click('#btn-new-session');

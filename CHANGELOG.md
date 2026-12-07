@@ -1,3 +1,25 @@
+## 2026-12-07 — Phase A hiện đại hoá an toàn (PWA/SW/build/Android)
+
+- **SW `jarvis-ai-pwa-v110`:** gỡ `CDN_LIBS` precache (jsdelivr marked + @google/genai CDN — không
+  còn dùng vì đã vendor local); `discoverAssets()` giờ chấp nhận đường dẫn tương đối không có `./`
+  (index.html tham chiếu `assets/vendor/...`) và loại URL tuyệt đối; `STATIC_ASSETS` thêm
+  `assets/vendor/marked.min.js` + `highlight.min.js`; SWR mở rộng cho `esm.sh` (fallback genai).
+- **`js/markdown.worker.js`:** `importScripts` đổi sang `../assets/vendor/marked.min.js` +
+  `highlight.min.js` (trước: CDN jsdelivr/cloudflare, không SRI, fail offline).
+- **`scripts/build-web.mjs`:** copy đệ quy `assets/` vào `dist/` — trước đây `dist/` thiếu toàn bộ
+  `assets/vendor/` khiến bản deploy GitHub Pages / APK thiếu genai.mjs, marked, KaTeX... (index.html
+  vẫn tham chiếu `./assets/vendor/genai.mjs`).
+- **`index.html`:** bỏ preconnect/dns-prefetch tới cdn.jsdelivr.net + cdnjs.cloudflare.com (không
+  còn gọi); fallback genai đổi `esm.sh/@google/genai@^1.0.0` → `^3.7.0` (khớp bản vendored).
+- **`manifest.json`:** gỡ block `screenshots` trỏ tới `screenshots/pwa-chat.png` + `pwa-mobile.png`
+  không tồn tại (thư mục bị .gitignore) — tránh 404 khi cài PWA.
+- **Android:** `allowBackup="false"` (localStorage chứa key obfuscate không nên lọt vào adb backup).
+- **`package.json`:** `prepare`: `husky install` (deprecated v9) → `husky`.
+- **`sw.js` bump → v110**; cập nhật `boicanhduan.json` (genai 3.7.0 vendored, precache, cache name).
+
+Lưu ý: muốn bật lại screenshots trong manifest thì cần tạo 2 ảnh thật và bỏ rule `screenshots/`
+trong `.gitignore`.
+
 ## 2026-12-05 — Sửa lỗi còn lại sau khi test thật trên trình duyệt (header, cuộn stream, chip gợi ý)
 
 - **Header mobile vẫn rơi xuống 3 hàng (cao 147px):** chip hạn ngạch rộng 94px (`Test 0/20`) đẩy nút

@@ -113,6 +113,9 @@
         t.objectStore(STORE_NAME).put(s);
         t.objectStore(BACKUP_STORE).put(s);
         t.oncomplete = () => {
+          if (window.useSqliteSessions && window.useSqliteSessions()) {
+            if (typeof window.upsertSessionToSqlite === 'function') window.upsertSessionToSqlite(s);
+          }
           // Sync to native bridge if available
           if (typeof window.syncSessionsToNative === 'function') {
             window.syncSessionsToNative();
@@ -131,6 +134,12 @@
 
   // --- GET ALL SESSIONS FROM DB ---
   function getAllFromDB() {
+    // Phase 1.3b: nếu flag SQLite bật, đọc từ SQLite (IDB vẫn ghi song song)
+    if (window.useSqliteSessions && window.useSqliteSessions()) {
+      if (typeof window.loadSessionsFromSqlite === 'function') {
+        return window.loadSessionsFromSqlite().then(r => r || []);
+      }
+    }
     return new Promise((resolve, reject) => {
       try {
         const rq = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
@@ -195,6 +204,10 @@
         t.objectStore(STORE_NAME).delete(i);
         t.objectStore(BACKUP_STORE).delete(i);
         t.oncomplete = () => {
+          if (window.useSqliteSessions && window.useSqliteSessions()) {
+            if (typeof window.deleteSessionFromSqlite === 'function')
+              window.deleteSessionFromSqlite(i);
+          }
           // Record deleted ID
           try {
             const list = JSON.parse(ls.getItem('jarvis_deleted_session_ids') || '[]');

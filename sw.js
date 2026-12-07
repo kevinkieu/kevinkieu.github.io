@@ -1,5 +1,5 @@
 // Jarvis AI Service Worker for PWA - v2.0 with Workbox-style strategies
-const CACHE_NAME = 'jarvis-ai-pwa-v109';
+const CACHE_NAME = 'jarvis-ai-pwa-v110';
 const CACHE_MAX_AGE_DAYS = 30;
 const MAX_ENTRIES = {
   static: 50,
@@ -8,7 +8,7 @@ const MAX_ENTRIES = {
   images: 100,
 };
 
-// Vỏ ứng dụng + CSS lõi: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist)
+// Vỏ ứng dụng + CSS lõi + thư viện vendored cần cho chat đầu tiên: tồn tại ở CẢ bản dev (root) lẫn bản prod (dist)
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,12 +17,8 @@ const STATIC_ASSETS = [
   './icon-192.webp',
   './icon-512.webp',
   './css/style.css',
-];
-
-// CDN libs cần cho màn hình chat đầu tiên
-const CDN_LIBS = [
-  'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
-  'https://cdn.jsdelivr.net/npm/@google/genai@3.6.1/+esm',
+  './assets/vendor/marked.min.js',
+  './assets/vendor/highlight.min.js',
 ];
 
 // Các domain bypass SW (direct network)
@@ -40,7 +36,9 @@ const BYPASS_DOMAINS = [
   'generativelanguage.googleapis.com',
 ];
 
-// Nguồn sự thật duy nhất: asset mà chính index.html của BẢN ĐANG CHẠY tham chiếu
+// Nguồn sự thật duy nhất: asset mà chính index.html của BẢN ĐANG CHẠY tham chiếu.
+// Chấp nhận cả đường dẫn "./x" lẫn "x" (tương đối không dấu chấm), và loại bỏ
+// URL tuyệt đối (http(s)://...) để không precache nhầm CDN.
 async function discoverAssets() {
   const urls = new Set(STATIC_ASSETS);
   let found = 0;
@@ -48,10 +46,13 @@ async function discoverAssets() {
     const res = await fetch('./index.html', { cache: 'no-store' });
     if (res.ok) {
       const html = await res.text();
-      const re = /(?:src|href)="(\.\/[^"?#]+\.(?:js|css|json|png|svg|webp|woff2))(?:\?[^"]*)?"/g;
+      const re =
+        /(?:src|href)="((?:\.\/)?[^"?#]+\.(?:js|css|json|png|svg|webp|woff2))(?:\?[^"]*)?"/g;
       let m;
       while ((m = re.exec(html))) {
-        urls.add(m[1]);
+        const clean = m[1].replace(/^\.\//, '');
+        if (/^([a-z][a-z0-9+.-]*:)?\/\//i.test(clean)) continue; // bỏ URL tuyệt đối
+        urls.add('./' + clean);
         found++;
       }
     }
@@ -136,7 +137,6 @@ self.addEventListener('install', event => {
       const results = await Promise.allSettled(assets.map(u => cache.add(u)));
       const failed = results.filter(r => r.status === 'rejected').length;
       if (failed) console.warn(`[SW] ${failed}/${assets.length} asset precache thất bại`);
-      await Promise.allSettled(CDN_LIBS.map(u => cache.add(u)));
       await self.skipWaiting();
     })()
   );
@@ -210,6 +210,7 @@ self.addEventListener('fetch', event => {
   // CDN libs: stale-while-revalidate
   if (
     url.includes('esm.run') ||
+    url.includes('esm.sh') ||
     url.includes('cdnjs.cloudflare.com') ||
     url.includes('cdn.jsdelivr.net')
   ) {

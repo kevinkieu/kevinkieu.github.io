@@ -219,6 +219,28 @@ async function main() {
     }
 
     for (const f of ROOT_FILES) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+    // Thư viện vendored (assets/vendor/*): index.html / markdown.worker.js tham chiếu
+    // đường dẫn assets/... nên phải có mặt trong dist (nếu không, GitHub Pages/APK
+    // thiếu genai.mjs, marked, katex...).
+    const assetsSrc = path.join(ROOT, 'assets');
+    if (fs.existsSync(assetsSrc)) {
+      let vendorBytes = 0;
+      const walk = (src, dest) => {
+        for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+          const s = path.join(src, entry.name);
+          const d = path.join(dest, entry.name);
+          if (entry.isDirectory()) {
+            fs.mkdirSync(d, { recursive: true });
+            walk(s, d);
+          } else {
+            fs.copyFileSync(s, d);
+            vendorBytes += fs.statSync(s).size;
+          }
+        }
+      };
+      walk(assetsSrc, path.join(OUT, 'assets'));
+      console.log(`  assets: ${kb(vendorBytes)}`);
+    }
     for (const f of fs.readdirSync(ROOT)) {
       if (/^icon-(?:180|192|512)\.(?:png|webp)$/i.test(f))
         fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));

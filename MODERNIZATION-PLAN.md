@@ -1,0 +1,458 @@
+# Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
+
+> **Tiến độ (cập nhật 2026-12-07):** Phase 0 ✅, Phase 1 (data layer) ✅ (wa-sqlite vendor + schema
+> v1 + migration importer + feature flag `jarvis_use_sqlite` + HNSW persist +
+> decrypt-all-providers). Phase 2 bắt đầu: **2.0 Svelte island** ✅, **2.1 Command Palette
+> (Ctrl+K)** ✅. Tests 185 + E2E 4 passed. Phase 2 còn lại (migrate components) chưa làm.
+>
+> **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
+> **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
+> giữ offline-first, privacy-first, đa provider.  
+> **Trạng thái hiện tại:** v1.1.156, Vanilla JS (IIFE trên `window`), IndexedDB, PWA + Android
+> WebView, đã qua nhiều phase tối ưu (A–D, virtual scroll, AudioWorklet, smart sync…).  
+> **Ngày:** 2026-12-07
+
+---
+
+## 1. Tóm tắt hiện trạng
+
+### 1.1 Điểm mạnh (giữ nguyên)
+
+- **Offline-first & privacy-first**: toàn bộ dữ liệu local (IndexedDB + localStorage), key obfuscate
+  `JVENC_`, sync tuỳ chọn qua Gist.
+- **Đa provider/đa model**: Google Gemini (stream/interactions/live/TTS/embedding), OpenRouter,
+  NVIDIA, Cohere, Experiential Labs. (Không dùng LLM cục bộ.)
+- **Tính năng sâu**: Live voice/video, thông dịch 2 chiều, RAG vector, TTS studio, medication alarms
+  native Android, smart sync 2 chiều.
+- **Hiệu năng đã được chăm sóc**: AudioWorklet, embedding batch, virtual scroll, lazy CSS/module,
+  service worker v110, Android assets bundle.
+- **Chất lượng engineering**: Vitest 162+ test, tsc 0 lỗi, ESLint, Playwright smoke, CI web-checks,
+  check-models/check-map/check-assets.
+- **Bảo mật**: sanitize XSS, CSP, WebView bridge lockdown, keystore rotation.
+
+### 1.2 Điểm nghẽn / nợ kỹ thuật (cần hiện đại hóa)
+
+| #   | Vấn đề                                                 | Biểu hiện / bằng chứng                                                                                                        |
+| --- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **State qua `window.*` getter/setter IIFE**            | `globals.js` + `state.js` mirror 25+ biến qua `Object.defineProperty(window, …)`. Dễ split-brain, khó debug, không type-safe. |
+| 2   | **Không có bundler/dev server trong dev**              | esbuild chỉ ở build; dev chạy static server, không HMR, không TS transform on-the-fly.                                        |
+| 3   | **TypeScript `strict: false`, `noImplicitAny: false`** | Typecheck chỉ bắt syntax/coercion cơ bản; `any` tràn lan.                                                                     |
+| 4   | **IndexedDB thô (raw)**                                | `database.js` tự quản version/index/transaction; không có query builder, migration framework, FTS.                            |
+| 5   | **Vector search brute-force cosine**                   | RAG worker tính cosine cho toàn bộ kho; chưa có HNSW/ANN index; embedding chỉ từ cloud.                                       |
+| 6   | **UI imperative DOM**                                  | `app.js` ~2.1k dòng, `DOM.*` references; render bằng template string + sanitize. Khó component hóa/test.                      |
+| 7   | **Sync qua GitHub Gist**                               | Rate limit 60 req/h, không real-time, merge thủ công; không E2E encryption mạnh.                                              |
+| 8   | **Android = WebView mirror**                           | Native chỉ medication alarms + file bridge; không biometric, không system share deeply, build Gradle nặng.                    |
+| 9   | **Không có agent/tool framework**                      | Tool use ad-hoc trong send-pipeline; không MCP, không plugin, không scheduler.                                                |
+
+| 11 | **Không có observability** | `error_log` IndexedDB store nhưng không dashboard/telemetry;
+không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` monolith; nhiều
+`style="..."` inline trong HTML partials. |
+
+### 1.3 Ràng buộc không được phá
+
+- Offline-first (phải chạy không mạng).
+- Privacy-first (key không rời máy trừ khi user sync).
+- Đa provider (không lock-in Google).
+- Android APK phải build được qua CI.
+- Không phá test hiện có (162+).
+- **Không dùng LLM cục bộ** (không Ollama/WebLLM/llama.cpp). AI luôn qua cloud provider. (Quyết định
+  của chủ dự án.)
+
+---
+
+## 1.5 Progress log (để session khác tiếp tục)
+
+- **2026-12-07 Phase 0** ✅: Vite dev server (`vite.config.ts`, scripts
+  `dev`/`dev:host`/`build:vite`); `js/message-search.js` (inverted index) + test; `js/mcp-client.js`
+  (MCP client minimal) + test.
+- **2026-12-07 Phase 1** ✅: `js/crypto/keystore.js` (AES-GCM+PBKDF2); `js/storage/idb.js` (IDB
+  facade); `js/storage/migrations.js` (versioned runner); `js/storage/opfs.js`;
+  `js/storage/sqlite.js` (wa-sqlite+OPFS POC). Tests: keystore 4, idb 1 (fake-indexeddb),
+  migrations 3.
+- **2026-12-07 Phase 1.1** ✅: `js/crypto/key-storage.js` (encrypted key storage adapter, opt-in
+  passphrase) + test 4; `js/rag/vector-index.js` (HNSW wrapper) + test 1; vendored `hnswlib-wasm` →
+  `assets/vendor/hnswlib/`.
+- **2026-12-07 Phase 1.2 (B)** ✅: HNSW candidate narrowing wired into `js/rag.js`
+  `searchSimilarVectors` (opt-in `window.__useHnswIndex !== false`, graceful fallback, lazy script
+  injection). Default enabled.
+- **2026-12-07 Phase 1.2b (A)** ✅: `js/api-keys.js` save path encrypts when passphrase set;
+  `initSettingsKeysUI` runs async `decryptStoredKeys()` pass; `window.decryptStoredKeys` exposed.
+  **UI passphrase** added to `partials/settings.html` (input + đặt/migrate/tắt) via
+  `wireKeystoreUI`. Module scripts added to `index.html`. **Chưa có**: full transparent wiring cho
+  sync (cloud).
+- **2026-12-07 Phase 1.3** ✅: Vendored `wa-sqlite` → `assets/vendor/wa-sqlite/`. Rewrote
+  `js/storage/sqlite.js` (OPFS VFS register, openOpfsDb, exec/query/close, SCHEMA_V1, applySchema,
+  meta helpers). Added `js/storage/migration-importer.js` (one-shot IDB→SQLite: sessions+messages,
+  vectors→memories, files, tts, FTS rebuild, meta flag). **UI migration button** + **feature flag
+  `jarvis_use_sqlite`** + `js/storage/session-store.js` strangler shim (read/write SQLite, IDB
+  mirror). Tests 185, check-map/check-assets OK. **Chưa có**: persist HNSW index, read-path parity
+  test.
+- **2026-12-07 Phase 1 hoàn thiện** ✅: HNSW index được persist (`jarvis_hnsw.idx` + meta
+  `jarvis_hnsw_meta_*`, load khi search, rebuild nếu stale). `decryptStoredKeys` decrypt toàn bộ
+  provider (Google/OR/EL/NV/CO). Việc còn lại của Phase 1: read-path parity test (flag on/off).
+- **2026-12-07 Phase 2.0** ✅: Svelte 5 + @sveltejs/vite-plugin-svelte installed.
+  `svelte.config.js`. Island `src/svelte-island/App.svelte` + `main.ts` (status pill SQLite on/off).
+  `vite.island.config.ts` → `assets/vendor/jarvis-svelte.js` + `.css` (~78KB). Mounted in
+  `index.html` (`#svelte-root`). `npm run build:island`.
+- **2026-12-07 Phase 2.1** ✅: Command Palette (Ctrl+K / Cmd+K) Svelte island
+  `src/svelte-island/CommandPalette.svelte` + `commands.ts` (8 lệnh: phiên mới, tìm kiếm, cài đặt,
+  sync Gist, toggle web search, toggle SQLite, migrate, RAG). E2E Playwright 4/4 passed. Pattern
+  island + strangler. **Next**: migrate component tiếp theo (ví dụ toast/confirm modal) hoặc
+  composer.
+- **Tests**: 184 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
+  assets 112 file.
+
+### Việc tiếp theo (ưu tiên)
+
+1. UI passphrase trong Cài đặt + nút "Mã hoá key at-rest" (migrate plain→JVKS_).
+2. Vendor `wa-sqlite` vào `assets/vendor/` và swap IDB → SQLite cho sessions (Phase 1.1 importer).
+3. Tích hợp HNSW đầy đủ vào rag.js (hiện chỉ candidate narrowing; cần persist index).
+4. Phase 2: Svelte 5 + Vite migration (strangler fig).
+
+## 2. Mục tiêu hiện đại hóa
+
+1. **Sức mạnh**: tận dụng phần cứng mạnh — GPU WebGPU (rendering/compute cho UI & vector), OPFS,
+   WASM, ANN vector, SQLite. (Không chạy LLM cục bộ.)
+2. **Độ tin cậy**: type-safe, reactive state, transactional data, E2E encryption, crash recovery.
+3. **Trải nghiệm**: instant, mượt, command palette, multi-pane, voice-first, offline AI.
+4. **Khả năng mở rộng**: plugin/MCP, agent loop, tool registry, provider registry đã có → chuẩn hóa.
+5. **DX**: Vite + TS strict + Storybook + CI perf budget.
+
+---
+
+## 3. Kiến trúc mục tiêu (Target Architecture)
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Presentation Layer                     │
+│  Svelte 5 / SolidJS components  +  Tailwind v4 design tokens│
+│  Virtual list, command palette (cmdk), multi-pane layout     │
+├─────────────────────────────────────────────────────────────┤
+│                      Application Layer                      │
+│  Vite + TypeScript strict   │  Signals store (Preact signals)│
+│  Router (view transitions)  │  Service Worker (Workbox)      │
+├─────────────────────────────────────────────────────────────┤
+│                      Domain / Agent Layer                   │
+│  Chat orchestrator  │  Tool registry (MCP client)           │
+│  Memory/RAG service │  Voice pipeline (VAD/Silero, STT/TTS) │
+│  Sync engine (CRDT-ish) │  Scheduler / automation           │
+├─────────────────────────────────────────────────────────────┤
+│                      Data Layer                             │
+│  wa-sqlite (OPFS) ─ sessions, messages, memory, files       │
+│  HNSW vector index (WASM) ─ embeddings                      │
+│  OPFS ─ blobs (audio, images, pdf)                          │
+│  Encrypted keystore (Web Crypto) ─ API keys                 │
+├─────────────────────────────────────────────────────────────┤
+│                      Runtime / Bridge                       │
+│  Web Workers (markdown, search, embedding, vector)          │
+│  Android: Capacitor (native plugins)                        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Nguyên tắc di chuyển**: strangler fig — bọc dần, không big-bang. Giữ `window.*` shim cho đến khi
+module mới thay thế hoàn toàn.
+
+---
+
+## 4. Các trục hiện đại hóa (chi tiết)
+
+### A. Toolchain & ngôn ngữ
+
+| Hạng mục    | Hiện tại                | Đề xuất                                                                    | Lợi ích                                     |
+| ----------- | ----------------------- | -------------------------------------------------------------------------- | ------------------------------------------- |
+| Bundler/dev | esbuild build-only      | **Vite 6** (dev server HMR + build)                                        | HMR < 50ms, TS on-the-fly, plugin ecosystem |
+| Ngôn ngữ    | JS + JSDoc, tsc checkJs | **TypeScript strict** dần theo module                                      | Type safety, refactor an toàn               |
+| Lint/format | ESLint + Prettier       | + Biome (optional, nhanh) hoặc giữ ESLint 9 flat                           |                                             |
+| Test        | Vitest                  | + Playwright component tests, + visual regression (Playwright screenshots) |                                             |
+| Storybook   | Không                   | **Storybook 8** cho component UI                                           | Isolated dev, docs                          |
+| CI          | web-checks              | + perf budget (Lighthouse CI), bundle size gate, typecheck strict          |                                             |
+
+**Bước đầu (Phase 1)**: đưa Vite vào mà không đổi code: `vite.config.ts` với `build.rollupOptions`,
+dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng module sang ESM+TS.
+
+### B. State management
+
+- Thay `window.*` IIFE bằng **Preact Signals** (hoặc Svelte runes) trong store module.
+- `state.ts` typed, immutable updates, derived signals (e.g. `activeSession`, `filteredSessions`).
+- Devtools: signals devtools.
+- Migration: tạo `js/state/store.ts` mới song song; `globals.js` re-export shim; xóa shim khi không
+  còn consumer (grep `window.`).
+
+### C. Data layer (SQLite + OPFS)
+
+- **wa-sqlite** (WASM) với OPFS VFS → DB file thật trong origin private file system.
+- Schema versioned migrations (up/down), transactional.
+- FTS5 cho full-text search tin nhắn/tài liệu.
+- Vector: lưu embedding as `Float32Array` blob; index HNSW (`hnswlib-wasm` hoặc `usearch`) rebuild
+  khi load, persist index file trong OPFS.
+- Blobs (audio, ảnh, PDF) → OPFS thay vì IndexedDB base64 (giảm RAM, zero-copy).
+- Migration từ IndexedDB: one-shot importer (`migrateFromIndexedDB`) chạy lần đầu.
+
+**Lợi ích**: query SQL, join session↔message↔memory, FTS tức thì, vector ANN O(log n).
+
+### D. AI & RAG
+
+- **Hybrid retrieval**: BM25 (FTS5) + cosine vector + recency decay → RRF fusion → cross-encoder
+  re-rank (local WASM model, e.g. `bge-reranker` qua transformers.js).
+- **Semantic chunking**: chunk theo heading/paragraph, overlap token-based (tiktoken WASM).
+- **Knowledge graph**: entity extraction (NER via local model) → nodes/edges trong SQLite; traversal
+  cho multi-hop.
+- **Memory tiers**: working (session) → episodic (summary) → semantic (facts) → procedural (skills).
+  Auto-promote.
+- **LLM**: chỉ cloud provider (Google, OpenRouter, NVIDIA, Cohere, Experiential Labs). Không local
+  LLM.
+- **Agent loop**: planner → tool executor → critic; tool registry chuẩn (MCP client). Hỗ trợ code
+  execution (Pyodide), browser (Playwright via native), file ops, search.
+- **Fact-check**: claim extraction → search → badge.
+
+### E. Voice & Audio
+
+- **VAD**: Silero VAD (WASM) thay heuristic; auto endpointing ~1.5s silence + punctuation.
+- **Wake word**: Porcupine (WASM) on-device.
+- **STT/TTS**: dùng cloud (Gemini TTS, provider speech). Không dùng model cục bộ. (VAD/wake word có
+  thể chạy on-device vì là mô hình nhỏ chuyên biệt, không phải LLM.)
+- **Live API**: giữ Gemini Live; thêm OpenAI Realtime + ElevenLabs Conversational AI làm provider;
+  abstraction `LiveProvider`.
+- **WebRTC**: cân nhắc thay WebSocket PCM cho audio path (lower jitter) — optional, phức tạp; giữ WS
+  trước.
+
+### F. UI/UX
+
+- **Component framework**: Svelte 5 (runes) hoặc SolidJS. Lý do: compile-time, bundle nhỏ, reactive
+  fine-grained, không VDOM overhead. Khuyến nghị **Svelte 5** (DX tốt, SvelteKit optional).
+- **Design system**: Tailwind v4 + design tokens (CSS variables) đã có → migrate.
+- **Command palette**: `cmdk`-style (Ctrl+K) cho mọi action.
+- **Multi-pane**: chat | RAG | notes side-by-side trên desktop (resizable panels).
+- **View Transitions API** cho chuyển route/tab mượt.
+- **Virtual list**: giữ, nhưng dùng `@tanstack/svelte-virtual`.
+- **Accessibility**: focus management, screen reader, keyboard nav (đã một phần).
+- **Theming**: light/dark/sepia + accent color picker (TODO còn lại).
+
+### G. Sync & backend
+
+- **Thay Gist bằng self-hosted sync**: Cloudflare D1 + Workers (hoặc Supabase) với E2E encryption
+  (client encrypt payload bằng passphrase-derived key, server chỉ lưu ciphertext).
+- **Real-time**: WebSocket/SSE push thay polling.
+- **CRDT (Yjs/Automerge)** cho concurrent edits (multi-device cùng lúc) — với single user vẫn hữu
+  ích cho offline merges.
+- **Conflict resolution**: last-write-wins per field + tombstone.
+- **Backup**: export encrypted `.jarvis` bundle (ZIP) với checksum; restore wizard.
+
+### H. Android / Desktop runtime
+
+- **Capacitor 6** thay vì raw WebView+Gradle: native plugins (biometric, filesystem, share,
+  notifications, alarms) chuẩn, build đơn giản hơn, web code unchanged.
+- Hoặc **Tauri 2** (mobile beta) nếu muốn Rust backend + smaller bundle; Android WebView vẫn.
+- Native alarms giữ (AlarmManager) qua plugin.
+- **Desktop**: Tauri desktop build → app desktop (Windows/Linux/macOS) với system tray, global
+  shortcut, native notifications — tận dụng phần cứng mạnh cho UI/rendering, không chạy LLM cục bộ.
+- Biometric unlock cho keystore.
+
+### I. Security & privacy
+
+- **At-rest encryption**: IndexedDB/SQLite DB file mã hoá AES-GCM (key từ passphrase qua
+  PBKDF2/Argon2 WASM). Transparent layer.
+- **API keys**: không lưu localStorage plain; lưu trong encrypted keystore (IndexedDB) + memory only
+  decrypted.
+- **CSP strict**: loại bỏ `unsafe-inline` bằng cách move inline handlers → addEventListener; nonce
+  cho script.
+- **Subresource Integrity** cho CDN (đã có SRI cho lazy-libs → mở rộng).
+- **Audit**: dependency scanning (npm audit, Dependabot), OWASP ZAP on proxy.
+
+### J. Observability & quality
+
+- **Error tracking**: Sentry self-hosted hoặc local (giữ `error_log` + export).
+- **Perf**: Web Vitals (LCP/INP/CLS) → IndexedDB; dashboard trong app.
+- **Perf budget CI**: Lighthouse CI trên PR; bundle size gate (đã có check-bundle-size).
+- **Visual regression**: Playwright screenshot compare.
+- **E2E**: mở rộng Playwright (login flow, sync, live call mock).
+
+### K. Plugin / MCP / Automation
+
+- **MCP client** trong app: connect to MCP servers (filesystem, github, brave, etc.) → tools
+  available to agent.
+- **Plugin system**: load user plugins từ OPFS (JS module) với sandbox (iframe/worker) + permission
+  manifest.
+- **Scheduler**: cron-like automations (đã có automation tool ở harness level; port vào app) →
+  reminders, auto-summary, auto-sync.
+
+---
+
+## 5. Lộ trình theo giai đoạn
+
+> Effort ước tính cho 1 developer (bạn) làm bán thời gian; phần cứng mạnh giúp chạy test/build
+> nhanh.
+
+### Phase 0 — Chuẩn bị (1–2 tuần) — Quick wins, không phá code
+
+- [ ] Đưa **Vite** vào làm dev server + build, giữ source hiện tại (entry points từ index.html). Cấu
+      hình `vite.config.ts`, dev proxy cho NVIDIA/CORS.
+- [ ] Bật **TypeScript strict dần**: tạo `tsconfig.app.json` strict cho thư mục mới `src/`; giữ
+      `js/` checkJs warn.
+- [ ] Thêm **Storybook** + 3 component đầu (Button, Modal, MessageBubble) để làm quen.
+- [ ] **Biome/ESLint**: thêm perf budget script (`scripts/check-bundle-size.js` đã có → thêm
+      Lighthouse CI).
+- [ ] **OPFS probe**: feature-detect + fallback IndexedDB; thêm utility `storage/opfs.ts`.
+- [ ] Cập nhật `CHANGELOG.md`, `boicanhduan.json`.
+
+**Deliverable**: dev HMR, build Vite ra dist tương đương; 0 regression (test xanh).
+
+### Phase 1 — Data layer (3–4 tuần)
+
+- [x] `js/crypto/keystore.js` (AES-GCM+PBKDF2) ✅
+- [x] `js/storage/idb.js` (IDB facade) ✅
+- [x] `js/storage/migrations.js` (versioned runner) ✅
+- [x] `js/storage/opfs.js` (OPFS probe) ✅
+- [x] `js/storage/sqlite.js` (wa-sqlite+OPFS POC) ✅
+- [x] `js/crypto/key-storage.js` (encrypted key storage adapter) ✅
+- [x] `js/rag/vector-index.js` (HNSW wrapper) + vendored lib ✅
+- [x] HNSW candidate narrowing wired vào rag.js (opt-in) ✅
+- [x] Encrypted save + async decrypt pass trong api-keys.js (opt-in) ✅
+- [ ] Tích hợp **wa-sqlite** + OPFS VFS; schema v1 (sessions, messages, memories, files, tts).
+      (chưa)
+- [ ] Migration importer từ IndexedDB (one-shot, idempotent, có progress UI). (chưa)
+- [ ] FTS5 cho messages/memories. (chưa)
+- [ ] HNSW persist index file. (chưa)
+- [ ] UI passphrase + full transparent wiring. (chưa)
+- [ ] Giữ IndexedDB shim cho rollback (feature flag). (chưa)
+
+**Deliverable**: app chạy trên SQLite/OPFS; search FTS < 50ms; vector search ANN.
+
+### Phase 2 — State & UI framework (4–6 tuần)
+
+- [ ] Chọn framework: **Svelte 5** (khuyến nghị) — setup `src/` với Vite plugin.
+- [ ] Migrate state → signals store (`src/stores/`).
+- [ ] Migrate component đầu: Sidebar, ChatView, Composer, Modal → Svelte components.
+- [ ] Strangler fig: `globals.js` shim gọi store; xoá khi consumer = 0.
+- [ ] Command palette (Ctrl+K).
+- [ ] Multi-pane layout trên desktop.
+- [ ] Tailwind v4 + design tokens.
+
+**Deliverable**: UI chính chạy Svelte; bundle size ≤ hiện tại + 20%; test E2E xanh.
+
+### Phase 3 — AI/RAG/Agent (4–6 tuần)
+
+- [ ] Hybrid retrieval (BM25+vector+recency+rerank).
+- [ ] Knowledge graph + memory tiers.
+- [ ] Agent loop + tool registry + MCP client.
+- [ ] Code execution sandbox (Pyodide) + file tools.
+- [ ] Fact-check pipeline.
+
+**Deliverable**: RAG chính xác hơn (đo bằng eval set cá nhân); agent thực hiện tác vụ nhiều bước.
+
+### Phase 4 — Voice (3–4 tuần)
+
+- [ ] Silero VAD + endpointing.
+- [ ] Porcupine wake word.
+- [ ] Whisper local STT (offline).
+- [ ] Piper local TTS (offline).
+- [ ] Live provider abstraction (Gemini / OpenAI Realtime / ElevenLabs).
+- [ ] Barge-in robust.
+
+### Phase 5 — Sync & backend (3–4 tuần)
+
+- [ ] Cloudflare D1 + Workers sync endpoint (hoặc Supabase).
+- [ ] E2E encryption payload.
+- [ ] Real-time push (WebSocket).
+- [ ] CRDT merge (Yjs) cho sessions/messages.
+- [ ] Backup/restore wizard encrypted.
+
+### Phase 6 — Android/Desktop runtime (3–4 tuần)
+
+- [ ] Capacitor 6 migration (hoặc Tauri 2).
+- [ ] Native plugins: biometric, FS, share, notifications, alarms.
+- [ ] Tauri desktop build (system tray, global shortcut, native notifications).
+- [ ] At-rest encryption unlock bằng biometric/passphrase.
+
+### Phase 7 — Hardening & polish (2–3 tuần)
+
+- [ ] CSP strict (no unsafe-inline).
+- [ ] At-rest encryption full.
+- [ ] Observability dashboard.
+- [ ] Visual regression + E2E mở rộng.
+- [ ] Accessibility audit (WCAG 2.2 AA).
+- [ ] Documentation (Storybook, ADRs).
+
+**Tổng thời lượng ước tính**: ~26–33 tuần (6–8 tháng) nếu làm bán thời gian. Có thể cắt Phase 4/6
+nếu ưu tiên web-only.
+
+---
+
+## 6. Quick wins (tuần 1–2, rủi ro thấp)
+
+1. **Vite dev server** (không đổi source) → HMR ngay.
+2. **Command palette** (Ctrl+K) cho action hiện có → UX nhảy vọt, effort thấp.
+3. **MCP client** minimal (connect 1 server) → mở tool ecosystem ngay.
+4. **FTS cho IndexedDB**? Không có FTS native → chuyển sang SQLite sớm; tạm thời dùng MiniSearch
+   (JS) cho search tin nhắn nhanh.
+5. **Web Vitals logging** vào IndexedDB + view trong settings.
+6. **Accent color picker** (TODO còn lại) + message grouping.
+7. **Pyodide code runner** trong chat (sandbox) → AI chạy code thật.
+8. **MCP client** minimal (connect 1 server) → mở tool ecosystem.
+
+---
+
+## 7. Rủi ro & chiến lược giảm thiểu
+
+| Rủi ro                                   | Giảm thiểu                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| Big-bang rewrite vỡ app                  | Strangler fig, feature flag, giữ shim, test E2E mỗi phase                   |
+| Framework bundle tăng kích thước         | Tree-shaking, code splitting, dynamic import; gate bundle size CI           |
+| wa-sqlite/OPFS không support (Safari cũ) | Fallback IndexedDB; feature-detect                                          |
+| Cloud provider outage/rate limit         | Failover chain hiện có (Flash Lite) + retry/backoff; thêm provider fallback |
+| CSP strict phá inline handlers           | Refactor dần; giữ `unsafe-inline` đến Phase 7                               |
+| Sync backend chi phí                     | Cloudflare free tier đủ cho single user; self-host optional                 |
+| Mất dữ liệu migration                    | Backup tự động trước migration; rollback flag; test migration trên bản copy |
+
+---
+
+## 8. Non-goals (không làm)
+
+- Không chuyển sang cloud-first (giữ offline-first).
+- Không multi-tenant / SaaS (cá nhân only).
+- Không gỡ Android (giữ medication alarms native).
+- Không thay thế Gemini Live ngay (chỉ thêm provider abstraction).
+
+---
+
+## 9. Metrics of success
+
+- **Type safety**: `tsc --noEmit` strict 0 lỗi trên `src/`.
+- **Performance**: cold start < 1.5s (desktop), INP < 100ms, vector search < 50ms (10k vectors).
+- **Reliability**: 0 data loss migration (verified by test), sync success ≥ 99%.
+- **Bundle**: main bundle ≤ 250KB gz (hiện tại xem check-bundle-size).
+- **Test**: coverage ≥ 70% trên domain layer.
+- **UX**: command palette usage, zero console errors trong E2E.
+
+---
+
+## 10. Quyết định đã chốt (theo chủ dự án)
+
+1. **Framework**: **Svelte 5** (runes) — compile-time, bundle nhỏ, reactive fine-grained.
+2. **Runtime Android**: **Capacitor 6** (native plugins chuẩn, build đơn giản, web code unchanged).
+3. **Desktop**: **Tauri 2** (system tray, global shortcut, native notifications).
+4. **Sync backend**: **Cloudflare D1 + Workers** (free tier đủ single user) + E2E encryption +
+   real-time push.
+5. **Local LLM**: **Không dùng** (không Ollama/WebLLM). AI luôn qua cloud. VAD/wake word on-device
+   vẫn dùng (mô hình nhỏ chuyên biệt, không phải LLM).
+6. **Ưu tiên phase**: Phase 0 + 1 + 3 trước; hoãn Phase 4 (voice local) / Phase 6 nếu thiếu thời
+   gian.
+
+> Ghi chú phần cứng: tận dụng phần cứng mạnh cho rendering/UI/Workers/SQLite/ANN, không chạy LLM cục
+> bộ.
+
+---
+
+## 11. Bước tiếp theo đề xuất
+
+1. Đọc plan này, chọn framework + runtime + backend (mục 10).
+2. Tạo branch `modernize/phase0`, implement Vite dev server + Storybook + MCP client minimal (quick
+   wins).
+3. Viết ADR (Architecture Decision Record) cho mỗi quyết định lớn vào `docs/adr/`.
+4. Cập nhật `TODO.md` với các phase đã chọn.
+5. Bắt đầu Phase 1 (data layer) — đây là nền tảng cho mọi phase sau.
+
+---
+
+_Tài liệu này là đề xuất, chưa phải cam kết. Mỗi phase nên có PR riêng, test xanh, và cập nhật
+CHANGELOG + boicanhduan.json theo quy tắc AGENTS.md._

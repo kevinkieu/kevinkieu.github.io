@@ -608,6 +608,28 @@
       </div>
     </fieldset>
 
+    <!-- SQLITE MIGRATION (Phase 1.3) -->
+    <fieldset class="settings-group collapsible-section">
+      <legend>🗄️ SQLite / OPFS (thử nghiệm)</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <button id="btn-migrate-sqlite" class="btn primary">🗄️ Migrate IDB → SQLite</button>
+        <button id="btn-sqlite-status" class="btn">📊 Trạng thái SQLite</button>
+        <span
+          id="sqlite-migration-status"
+          style="font-size: 0.78rem; font-weight: 600"
+          role="status"
+          aria-live="polite"
+        ></span>
+      </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px">
+        One-shot, idempotent. Dữ liệu IndexedDB vẫn giữ nguyên (shim). OPFS chỉ khả dụng trên trình duyệt hỗ trợ.
+      </p>
+      <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer">
+        <input type="checkbox" id="toggle-use-sqlite" />
+        <span style="font-size: 0.85rem">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span>
+      </label>
+    </fieldset>
+
     <!-- DATA EXPORT & BACKUP -->
     <fieldset class="settings-group collapsible-section">
       <legend>💾 Dữ liệu & Xuất tệp</legend>
@@ -622,6 +644,28 @@
         <button class="btn danger" onclick="clearActiveSession()">🗑️ Xóa phiên này</button>
         <input type="file" id="import-all-input" accept=".json" style="display: none" />
       </div>
+    </fieldset>
+
+    <!-- ENCRYPTED KEY STORAGE (Phase 1.1) -->
+    <fieldset class="settings-group collapsible-section">
+      <legend>🔐 Mã hoá Key At-Rest (tuỳ chọn)</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <input
+          type="password"
+          id="keystore-passphrase-input"
+          placeholder="Passphrase (để trống = không mã hoá)"
+          class="modern-input"
+          style="flex: 1; min-width: 200px"
+        />
+        <button id="btn-set-passphrase" class="btn primary">🔐 Đặt Passphrase</button>
+        <button id="btn-migrate-encrypted" class="btn">🔄 Migrate Plain→Encrypted</button>
+        <button id="btn-clear-passphrase" class="btn danger">🗑️ Tắt Mã Hoá</button>
+        <span id="keystore-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+      </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px">
+        Khi đặt passphrase, key sẽ được mã hoá AES-GCM (JVKS_) trong localStorage. Cần cùng passphrase trên mọi thiết bị
+        để giải mã. Mất passphrase = mất key.
+      </p>
     </fieldset>
 
     <!-- 10 GOOGLE API KEYS -->

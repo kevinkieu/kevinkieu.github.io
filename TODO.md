@@ -1,6 +1,70 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-12-02. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-07. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-07) — Phase 1.1 hiện đại hóa (keystore + vector index)
+
+- [x] `js/crypto/key-storage.js`: adapter mã hoá key at-rest (passphrase opt-in, migration
+      plain→encrypted). (2026-12-07)
+- [x] `js/rag/vector-index.js`: HNSW (hnswlib-wasm) wrapper, fallback brute-force. (2026-12-07)
+- [x] Test: key-storage (4), vector-index (1) — xanh. (2026-12-07)
+- [x] UI passphrase + migrate button trong Cài đặt (wireKeystoreUI). (2026-12-07)
+- [x] Wire HNSW vào rag.js searchSimilarVectors (vendored lib). (2026-12-07)
+- [ ] Persist HNSW index (hiện rebuild mỗi search).
+- [x] Vendor wa-sqlite → `assets/vendor/wa-sqlite/` (synced). (2026-12-07)
+- [x] `js/storage/sqlite.js` rewritten: OPFS VFS register, openOpfsDb, exec/query/close, SCHEMA_V1,
+      applySchema, meta helpers. (2026-12-07)
+- [x] `js/storage/migration-importer.js`: one-shot IDB→SQLite (sessions+messages, vectors→memories,
+      files, tts, FTS rebuild, meta flag). (2026-12-07)
+- [x] Test migration-importer (skip if unsupported) — xanh. (2026-12-07)
+- [x] UI migration button + status trong Cài đặt (wireSqliteMigrationUI). (2026-12-07)
+- [x] `js/storage/session-store.js` strangler shim IDB↔SQLite + feature flag `jarvis_use_sqlite` +
+      toggle trong Cài đặt. (2026-12-07)
+- [x] Persist HNSW index (save/load `jarvis_hnsw.idx` + meta `jarvis_hnsw_meta_*`). (2026-12-07)
+- [x] `decryptStoredKeys` decrypt toàn bộ provider (Google/OR/EL/NV/CO). (2026-12-07)
+- [ ] Vendor wa-sqlite + hnswlib-wasm vào assets/vendor cho production.
+
+## Vừa hoàn thành (2026-12-07) — Phase 1 hiện đại hóa (data layer, nền tảng)
+
+- [x] `js/crypto/keystore.js`: encrypted keystore AES-GCM + PBKDF2 (at-rest cho API key).
+      (2026-12-07)
+- [x] `js/storage/idb.js`: IndexedDB facade async (CRUD) — swap point cho SQLite. (2026-12-07)
+- [x] `js/storage/migrations.js`: migration runner versioned (up/down). (2026-12-07)
+- [x] `js/storage/opfs.js`: OPFS probe + helpers. (2026-12-07)
+- [x] `js/storage/sqlite.js`: wa-sqlite + OPFS adapter POC (lazy, browser-only). (2026-12-07)
+- [x] Test: keystore (4), idb (1, fake-indexeddb), migrations (3) — xanh. (2026-12-07)
+- [ ] Swap IndexedDB → SQLite/OPFS cho sessions/messages (Phase 1.1, cần migration importer).
+- [ ] HNSW vector index (hnswlib-wasm) tích hợp vào RAG.
+- [ ] Encrypted keystore wire vào api-keys.js (thay localStorage plain).
+
+## Vừa hoàn thành (2026-12-07) — Phase 2.1 hiện đại hóa (Command Palette)
+
+- [x] `src/svelte-island/commands.ts`: 8 lệnh (phiên mới, tìm kiếm, cài đặt, sync Gist, toggle web
+      search, toggle SQLite, migrate, RAG). (2026-12-07)
+- [x] `src/svelte-island/CommandPalette.svelte`: Ctrl/Cmd+K, fuzzy filter, ↑↓/Enter/Esc, overlay.
+      (2026-12-07)
+- [x] E2E Playwright: command palette mở/đóng OK (4/4 passed). (2026-12-07)
+
+## Vừa hoàn thành (2026-12-07) — Phase 2.0 hiện đại hóa (Svelte island)
+
+- [x] Cài svelte 5 + @sveltejs/vite-plugin-svelte; `svelte.config.js`. (2026-12-07)
+- [x] `src/svelte-island/App.svelte` + `main.ts`: island status pill (SQLite on/off). (2026-12-07)
+- [x] `vite.island.config.ts` build → `assets/vendor/jarvis-svelte.js` + `.css` (~78KB).
+      (2026-12-07)
+- [x] Mount vào `index.html` (`#svelte-root`), `npm run build:island`. (2026-12-07)
+
+## Vừa hoàn thành (2026-12-07) — Phase 0 hiện đại hóa (infra)
+
+- [x] Vite dev server + scripts `dev`/`dev:host`/`build:vite`, `vite.config.ts` (HMR cho ESM, serve
+      classic script nguyên). (2026-12-07)
+- [x] `js/message-search.js`: inverted index nhẹ (tokenize, AND/OR, score, highlight, JSON
+      roundtrip) — bước đệm trước SQLite FTS5. (2026-12-07)
+- [x] `js/mcp-client.js`: MCP client minimal (JSON-RPC 2.0 over HTTP: initialize, tools/list,
+      tools/call, resources). (2026-12-07)
+- [x] Test: `test/message-search.test.js` (6), `test/mcp-client.test.js` (3) — xanh. (2026-12-07)
+- [ ] Storybook + component gallery — hoãn đến Phase 2 (khi có Svelte components).
+- [ ] MiniSearch dependency — thay bằng inverted index tự viết (không thêm dep).
+- [ ] Wire message-search/MCP vào UI — Phase 3.
 
 ## Vừa hoàn thành (2026-12-02) — Hiện đại hóa UI / PWA / Chat
 
@@ -9,8 +73,8 @@
       focus-visible, prefers-reduced-motion/contrast, print styles. (2026-12-02)
 - [x] Bottom Navigation 5 tab (Chat, TTS, Tri thức, Cài đặt, Đồng bộ) + FAB "Tin nhắn mới" trên
       mobile, kèm handler trong `index.html`. (2026-12-02)
-- [x] FAB không còn bị input panel che: đặt `bottom: 200px` (đo tại 390×844 → FAB bottom 644 <
-      input top 652). (2026-12-02)
+- [x] FAB không còn bị input panel che: đặt `bottom: 200px` (đo tại 390×844 → FAB bottom 644 < input
+      top 652). (2026-12-02)
 - [x] Tab RAG xuống 2 hàng trên mobile (`css/rag.css` flex-wrap), hết cắt ngang. (2026-12-02)
 - [x] Hết khoảng trống lớn giữa khung nhập và Bottom Nav: `safe-area-inset-bottom` chỉ còn cộng một
       lần (token `--bottom-nav-height`), panel cách nav đúng 10px. (2026-12-02)
@@ -21,9 +85,8 @@
       thinking `<details>` mặc định thu gọn. (2026-12-02)
 - [x] Offline queue tự flush khi có mạng (`FLUSH_OFFLINE_QUEUE`, `__jarvisSendQueuedMessage`).
       (2026-12-02)
-- [x] Test local xanh (63 file JS, check-models, check-map, không console error), gửi thật
-      Gemini 3.5 Flash Lite SSE 200; sync 82 asset Android; commit `665fcfb`, push `main`.
-      (2026-12-02)
+- [x] Test local xanh (63 file JS, check-models, check-map, không console error), gửi thật Gemini
+      3.5 Flash Lite SSE 200; sync 82 asset Android; commit `665fcfb`, push `main`. (2026-12-02)
 
 ## Vừa hoàn thành (2026-12-01) — Scroll fix & Tối ưu APK / Khởi động
 
