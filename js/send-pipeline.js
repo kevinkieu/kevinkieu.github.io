@@ -83,7 +83,10 @@ const __initSendPipeline = () => {
     return 'google';
   };
 
-  DOM.sendBtn.onclick = async () => {
+  // Phase 2: nút Gửi nay do Composer island sở hữu (src/svelte-island/Composer.svelte).
+  // Pipeline lắng ngếtevent 'jarvis:composer-send' thay cho gán DOM.sendBtn.onclick
+  // (vì island mount SAU pipeline chạy, element nuôi đã không tồn tại lúc này).
+  const onComposerSend = async () => {
     // bên dưới đã gọi bD?.remove() trước khi khối let ở cuối handler chạy -> TDZ.
     let bD;
     if (isProcessing) return abortController?.abort();
@@ -425,8 +428,7 @@ const __initSendPipeline = () => {
     // nên không ghi quota Google - hai bên có bộ đếm riêng, ghi ở trên khi xoay key
     if (!usesCompatGateway && !usesExplabs) recordKeyRequest(keyIndexNum, am);
 
-    DOM.sendBtn.innerHTML = `<span>Dừng</span> 🛑`;
-    DOM.sendBtn.style.background = 'var(--danger)';
+    window.jarvisComposerSetSending?.(true);
 
     // Model thật sự đã trả lời
     let effectiveModel = am;
@@ -2156,8 +2158,7 @@ const __initSendPipeline = () => {
       bD?.querySelector('.typing-bubble')?.remove();
       isProcessing = false;
       abortController = null;
-      DOM.sendBtn.innerHTML = `<span>Gửi</span> <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
-      DOM.sendBtn.style.background = 'var(--primary)';
+      window.jarvisComposerSetSending?.(false);
 
       if (
         !flushingOfflineQueue &&
@@ -2218,6 +2219,26 @@ const __initSendPipeline = () => {
       }
     }
   };
+  // Ctrl+Enter, click nút Gửi trên island, hoặc DOM.sendBtn.click() từ module
+  // legacy đều kết thúc ở đây (click thật trên nút island cũng dispatch event này).
+  window.addEventListener('jarvis:composer-send', onComposerSend);
+  // Bridge trạng thái nút cho island (phase 2): "Đang gửi" -> đỏ "Dừng 🛑".
+  const composerSetSending = sending => {
+    if (window.JarvisUI?.setComposerSending) {
+      window.JarvisUI.setComposerSending(sending);
+      return;
+    }
+    const btn = DOM.sendBtn;
+    if (!btn) return;
+    if (sending) {
+      btn.innerHTML = `<span>Dừng</span> 🛑`;
+      btn.style.background = 'var(--danger)';
+    } else {
+      btn.innerHTML = `<span>Gửi</span> <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+      btn.style.background = 'var(--primary)';
+    }
+  };
+  window.jarvisComposerSetSending = composerSetSending;
 };
 if (document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', __initSendPipeline);

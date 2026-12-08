@@ -1,6 +1,29 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-12-07. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-08. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-08) — Phase 1 (parity) + Phase 2 (Composer/multi-pane) + Phase 3 (hybrid/agent)
+
+- [x] `test/session-store-parity.test.js`: parity read-path SQLite/IDB (flag on/off), round-trip ký
+      tự đặc biệt, delete, fallback OPFS lỗi — 5 test. Phase 1 khép lại. (2026-12-08)
+- [x] `src/svelte-island/store.svelte.ts`: rune store dùng chung (`uiStore`, `subscribeUI`,
+      `snapshot`, persist width/open, `PANEL_LIMITS`). (2026-12-08)
+- [x] `Composer.svelte` mount `#composer-root`, giữ id `#user-input`/`#send-button`; gửi qua
+      CustomEvent `jarvis:composer-send`; vanilla chuyển `DOM.input`/`DOM.sendBtn` sang lazy getter.
+      (2026-12-08)
+- [x] `SidePanel.svelte` mount `#side-panel-root`: panel phải resizable (desktop), tab Ghi chú +
+      Agent, toggle bằng `#btn-toggle-side-panel` và lệnh Command Palette. (2026-12-08)
+- [x] `js/rag/hybrid-search.js`: RRF + BM25 + recency + `hybridRank` weighted-sum — 16 test; wire
+      `applyHybridRerank` vào `js/rag.js` (worker + main path, tắt bằng `window.__useHybridRRF`).
+      (2026-12-08)
+- [x] `js/agent/tool-registry.js`, `agent-loop.js`, `mcp-tools.js`: registry + loop thuần (LLM tiêm
+      từ ngoài), tool an toàn (`calculate` không eval), MCP bridge `window.JarvisAgent` — 20 test.
+      (2026-12-08)
+- [x] E2E `e2e/composer-panel.spec.js` (composer gửi được, panel toggle, tab Agent chạy tool) — toàn
+      bộ Playwright 15/15, vitest 226/226, typecheck/lint 0 lỗi. (2026-12-08)
+- [ ] Phase 2 còn lại: Tailwind v4 + migrate Sidebar/ChatView sang island.
+- [ ] Phase 3 còn lại: memory tiers, knowledge graph, Pyodide runner, fact-check.
+- [ ] Nối `window.JarvisAgent.runAgent` vào luồng chat thật (hiện UI chỉ chạy tool thủ công).
 
 ## Vừa hoàn thành (2026-12-07) — Phase 1.1 hiện đại hóa (keystore + vector index)
 

@@ -1,16 +1,18 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-08):** Phase 0 ✅, Phase 1 (data layer) ✅, Phase 2 đang chạy: **2.0
-> Svelte island** ✅, **2.1 Command Palette (Ctrl+K)** ✅, **2.2 ConfirmModal Svelte** ✅ (thay thế
-> confirm-modal.js theo strangler pattern, E2E 4/4). Phase 2 còn lại (migrate components) chưa làm.
-> Tests 185 + E2E 4 passed.
+> **Tiến độ (cập nhật 2026-12-08, cuối phiên):** Phase 0 ✅, Phase 1 ✅ (đã có parity test
+> SQLite/IDB), Phase 2 ✅ phần đã chốt (**2.0 Svelte island**, **2.1 Command Palette**, **2.2
+> ConfirmModal**, **2.3 Composer island**, **2.4 multi-pane Ghi chú/Agent**), Phase 3 ✅ phần đã
+> chốt (**hybrid retrieval BM25+recency**, **agent loop + tool registry + MCP bridge**). Tests 226 +
+> E2E 15 passed. **Chưa làm trong phiên này (giữ nguyên kế hoạch):** Tailwind v4, migrate
+> Sidebar/ChatView, knowledge graph, memory tiers, Pyodide runner, fact-check.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
 > **Trạng thái hiện tại:** v1.1.156, Vanilla JS (IIFE trên `window`), IndexedDB, PWA + Android
 > WebView, đã qua nhiều phase tối ưu (A–D, virtual scroll, AudioWorklet, smart sync…).  
-> **Ngày:** 2026-12-07
+> **Ngày:** 2026-12-08
 
 ---
 
@@ -107,15 +109,44 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
   global định nghĩa trong `js/globals.js` (trước chỉ có trong export.js lazy) — nút Copy hết chết.
   (3) Gỡ `content-visibility:auto` + `contain-intrinsic-size` khỏi `.message-container` → scroll khi
   chuyển phiên về đúng đáy. E2E 11/11 (thêm test SW enabled + copy clipboard).
-- **Tests**: 185 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
-  assets 157 file.
+- **2026-12-08 Phase 1 (phần còn lại) ✅**: `test/session-store-parity.test.js` — parity read-path
+  SQLite/IDB với adapter SQLite giả in-memory (flag `jarvis_use_sqlite` on/off), round-trip ký tự
+  đặc biệt, delete, fallback khi OPFS lỗi. 5 test xanh → Phase 1 khép lại.
+- **2026-12-08 Phase 2.3 ✅ — Composer island**: `src/svelte-island/store.svelte.ts` (rune store
+  `uiStore`, `subscribeUI`/`snapshot`, persist width/open panel, `PANEL_LIMITS`) + `Composer.svelte`
+  mount tại `#composer-root`. **Giữ nguyên id** `#user-input`, `#send-button` để mọi module vanilla
+  không phải sửa; gửi tin qua CustomEvent `jarvis:composer-send` (không còn `DOM.sendBtn.onclick`).
+  `js/app.js` chuyển `DOM.input`/`DOM.sendBtn` sang lazy getter; `js/send-pipeline.js`,
+  `offline-queue-ui.js`, `follow-up-chips.js`, `selection-toolbar.js`, `hands-free.js`,
+  `msg-actions.js` dùng `jarvis:composer-set-text` / `jarvisComposerSetSending` thay vì gán DOM.
+- **2026-12-08 Phase 2.4 ✅ — Multi-pane**: `SidePanel.svelte` mount tại `#side-panel-root` (panel
+  phải resizable, desktop-only, tab **Ghi chú** + **Agent**), toggle qua nút
+  `#btn-toggle-side-panel` và lệnh Command Palette "Mở/đóng Panel Ghi chú nhanh".
+- **2026-12-08 Phase 3 ✅ — Hybrid retrieval**: `js/rag/hybrid-search.js` (`reciprocalRankFusion`,
+  `recencyDecay`, `bm25Score`, `hybridRank` weighted-sum vector 0.6 + BM25 0.25 + recency 0.15).
+  Wire vào `js/rag.js` qua `applyHybridRerank` cho cả worker path và main path, tắt bằng
+  `window.__useHybridRRF = false`; `js/module-loader.js` nạp trước `rag.js`. 16 test.
+- **2026-12-08 Phase 3 ✅ — Agent loop + tool registry + MCP**: `js/agent/tool-registry.js`
+  (`ToolRegistry`, validate tham số, timeout/bắt lỗi; default tools: `get_current_time`, `calculate`
+  parser an toàn không `eval`, `search_knowledge`, `mcp_list_tools`, `mcp_call_tool`),
+  `js/agent/agent-loop.js` (`runAgent` planner→executor→critic, LLM tiêm từ ngoài,
+  `extractJsonAction`, dừng theo final/maxSteps/3 lỗi liên tiếp), `js/agent/mcp-tools.js` (đọc/ghi
+  cấu hình MCP `jarvis_mcp_servers`). Bridge `window.JarvisAgent` do island cung cấp; tab Agent hiển
+  thị registry và chạy thử tool. 20 test.
+- **2026-12-08 Kiểm tra cuối**: `vitest` 226/226, Playwright 15/15, `build:island` ~129.8 KB JS,
+  typecheck/lint 0 lỗi, check-map/check-assets/check-models/check-bundle OK; Android assets 161
+  file.
+- **Tests**: 226 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
+  assets 161 file.
 
 ### Việc tiếp theo (ưu tiên)
 
-1. UI passphrase trong Cài đặt + nút "Mã hoá key at-rest" (migrate plain→JVKS_).
-2. Vendor `wa-sqlite` vào `assets/vendor/` và swap IDB → SQLite cho sessions (Phase 1.1 importer).
-3. Tích hợp HNSW đầy đủ vào rag.js (hiện chỉ candidate narrowing; cần persist index).
-4. Phase 2: Svelte 5 + Vite migration (strangler fig).
+1. Phase 2 phần chưa làm: Tailwind v4 design tokens và migrate Sidebar/ChatView sang island (giữ
+   strangler, E2E từng bước).
+2. Phase 3 phần chưa làm: memory tiers, knowledge graph, Pyodide runner, fact-check.
+3. Nối `window.JarvisAgent.runAgent` vào luồng chat thật (hiện LLM phải tiêm từ ngoài; UI mới chạy
+   tool thủ công).
+4. Persist trace agent + hiển thị lịch sử tool call trong tab Agent.
 
 ## 2. Mục tiêu hiện đại hóa
 
@@ -293,15 +324,16 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 
 ### Phase 0 — Chuẩn bị (1–2 tuần) — Quick wins, không phá code
 
-- [ ] Đưa **Vite** vào làm dev server + build, giữ source hiện tại (entry points từ index.html). Cấu
-      hình `vite.config.ts`, dev proxy cho NVIDIA/CORS.
+- [x] Đưa **Vite** vào làm dev server + build, giữ source hiện tại (entry points từ index.html). Cấu
+      hình `vite.config.ts`, dev proxy cho NVIDIA/CORS. ✅
 - [ ] Bật **TypeScript strict dần**: tạo `tsconfig.app.json` strict cho thư mục mới `src/`; giữ
-      `js/` checkJs warn.
-- [ ] Thêm **Storybook** + 3 component đầu (Button, Modal, MessageBubble) để làm quen.
-- [ ] **Biome/ESLint**: thêm perf budget script (`scripts/check-bundle-size.js` đã có → thêm
-      Lighthouse CI).
-- [ ] **OPFS probe**: feature-detect + fallback IndexedDB; thêm utility `storage/opfs.ts`.
-- [ ] Cập nhật `CHANGELOG.md`, `boicanhduan.json`.
+      `js/` checkJs warn. (chưa — `src/*.ts` chưa nằm trong typecheck hiện tại)
+- [ ] Thêm **Storybook** + 3 component đầu (Button, Modal, MessageBubble) để làm quen. (chưa)
+- [x] **Biome/ESLint**: perf budget script `scripts/check-bundle-size.js` → npm script
+      `check-bundle` (CI web-checks). ✅
+- [ ] Thêm **Lighthouse CI** (perf budget). (chưa)
+- [x] **OPFS probe**: feature-detect + fallback IndexedDB; utility `js/storage/opfs.js`. ✅
+- [x] Cập nhật `CHANGELOG.md`, `boicanhduan.json`. ✅
 
 **Deliverable**: dev HMR, build Vite ra dist tương đương; 0 regression (test xanh).
 
@@ -316,35 +348,45 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 - [x] `js/rag/vector-index.js` (HNSW wrapper) + vendored lib ✅
 - [x] HNSW candidate narrowing wired vào rag.js (opt-in) ✅
 - [x] Encrypted save + async decrypt pass trong api-keys.js (opt-in) ✅
-- [ ] Tích hợp **wa-sqlite** + OPFS VFS; schema v1 (sessions, messages, memories, files, tts).
-      (chưa)
-- [ ] Migration importer từ IndexedDB (one-shot, idempotent, có progress UI). (chưa)
-- [ ] FTS5 cho messages/memories. (chưa)
-- [ ] HNSW persist index file. (chưa)
-- [ ] UI passphrase + full transparent wiring. (chưa)
-- [ ] Giữ IndexedDB shim cho rollback (feature flag). (chưa)
+- [x] Tích hợp **wa-sqlite** + OPFS VFS; schema v1 (sessions, messages, memories, files, tts) ✅
+- [x] Migration importer từ IndexedDB (one-shot, idempotent, có progress UI):
+      `js/storage/migration-importer.js` + nút UI trong Cài đặt ✅
+- [x] FTS5 cho messages/memories (`messages_fts`, rebuild khi migrate) ✅
+- [x] HNSW persist index file (`jarvis_hnsw.idx` + meta, rebuild nếu stale) ✅
+- [x] UI passphrase + encrypt at-rest cho API key (opt-in, `decryptStoredKeys` toàn bộ provider) ✅
+      — còn treo: wiring trong sync cloud (key upload vẫn cần xác nhận)
+- [x] Giữ IndexedDB shim cho rollback (feature flag `jarvis_use_sqlite` + parity test 5/5) ✅
 
 **Deliverable**: app chạy trên SQLite/OPFS; search FTS < 50ms; vector search ANN.
 
 ### Phase 2 — State & UI framework (4–6 tuần)
 
-- [ ] Chọn framework: **Svelte 5** (khuyến nghị) — setup `src/` với Vite plugin.
-- [ ] Migrate state → signals store (`src/stores/`).
-- [ ] Migrate component đầu: Sidebar, ChatView, Composer, Modal → Svelte components.
-- [ ] Strangler fig: `globals.js` shim gọi store; xoá khi consumer = 0.
-- [ ] Command palette (Ctrl+K).
-- [ ] Multi-pane layout trên desktop.
-- [ ] Tailwind v4 + design tokens.
+- [x] Chọn framework: **Svelte 5** — setup `src/` với Vite plugin (`vite.island.config.ts`). ✅
+- [x] Migrate state → signals store: `src/svelte-island/store.svelte.ts` (rune store, bridge
+      `window.JarvisUI`). ✅
+- [x] Migrate component đầu — **đã xong**: Composer (giữ id `#user-input`/`#send-button`, event
+      `jarvis:composer-send`), ConfirmModal, Command Palette, SidePanel multi-pane. ✅
+- [ ] Migrate component còn lại: **Sidebar, ChatView, Modal tổng quát** → Svelte (strangler). (chưa)
+- [ ] Strangler fig: `globals.js` shim gọi store; xoá khi consumer = 0. (chưa — shim hiện chạy song
+      song với island, chưa dọn consumer)
+- [x] Command palette (Ctrl+K / Cmd+K) — 9 lệnh. ✅
+- [x] Multi-pane layout trên desktop: `#side-panel-root` resizable (Ghi chú + Agent). ✅
+- [ ] Tailwind v4 + design tokens. (chưa)
 
 **Deliverable**: UI chính chạy Svelte; bundle size ≤ hiện tại + 20%; test E2E xanh.
 
 ### Phase 3 — AI/RAG/Agent (4–6 tuần)
 
-- [ ] Hybrid retrieval (BM25+vector+recency+rerank).
-- [ ] Knowledge graph + memory tiers.
-- [ ] Agent loop + tool registry + MCP client.
-- [ ] Code execution sandbox (Pyodide) + file tools.
-- [ ] Fact-check pipeline.
+- [x] Hybrid retrieval (vector + BM25 + recency): `js/rag/hybrid-search.js`, weighted-sum
+      (`hybridRank`) + RRF, wire `applyHybridRerank` vào `js/rag.js`, tắt bằng
+      `window.__useHybridRRF`. 16 test. (rerank model mạnh hơn chưa làm) ✅
+- [ ] Knowledge graph. (chưa)
+- [ ] Memory tiers (ngắn/dài/trung). (chưa)
+- [x] Agent loop + tool registry + MCP client: `js/agent/tool-registry.js`, `agent-loop.js`,
+      `mcp-tools.js` (config `jarvis_mcp_servers`) + `js/mcp-client.js` (Phase 0), bridge
+      `window.JarvisAgent`. 20 test. (chưa: nối agent vào luồng chat thật + eval set) ✅
+- [ ] Code execution sandbox (Pyodide) + file tools. (chưa)
+- [ ] Fact-check pipeline. (chưa)
 
 **Deliverable**: RAG chính xác hơn (đo bằng eval set cá nhân); agent thực hiện tác vụ nhiều bước.
 
@@ -388,15 +430,15 @@ nếu ưu tiên web-only.
 
 ## 6. Quick wins (tuần 1–2, rủi ro thấp)
 
-1. **Vite dev server** (không đổi source) → HMR ngay.
-2. **Command palette** (Ctrl+K) cho action hiện có → UX nhảy vọt, effort thấp.
-3. **MCP client** minimal (connect 1 server) → mở tool ecosystem ngay.
-4. **FTS cho IndexedDB**? Không có FTS native → chuyển sang SQLite sớm; tạm thời dùng MiniSearch
-   (JS) cho search tin nhắn nhanh.
-5. **Web Vitals logging** vào IndexedDB + view trong settings.
-6. **Accent color picker** (TODO còn lại) + message grouping.
-7. **Pyodide code runner** trong chat (sandbox) → AI chạy code thật.
-8. **MCP client** minimal (connect 1 server) → mở tool ecosystem.
+1. **Vite dev server** (không đổi source) → HMR ngay. ✅
+2. **Command palette** (Ctrl+K) cho action hiện có → UX nhảy vọt, effort thấp. ✅
+3. **MCP client** minimal (connect 1 server) → mở tool ecosystem ngay. ✅
+4. **FTS cho IndexedDB**? Không có FTS native → chuyển sang SQLite sớm (FTS5 ✅); còn lại dùng
+   `js/message-search.js` (inverted index) cho search tin nhắn nhanh. ✅
+5. **Web Vitals logging** vào IndexedDB + view trong settings. (chưa)
+6. **Accent color picker** (TODO còn lại) + message grouping. (chưa)
+7. **Pyodide code runner** trong chat (sandbox) → AI chạy code thật. (chưa)
+8. **MCP server config + gọi tool** (tab Agent, `js/agent/mcp-tools.js`). ✅
 
 ---
 

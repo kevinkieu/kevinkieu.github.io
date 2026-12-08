@@ -68,8 +68,7 @@
         input.value = `${instruction}\n> "${currentSelectedText}"`;
         input.dispatchEvent(new Event('input'));
       }
-      const sendBtn = $('send-button');
-      if (sendBtn) sendBtn.click();
+      window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
     };
 
     const copyRawText = text => {

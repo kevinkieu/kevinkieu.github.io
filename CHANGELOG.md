@@ -1,3 +1,35 @@
+## 2026-12-08 — Phase 1 parity + Phase 2 (Composer, multi-pane) + Phase 3 (hybrid retrieval, agent)
+
+- **Phase 1 khép lại:** `test/session-store-parity.test.js` — so read-path `session-store` giữa
+  SQLite (adapter giả in-memory) và IndexedDB (`fake-indexeddb`) với flag `jarvis_use_sqlite`
+  on/off; round-trip ký tự đặc biệt/emoji, delete, fallback khi OPFS lỗi. 5 test.
+- **`src/svelte-island/store.svelte.ts` (mới):** rune store dùng chung thay cho biến `window.*` rời
+  rạc — `uiStore`, `subscribeUI`, `snapshot`, persist width/open panel, `PANEL_LIMITS`.
+- **`Composer.svelte` (mới) + refactor vanilla:** mount `#composer-root` nhưng **giữ id**
+  `#user-input`/`#send-button` để mọi module cũ chạy nguyên; gửi tin qua CustomEvent
+  `jarvis:composer-send`, set text qua `jarvis:composer-set-text`. `js/app.js` đổi `DOM.input`/
+  `DOM.sendBtn` thành lazy getter (island mount sau script classic); `send-pipeline.js`,
+  `offline-queue-ui.js`, `follow-up-chips.js`, `selection-toolbar.js`, `hands-free.js`,
+  `msg-actions.js` bỏ gán trực tiếp DOM.
+- **`SidePanel.svelte` (mới):** multi-pane desktop — panel phải resizable, tab **Ghi chú** +
+  **Agent**, toggle bằng `#btn-toggle-side-panel`, lệnh Command Palette "Mở/đóng Panel Ghi chú
+  nhanh".
+- **`js/rag/hybrid-search.js` (mới):** `reciprocalRankFusion`, `recencyDecay`, `bm25Score`,
+  `hybridRank` (weighted sum vector 0.6 + BM25 0.25 + recency 0.15, half-life 30 ngày). Wire vào
+  `js/rag.js` qua `applyHybridRerank` cho cả worker lẫn main path; tắt bằng
+  `window.__useHybridRRF = false`; `js/module-loader.js` nạp trước `rag.js`. 16 test.
+- **`js/agent/*` (mới):** `tool-registry.js` (validate tham số, timeout, bắt lỗi; tool
+  `get_current_time`, `calculate` parser số học an toàn không `eval`, `search_knowledge`,
+  `mcp_list_tools`, `mcp_call_tool`), `agent-loop.js` (`runAgent` planner→executor→critic, LLM tiêm
+  từ ngoài, `extractJsonAction`, dừng theo final/maxSteps/3 lỗi liên tiếp), `mcp-tools.js` (cấu hình
+  MCP `jarvis_mcp_servers`). Bridge `window.JarvisAgent` từ island. 20 test.
+- **Test/E2E:** `e2e/composer-panel.spec.js` (composer gửi, panel toggle, tab Agent chạy
+  `calculate`). Tổng: vitest **226/226**, Playwright **15/15**, `build:island` ~129.8 KB JS,
+  typecheck/lint 0 lỗi, check-map/check-assets/check-models/check-bundle OK, Android assets 161
+  file.
+- **Chưa làm (ngoài scope phiên):** Tailwind v4, migrate Sidebar/ChatView, knowledge graph, memory
+  tiers, Pyodide runner, fact-check.
+
 ## 2026-12-07 — Phase A hiện đại hoá an toàn (PWA/SW/build/Android)
 
 - **SW `jarvis-ai-pwa-v110`:** gỡ `CDN_LIBS` precache (jsdelivr marked + @google/genai CDN — không

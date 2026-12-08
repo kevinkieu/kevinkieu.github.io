@@ -16,10 +16,7 @@ let seq = 0;
 
 export function enqueueConfirm(type: ConfirmType, message: string, defaultValue?: string) {
   return new Promise<boolean | string | null>(resolve => {
-    confirmQueue.update(q => [
-      ...q,
-      { id: ++seq, type, message, defaultValue, resolve },
-    ]);
+    confirmQueue.update(q => [...q, { id: ++seq, type, message, defaultValue, resolve }]);
   });
 }
 

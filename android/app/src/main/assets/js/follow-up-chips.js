@@ -45,8 +45,7 @@
           input.dispatchEvent(new Event('input'));
           input.focus();
         }
-        const sendBtn = $('send-button');
-        if (sendBtn) sendBtn.click();
+        window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
       };
     });
     return fBox;

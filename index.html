@@ -632,6 +632,15 @@
               >
             </button>
 
+            <!-- MULTI-PANE TOGGLE (DESKTOP) — Phase 2: panel ghi chú nhanh bên phải -->
+            <button
+              id="btn-toggle-side-panel"
+              class="btn header-pill mobile-hidden"
+              title="Mở/đóng panel Ghi chú nhanh (multi-pane)"
+            >
+              📝 <span class="mobile-hidden">Panel</span>
+            </button>
+
             <!-- GLOBAL SEARCH BUTTON -->
             <div class="header-search-bar">
               <input type="text" id="search-chat-input" placeholder="Tìm kiếm phiên..." />
@@ -795,12 +804,8 @@
             title="Tin nhắn đang chờ gửi khi có mạng"
           ></div>
           <div class="input-container-box">
-            <textarea
-              id="user-input"
-              rows="1"
-              placeholder="Nhắn Jarvis… (Ctrl+Enter để gửi)"
-              title="Ctrl+Enter gửi · #từ khóa# tìm web khi bật Tìm kiếm Web · Ctrl+K mở lệnh"
-            ></textarea>
+            <!-- Phase 2: textarea #user-input + nút #send-button do Composer island render -->
+            <div id="composer-root"></div>
             <button
               id="btn-hands-free-voice"
               class="icon-btn hands-free-mic-btn"
@@ -810,16 +815,13 @@
             >
               🎙️
             </button>
-            <button id="send-button" aria-label="Gửi tin nhắn">
-              <span>Gửi</span>
-              <svg class="icon icon-sm" viewBox="0 0 24 24">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </button>
+            <!-- #send-button nay do Composer island render (Phase 2) -->
           </div>
         </div>
       </main>
+
+      <!-- MULTI-PANE: panel phụ (desktop) do island Svelte render (Phase 2) -->
+      <div id="side-panel-root"></div>
 
       <!-- FAB - Floating Action Button (MOBILE) -->
       <button class="fab" id="fab-new-chat" aria-label="Tin nhắn mới" title="Tin nhắn mới">

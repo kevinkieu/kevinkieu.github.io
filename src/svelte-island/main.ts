@@ -1,11 +1,39 @@
 import { mount } from 'svelte';
 import Island from './Island.svelte';
+import Composer from './Composer.svelte';
+import SidePanel from './SidePanel.svelte';
 import { enqueueConfirm } from './confirm-store';
+import { uiStore, subscribeUI, snapshot } from './store.svelte';
+// Phase 3: agent framework (registry + loop + MCP bridge)
+import { createDefaultRegistry } from '../../js/agent/tool-registry.js';
+import { runAgent, buildSystemPrompt } from '../../js/agent/agent-loop.js';
+import { loadMcpServers, saveMcpServers } from '../../js/agent/mcp-tools.js';
 
 export function mountJarvisIsland(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('svelte-root');
   if (!t) return null;
   return mount(Island, { target: t });
+}
+
+export function mountJarvisComposer(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('composer-root');
+  if (!t) return null;
+  return mount(Composer, { target: t });
+}
+
+export function mountJarvisSidePanel(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('side-panel-root');
+  if (!t) return null;
+  const app = mount(SidePanel, { target: t });
+  // Đồng bộ width đã lưu cho container (CSS dùng biến --panel-width)
+  const apply = () => {
+    t.style.setProperty('--panel-width', uiStore.state.rightPanelWidth + 'px');
+    t.classList.toggle('panel-open', uiStore.state.rightPanelOpen);
+    t.setAttribute('aria-hidden', uiStore.state.rightPanelOpen ? 'false' : 'true');
+  };
+  apply();
+  subscribeUI(apply);
+  return app;
 }
 
 if (typeof window !== 'undefined') {
@@ -17,10 +45,82 @@ if (typeof window !== 'undefined') {
       typeof v === 'string' ? v : null
     );
 
+  // Phase 2 bridge: vanilla JS điều khiển UI store (đóng/mở panel, trạng thái gửi)
+  window.JarvisUI = {
+    toggleRightPanel: () => uiStore.toggleRightPanel(),
+    setRightPanelOpen: (open: boolean) => uiStore.setRightPanelOpen(open),
+    setRightPanelWidth: (w: number) => uiStore.setRightPanelWidth(w),
+    setPanelTab: (tab: 'notes' | 'agent') => uiStore.setPanelTab(tab),
+    setComposerSending: (sending: boolean) => uiStore.setComposerSending(sending),
+    pushAgentTrace: (entry: {
+      step: string;
+      tool?: string;
+      args?: unknown;
+      result?: string;
+      ok?: boolean;
+    }) => uiStore.pushAgentTrace(entry),
+    clearAgentTrace: () => uiStore.clearAgentTrace(),
+    getSnapshot: () => snapshot(),
+  };
+
   window.mountJarvisIsland = mountJarvisIsland;
+  window.mountJarvisComposer = mountJarvisComposer;
+  window.mountJarvisSidePanel = mountJarvisSidePanel;
+
+  // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
+  const agentRegistry = createDefaultRegistry({
+    ragSearch: (q: string, o: any) =>
+      (window as any).JarvisRAG?.searchSimilar?.(q, o) ?? Promise.resolve([]),
+    mcp: {
+      list: async () => {
+        const h = (window as any).JarvisMcpTools?.createMcpHandlers();
+        if (!h) return { error: 'Chưa cấu hình MCP server' };
+        return h.list();
+      },
+      call: (n: string, a: any) => {
+        const h = (window as any).JarvisMcpTools?.createMcpHandlers();
+        if (!h) return Promise.resolve({ error: 'Chưa cấu hình MCP server' });
+        return h.call(n, a);
+      },
+    },
+  });
+  (window as any).JarvisAgent = {
+    // Danh sách/chạy tool
+    listTools: () => agentRegistry.list(),
+    runTool: (name: string, args: any) => agentRegistry.execute(name, args),
+    // Chạy agent loop — llm() TÊM từ ngoài vào (VD provider cloud)
+    runAgent: (opts: any) => runAgent({ registry: agentRegistry, ...opts }),
+    systemPrompt: () => buildSystemPrompt(agentRegistry.list()),
+    // Cấu hình MCP server (localStorage)
+    mcpServers: () => loadMcpServers(),
+    setMcpServers: (list: any) => saveMcpServers(list),
+  };
+
+  const mountAll = () => {
+    if (document.getElementById('svelte-root')) mountJarvisIsland();
+    if (document.getElementById('composer-root')) mountJarvisComposer();
+    if (document.getElementById('side-panel-root')) mountJarvisSidePanel();
+    wirePanelToggleButton();
+  };
+
+  // Nút toggle trong header header_index.html (giữ nguyên markup vanilla; event bắn ra)
+  function wirePanelToggleButton() {
+    const btn = document.getElementById('btn-toggle-side-panel');
+    if (!btn) return;
+    const sync = () => {
+      const open = uiStore.state.rightPanelOpen;
+      btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+      btn.classList.toggle('active', open);
+    };
+    btn.addEventListener('click', () => uiStore.toggleRightPanel());
+    subscribeUI(sync);
+    sync();
+  }
+
   if (document.getElementById('svelte-root')) {
-    mountJarvisIsland();
+    // script module chạy sau khi HTML parse xong — mount được ngay
+    mountAll();
   } else {
-    document.addEventListener('DOMContentLoaded', () => mountJarvisIsland());
+    document.addEventListener('DOMContentLoaded', () => mountAll());
   }
 }

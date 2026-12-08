@@ -174,7 +174,7 @@ window.retryMsg = async i => {
   await window.reRenderHistory();
   DOM.input.value = up;
   DOM.input.dispatchEvent(new Event('input'));
-  DOM.sendBtn.click();
+  window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
 };
 
 window.editMsg = async i => {

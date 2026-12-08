@@ -67,7 +67,9 @@ export const COMMANDS: Command[] = [
     title: 'Mở Kho Tri thức (RAG)',
     keywords: 'rag knowledge tri thức kho',
     run: () => {
-      const el = document.querySelector<HTMLElement>('[data-action="open-rag"]') || document.getElementById('rag-open-btn');
+      const el =
+        document.querySelector<HTMLElement>('[data-action="open-rag"]') ||
+        document.getElementById('rag-open-btn');
       el?.click();
     },
   },
@@ -76,6 +78,13 @@ export const COMMANDS: Command[] = [
     title: 'Mở TTS Studio',
     keywords: 'tts giọng đọc',
     run: () => click('#tts-open-btn'),
+  },
+  {
+    id: 'toggle-side-panel',
+    title: 'Mở/đóng Panel Ghi chú nhanh',
+    hint: 'Multi-pane',
+    keywords: 'panel ghi chú notes multi pane bảng phụ',
+    run: () => (window as any).JarvisUI?.toggleRightPanel?.(),
   },
 ];
 

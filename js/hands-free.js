@@ -242,7 +242,7 @@ async function processHandsFreeAudioBlob(blob) {
     if (statusText)
       statusText.innerHTML =
         '<span style="color:#8b5cf6;font-weight:600;">🚀 Đang gửi cho Jarvis...</span>';
-    DOM.sendBtn.click();
+    window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
   } catch (err) {
     console.error('Lỗi chuyển đổi giọng nói rảnh tay:', err);
     if (statusText)

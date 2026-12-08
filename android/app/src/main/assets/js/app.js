@@ -149,10 +149,16 @@ const appUpdateConfig = window.updateConfig;
 const appScheduleAutoSync = window.scheduleAutoSync;
 
 // --- DOM REFERENCES ---
+// Phase 2: #user-input/#send-button nay do island Svelte (Composer.svelte) sở
+// hữu, mount SAU script này -> dùng getter lazy, không bắt giữ element cũ.
 DOM = {
   chat: $('chat-container'),
-  input: $('user-input'),
-  sendBtn: $('send-button'),
+  get input() {
+    return $('user-input');
+  },
+  get sendBtn() {
+    return $('send-button');
+  },
   fileUpload: $('file-upload'),
   previewBox: $('image-preview-container'),
   previewGrid: $('image-preview-grid'),
@@ -636,33 +642,9 @@ const updateTokenCount = () => {
 // Theme scheduler owns initialization; app only wires the toggle button
 DOM.btnTheme.onclick = () => window.ThemeScheduler?.cycleMode?.();
 
-if (DOM.input) {
-  DOM.input.value = ls.getItem('jarvis_draft') || '';
-  updateTokenCount();
-  DOM.input.oninput = () => {
-    ls.setItem('jarvis_draft', DOM.input.value);
-    DOM.input.style.height = 'auto';
-    DOM.input.style.height = Math.min(DOM.input.scrollHeight, 150) + 'px';
-    updateTokenCount();
-  };
-  DOM.input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      const val = DOM.input.value.trim();
-      if (val.startsWith('/') && window.executeChatSlashCommand(val)) {
-        e.preventDefault();
-        DOM.input.value = '';
-        DOM.input.style.height = 'auto';
-        ls.removeItem('jarvis_draft');
-        updateTokenCount();
-        return;
-      }
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        DOM.sendBtn.click();
-      }
-    }
-  });
-}
+// Phase 2: wiring của #user-input (draft/autosize/keydown) nay nằm trong
+// Composer island (src/svelte-island/Composer.svelte) — bản này đã bỏ để
+// tránh đăng ký handler 2 lần. Chat van xoá bằng event 'jarvis:composer-clear'.
 
 // --- DESKTOP DRAG & DROP SUPPORT ---
 const dropOverlay = $('drop-overlay');
@@ -1123,7 +1105,7 @@ window.continueMsg = () => {
   DOM.input.value =
     'Hãy tiếp tục viết tiếp phần nội dung còn dang dở ở trên, không lặp lại các đoạn đã viết.';
   DOM.input.dispatchEvent(new Event('input'));
-  DOM.sendBtn.click();
+  window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
 };
 
 $('btn-delete-session').onclick = async () => {
@@ -2088,7 +2070,7 @@ async function sendMessage() {
     // Gọi lại logic sendMessage từ send-pipeline.js
     // send-pipeline.js là module riêng, ta phải gọi hàm export của nó
     // Vì send-pipeline.js gán DOM.sendBtn.onclick, ta trigger click đó
-    DOM.sendBtn.click();
+    window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
 
     // Đợi cho đến khi isProcessing = false
     while (isProcessing) {

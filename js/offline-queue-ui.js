@@ -78,7 +78,8 @@ async function flushOfflineQueue(onlyFirst = false) {
       DOM.input.value = item.text;
       DOM.input.style.height = 'auto';
       txtContent = item.txtContent || '';
-      await DOM.sendBtn.onclick();
+      // Phase 2: nút Gửi do island sở hữu; gửi qua event thay vì .onclick()
+      window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
       const stillQueued = q.list(activeId).find(it => it.id === item.id);
       if (!stillQueued) continue;
       const sentOk = chatHistory.slice(-3).some(m => m.role === 'user' && m.text === item.text);

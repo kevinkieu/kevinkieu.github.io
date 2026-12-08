@@ -720,6 +720,46 @@
     return { docName, totalChunks: chunks.length };
   }
 
+  // --- PHASE 3: HYBRID RE-RANK (BM25 + recency trên shortlist) ---
+  // Giữ semantic similarity làm chủ đạo; hybrid chỉ sắp xếp lại + chấm điểm
+  // tổng (finalScore) để RAG không chỉ "gần vector" mà còn "đúng từ khóa".
+  // Tắt bằng window.__useHybridRRF = false.
+  function applyHybridRerank(results, cleanQuery, topK) {
+    if (!Array.isArray(results) || !results.length) return [];
+    try {
+      const H = window.JarvisHybrid;
+      if (H?.hybridRank && window.__useHybridRRF !== false) {
+        const ranked = H.hybridRank(
+          results.map(r => ({
+            item: r.item,
+            similarity: r.similarity,
+            rawSimilarity: r.rawSimilarity,
+            bm25: H.bm25Score(
+              `${r.item.title || ''} ${r.item.docName || ''} ${r.item.text || ''}`,
+              cleanQuery
+            ),
+          })),
+          {
+            now: Date.now(),
+            recencyHalfLifeDays: window.__ragRecencyHalfLifeDays || 30,
+          }
+        );
+        return ranked
+          .map(r => ({
+            item: r.item,
+            similarity: r.similarity,
+            rawSimilarity: r.rawSimilarity,
+            finalScore: r.finalScore,
+            rank: r.rank,
+          }))
+          .slice(0, topK);
+      }
+    } catch (e) {
+      console.warn('[RAG] Hybrid re-rank thất bại, giữ thứ tự cũ:', e);
+    }
+    return results.slice(0, topK);
+  }
+
   // --- VECTOR SEARCH WORKER (tránh block UI khi kho tri thức lớn) ---
   let ragWorker = null;
   let ragWorkerSeq = 0;
@@ -812,7 +852,7 @@
           topK,
           threshold,
         });
-        if (Array.isArray(results)) return results;
+        if (Array.isArray(results)) return applyHybridRerank(results, cleanQuery, topK);
       } catch (e) {
         console.warn('[RAG] Worker search thất bại, quay lại main thread:', e);
       }
@@ -900,8 +940,8 @@
       }
     }
 
-    results.sort((a, b) => b.similarity - a.similarity);
-    return results.slice(0, topK);
+    // Phase 3: hybrid re-rank (BM25 + recency) trước khi cắt topK
+    return applyHybridRerank(results, cleanQuery, topK);
   }
 
   // --- BỘ LỌC Ý ĐỊNH THÔNG MINH (SMART INTENT FILTER: NHẬN DIỆN HỎI DANH TÍNH / THÔNG TIN CÁ NHÂN) ---

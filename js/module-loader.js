@@ -30,7 +30,8 @@
       label: 'Phiên dịch trực tiếp',
     },
     rag: {
-      files: ['./js/rag-core.js?v=76', './js/rag.js?v=79'],
+      // hybrid-search.js trước rag.js: cung cấp BM25 + recency re-rank
+      files: ['./js/rag/hybrid-search.js?v=1', './js/rag-core.js?v=76', './js/rag.js?v=79'],
       css: ['./css/rag.css?v=84'],
       modal: 'rag',
       label: 'Trí nhớ RAG',

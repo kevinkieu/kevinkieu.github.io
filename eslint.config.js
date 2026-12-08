@@ -85,6 +85,15 @@ export default tseslint.config(
       'no-unused-vars': 'off',
     },
   },
+  // Svelte island bridge: cast window/legacy JS là chủ ý (strangler pattern),
+  // `any` ở đây không phải lỗi type — class/interface thật nằm ở js/.
+  // (.svelte không đưa vào đây: eslint core không parse được SFC, lint svelte do `svelte-check` lo.)
+  {
+    files: ['src/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
   // Ignore patterns
   {
     ignores: [
