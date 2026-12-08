@@ -133,6 +133,12 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
   `extractJsonAction`, dừng theo final/maxSteps/3 lỗi liên tiếp), `js/agent/mcp-tools.js` (đọc/ghi
   cấu hình MCP `jarvis_mcp_servers`). Bridge `window.JarvisAgent` do island cung cấp; tab Agent hiển
   thị registry và chạy thử tool. 20 test.
+- **2026-12-08 Phase 3 ✅ — Nối agent vào chat thật**: `js/agent/agent-chat.js` (`parseAgentCommand`
+  cho `/agent <mục tiêu>`, Agent mode `jarvis_agent_mode`, `resolveAgentTarget` gateway/Google-aux,
+  `makeLLM` non-streaming + timeout/abort, `runTurn`, `formatStepsHtml`). `js/send-pipeline.js` chạy
+  `runAgentChatTurn` (trace trong bong bóng chat + tab Agent, lưu history/saveToDB). UI toggle ở tab
+  Agent + lệnh Command Palette. Build-web copy `js/agent/*` vào dist. 7 unit test +
+  `e2e/agent-mode.spec.js` 2 test. Còn lại: persist trace vào DB, lịch sử tool call trong tab Agent.
 - **2026-12-08 Kiểm tra cuối**: `vitest` 226/226, Playwright 15/15, `build:island` ~129.8 KB JS,
   typecheck/lint 0 lỗi, check-map/check-assets/check-models/check-bundle OK; Android assets 161
   file.
@@ -144,9 +150,9 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 1. Phase 2 phần chưa làm: Tailwind v4 design tokens và migrate Sidebar/ChatView sang island (giữ
    strangler, E2E từng bước).
 2. Phase 3 phần chưa làm: memory tiers, knowledge graph, Pyodide runner, fact-check.
-3. Nối `window.JarvisAgent.runAgent` vào luồng chat thật (hiện LLM phải tiêm từ ngoài; UI mới chạy
-   tool thủ công).
-4. Persist trace agent + hiển thị lịch sử tool call trong tab Agent.
+3. ~~Nối `window.JarvisAgent.runAgent` vào luồng chat thật~~ ✅ 2026-12-08 (`agent-chat.js`,
+   `/agent`, Agent mode, trace trong chat).
+4. Persist trace agent + hiển thị lịch sử tool call trong tab Agent (hiện trace chỉ giữ trong RAM).
 
 ## 2. Mục tiêu hiện đại hóa
 

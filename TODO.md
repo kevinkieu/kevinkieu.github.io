@@ -2,6 +2,16 @@
 
 > Cập nhật 2026-12-08. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-08) — Phase 3 (nối agent vào chat thật)
+
+- [x] `js/agent/agent-chat.js`: resolve provider/key (gateway hoặc Google aux), `makeLLM`
+      non-streaming (timeout 60s, abort), `runTurn` (registry ưu tiên island), `formatStepsHtml`.
+- [x] `js/send-pipeline.js`: nhánh `/agent <mục tiêu>` + Agent mode sau offline queue; có ảnh/tệp
+      thì chuyển chat thường (không bỏ ảnh); lưu history/saveToDB/scheduleAutoSync như lượt thường.
+- [x] UI: toggle Agent mode ở tab Agent (`SidePanel.svelte`), lệnh Command Palette, CSS trace.
+- [x] Build: `build-web.mjs` copy `js/agent/*` vào `dist/` (tạo cả thư mục con).
+- [x] Test: `test/agent-chat.test.js` 7 test + `e2e/agent-mode.spec.js` 2 test. (2026-12-08)
+
 ## Vừa hoàn thành (2026-12-08) — Phase 1 (parity) + Phase 2 (Composer/multi-pane) + Phase 3 (hybrid/agent)
 
 - [x] `test/session-store-parity.test.js`: parity read-path SQLite/IDB (flag on/off), round-trip ký
@@ -23,7 +33,10 @@
       bộ Playwright 15/15, vitest 226/226, typecheck/lint 0 lỗi. (2026-12-08)
 - [ ] Phase 2 còn lại: Tailwind v4 + migrate Sidebar/ChatView sang island.
 - [ ] Phase 3 còn lại: memory tiers, knowledge graph, Pyodide runner, fact-check.
-- [ ] Nối `window.JarvisAgent.runAgent` vào luồng chat thật (hiện UI chỉ chạy tool thủ công).
+- [x] **Nối `window.JarvisAgent.runAgent` vào luồng chat thật**: `/agent <mục tiêu>` + Agent mode
+      (`js/agent/agent-chat.js`), trace từng bước trong bong bóng chat + tab Agent, lưu history như
+      lượt chat thường; 7 unit test + 2 E2E `e2e/agent-mode.spec.js`. (2026-12-08)
+- [ ] Persist trace agent vào DB + lịch sử tool call trong tab Agent (đang giữ trace trong RAM).
 
 ## Vừa hoàn thành (2026-12-07) — Phase 1.1 hiện đại hóa (keystore + vector index)
 

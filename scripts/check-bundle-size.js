@@ -7,11 +7,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-// Ngân sách JS ship ra dist: 660 KB (trước đây 640 → 625). Baseline thực tế 632.1 KB
-// sau khi commit 2c76e59 nhúng bundled GoogleGenAI vào bundle. 660 KB do Phase 1.2/1.3
-// thêm sqlite/migration/session-store/crypto (~10 KB) vào entry. Đây là mốc trần,
-// không phải mục tiêu: mọi thay đổi làm bundle phình thêm cần được xem lại.
-const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB || 660);
+// Ngân sách JS ship ra dist: 700 KB (trước 660). Baseline thực tế 665.3 KB sau Phase 3
+// "nối agent vào chat" (agent-chat.js + tool-registry/agent-loop được bundle vào
+// app.bundle vì send-pipeline import trực tiếp). Đây là mốc trần, không phải mục tiêu:
+// mọi thay đổi làm bundle phình thêm cần được xem lại.
+const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB || 700);
 
 function walk(dir, exts) {
   let total = 0;

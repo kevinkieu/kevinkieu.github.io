@@ -215,7 +215,8 @@
       "files": {
         "js/agent/tool-registry.js": "Phase 3: ToolRegistry (register/list/execute, validate tham số bắt buộc, bắt lỗi + timeout), createDefaultRegistry với tool get_current_time, calculate (parser số học an toàn, không eval), search_knowledge (RAG tiêm vào), mcp_list_tools/mcp_call_tool.",
         "js/agent/agent-loop.js": "Phase 3: vòng lặp planner→executor→critic tối giản. LLM tiêm qua llm() trả JSON {action:'tool'|'final'}; extractJsonAction bóc JSON từ ```json``` hoặc text; dừng theo final/maxSteps/3 lỗi liên tiếp; có onStep cho trace.",
-        "js/agent/mcp-tools.js": "Phase 3: đọc/ghi cấu hình MCP server (localStorage jarvis_mcp_servers) và bọc client MCP thành {list, call} handlers cho tool registry."
+        "js/agent/mcp-tools.js": "Phase 3: đọc/ghi cấu hình MCP server (localStorage jarvis_mcp_servers) và bọc client MCP thành {list, call} handlers cho tool registry.",
+        "js/agent/agent-chat.js": "Phase 3: nối agent loop vào chat thật — parse lệnh /agent <mục tiêu>, Agent mode (localStorage jarvis_agent_mode), resolveAgentTarget (gateway OpenAI-compatible nếu có key, fallback Google aux Flash Lite), makeLLM (callGoogle/callCompat có timeout + abort), runTurn (ưu tiên registry của island qua window.JarvisAgent), formatStepsHtml cho trace trong bong bóng chat."
       }
     },
     {
@@ -272,6 +273,7 @@
         "test/session-store-parity.test.js": "Phase 1 còn lại: parity read-path SQLite/IDB (flag jarvis_use_sqlite on/off) bằng adapter SQLite giả in-memory — round-trip ký tự đặc biệt, so sánh với fake-indexeddb, delete, fallback khi OPFS lỗi (5 test).",
         "test/hybrid-search.test.js": "Phase 3: test RRF, recencyDecay, BM25 và hybridRank (vector+BM25+recency weighted sum, tie-breaker, không vượt ngữ nghĩa) — 16 test.",
         "test/agent.test.js": "Phase 3: test ToolRegistry (validate/lỗi/timeout), default tools (calculate an toàn, get_current_time, search_knowledge), agent loop (tool→final, LLM không JSON, maxSteps, 3 lỗi), MCP handlers — 20 test.",
+        "test/agent-chat.test.js": "Phase 3: test nối agent vào chat — parseAgentCommand, bật/tắt Agent mode, resolveAgentTarget (gateway có key / fallback Google aux), runTurn với LLM tiêm qua hook __jarvisAgentLLM (tool → final), formatStepsHtml escape HTML — 7 test.",
         "test/failover.test.js": "Kiểm tra js/failover.js: nhận diện lỗi tạm thời theo status/thông báo, chuỗi dự phòng mặc định + FAILOVER_CHAINS, bỏ model đã thử, trần 3 model/lượt và ngân sách 22s.",
         "test/dynamic-providers.test.js": "Kiểm tra js/dynamic-providers.js với provider động Kilo: đăng ký provider/model vào runtime registry (baseUrl, COMPAT_MODEL_OPTS), resolveCompatProvider + modelLabel, bể key + obfuscate khi exportConfig, trùng model ID/provider lạ, xoá provider kéo theo model của nó, chuẩn hoá model id (11 test).",
         "test/chat-format.test.js": "Kiểm tra js/chat-format.js + js/chat-render.js: thinking-streaming counter khi reasoning, trích thẻ <question> cho NVIDIA/dynamic, chuyển sang thinking-block khi có text, createStreamRenderer render ngay push đầu & giữ open state, fallback khi marked missing (11 test).",

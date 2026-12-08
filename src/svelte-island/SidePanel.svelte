@@ -13,9 +13,30 @@
   let calcExpr = $state('(12*8+5)/2');
   let mcpCount = $state(0);
   let lastResult = $state('');
+  let agentOn = $state(false);
 
   const tab = $derived(uiStore.state.panelTab);
   const trace = $derived(uiStore.state.agentTrace);
+
+  // Agent mode (Phase 3): khi bật, mọi tin nhắn chat chạy qua agent loop thật.
+  $effect(() => {
+    const sync = () => {
+      try {
+        agentOn = !!(window as any).JarvisAgentChat?.isEnabled?.();
+      } catch {
+        agentOn = false;
+      }
+    };
+    sync();
+    window.addEventListener('jarvis:agent-mode', sync as EventListener);
+    return () => window.removeEventListener('jarvis:agent-mode', sync as EventListener);
+  });
+
+  function toggleAgentMode(e: Event) {
+    const on = (e.currentTarget as HTMLInputElement).checked;
+    (window as any).JarvisAgentChat?.setEnabled?.(on);
+    agentOn = !!(window as any).JarvisAgentChat?.isEnabled?.();
+  }
 
   $effect(() => {
     try {
@@ -161,6 +182,16 @@
     </div>
   {:else}
     <div class="agent-body">
+      <div class="agent-section">
+        <label class="agent-toggle">
+          <input type="checkbox" checked={agentOn} onchange={toggleAgentMode} />
+          <span>Agent mode</span>
+        </label>
+        <div class="agent-hint">
+          Bật: mọi tin nhắn chạy qua agent loop thật. Hoặc gõ <code>/agent &lt;mục tiêu&gt;</code> trong
+          ô chat để chạy một lượt agent.
+        </div>
+      </div>
       <div class="agent-section">
         <div class="agent-label">Tool đã đăng ký ({tools.length}) · MCP server: {mcpCount}</div>
         <ul class="agent-tools">

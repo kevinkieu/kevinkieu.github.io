@@ -2,6 +2,8 @@
 // Nạp sau app.js (DOM đã sẵn sàng). Export initSendPipeline() để index.html gọi.
 
 import { state } from './state.js';
+// Phase 3 (nối agent vào chat thật): /agent <mục tiêu> + Agent mode toggle.
+import { runTurn as runAgentTurn, formatStepsHtml } from './agent/agent-chat.js';
 
 // NOTE: window.* is owned by globals.js (loaded first). Do not redefine it here,
 // otherwise state splits from globals.js ("split-brain"). state.* accesses window.*
@@ -170,6 +172,33 @@ const __initSendPipeline = () => {
       showToast('📴 Đã xếp hàng — tin sẽ tự gửi khi có mạng trở lại.', 'info');
       return;
     }
+    // --- AGENT MODE (Phase 3): `/agent <mục tiêu>` hoặc toggle "Agent mode" ---
+    // Đặt sau khối offline queue (agent cần mạng) và trước khi chọn provider/key.
+    const agentCmd =
+      typeof window.JarvisAgentChat?.parseAgentCommand === 'function'
+        ? window.JarvisAgentChat.parseAgentCommand(msg)
+        : { isAgentCmd: false, goal: '' };
+    if (agentCmd.isAgentCmd && !agentCmd.goal) {
+      showToast('Cú pháp: /agent <mục tiêu> — ví dụ: /agent tính giúp (12*8+5)/2', 'info');
+      return;
+    }
+    const agentModeOn =
+      typeof window.JarvisAgentChat?.isEnabled === 'function' && window.JarvisAgentChat.isEnabled();
+    const wantsAgent =
+      (agentCmd.isAgentCmd && !!agentCmd.goal) || (agentModeOn && !!msg && !msg.startsWith('/'));
+    if (wantsAgent && (filesData || []).length) {
+      // Quy tắc ảnh: không âm thầm bỏ ảnh/tệp — chuyển sang chat thường để giữ đính kèm.
+      showToast('🤖 Agent chưa nhận ảnh/tệp — chuyển sang chat thường để giữ ảnh/tệp.', 'warning');
+    } else if (wantsAgent && typeof runAgentTurn === 'function') {
+      await runAgentChatTurn({
+        goal: agentCmd.isAgentCmd ? agentCmd.goal : msg,
+        userText: msg,
+        model: am,
+        session: cs,
+      });
+      return;
+    }
+
     // DEBUG: dấu vết lượt gửi (đọc bằng: copy(JSON.stringify(window.__jarvisTurnDebug)))
     window.__jarvisTurnDebug = {
       model: am,
@@ -654,6 +683,107 @@ const __initSendPipeline = () => {
         scheduleAutoSync(10000);
       }
     };
+
+    // --- Agent turn (Phase 3): chạy agent loop rồi render trace + kết luận ---
+    // Tách khỏi nhánh stream thường để giữ nguyên hành vi cũ khi Agent mode tắt.
+    async function runAgentChatTurn({ goal, userText, model, session }) {
+      isProcessing = true;
+      abortController = new AbortController();
+      const signal = abortController.signal;
+      window.jarvisComposerSetSending?.(true);
+      const idxUser = chatHistory.length;
+      const idxModel = idxUser + 1;
+      const botTime = typeof getNowTime24h === 'function' ? getNowTime24h() : '';
+      try {
+        document.querySelectorAll('.follow-up-container').forEach(el => el.remove());
+        await appendMsg('user', userText, idxUser, false);
+        DOM.input.value = '';
+        DOM.input.style.height = '38px';
+        ls.removeItem('jarvis_draft');
+        updateTokenCount();
+
+        await appendMsg('model', '', idxModel, false);
+        const host = document.querySelector(
+          `.message-container[data-index="${idxModel}"] .msg-content`
+        );
+        const steps = [];
+        const setProgress = () => {
+          if (!host) return;
+          host.innerHTML =
+            formatStepsHtml(steps, { running: true, model }) +
+            '<div class="agent-progress">⏳ Đang xử lý…</div>';
+        };
+        setProgress();
+
+        const history = chatHistory
+          .slice(-10)
+          .filter(m => m && m.text && !m.error)
+          .map(
+            m => `${m.role === 'user' ? 'Người dùng' : 'Jarvis'}: ${String(m.text).slice(0, 800)}`
+          );
+
+        let res = null;
+        let failure = null;
+        try {
+          res = await runAgentTurn({
+            goal,
+            model,
+            session,
+            history,
+            signal,
+            onStep: entry => {
+              steps.push(entry);
+              setProgress();
+              window.JarvisUI?.pushAgentTrace?.({
+                step: entry.tool ? `tool:${entry.tool}` : `step:${entry.step}`,
+                tool: entry.tool,
+                args: entry.args,
+                result: String(entry.result ?? '').slice(0, 300),
+                ok: entry.ok,
+              });
+            },
+          });
+        } catch (err) {
+          failure = err;
+        }
+
+        const aborted = signal.aborted || failure?.name === 'AbortError';
+        let answer = res?.answer || '';
+        if (aborted) answer = '⏹ Đã dừng agent.';
+        else if (!res && failure) answer = '⚠️ Agent lỗi: ' + (failure.message || failure);
+        else if (!answer) answer = '(Agent không trả về kết luận)';
+
+        if (host) {
+          host.innerHTML = formatStepsHtml(steps, { model: res?.model, done: res?.done });
+          const answerEl = document.createElement('div');
+          answerEl.className = 'agent-answer';
+          host.appendChild(answerEl);
+          if (typeof window.renderMsgContent === 'function') {
+            await window.renderMsgContent(answerEl, answer);
+          } else {
+            answerEl.textContent = answer;
+          }
+        }
+
+        // Lưu vào lịch sử như một lượt chat thường (để retry/đồng bộ/đổi phiên đều đúng).
+        chatHistory.push(
+          { role: 'user', text: userText },
+          { role: 'model', text: answer, time: botTime, model: res?.model || model }
+        );
+        if (session) {
+          session.his = chatHistory;
+          session.updatedAt = Date.now();
+          if (typeof saveToDB === 'function') await saveToDB(session);
+          if (typeof renderSel === 'function') renderSel();
+        }
+        if (typeof scheduleAutoSync === 'function') scheduleAutoSync(10000);
+        if (!aborted) showToast('🤖 Agent đã hoàn tất lượt.');
+      } finally {
+        isProcessing = false;
+        abortController = null;
+        window.jarvisComposerSetSending?.(false);
+      }
+    }
 
     try {
       await appendMsg(

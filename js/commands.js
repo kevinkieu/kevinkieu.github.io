@@ -334,6 +334,20 @@
       icon: '📄',
       run: () => (typeof window.exportChatPDF === 'function' ? window.exportChatPDF() : null),
     },
+    {
+      id: 'agent',
+      title: 'Agent mode — gõ /agent <mục tiêu> để chạy tool tự động',
+      shortcut: '/agent',
+      icon: '🤖',
+      run: () => {
+        window.JarvisUI?.setRightPanelOpen?.(true);
+        window.JarvisUI?.setPanelTab?.('agent');
+        showToast(
+          '🤖 Gõ /agent <mục tiêu> trong ô chat, hoặc bật toggle Agent mode ở panel.',
+          'info'
+        );
+      },
+    },
   ];
 
   function openCommandPalette() {
@@ -438,6 +452,8 @@
     }
 
     // 2. Check COMMANDS array
+    // /agent do send-pipeline xử lý (chat thật) kể cả khi không có mục tiêu -> pass through.
+    if (cmdWord === '/agent') return false;
     const matched = COMMANDS.find(c => c.shortcut.toLowerCase() === cmdWord);
     if (matched && typeof matched.run === 'function') {
       matched.run();

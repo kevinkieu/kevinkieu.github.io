@@ -86,6 +86,21 @@ export const COMMANDS: Command[] = [
     keywords: 'panel ghi chú notes multi pane bảng phụ',
     run: () => (window as any).JarvisUI?.toggleRightPanel?.(),
   },
+  {
+    id: 'toggle-agent-mode',
+    title: 'Bật/Tắt Agent mode (chat thật)',
+    hint: '/agent',
+    keywords: 'agent mode tool tự động agent loop mcp tính toán',
+    run: () => {
+      const api = (window as any).JarvisAgentChat;
+      const on = !!api?.isEnabled?.();
+      api?.setEnabled?.(!on);
+      (window as any).showToast?.(
+        !on ? '🤖 Agent mode: BẬT — mọi tin nhắn sẽ chạy qua agent loop.' : '🤖 Agent mode: TẮT',
+        'info'
+      );
+    },
+  },
 ];
 
 export function filterCommands(query: string): Command[] {

@@ -1,3 +1,26 @@
+## 2026-12-08 (tiếp) — Phase 3: nối agent loop vào luồng chat thật
+
+- **`js/agent/agent-chat.js` (mới):** cầu nối agent ↔ chat. `parseAgentCommand` nhận lệnh
+  `/agent <mục tiêu>`; `isEnabled/setEnabled` cho **Agent mode** (`localStorage jarvis_agent_mode`);
+  `resolveAgentTarget` chọn gateway OpenAI-compatible khi model đang chọn có key, fallback Google
+  aux (Flash Lite) khi provider thiếu key/Explabs/LLM local; `makeLLM` gọi Gemini hoặc gateway
+  non-streaming (timeout 60s/bước, tôn trọng `AbortSignal`, JSON-only); `runTurn` chạy `runAgent`
+  với registry ưu tiên bridge `window.JarvisAgent` của island; `formatStepsHtml` render trace
+  `<details>` (escape HTML) trong bong bóng chat.
+- **`js/send-pipeline.js`:** chèn nhánh Agent ngay sau offline queue — `/agent <mục tiêu>` hoặc
+  Agent mode bật sẽ chạy `runAgentChatTurn`: hiện user message + bong bóng tiến trình (tool/args →
+  kết quả), render kết luận bằng `renderMsgContent`, đẩy từng bước vào trace tab Agent
+  (`window.JarvisUI.pushAgentTrace`), lưu user+model vào `chatHistory`/`saveToDB` như lượt chat
+  thường. Nếu có ảnh/tệp đính kèm thì toast và chuyển sang chat thường để **không bỏ ảnh** (đúng quy
+  tắc AGENTS.md). Tắt Agent mode ⇒ luồng cũ không đổi (strangler).
+- **UI:** tab Agent của `SidePanel.svelte` có toggle **Agent mode** + gợi ý cú pháp; Command Palette
+  thêm lệnh "Bật/Tắt Agent mode (chat thật)"; CSS trace/progress trong `css/style.css`.
+- **Build:** `scripts/build-web.mjs` copy thêm `js/agent/{agent-chat,agent-loop,tool-registry}.js`
+  vào `dist/` (send-pipeline import trực tiếp nên file phải tồn tại ở bản build) + tạo thư mục con
+  khi copy.
+- **Test:** `test/agent-chat.test.js` (7 test) + `e2e/agent-mode.spec.js` (agent mode chạy tool
+  `calculate` → final, kiểm tra trace/kết luận/history; `/agent` thiếu mục tiêu chỉ toast).
+
 ## 2026-12-08 — Phase 1 parity + Phase 2 (Composer, multi-pane) + Phase 3 (hybrid retrieval, agent)
 
 - **Phase 1 khép lại:** `test/session-store-parity.test.js` — so read-path `session-store` giữa
