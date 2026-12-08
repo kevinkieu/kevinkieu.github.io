@@ -82,7 +82,7 @@
 
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
-    <link rel="stylesheet" href="./css/style.css?v=104" />
+    <link rel="stylesheet" href="./css/style.css?v=105" />
 
     <!-- Android: dọn Service Worker cũ (nếu có) để tránh stale cache gây màn hình trống khi mở app.
          Chạy đồng bộ sớm ở <head> để unregister trước khi các script defer/module khác nạp. -->
@@ -1401,14 +1401,13 @@
     <script defer src="./js/sanitize.js?v=3"></script>
     <script defer src="./js/backoff.js?v=2"></script>
     <script defer src="./js/sync-merge.js?v=2"></script>
-    <script defer src="./js/globals.js?v=78"></script>
-    <!-- (local-llm.js nạp theo nhu cầu qua module-loader.js → window.ensureLocalLLM) -->
+    <script defer src="./js/globals.js?v=80"></script>
     <script defer src="./js/chat-ui-helpers.js?v=2"></script>
     <script defer src="./js/ui-notify.js?v=2"></script>
-    <script defer src="./js/session-manager.js?v=9"></script>
+    <script defer src="./js/session-manager.js?v=10"></script>
     <script defer src="./js/hands-free.js?v=3"></script>
     <script defer src="./js/message-tts.js?v=3"></script>
-    <script defer src="./js/native-sync.js?v=3"></script>
+    <script defer src="./js/native-sync.js?v=4"></script>
     <script defer src="./js/offline-queue-ui.js?v=3"></script>
     <script defer src="./js/confirm-modal.js?v=4"></script>
     <script defer src="./js/lazy-libs.js?v=79"></script>
@@ -1428,14 +1427,12 @@
     <script type="module" src="./js/cipher.js?v=76"></script>
     <script type="module" src="./js/database.js?v=77"></script>
     <script type="module" src="./js/session-cleanup.js?v=77"></script>
-    <script type="module" src="./js/gesture-manager.js?v=3"></script>
-    <script type="module" src="./js/gesture-settings.js?v=3"></script>
     <script type="module" src="./js/debug-overlay.js?v=3"></script>
-    <script type="module" src="./js/provider-registry.js?v=2"></script>
+    <script type="module" src="./js/provider-registry.js?v=3"></script>
     <script type="module" src="./js/model-registry.js?v=77"></script>
     <script type="module" src="./js/failover.js?v=2"></script>
     <script type="module" src="./js/offline-queue.js?v=3"></script>
-    <script type="module" src="./js/dynamic-providers.js?v=87"></script>
+    <script type="module" src="./js/dynamic-providers.js?v=90"></script>
     <script type="module" src="./js/chat-render.js?v=83"></script>
     <script type="module" src="./js/chat-format.js?v=3"></script>
     <script type="module" src="./js/uploads.js?v=3"></script>
@@ -1443,19 +1440,19 @@
     <script type="module" src="./js/persona-config.js?v=4"></script>
     <script type="module" src="./js/theme-scheduler.js?v=2"></script>
     <script type="module" src="./js/personalization.js?v=2"></script>
-    <script type="module" src="./js/app.js?v=220"></script>
+    <script type="module" src="./js/app.js?v=221"></script>
     <script type="module" src="./js/state.js?v=2"></script>
     <script type="module" src="./js/storage/sqlite.js?v=1"></script>
     <script type="module" src="./js/storage/migration-importer.js?v=1"></script>
     <script type="module" src="./js/storage/session-store.js?v=1"></script>
-    <script type="module" src="./js/send-pipeline.js?v=17"></script>
+    <script type="module" src="./js/send-pipeline.js?v=24"></script>
     <script type="module" src="./js/crypto/keystore.js?v=1"></script>
     <script type="module" src="./js/crypto/key-storage.js?v=1"></script>
-    <script type="module" src="./js/api-keys.js?v=85"></script>
+    <script type="module" src="./js/api-keys.js?v=86"></script>
     <!-- Phase 2.0: Svelte island (status pill) -->
-    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=4" />
+    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=5" />
     <div id="svelte-root"></div>
-    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=4"></script>
+    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=5"></script>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js
          KHÔNG nạp ở đây nữa: js/module-loader.js nạp theo nhu cầu khi bấm tính năng hoặc lúc rảnh. -->
     <script type="module" src="./js/eventBus.js?v=76"></script>

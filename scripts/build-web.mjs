@@ -65,13 +65,7 @@ const LAZY = [
   'state.js',
 ];
 // File tĩnh khác cần có trong dist
-const EXTRA = [
-  'markdown.worker.js',
-  'rag.worker.js',
-  'failover.js',
-  'offline-queue.js',
-  'local-llm.js',
-];
+const EXTRA = ['markdown.worker.js', 'rag.worker.js', 'failover.js', 'offline-queue.js'];
 const DIRS = ['css'];
 // Partial HTML của modal (nạp theo nhu cầu qua js/modal-loader.js): chép nguyên,
 // không gộp vào bundle và không minify để dễ đọc/so sánh khi debug.

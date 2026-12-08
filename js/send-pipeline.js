@@ -107,22 +107,6 @@ const __initSendPipeline = () => {
       return;
     }
     let am = DOM.model.value || 'gemini-3.6-flash';
-    // Offline: nếu LLM Offline bật và model đã tải, tự chuyển sang local (không cần mạng/API key)
-    const autoLocalOffline =
-      !navigator.onLine &&
-      !!window.LocalLLM &&
-      window.LocalLLM.isEnabled() &&
-      window.LocalLLM.isReady();
-    if (autoLocalOffline) {
-      const lm = window.LocalLLM.getSelectedModel();
-      const reverseMap = {
-        'Qwen2.5-0.5B-Instruct-q4f16_1-MLC': 'local:qwen2.5-0.5b',
-        'Qwen2.5-1.5B-Instruct-q4f16_1-MLC': 'local:qwen2.5-1.5b',
-        'Qwen2.5-3B-Instruct-q4f16_1-MLC': 'local:qwen2.5-3b',
-        'Qwen2.5-7B-Instruct-q4f16_1-MLC': 'local:qwen2.5-7b',
-      };
-      am = reverseMap[lm] || 'local:qwen2.5-3b';
-    }
     const msg = rawMsg;
     if (!msg && !filesData.length && !txtContent) return;
     document.querySelectorAll('.follow-up-container').forEach(el => el.remove());
@@ -135,8 +119,7 @@ const __initSendPipeline = () => {
     if (
       window.JarvisOfflineQueue &&
       !flushingOfflineQueue &&
-      !window.JarvisOfflineQueue.isOnline() &&
-      !autoLocalOffline
+      !window.JarvisOfflineQueue.isOnline()
     ) {
       if ((filesData || []).some(f => !/^text\//.test(f.type || ''))) {
         showToast(
@@ -291,7 +274,6 @@ const __initSendPipeline = () => {
     // Kiểm tra Explabs TRƯỚC và loại trừ khỏi nhánh compat, để thứ tự nhánh không
     // còn phụ thuộc vào việc ID có nằm trong COMPAT_PROVIDERS hay không.
     const usesExplabs = (window.EXPLABS_MODELS || []).includes(am);
-    const usesLocalLLM = String(am || '').startsWith('local:');
     // Model từ gateway OpenAI-compatible (OpenRouter/NVIDIA/Cohere + dynamic providers) không dùng Google API Key
     const providerId = getModelProvider(am);
     const usesCompatGateway =
@@ -370,10 +352,6 @@ const __initSendPipeline = () => {
       const recordFn =
         window['record' + compatNow.id.charAt(0).toUpperCase() + compatNow.id.slice(1) + 'Request'];
       if (typeof recordFn === 'function') recordFn(keyIndexNum, am);
-    } else if (usesLocalLLM) {
-      // LLM Offline (WebLLM): không cần API key cloud. gKey để trống.
-      gKey = '';
-      keyIndexNum = 0;
     } else if (usesExplabs) {
       // Xoay tua 5 key Experiential Labs, đọc theo SỐ Ô (slot) để khớp bộ đếm
       const elKeyAtSlot = slot => {
@@ -557,6 +535,75 @@ const __initSendPipeline = () => {
       );
       console.warn('[Failover]', fromLabel, '->', next, '| lý do:', status, message);
       return true;
+    };
+
+    // Google hay trả 503 "high demand" sau vài chục giây. Không giới hạn thời gian thì
+    // lời gọi treo vô hạn và khung chat đứng ở "⏳ Đang chờ Google…" mãi mãi.
+    // Mỗi lần gọi GenAI vì thế có hạn chờ; quá hạn -> lỗi 504 để chuyển model dự phòng.
+    const GOOGLE_ATTEMPT_TIMEOUT_MS = 20000;
+    const GOOGLE_STREAM_IDLE_TIMEOUT_MS = 25000;
+
+    const googleTimeoutError = (label, ms) =>
+      Object.assign(
+        new Error(
+          `${label} quá ${Math.round(ms / 1000)} giây (Google đang quá tải hoặc phản hồi chậm)`
+        ),
+        { name: 'GoogleTimeoutError', status: 504 }
+      );
+
+    /**
+     * Gọi Google GenAI kèm hạn chờ; hết hạn thì ngắt request của lần gọi đó.
+     * @param {(signal: AbortSignal) => Promise<any>} factory
+     * @param {number} ms
+     * @param {string} label
+     */
+    const withGoogleTimeout = async (factory, ms, label) => {
+      const attempt = new AbortController();
+      const onTurnAbort = () => {
+        try {
+          attempt.abort();
+        } catch (_) {}
+      };
+      if (abortController?.signal?.aborted) onTurnAbort();
+      abortController?.signal?.addEventListener('abort', onTurnAbort, { once: true });
+
+      let timer = null;
+      const dispose = () => {
+        if (timer) clearTimeout(timer);
+        abortController?.signal?.removeEventListener('abort', onTurnAbort);
+      };
+
+      // Lời gọi gốc có thể reject sau khi đã timeout -> nuốt để không unhandled rejection.
+      const pending = Promise.resolve().then(() => factory(attempt.signal));
+      pending.catch(() => {});
+
+      const guard = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try {
+            attempt.abort();
+          } catch (_) {}
+          reject(googleTimeoutError(label, ms));
+        }, ms);
+      });
+
+      try {
+        return await Promise.race([pending, guard]);
+      } finally {
+        dispose();
+      }
+    };
+
+    /** Chờ chunk kế tiếp của stream; im lặng quá lâu thì báo lỗi để đổi model. */
+    const nextChunkWithTimeout = iterator => {
+      let timer = null;
+      const guard = new Promise((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(googleTimeoutError('Google ngừng gửi dữ liệu', GOOGLE_STREAM_IDLE_TIMEOUT_MS)),
+          GOOGLE_STREAM_IDLE_TIMEOUT_MS
+        );
+      });
+      return Promise.race([iterator.next(), guard]).finally(() => clearTimeout(timer));
     };
 
     const saveTurn = async (suffix = '') => {
@@ -1134,9 +1181,8 @@ const __initSendPipeline = () => {
           try {
             const expMessages = [];
             const dynamicSI = getDynamicSI(ragSnippet);
-            if (dynamicSI) {
-              expMessages.push({ role: 'system', content: dynamicSI });
-            }
+            // getDynamicSI luôn trả về chuỗi không rỗng (có fallback), luôn gửi system message.
+            expMessages.push({ role: 'system', content: dynamicSI });
             if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
               chatHistory.slice(-10).forEach(m => {
                 // Chỉ gửi phần trả lời, bỏ khối 💭 đã render (dữ liệu lưu vẫn nguyên)
@@ -1428,7 +1474,8 @@ const __initSendPipeline = () => {
         const mOpts = (window.COMPAT_MODEL_OPTS || {})[am] || null;
         const compatMessages = [];
         const compatSI = getDynamicSI(ragSnippet);
-        if (compatSI) compatMessages.push({ role: 'system', content: compatSI });
+        // getDynamicSI luôn trả về chuỗi không rỗng (có fallback), luôn gửi system message.
+        compatMessages.push({ role: 'system', content: compatSI });
         if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
           chatHistory.slice(-10).forEach(m => {
             // Chỉ gửi phần trả lời, bỏ khối 💭 đã render (dữ liệu lưu vẫn nguyên)
@@ -1526,35 +1573,14 @@ const __initSendPipeline = () => {
           }
 
           // --- BẬT SUY LUẬN (REASONING) THEO MỨC "THINK DEPTH" ĐANG CHỌN ---
-          // Tham số generation (temperature, top_p, top_k) cho NVIDIA/OpenRouter models
-          // Ưu tiên: model-specific defaults (COMPAT_MODEL_OPTS) > UI settings (DOM) > fallback defaults
-          const compatTemperature =
-            mOpts && typeof mOpts.temperature === 'number'
-              ? mOpts.temperature
-              : DOM.temp?.value !== undefined
-                ? +DOM.temp.value
-                : 0.7;
-          const compatTopP =
-            mOpts && typeof mOpts.topP === 'number'
-              ? mOpts.topP
-              : DOM.topP?.value !== undefined
-                ? +DOM.topP.value
-                : 0.9;
-          const compatTopK =
-            mOpts && typeof mOpts.topK === 'number'
-              ? mOpts.topK
-              : DOM.topK?.value !== undefined
-                ? +DOM.topK.value
-                : 40;
-
+          // KHÔNG gửi tham số sinh (temperature/top_p/top_k) cho gateway OpenAI-compatible:
+          // rất nhiều model (nhất là model tự thêm) không nhận top_p/top_k và trả HTTP 400,
+          // nên body chỉ còn những trường tối thiểu dưới đây — model tự dùng mặc định của nó.
           const compatBody = {
             model: am,
             messages: compatMessages,
             stream: true,
             max_tokens: mOpts && mOpts.maxTokens ? mOpts.maxTokens : 8192,
-            temperature: compatTemperature,
-            top_p: compatTopP,
-            top_k: compatTopK,
           };
           // Gateway giới hạn whitelist tham số (Cohere Compatibility: top_k -> HTTP 422)
           if (Array.isArray(prov.unsupportedParams)) {
@@ -1659,19 +1685,14 @@ const __initSendPipeline = () => {
           const COMPAT_RETRY_DELAYS = [600, 1500, 2500];
           // Tham số optional có thể bị gateway từ chối (422 "x is not supported") -> được phép gỡ rồi thử lại.
           // Không bao giờ gỡ model/messages/stream vì thiếu là hỏng request.
+          // Chỉ liệt kê tham số THẬT SỰ có trong compatBody ở trên. temperature/top_p/top_k
+          // không còn được gửi nên không cần ở đây nữa.
           const COMPAT_STRIPPABLE_PARAMS = [
-            'top_k',
-            'top_p',
-            'temperature',
             'max_tokens',
-            'seed',
-            'stop',
-            'frequency_penalty',
-            'presence_penalty',
             'reasoning_effort',
             'reasoning',
             'include_reasoning',
-            'stream_options',
+            'chat_template_kwargs',
           ];
           let compatParamStrips = 0;
           const compatSleep = ms =>
@@ -1927,7 +1948,7 @@ const __initSendPipeline = () => {
       }
 
       // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
-      if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs && !usesLocalLLM) {
+      if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs) {
         try {
           // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
           const ai = new GoogleGenAI({ apiKey: gKey });
@@ -1973,26 +1994,32 @@ const __initSendPipeline = () => {
 
           while (true) {
             try {
-              genaiRes = await ai.models.generateContentStream({
-                model: am,
-                contents: genaiMessages,
-                config: {
-                  ...(!isFlashLite
-                    ? {
-                        thinkingConfig: /gemini-2\.5/i.test(am)
-                          ? {
-                              thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
-                              includeThoughts: true,
-                            }
-                          : { thinkingLevel: thinkLevelEff, includeThoughts: true },
-                      }
-                    : {}),
-                  maxOutputTokens: 4096,
-                  ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
-                  ...(interactionId ? { previousInteractionId: interactionId } : {}),
-                  abortSignal: abortController.signal,
-                },
-              });
+              genaiRes = await withGoogleTimeout(
+                signal =>
+                  ai.models.generateContentStream({
+                    model: am,
+                    contents: genaiMessages,
+                    config: {
+                      ...(!isFlashLite
+                        ? {
+                            thinkingConfig: /gemini-2\.5/i.test(am)
+                              ? {
+                                  thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
+                                  includeThoughts: true,
+                                }
+                              : { thinkingLevel: thinkLevelEff, includeThoughts: true },
+                          }
+                        : {}),
+                      maxOutputTokens: 4096,
+                      // getDynamicSI luôn trả về chuỗi không rỗng (có fallback) → luôn gửi kèm.
+                      systemInstruction: { parts: [{ text: dynamicSI }] },
+                      ...(interactionId ? { previousInteractionId: interactionId } : {}),
+                      abortSignal: signal,
+                    },
+                  }),
+                GOOGLE_ATTEMPT_TIMEOUT_MS,
+                'Google không phản hồi'
+              );
               break;
             } catch (err) {
               if (err.name === 'AbortError' || abortController.signal.aborted) throw err;
@@ -2027,7 +2054,7 @@ const __initSendPipeline = () => {
                 genaiRes = null;
                 continue;
               }
-              if (switchToFailoverModel(0, errMsg, 'amber')) {
+              if (switchToFailoverModel(err.status || 0, errMsg, 'amber')) {
                 continue;
               }
               lastErr = err;
@@ -2035,6 +2062,9 @@ const __initSendPipeline = () => {
             }
           }
 
+          // Khai báo ở phạm vi này để khối xử lý stream và catch bên dưới dùng chung.
+          let currentThinking = '';
+          let currentContent = '';
           if (genaiRes) {
             let genaiDone = false;
             let chunkCount = 0;
@@ -2043,7 +2073,7 @@ const __initSendPipeline = () => {
               ? genaiRes[Symbol.asyncIterator]()
               : genaiRes;
             while (true) {
-              const { value: chunk, done } = await iterator.next();
+              const { value: chunk, done } = await nextChunkWithTimeout(iterator);
               if (done || abortController.signal.aborted) break;
               chunkCount++;
               const { chunkThinking, chunkContent } = extractGenAIChunkParts(chunk);
@@ -2107,7 +2137,7 @@ const __initSendPipeline = () => {
             );
             await renderer.flush(finalResp);
           } else {
-            if (!switchToFailoverModel(0, genaiErr.message, 'amber')) {
+            if (!switchToFailoverModel(genaiErr.status || 0, genaiErr.message, 'amber')) {
               bD.remove();
               return showToast(`Lỗi Google GenAI: ${genaiErr.message}`, 'danger');
             }
@@ -2159,25 +2189,31 @@ const __initSendPipeline = () => {
         let thinkLevelEff2 = thinkLevel;
         while (true) {
           try {
-            stream = await ai.models.generateContentStream({
-              model: am,
-              contents: genaiMessages,
-              config: {
-                ...(!isFlashLite
-                  ? {
-                      thinkingConfig: /gemini-2\.5/i.test(am)
-                        ? {
-                            thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
-                            includeThoughts: true,
-                          }
-                        : { thinkingLevel: thinkLevelEff2, includeThoughts: true },
-                    }
-                  : {}),
-                maxOutputTokens: 4096,
-                ...(dynamicSI ? { systemInstruction: { parts: [{ text: dynamicSI }] } } : {}),
-                abortSignal: abortController.signal,
-              },
-            });
+            stream = await withGoogleTimeout(
+              signal =>
+                ai.models.generateContentStream({
+                  model: am,
+                  contents: genaiMessages,
+                  config: {
+                    ...(!isFlashLite
+                      ? {
+                          thinkingConfig: /gemini-2\.5/i.test(am)
+                            ? {
+                                thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
+                                includeThoughts: true,
+                              }
+                            : { thinkingLevel: thinkLevelEff2, includeThoughts: true },
+                        }
+                      : {}),
+                    maxOutputTokens: 4096,
+                    // getDynamicSI luôn trả về chuỗi không rỗng (có fallback) → luôn gửi kèm.
+                    systemInstruction: { parts: [{ text: dynamicSI }] },
+                    abortSignal: signal,
+                  },
+                }),
+              GOOGLE_ATTEMPT_TIMEOUT_MS,
+              'Google không phản hồi'
+            );
             break;
           } catch (err) {
             if (err.name === 'AbortError' || abortController.signal.aborted) throw err;
@@ -2204,7 +2240,7 @@ const __initSendPipeline = () => {
               stream = null;
               continue;
             }
-            if (switchToFailoverModel(0, errMsg, 'sky')) {
+            if (switchToFailoverModel(err.status || 0, errMsg, 'sky')) {
               continue;
             }
             lastErr = err;
@@ -2212,11 +2248,16 @@ const __initSendPipeline = () => {
           }
         }
 
+        // Khai báo ngoài `if (stream)` để catch phía dưới còn dùng được khi stream lỗi giữa chừng.
+        let currentThinking = '';
+        let currentContent = '';
         if (stream) {
-          let currentThinking = '';
-          let currentContent = '';
-          for await (const chunk of stream) {
-            if (abortController.signal.aborted) break;
+          const streamIterator = stream[Symbol.asyncIterator]
+            ? stream[Symbol.asyncIterator]()
+            : stream;
+          while (true) {
+            const { value: chunk, done: streamDone } = await nextChunkWithTimeout(streamIterator);
+            if (streamDone || abortController.signal.aborted) break;
             const { chunkThinking, chunkContent } = extractGenAIChunkParts(chunk);
             if (chunkThinking) currentThinking += chunkThinking;
             if (chunkContent) currentContent += chunkContent;

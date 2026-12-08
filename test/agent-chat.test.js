@@ -4,6 +4,7 @@ import {
   isEnabled,
   setEnabled,
   resolveAgentTarget,
+  makeLLM,
   runTurn,
   formatStepsHtml,
   AGENT_ENABLED_KEY,
@@ -94,6 +95,70 @@ describe('agent-chat.js (Phase 3 — nối agent vào chat)', () => {
     expect(res.steps[0].result.value).toBe(4);
     expect(seen).toHaveLength(2);
     expect(res.model).toBe('test-hook');
+  });
+
+  it('makeLLM (gateway) luôn đặt system message getDynamicSI đầu payload', async () => {
+    localStorage.setItem('jarvis_fake_api_1', 'sk-fake-key');
+    window.resolveCompatProvider = model => ({
+      model,
+      provider: {
+        id: 'fake',
+        label: 'Fake Gateway',
+        keyStorage: 'jarvis_fake_api_1',
+        keyStorageMultiple: () => ['jarvis_fake_api_1'],
+        getBaseUrl: () => 'https://fake.example/v1',
+      },
+    });
+    window.getDynamicSI = () => '[CHỈ THỊ HỆ THỐNG]: SI-KIỂM-THỬ';
+    const origFetch = globalThis.fetch;
+    let captured = null;
+    globalThis.fetch = async (url, init) => {
+      captured = { url: String(url), body: JSON.parse(init.body) };
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'xong' } }] }) };
+    };
+    try {
+      const llm = await makeLLM({ model: 'fake-model', session: {} });
+      expect(await llm.fn('chào')).toBe('xong');
+    } finally {
+      globalThis.fetch = origFetch;
+      delete window.getDynamicSI;
+    }
+    expect(captured.url).toBe('https://fake.example/v1/chat/completions');
+    expect(captured.body.messages[0]).toEqual({
+      role: 'system',
+      content: '[CHỈ THỊ HỆ THỐNG]: SI-KIỂM-THỬ',
+    });
+    expect(captured.body.messages[1]).toEqual({ role: 'user', content: 'chào' });
+  });
+
+  it('makeLLM (gateway) vẫn có system message mặc định khi chưa có getDynamicSI', async () => {
+    localStorage.setItem('jarvis_fake_api_1', 'sk-fake-key');
+    window.resolveCompatProvider = model => ({
+      model,
+      provider: {
+        id: 'fake',
+        label: 'Fake Gateway',
+        keyStorage: 'jarvis_fake_api_1',
+        keyStorageMultiple: () => ['jarvis_fake_api_1'],
+        getBaseUrl: () => 'https://fake.example/v1',
+      },
+    });
+    const origFetch = globalThis.fetch;
+    let captured = null;
+    globalThis.fetch = async (url, init) => {
+      captured = { body: JSON.parse(init.body) };
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) };
+    };
+    try {
+      const llm = await makeLLM({ model: 'fake-model', session: {} });
+      await llm.fn('chào');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+    expect(captured.body.messages[0]).toEqual({
+      role: 'system',
+      content: 'Bạn là Jarvis AI - trợ lý thông minh và chuẩn xác.',
+    });
   });
 
   it('runTurn trả lỗi thiếu goal', async () => {

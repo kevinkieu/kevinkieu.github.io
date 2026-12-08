@@ -2,6 +2,55 @@
 
 > Cập nhật 2026-12-08. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
+
+- [x] **System instruction không còn bị bỏ sót**: bỏ mọi guard `if (compatSI)` / `if (dynamicSI)` —
+      gateway/provider động/Explabs luôn có
+      `messages[0] = { role: 'system', content: getDynamicSI() }`, Gemini luôn gửi
+      `systemInstruction` (stream + interactions), agent có fallback `DEFAULT_SI`. Thêm 2 test trong
+      `test/agent-chat.test.js` (payload gateway có SI; có fallback mặc định). Đã kiểm chứng thật:
+      đặt chỉ thị phiên “chỉ trả lời ZEBRA-42” → Gemini 3.6 Flash trả đúng. (2026-12-08)
+- [x] **Engine `interactions` treo ở “⏳ Đang chờ Google…”**: hai nguyên nhân — (1)
+      `currentThinking`/`currentContent` dùng trong nhánh ENGINE 1 nhưng chưa khai báo
+      (`ReferenceError`, nên trả lời 200 vẫn không hiện chữ; khối `catch` của ENGINE 2 cũng dính);
+      (2) Google trả `503 UNAVAILABLE (high demand)` sau ~40s mà app không có hạn chờ nào. Đã sửa:
+      khai báo biến ở phạm vi dùng chung, thêm `withGoogleTimeout` (20s/lần gọi, ngắt request, lỗi
+      `status: 504`) + `nextChunkWithTimeout` (25s không có chunk), và truyền `err.status` cho
+      `switchToFailoverModel`. Kiểm chứng thật: 20s sau tự chuyển Gemini 3.5 Flash Lite và trả lời;
+      engine `stream` cũng failover đúng khi Flash Lite trả 503. (2026-12-08)
+
+## Vừa hoàn thành (2026-12-08) — Nhóm lỗi người dùng báo + xác minh trên localhost
+
+- [x] **Gateway không gửi tham số sinh nữa**: body OpenAI-compatible chỉ còn
+      `model`/`messages`/`stream`/`max_tokens` (+ reasoning) — bỏ `temperature`/`top_p`/`top_k`
+      (`js/send-pipeline.js`, `js/agent/agent-chat.js`). Đây là cách chốt thay cho hướng "chỉ gửi
+      top_p/top_k khi model khai báo" + tự gỡ tham số khi bị 400 (đã thử, đã gỡ bỏ);
+      `COMPAT_STRIPPABLE_PARAMS` chỉ còn tham số thật sự có trong body. Fieldset "🎛️ Tham số Sinh
+      văn bản" (slider `#temperature`/`#top-p`/`#top-k`) **đã gỡ hẳn** vì không lượt gọi nào dùng
+      (Gemini cũng không đọc slider), kèm toàn bộ wiring: `DOM.temp/topP/topK` (`js/app.js`),
+      `s.tmp/tpp/top` (`js/session-manager.js`, `js/native-sync.js`), setting `temperature` trong
+      `js/sync.js` và `temperature/topP/topK` trong `updateModel()` (`js/dynamic-providers.js`). Dọn
+      nốt: bỏ `temperature/topP/topK` khỏi metadata 22 model (`js/provider-registry.js` + mapping
+      của `js/dynamic-providers.js` + fingerprint Gist trong `js/sync.js`), và
+      `sanitizeSessionForBackup()` (`js/export.js`) xoá `tmp/tpp/top` khỏi backup JSON. Android
+      native không có tham chiếu nào.
+- [x] **`#model-select` thiếu optgroup "🌐 Experiential Labs"**: `syncMissingBuiltins()` trong
+      `js/dynamic-providers.js` bổ sung provider/model built-in còn thiếu trong localStorage cũ (một
+      lần theo tag `jarvis_builtin_sync_tag`); model Explabs vẫn được nhận diện qua
+      `window.EXPLABS_MODELS`. (2026-12-08)
+- [x] **Section Cài đặt không gập**: `makeCollapsibleSection()` đặt `max-height` tường minh + rule
+      CSS `.collapsible-content-wrapper.collapsed` trong `css/style.css`. (2026-12-08)
+- [x] **Thanh nổi "Svelte / SQLite off"** đã bỏ khỏi `src/svelte-island/App.svelte` (island
+      rebuild); trạng thái feature flag nay là câu `SQLite: ON/OFF` trong fieldset SQLite/OPFS
+      (`#sqlite-flag-status`, cập nhật bởi `wireSqliteMigrationUI`). (2026-12-08)
+- [x] **Xác minh thủ công trên localhost (http://127.0.0.1:8125)**: optgroup Explabs có đủ 3 model;
+      không còn thanh nổi; Ctrl+K palette chạy; Cài đặt: 16/16 fieldset gập/mở được (42px → 0 → 42)
+      và lưu trạng thái; câu SQLite ON/OFF đổi đúng; body gửi thật chỉ có
+      `model, messages, stream, max_tokens, reasoning_effort` cho model động, NVIDIA và Explabs.
+      (2026-12-08)
+- Lưu ý khi test local: Service Worker chuẩn hoá cache key `?v=` nên phải unregister SW + xoá cache
+  (hoặc hard reload) mới thấy JS mới.
+
 ## Vừa hoàn thành (2026-12-08) — Phase 3 (nối agent vào chat thật)
 
 - [x] `js/agent/agent-chat.js`: resolve provider/key (gateway hoặc Google aux), `makeLLM`
@@ -174,13 +223,13 @@
 ### 1. 💻 LLM local & offline
 
 - [x] ~~Ollama local~~ — đã gỡ toàn bộ (2026-11-26), không dùng nữa.
-- [x] WebLLM / WebGPU (zero-install trong trình duyệt) — `js/local-llm.js` + settings UI toggle +
-      tải/xóa cache model. Model: Qwen 2.5 1.5B/3B/7B. Chỉ chạy khi bật + đã tải. (2026-11-29)
-- [x] Tự chuyển sang local khi offline (nếu bật + model đã tải) — send-pipeline autoLocalOffline.
-      (2026-11-29)
+- [x] ~~WebLLM / WebGPU (zero-install trong trình duyệt)~~ — **đã gỡ 2026-12-08** cùng
+      `js/local-llm.js`, `js/gesture-manager.js`, `js/gesture-settings.js` (chốt: AI luôn qua
+      cloud). Optgroup "🧠 Offline (WebLLM)", lệnh `/local`, `ensureLocalLLM` trong Cài đặt và
+      `autoLocalOffline` trong send-pipeline đã bỏ theo; model `local:*` không còn tồn tại.
 - [ ] Phase 4 — Bộ định tuyến model (`/auto`): phân loại ý định (code / suy luận / sáng tạo / trả
-      lời nhanh) → chọn model tối ưu, ưu tiên Cloud → WebLLM. Cần classifier (heuristic hoặc LLM
-      nhỏ). (để làm sau)
+      lời nhanh) → chọn model tối ưu trong các provider cloud. Cần classifier (heuristic hoặc LLM
+      nhỏ). (để làm sau — không còn LLM local)
 
 ### 2. 🎙️ Giọng nói
 
@@ -213,7 +262,7 @@
       (`STATIC_ASSETS` chỉ còn vỏ + CSS), nên bản dist không còn precache 15 file 404 và bản root
       không còn precache tràn 59 file. Fallback `escapeHtml` của `chat-render.js` không còn là
       no-op. (2026-11-30)
-- [ ] `local-llm.js`, `persona-config.js` chưa có test riêng.
+- [ ] `persona-config.js` chưa có test riêng.
 
 - [x] Phase 1 security hardening (2026-11-27): XSS (session/file/doc/medication names), eventBus
       off() crash, barge-in dead code, Explabs 2 nguồn sự thật, không mirror secret sang native

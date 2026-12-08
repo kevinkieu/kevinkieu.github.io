@@ -283,9 +283,6 @@ async function newSess(n) {
       color: null,
       summaryMemory: '',
       lastCondensedLength: 0,
-      tmp: 0.5,
-      tpp: 0.9,
-      top: 40,
       thk: 'minimal',
       thkMap: {},
       sch: false,
@@ -385,12 +382,6 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     setGoogleKeySlot(s.keySel || 'auto');
     // Menu key dùng chung phải theo model của phiên vừa mở (không có sự kiện change)
     if (typeof window.renderKeyPoolMenu === 'function') window.renderKeyPoolMenu();
-    DOM.temp.value = s.tmp || 0.5;
-    DOM.tempVal.innerText = DOM.temp.value;
-    DOM.topP.value = s.tpp || 0.9;
-    DOM.toppVal.innerText = DOM.topP.value;
-    DOM.topK.value = s.top || 40;
-    if (DOM.topkVal) DOM.topkVal.innerText = DOM.topK.value;
     updateThinkingVisibility();
     // s.thk luôn tương ứng với s.mod; thkMap chỉ dùng khi chuyển model trong cùng phiên
     DOM.thinking.value = s.thk || (s.thkMap && s.mod ? s.thkMap[s.mod] : '') || 'minimal';

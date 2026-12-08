@@ -420,15 +420,6 @@
               <input type="number" id="dp-model-maxout" class="modern-input" placeholder="ví dụ: 8192" />
             </div>
           </div>
-          <div class="dp-form-group">
-            <label class="dp-label">Tham số sinh (JSON)</label>
-            <textarea
-              id="dp-model-params"
-              class="modern-input modern-textarea"
-              rows="2"
-              placeholder='{"temperature":0.7,"topP":0.9,"topK":40}'
-            ></textarea>
-          </div>
           <div id="dp-model-msg" class="dp-msg"></div>
           <div class="dp-actions dp-actions-stack">
             <button id="dp-save-model" class="btn dp-btn-primary">Lưu model</button>
@@ -628,6 +619,16 @@
         <input type="checkbox" id="toggle-use-sqlite" />
         <span style="font-size: 0.85rem">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span>
       </label>
+      <!-- Trạng thái feature flag (thay cho thanh nổi "Svelte / SQLite off" ở góc màn hình) -->
+      <p
+        id="sqlite-flag-status"
+        style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px"
+        role="status"
+        aria-live="polite"
+      >
+        SQLite: đang tắt — phiên chat đọc/ghi bằng IndexedDB (feature flag
+        <code>jarvis_use_sqlite</code>).
+      </p>
     </fieldset>
 
     <!-- DATA EXPORT & BACKUP -->
@@ -779,91 +780,6 @@
         Base URL: https://api.cohere.ai/compatibility/v1 — dùng cho command-a-plus-05-2026 và
         command-a-reasoning-08-2025. Model Cohere native API. Mỗi request tự chuyển sang key kế tiếp và ghi bộ đếm riêng
         cho từng ô.
-      </div>
-    </fieldset>
-
-    <!-- GENERATION PARAMETERS (Temperature, Top-p, Top-k) cho NVIDIA models -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border-color: #76b900; background: rgba(118, 185, 0, 0.04)"
-    >
-      <legend style="color: #76b900; font-weight: 700">🎛️ Tham số Sinh văn bản (NVIDIA / OpenRouter)</legend>
-      <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4">
-        Điều chỉnh độ ngẫu nhiên và đa dạng đầu ra cho các model NVIDIA (integrate.api.nvidia.com) và OpenRouter. Mỗi
-        model có mặc định riêng (xem ghi chú model), thay đổi ở đây sẽ ghi đè mặc định.
-      </div>
-      <div class="slider-row">
-        <label>Temperature (độ ngẫu nhiên: <strong id="temp-val">0.7</strong>):</label>
-        <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7" />
-      </div>
-      <div class="slider-row" style="margin-top: 8px">
-        <label>Top-p (nucleus sampling: <strong id="topp-val">0.9</strong>):</label>
-        <input type="range" id="top-p" min="0" max="1" step="0.05" value="0.9" />
-      </div>
-      <div class="slider-row" style="margin-top: 8px">
-        <label>Top-k (top-k sampling: <strong id="topk-val">40</strong>):</label>
-        <input type="range" id="top-k" min="1" max="100" step="1" value="40" />
-      </div>
-      <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 8px; line-height: 1.4">
-        <b>Mặc định theo model NVIDIA:</b><br />
-        • Nemotron 3 Ultra / 4 340B / 3 8B (reasoning): temp 0.6, top-p 0.95, top-k 20<br />
-        • Nemotron Chat / Mini 4B / Vision: temp 0.7, top-p 0.9, top-k 40<br />
-        Tham số này chỉ áp dụng cho nhóm NVIDIA/OpenRouter; Google Gemini dùng cấu hình riêng.
-      </div>
-    </fieldset>
-
-    <!-- GESTURE SETTINGS -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border: 2px solid #8b5cf6; background: rgba(139, 92, 246, 0.04)"
-    >
-      <legend style="color: #8b5cf6; font-weight: 700">🎮 Gesture Controls (Điều khiển cử chỉ)</legend>
-      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4">
-        Gán hành động cho từng gesture. <b>Lắc (Shake)</b> là mặc định để tránh conflict chụp màn hình hệ thống.
-      </div>
-      <div id="gesture-settings-container"></div>
-    </fieldset>
-
-    <!-- LOCAL LLM (WebLLM / WebGPU) -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border: 2px solid #10b981; background: rgba(16, 185, 129, 0.04)"
-    >
-      <legend style="color: #10b981; font-weight: 700">🧠 LLM Offline (WebLLM / WebGPU)</legend>
-      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4">
-        Chạy AI ngay trong trình duyệt (không cần mạng/API key). Chỉ bật trên thiết bị có WebGPU (Android Chrome mới).
-        PC yếu GPU sẽ không chạy được. Lưu ý: model local chậm hơn cloud nhiều (vài token/giây), phù hợp offline/riêng
-        tư. Bắt đầu với 0.5B để test tốc độ.
-      </div>
-      <div class="settings-inline-row">
-        <span class="field-label">Bật LLM Offline:</span>
-        <input type="checkbox" id="local-llm-enabled" />
-      </div>
-      <div class="settings-inline-row">
-        <span class="field-label">Model:</span>
-        <select id="local-llm-model" class="modern-select">
-          <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 0.5B (siêu nhẹ, ~0.5GB, nhanh)</option>
-          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B (nhẹ, ~1GB)</option>
-          <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC" selected>Qwen 2.5 3B (cân bằng, ~2GB)</option>
-          <option value="Qwen2.5-7B-Instruct-q4f16_1-MLC">Qwen 2.5 7B (tốt, ~4GB)</option>
-        </select>
-      </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px">
-        <button id="btn-local-llm-download" class="btn">⬇️ Tải model</button>
-        <button id="btn-local-llm-delete" class="btn danger">🗑️ Xóa cache model</button>
-        <span id="local-llm-status" style="font-size: 0.78rem; font-weight: 600"></span>
-      </div>
-      <div style="margin-top: 8px">
-        <progress
-          id="local-llm-progress"
-          value="0"
-          max="100"
-          style="width: 100%; height: 8px; display: none"
-        ></progress>
-        <div id="local-llm-progress-text" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px"></div>
-      </div>
-      <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px">
-        WebGPU hỗ trợ: <span id="local-llm-webgpu-status">đang kiểm tra...</span>
       </div>
     </fieldset>
   </div>

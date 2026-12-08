@@ -2104,6 +2104,29 @@ think {
   max-width: 100%;
 }
 
+/* Section thu gọn trong Cài đặt (js/globals.js → initCollapsibleSections/makeCollapsibleSection).
+   JS đặt max-height tường minh để có animation; rule .collapsed ở đây là lưới an toàn để panel
+   chắc chắn gập lại kể cả khi inline style bị ghi đè hoặc CSS tải sau. */
+.collapsible-content-wrapper {
+  overflow: hidden;
+}
+.collapsible-content-wrapper.collapsed {
+  max-height: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.collapsible-header {
+  cursor: pointer;
+  user-select: none;
+}
+.collapsible-header .section-toggle-icon {
+  display: inline-block;
+  margin-left: 8px;
+  transition: transform 0.2s ease;
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+
 .slider-row {
   display: flex;
   flex-direction: column;

@@ -441,16 +441,6 @@
       $('btn-open-cloud-sync')?.click();
       return true;
     }
-    if (cmdWord === '/local') {
-      if (window.LocalLLM) window.LocalLLM.setEnabled(!window.LocalLLM.isEnabled());
-      if (typeof showToast === 'function')
-        showToast(
-          'LLM Offline: ' + (window.LocalLLM && window.LocalLLM.isEnabled() ? 'BẬT' : 'TẮT'),
-          'info'
-        );
-      return true;
-    }
-
     // 2. Check COMMANDS array
     // /agent do send-pipeline xử lý (chat thật) kể cả khi không có mục tiêu -> pass through.
     if (cmdWord === '/agent') return false;

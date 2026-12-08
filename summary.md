@@ -1,7 +1,12 @@
 # Jarvis AI - Project Summary
 
 ## Overview
-**Jarvis AI** is an advanced, privacy-first Progressive Web App (PWA) and standalone Android WebView application built entirely with **Vanilla JavaScript (ES Modules)**, without heavy front-end frameworks. It leverages Google Gemini 3.8 Live API via bidirectional WebSockets to deliver instant, human-like voice/video conversations, split-screen bilateral live interpretation, and real-time internet search capabilities.
+
+**Jarvis AI** is an advanced, privacy-first Progressive Web App (PWA) and standalone Android WebView
+application built entirely with **Vanilla JavaScript (ES Modules)**, without heavy front-end
+frameworks. It leverages Google Gemini 3.8 Live API via bidirectional WebSockets to deliver instant,
+human-like voice/video conversations, split-screen bilateral live interpretation, and real-time
+internet search capabilities.
 
 **Version**: 1.1.156  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
@@ -12,17 +17,21 @@
 ## Architecture & Design Patterns
 
 ### Module System
+
 - **Vanilla JS IIFE pattern** with modules attached to `window`
 - **No bundler** during development; `esbuild` used only for production build
 - **Module load order** is critical (see `boicanhduan.json`)
 - Global state shared via `js/globals.js` and `js/state.js` exposed on `window`
 
 ### Data Storage
-- **IndexedDB** (`JavissUltimateOS_DB`): chat_sessions, knowledge/vector store, file_library, tts_audio_library, session_backup
+
+- **IndexedDB** (`JavissUltimateOS_DB`): chat_sessions, knowledge/vector store, file_library,
+  tts_audio_library, session_backup
 - **localStorage**: API keys, configuration, user preferences, medication data, tombstone IDs
 - **SessionStorage**: Search cache (TTL 1 hour)
 
 ### External APIs
+
 - Google Gemini (stream, interactions, TTS, embedding)
 - OpenRouter (OpenAI-compatible gateway)
 - NVIDIA integrate.api.nvidia.com (via CORS proxy)
@@ -36,6 +45,7 @@
 ## Key Features (10 Main Features)
 
 ### 1. 🗣️ Dual-Screen Face-to-Face Live Translator
+
 - Gemini 3.8 Bilateral Interpreter in single continuous session
 - Split-screen UI: top half rotated 180° for opposite person, bottom for user
 - 20+ target languages supported
@@ -43,15 +53,17 @@
 - 0ms switch latency via persistent WebSocket
 
 ### 2. 📞 Multimodal Live Voice & Video Calls
+
 - Ultra-low latency audio: 16kHz PCM input → 24kHz PCM playback
 - Live camera streaming for AI "seeing" surroundings
 - In-call web grounding: automatic Tavily/Jina Reader search
 - Automatic conversation transcript saving
 - Smart hangup detection (farewell intent/silence)
 - AudioWorklet processor (Phase 4) for audio thread processing
-- Barge-in + gesture action support
+- Barge-in support (gesture actions đã gỡ 2026-12-08)
 
 ### 3. 💬 Intelligent Chat & Extended Reasoning
+
 - Multiple Gemini models: 2.5 Flash, 2.5 Pro, 3.8 Live, 3.1 Flash Live Preview
 - Extended Thinking Mode: custom thinking token budget
 - Multi-engine search grounding: Tavily, Serper, Brave, Jina AI
@@ -59,6 +71,7 @@
 - Multimodal uploads: images, PDFs, audio, source code files
 
 ### 4. 💊 Max Care Pill & Health Medication Reminder
+
 - Smart medication/supplement tracking with dosages and formulations
 - Android Exact Alarms (`RTC_WAKEUP`): triggers even in deep Doze or terminated app
 - Auto-rescheduling on boot (`RECEIVE_BOOT_COMPLETED`)
@@ -66,41 +79,53 @@
 - Cloud sync via GitHub Gist (prescriptions + intake history)
 
 ### 5. 🎙️ Studio Text-to-Speech (Gemini TTS)
+
 - Natural voices: Charon, Puck, Kore, Fenrir, Aoede, etc.
 - Customizable pitch, speaking rate
 - MP3/WAV download
 - TTS library in IndexedDB with history
 
 ### 6. 🛡️ Resilient API Key Pool & Local Encryption
+
 - **Key Pool**: Up to 10 Google API keys
-- **Auto-rotation**: When key hits Rate Limit (429) or Quota exhausted (code 1008), auto-swaps to next key
+- **Auto-rotation**: When key hits Rate Limit (429) or Quota exhausted (code 1008), auto-swaps to
+  next key
 - **Client-side privacy**: Keys encrypted as `JVENC_` locally, never sent to third-party servers
 - Graceful rate limit recovery with `x-ratelimit-reset` header parsing
 
 ### 7. 🧠 Personal Knowledge Base & Second Brain (Permanent Vector Memory)
+
 - **Gemini Embedding 2**: Latest multimodal embedding with fallback to `embedding-001`
 - **On-device vector storage**: IndexedDB, zero cloud DB fees
 - **Dual-track smart intent filter**:
   - Identity queries: auto-detect personal info questions, load personal profile 0ms latency
   - Privacy protection: general knowledge queries keep personal memory dormant
-- **Zero-latency guard**: Bypasses vector lookups on greetings/trivial queries, RAM caching for frequent queries
+- **Zero-latency guard**: Bypasses vector lookups on greetings/trivial queries, RAM caching for
+  frequent queries
 - One-click RAG toggle in chat toolbar/sidebar
 
 ### 8. 📚 Document & PDF RAG Studio
+
 - Drag-and-drop ingestion: PDF, TXT, Markdown, CSV, JSON
 - Context-aware sliding window chunking with overlap + visual progress
 - Fact-grounded responses: AI injects relevant chunks, eliminates hallucinations
 
 ### 9. 🔍 Semantic AI Search & Enhanced Mobile Header
-- **Dual search modes**: Keyword (fast substring) + AI Semantic (cosine similarity in-browser, ~95% match accuracy)
-- Mobile optimizations: Enter-key activation in header search, quick search bar in sidebar, smooth horizontal scroll
+
+- **Dual search modes**: Keyword (fast substring) + AI Semantic (cosine similarity in-browser, ~95%
+  match accuracy)
+- Mobile optimizations: Enter-key activation in header search, quick search bar in sidebar, smooth
+  horizontal scroll
 
 ### 10. ☁️ 2-Way Smart Merge Cloud Sync & Background Auto-Sync (GitHub Gist)
-- **Smart merge**: Merges chat sessions and personal Vector Memory across devices without destructive overwriting
+
+- **Smart merge**: Merges chat sessions and personal Vector Memory across devices without
+  destructive overwriting
 - **Smart deduplication**: Eliminates duplicate memory statements, preserves pre-computed vectors
 - **Tombstone deletion propagation**: Deleting on one device propagates across all synced devices
 - **Background auto-sync**: On startup, on learning new memory (debounced)
-- **Client-side obfuscation**: API keys salted with XOR before uploading, bypasses GitHub Secret Scanners
+- **Client-side obfuscation**: API keys salted with XOR before uploading, bypasses GitHub Secret
+  Scanners
 - **Graceful rate limit recovery**: Detects 403/429, analyzes `x-ratelimit-reset`, pauses auto-sync
 
 ---
@@ -155,7 +180,6 @@ js/
 ├── web-share-target.js       # PWA share target handler
 ├── theme-scheduler.js        # Auto/dark/sepia theme by time
 ├── persona-config.js         # User personality config
-├── local-llm.js              # Offline LLM (WebLLM/WebGPU)
 ├── debug-overlay.js          # Debug console overlay
 ├── backoff.js                # Exponential+jitter reconnect helper
 ├── audio-worklet-processor.js# AudioWorklet for live call
@@ -167,7 +191,7 @@ js/
 Other important files:
 - index.html: Main UI entry (~66KB)
 - manifest.json: PWA configuration
-- sw.js: Service Worker (cache: jarvis-ai-pwa-v109)
+- sw.js: Service Worker (cache: jarvis-ai-pwa-v116)
 - boicanhduan.json: Project architecture map
 - CHANGELOG.md: Detailed change history
 - package.json: npm scripts and dependencies
@@ -178,6 +202,7 @@ Other important files:
 ## Development & Build Workflow
 
 ### npm Scripts
+
 - `npm test`: Vitest run (13 test files, 124 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
 - `npm run lint`: ESLint
@@ -188,16 +213,40 @@ Other important files:
 - `npm run check-models`: Verify model registry consistency
 
 ### Key Workflows
-1. **Local development**: Run static server (`node scratch/static-server.js` or `python -m http.server`), open `index.html`
+
+1. **Local development**: Run static server (`node scratch/static-server.js` or
+   `python -m http.server`), open `index.html`
 2. **PWA install**: Browser "Install" button or "Add to Home Screen"
 3. **Android APK**: GitHub Actions CI builds on push to main/master; `JarvisAI.apk` from Releases
 4. **Key management**: obfuscated (`JVENC_`) in Gist/backup, restored on other devices
 5. **Model addition**: Must accept images; keys must be encrypted + synced to Gist
 
+### Quy ước gửi tin (chốt 2026-12-08)
+
+- **System instruction luôn đi kèm**: `getDynamicSI()` (js/app.js) trả chuỗi không rỗng (có
+  fallback) nên mọi nhánh non-Gemini (NVIDIA, OpenRouter, provider động, Explabs) luôn có
+  `messages[0] = { role: 'system', content: … }`; Gemini dùng `config.systemInstruction` (cả
+  `generateContentStream` và Interactions). Nhánh agent (`js/agent/agent-chat.js`) có fallback riêng
+  `DEFAULT_SI`. Các lượt gọi phụ trợ (auto-name, auto-summary, RAG learn, search keywords, briefing,
+  follow-up chips, translate, TTS, ping key) **cố ý không** chèn SI phiên.
+- **Không gửi tham số sinh**: body OpenAI-compatible chỉ còn `model`, `messages`, `stream`,
+  `max_tokens` (+ `reasoning_effort`/`reasoning`/`include_reasoning`/`chat_template_kwargs`);
+  `temperature`/`top_p`/`top_k` đã bị gỡ khỏi payload, khỏi metadata 22 model và khỏi toàn bộ UI
+  (fieldset “Tham số Sinh văn bản” đã xoá). Gemini vẫn gửi `temperature: 0.2` mặc định ở nhánh
+  stream/interactions và `callGoogle` của agent.
+- **Ảnh luôn được đính kèm** ở mọi nhánh; nếu provider từ chối ảnh thì hiện toast “không xử lý ảnh”
+  và tự gửi lại lượt đó không kèm ảnh.
+- **Hạn chờ khi gọi Google GenAI**: mỗi lần gọi `generateContentStream` bị giới hạn 20s
+  (`withGoogleTimeout` trong `js/send-pipeline.js`), stream im lặng quá 25s cũng bị ngắt
+  (`nextChunkWithTimeout`); lỗi mang `status: 504` nên `js/failover.js` tự chuyển model dự phòng
+  thay vì để khung chat đứng ở “Đang chờ Google…”.
+
 ### Testing
-- Vitest unit tests in `test/` directory
+
+- Vitest unit tests in `test/` directory (29 file, 234 test)
 - Playwright E2E smoke tests
-- Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic providers, sync-merge, sanitize, persona-config, JVENC roundtrip, local-llm, persona-config, assets mirror
+- Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
+  providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
 
 ---
 
@@ -214,19 +263,36 @@ Other important files:
 
 ## Recent Updates (from CHANGELOG)
 
+### 2026-12-08 (sửa lỗi người dùng báo)
+
+- Gateway/provider động không còn gửi `temperature`/`top_p`/`top_k`; gỡ hẳn fieldset “Tham số Sinh
+  văn bản” cùng wiring `tmp/tpp/top` (app.js, session-manager.js, native-sync.js, sync.js,
+  dynamic-providers.js, provider-registry.js, export.js).
+- System instruction có mặt trong payload của **mọi** nhánh model không phải Gemini (đã kiểm chứng
+  bằng stub fetch) và Gemini luôn nhận `systemInstruction`; xác minh thật bằng key Google: đặt chỉ
+  thị phiên “chỉ trả lời ZEBRA-42” → model trả đúng.
+- Sửa engine `interactions` treo ở “Đang chờ Google…”: `currentThinking`/`currentContent` chưa khai
+  báo trong nhánh ENGINE 1 (ReferenceError) + thiếu hạn chờ khi Google trả 503; thêm timeout 20s/25s
+  và truyền `err.status` cho failover.
+- Bỏ `js/local-llm.js`, `js/gesture-*.js` và `test/local-llm.test.js`; thêm test
+  `test/collapsible-sections.test.js`.
+
 ### 2026-12-01 (Phase A-D)
+
 - Phase A: WebP encode for uploads, lazy CSS, lazy images, tree-shake + modulepreload
 - Phase B: requestIdleCallback for auto-name/condense/auto-learn, WebView tuning
 - Phase C: `<dialog>` native confirm, File System Access API, color-scheme, container-type
 - Phase D: Badging API, File Handling API
 
 ### 2026-11-28 (Phase 4)
+
 - AudioWorklet migration from ScriptProcessorNode
 - Embedding batch processing (8-chunk batches)
 - Backoff reconnect with exponential + jitter
 - CI web job for web checks
 
 ### 2026-11-27 (Security)
+
 - Keystore rotation (old key `jarvis123` exposed in git history)
 - Phase 1 hardening: XSS protection, eventBus crash fix, barge-in live call
 - Phase 3 PWA: apple-touch-icon, theme-color, input 16px, a11y, Background Sync
@@ -241,6 +307,6 @@ Other important files:
 - **10 Google API keys** maximum in key pool
 - **Gemini 3.8 Live** as the primary live conversation engine
 - **IndexedDB database**: `JavissUltimateOS_DB`
-- **PWA cache version**: `jarvis-ai-pwa-v109`
+- **PWA cache version**: `jarvis-ai-pwa-v116`
 - **Android**: versionCode 156 / versionName 1.1.156
 - **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

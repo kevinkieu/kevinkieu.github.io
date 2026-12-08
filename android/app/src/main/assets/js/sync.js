@@ -242,7 +242,6 @@
   };
   const SETTINGS_SYNC_KEYS = [
     'model',
-    'temperature',
     'searchEngine',
     'systemInstruction',
     'theme',
@@ -250,7 +249,6 @@
     'personaProfile',
     'factsStore',
     'uiDensity',
-    'gestureConfig',
     'ragEnabled',
     'autoLearnMemory',
   ];
@@ -260,7 +258,6 @@
     const model = (d.model?.value || 'gemini-3.6-flash') + '||' + modelProv;
     return {
       model,
-      temperature: d.temp?.value || 0.5,
       searchEngine: d.searchEngineSel?.value || 'tavily',
       systemInstruction: d.sysInst?.value || '',
       theme: ls.getItem('jarvis_theme') || 'auto',
@@ -268,7 +265,6 @@
       personaProfile: ls.getItem('jarvis_persona_profile') || '',
       factsStore: ls.getItem('jarvis_facts') || '',
       uiDensity: ls.getItem('jarvis_ui_density') || '',
-      gestureConfig: ls.getItem('jarvis_gesture_config') || '',
       ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
       autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
     };
@@ -286,11 +282,6 @@
         if (!applied) d.model.value = mid;
         return true;
       }
-      case 'temperature':
-        if (!d.temp) return false;
-        d.temp.value = v;
-        if (d.tempVal) d.tempVal.innerText = v;
-        return true;
       case 'searchEngine':
         if (!d.searchEngineSel) return false;
         d.searchEngineSel.value = v;
@@ -320,11 +311,6 @@
         ls.setItem('jarvis_ui_density', v);
         if (window.Personalization && typeof window.Personalization.setDensity === 'function')
           window.Personalization.setDensity(v);
-        return true;
-      case 'gestureConfig':
-        ls.setItem('jarvis_gesture_config', v);
-        if (window.GestureManager && typeof window.GestureManager.init === 'function')
-          window.GestureManager.init();
         return true;
       case 'ragEnabled':
         ls.setItem('jarvis_rag_enabled', v);
@@ -1357,15 +1343,7 @@
               .sort()
               .forEach(id => {
                 const m = models[id] || {};
-                out.models[id] = [
-                  m.label,
-                  m.provider,
-                  m.contextWindow,
-                  m.maxTokens,
-                  m.temperature,
-                  m.topP,
-                  m.topK,
-                ].join('|');
+                out.models[id] = [m.label, m.provider, m.contextWindow, m.maxTokens].join('|');
               });
             return JSON.stringify(out);
           };
@@ -1534,7 +1512,6 @@
             cohereKeyNames: getCohereKeyNamesList(),
             externalConfigs: getExternalConfigsObj(true),
             dynamicProviders: window.DynamicProviders?.exportConfig(true),
-            gestureConfig: ls.getItem('jarvis_gesture_config') || '',
             personaConfig: ls.getItem('jarvis_persona_config') || '',
             personaProfile: ls.getItem('jarvis_persona_profile') || '',
             factsStore: ls.getItem('jarvis_facts') || '',
@@ -1542,7 +1519,6 @@
             model: getDOM().model?.value || 'gemini-3.6-flash',
             // Provider đã chọn (model id có thể trùng giữa nhiều provider)
             modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
-            temperature: getDOM().temp?.value || 0.5,
             searchEngine: getDOM().searchEngineSel?.value || 'tavily',
             globalContext: getDOM().globContext?.value || '',
             systemInstruction: getDOM().sysInst?.value || '',
@@ -1880,7 +1856,6 @@
           model: getDOM().model?.value || 'gemini-3.6-flash',
           // Provider đã chọn (model id có thể trùng giữa nhiều provider)
           modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
-          temperature: getDOM().temp?.value || 0.5,
           searchEngine: getDOM().searchEngineSel?.value || 'tavily',
           globalContext: getDOM().globContext?.value || '',
           systemInstruction: getDOM().sysInst?.value || '',
@@ -2015,12 +1990,6 @@
         ) {
           window.DynamicProviders.importConfig(parsed.settings.dynamicProviders, { merge: true });
         }
-        if (parsed.settings.gestureConfig) {
-          ls.setItem('jarvis_gesture_config', parsed.settings.gestureConfig);
-          if (window.GestureManager && typeof window.GestureManager.init === 'function') {
-            window.GestureManager.init();
-          }
-        }
         if (parsed.settings.personaConfig) {
           ls.setItem('jarvis_persona_config', parsed.settings.personaConfig);
           if (window.PersonaConfig && typeof window.PersonaConfig.refreshUI === 'function') {
@@ -2045,10 +2014,6 @@
             parsed.settings.modelProvider
           );
           if (!applied) getDOM().model.value = parsed.settings.model;
-        }
-        if (parsed.settings.temperature && getDOM().temp) {
-          getDOM().temp.value = parsed.settings.temperature;
-          if (getDOM().tempVal) getDOM().tempVal.innerText = parsed.settings.temperature;
         }
         if (parsed.settings.searchEngine && getDOM().searchEngineSel)
           getDOM().searchEngineSel.value = parsed.settings.searchEngine;

@@ -115,6 +115,11 @@
     if (clean.assignedApiKey) {
       clean.assignedApiKey = obfuscateKey(clean.assignedApiKey);
     }
+    // Tham số sinh đã bỏ hẳn (slider temperature/top-p/top-k bị gờ 2026-12-08): phiên cũ có thể
+    // còn tmp/tpp/top trong DB, đừng mang sang backup JSON.
+    delete clean.tmp;
+    delete clean.tpp;
+    delete clean.top;
     return clean;
   }
 
@@ -206,7 +211,6 @@
 
     cfgs['live_search_enabled'] = ls.getItem('live_search_enabled') || 'true';
     cfgs['live_context_enabled'] = ls.getItem('live_context_enabled') || 'true';
-    cfgs['jarvis_gesture_config'] = ls.getItem('jarvis_gesture_config') || '';
     cfgs['jarvis_persona_config'] = ls.getItem('jarvis_persona_config') || '';
     cfgs['jarvis_persona_profile'] = ls.getItem('jarvis_persona_profile') || '';
     cfgs['jarvis_facts'] = ls.getItem('jarvis_facts') || '';

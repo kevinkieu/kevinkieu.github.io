@@ -1,8 +1,7 @@
 /**
  * Jarvis AI - Debug Console Overlay
  * Floating debug panel for mobile: logs, errors, network, performance.
- * Sử dụng GestureManager để trigger (mặc định: 3-finger-hold).
- * Nạp sau globals.js, gesture-manager.js.
+ * Nạp sau globals.js.
  */
 
 (function () {
@@ -336,26 +335,10 @@
     else show();
   }
 
-  // Register action with GestureManager
-  if (window.GestureManager) {
-    window.GestureManager.registerAction('debug-overlay', data => {
-      toggle();
-    });
-  } else {
-    // Wait for GestureManager
-    document.addEventListener('DOMContentLoaded', () => {
-      if (window.GestureManager) {
-        window.GestureManager.registerAction('debug-overlay', data => {
-          toggle();
-        });
-      }
-    });
-  }
-
   // Init
   function init() {
     hookConsole();
-    console.log('[DebugOverlay] Initialized. Gesture: 3-finger-hold (500ms)');
+    console.log('[DebugOverlay] Initialized.');
   }
 
   if (document.readyState === 'loading') {

@@ -165,10 +165,9 @@ export function resolveAgentTarget(opts = {}) {
   const { model, session } = opts;
   const mid = String(model || '').trim();
   const explabs = Array.isArray(window?.EXPLABS_MODELS) ? window.EXPLABS_MODELS : [];
-  const isLocal = /^local:/i.test(mid);
   const isExplabs = explabs.includes(mid);
 
-  if (mid && !isLocal && !isExplabs && typeof window?.resolveCompatProvider === 'function') {
+  if (mid && !isExplabs && typeof window?.resolveCompatProvider === 'function') {
     let cp = null;
     try {
       cp = window.resolveCompatProvider(mid);
@@ -189,7 +188,7 @@ export function resolveAgentTarget(opts = {}) {
   }
 
   const g = googleTarget(mid, session);
-  if (g && (isLocal || isExplabs)) return { ...g, fallbackFrom: mid };
+  if (g && isExplabs) return { ...g, fallbackFrom: mid };
   return g;
 }
 
@@ -226,6 +225,7 @@ async function callGoogle(target, prompt, signal) {
         ? window.resolveThinkingLevel(m, 'minimal')
         : null;
     try {
+      const systemInstruction = getSessionSystemInstruction();
       const res = await ai.models.generateContent({
         model: m,
         contents: prompt,
@@ -235,6 +235,8 @@ async function callGoogle(target, prompt, signal) {
           maxOutputTokens: MAX_TOKENS,
           abortSignal: signal,
           ...(thinkLevel ? { thinkingConfig: { thinkingLevel: thinkLevel } } : {}),
+          // System instruction của phiên cho model Gemini (agent aux) — luôn có.
+          systemInstruction: { parts: [{ text: systemInstruction }] },
         },
       });
       const text = typeof res?.text === 'string' ? res.text : '';
@@ -246,6 +248,26 @@ async function callGoogle(target, prompt, signal) {
     }
   }
   throw lastErr || new Error('Không nhận được phản hồi từ Google');
+}
+
+/**
+ * Lấy system instruction của phiên (getDynamicSI từ js/app.js).
+ * getDynamicSI luôn trả về chuỗi không rỗng (có fallback mặc định); dự phòng thêm câu mặc định
+ * để model không Gemini KHÔNG BAO GIỜ nhận lượt gọi thiếu system message (agent có thể chạy
+ * trước khi app.js kịp gán window.getDynamicSI).
+ */
+const DEFAULT_SI = 'Bạn là Jarvis AI - trợ lý thông minh và chuẩn xác.';
+
+function getSessionSystemInstruction() {
+  try {
+    if (typeof window.getDynamicSI === 'function') {
+      const si = window.getDynamicSI();
+      if (si && String(si).trim()) return String(si);
+    }
+  } catch {
+    /* getDynamicSI lỗi (DOM chưa sẵn sàng) → dùng câu mặc định bên dưới */
+  }
+  return DEFAULT_SI;
 }
 
 function contentToText(content) {
@@ -268,11 +290,17 @@ async function callCompat(target, prompt, signal) {
   if (typeof provider.extraHeaders === 'function' && /^https?:$/.test(location.protocol)) {
     Object.assign(headers, provider.extraHeaders() || {});
   }
+  // System instruction của phiên luôn đứng đầu payload (OpenAI-compatible: {role: 'system'}).
+  const messages = [
+    { role: 'system', content: getSessionSystemInstruction() },
+    { role: 'user', content: prompt },
+  ];
+  // Không gửi tham số sinh (temperature/top_p/top_k): nhiều model gateway không nhận
+  // và trả HTTP 400 (xem js/send-pipeline.js).
   const body = {
     model: target.model,
-    messages: [{ role: 'user', content: prompt }],
+    messages,
     stream: false,
-    temperature: 0.2,
     max_tokens: MAX_TOKENS,
   };
   if (Array.isArray(provider.unsupportedParams)) {

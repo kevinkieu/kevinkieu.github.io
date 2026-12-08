@@ -1170,14 +1170,6 @@ window.enableBargeIn = enableBargeIn;
 // Khởi tạo khi DOM ready (hoặc ngay lập tức nếu được lazy-load sau DOMContentLoaded)
 function initLiveOnReady() {
   enableBargeIn();
-  if (window.GestureManager) {
-    window.GestureManager.registerAction('live-call', () => {
-      console.log('[Live] Gesture triggered: live-call');
-      if (!window.isLiveActive()) {
-        window.startLiveVoiceCall({ miniBar: true });
-      }
-    });
-  }
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initLiveOnReady, { once: true });

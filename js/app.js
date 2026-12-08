@@ -193,12 +193,6 @@ DOM = {
   sessionMemState: $('session-memory-state'),
   btnToggleRag: $('btn-toggle-rag-memory'),
   ragMemoryState: $('rag-memory-state'),
-  temp: $('temperature') || { value: 0.5, addEventListener: () => {} },
-  tempVal: $('temp-val') || { innerText: '' },
-  topP: $('top-p') || { value: 0.9, addEventListener: () => {} },
-  toppVal: $('topp-val') || { innerText: '' },
-  topK: $('top-k') || { value: 40, addEventListener: () => {} },
-  topkVal: $('topk-val') || { innerText: '' },
   thinking: $('thinking-level'),
   searchInput: $('search-chat-input'),
   scrollTopBtn: $('scroll-to-top'),
@@ -733,10 +727,6 @@ window.openSettingsModal = async scrollTargetId => {
   if (modal) modal.style.display = 'flex';
   if ($('modal-overlay')) $('modal-overlay').style.display = 'block';
   appRenderCompactSummary();
-  // Phase 1 (A6): lazy-load LLM Offline module khi mở Cài đặt
-  if (typeof window.ensureLocalLLM === 'function' && !window.LocalLLM) {
-    window.ensureLocalLLM().catch(() => {});
-  }
   if (scrollTargetId) {
     requestAnimationFrame(() =>
       document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' })
@@ -1229,27 +1219,6 @@ function wireSettingsSlidersAndInputs() {
   if ($('btn-font-reset')) $('btn-font-reset').onclick = () => applyFontSize(16);
   if ($('font-size-label')) $('font-size-label').innerText = currentFontSize + 'px';
 
-  if (DOM.temp && DOM.temp.tagName && !DOM.temp.dataset.wired) {
-    DOM.temp.dataset.wired = '1';
-    DOM.temp.addEventListener('input', () => {
-      if (DOM.tempVal) DOM.tempVal.innerText = DOM.temp.value;
-      appUpdateConfig();
-    });
-  }
-  if (DOM.topP && DOM.topP.tagName && !DOM.topP.dataset.wired) {
-    DOM.topP.dataset.wired = '1';
-    DOM.topP.addEventListener('input', () => {
-      if (DOM.toppVal) DOM.toppVal.innerText = DOM.topP.value;
-      appUpdateConfig();
-    });
-  }
-  if (DOM.topK && DOM.topK.tagName && !DOM.topK.dataset.wired) {
-    DOM.topK.dataset.wired = '1';
-    DOM.topK.addEventListener('input', () => {
-      if (DOM.topkVal) DOM.topkVal.innerText = DOM.topK.value;
-      appUpdateConfig();
-    });
-  }
   if (DOM.sysInst && !DOM.sysInst.dataset.wired) {
     DOM.sysInst.dataset.wired = '1';
     DOM.sysInst.addEventListener('change', appUpdateConfig);
@@ -1409,12 +1378,6 @@ wireImportAllInput();
 function hydrateSettingsModalDOM() {
   DOM.sysInst = $('system-instruction-input');
   DOM.globContext = $('global-context-input');
-  DOM.temp = $('temperature') || DOM.temp;
-  DOM.tempVal = $('temp-val') || DOM.tempVal;
-  DOM.topP = $('top-p') || DOM.topP;
-  DOM.toppVal = $('topp-val') || DOM.toppVal;
-  DOM.topK = $('top-k') || DOM.topK;
-  DOM.topkVal = $('topk-val') || DOM.topkVal;
   DOM.compactThreshold = $('compact-message-threshold');
   DOM.btnManualCompact = $('btn-manual-compact');
   DOM.compactStatusMsg = $('compact-status-msg');
@@ -1425,12 +1388,6 @@ function hydrateSettingsModalDOM() {
   const s = sessions.find(x => x.id === activeId);
   if (s) {
     if (DOM.sysInst) DOM.sysInst.value = s.sys || '';
-    if (DOM.temp && DOM.temp.tagName) DOM.temp.value = s.tmp || 0.5;
-    if (DOM.tempVal) DOM.tempVal.innerText = DOM.temp.value;
-    if (DOM.topP && DOM.topP.tagName) DOM.topP.value = s.tpp || 0.9;
-    if (DOM.toppVal) DOM.toppVal.innerText = DOM.topP.value;
-    if (DOM.topK && DOM.topK.tagName) DOM.topK.value = s.top || 40;
-    if (DOM.topkVal) DOM.topkVal.innerText = DOM.topK.value;
   }
   wireCompactSettingsUI();
   wireSettingsSlidersAndInputs();

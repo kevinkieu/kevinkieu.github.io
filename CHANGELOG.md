@@ -1,3 +1,140 @@
+## 2026-12-08 (tiếp) — Sửa: engine "interactions" treo ở “⏳ Đang chờ Google…”
+
+- **Nguyên nhân 1 (lỗi thật trong code):** nhánh ENGINE 1 (`interactions`) trong
+  `js/send-pipeline.js` dùng `currentThinking` / `currentContent` nhưng **chưa từng khai báo** trong
+  phạm vi đó (chỉ ENGINE 2 khai báo, bên trong `if (stream)`). Chunk đầu tiên về là
+  `ReferenceError: currentThinking is not defined` → khung chat không bao giờ có nội dung.
+- **Nguyên nhân 2 (treo khi Google quá tải):** Gemini 3.6 Flash trả `503 UNAVAILABLE (high demand)`
+  sau ~40 giây và app **không có hạn chờ nào** cho lời gọi GenAI, nên lượt gửi đứng ở “Đang chờ
+  Google…” vô hạn, không có thông báo, không chuyển model.
+- **`js/send-pipeline.js`:** khai báo `currentThinking`/`currentContent` ở phạm vi dùng chung cho cả
+  hai engine (và cho cả khối `catch` của ENGINE 2 — trước đây `catch` này cũng ném `ReferenceError`
+  khi stream lỗi giữa chừng). Thêm `withGoogleTimeout()` (20s cho mỗi lần gọi, ngắt request của lần
+  đó, lỗi mang `status: 504` để `JarvisFailover` nhận là lỗi tạm thời) và `nextChunkWithTimeout()`
+  (25s không có chunk thì báo lỗi). Các chỗ gọi `switchToFailoverModel` trong nhánh Google nay
+  truyền `err.status` thay vì luôn `0`.
+- **Hệ quả kiểm chứng:** gửi thật bằng key Google — engine `interactions`: sau 20s tự chuyển sang
+  Gemini 3.5 Flash Lite (toast “🔁 Gemini 3.6 Flash lỗi (HTTP 504) — tự chuyển sang…”) và trả lời
+  bình thường; engine `stream`: trả lời bình thường, gặp 503 từ Flash Lite thì tự nhảy sang 3.1
+  Flash Lite.
+- Cache buster: `js/send-pipeline.js?v=24`, SW `jarvis-ai-pwa-v116`.
+
+## 2026-12-08 (tiếp) — Sửa: bấm vào section trong Cài đặt không gập được
+
+- **Nguyên nhân:** `makeCollapsibleSection()` (js/globals.js) chỉ `classList.toggle('collapsed')`,
+  nhưng `css/style.css` **không có rule nào** cho `.collapsible-content`/`.collapsed` và code cũng
+  không đặt `max-height` → legend và icon ▼ vẫn xoay nhưng panel không gập, nhìn như "bấm không có
+  gì xảy ra".
+- **`js/globals.js`:** thêm `applyCollapsed()` đặt `max-height` tường minh (`0px` khi gập,
+  `scrollHeight` khi mở) + listener `transitionend` trả về `none` sau khi mở xong; khôi phục trạng
+  thái đã lưu cũng áp dụng cùng cơ chế. Click trên legend (kèm icon ▼) vẫn bỏ qua input/button/
+  select/label như cũ.
+- **`css/style.css`:** thêm rule lưới an toàn `.collapsible-content-wrapper { overflow: hidden }`,
+  `.collapsible-content-wrapper.collapsed { max-height: 0 !important; opacity: 0; pointer-events: none }`,
+  `.collapsible-header` (cursor/user-select) và style `.section-toggle-icon`.
+- Cache buster: `js/globals.js?v=79`, `css/style.css?v=105`.
+
+## 2026-12-08 (tiếp) — Bỏ thanh nổi "Svelte / SQLite off", đưa trạng thái vào Cài đặt
+
+- **`src/svelte-island/App.svelte`:** gỡ thanh trạng thái nổi
+  (`position: fixed; bottom: 12px; left: 12px; z-index: 9999` — đè lên Bottom Navigation/khung nhập
+  trên mobile). Component được giữ lại (rỗng, kèm comment) để `Island.svelte` không phải đổi import.
+  Đã rebuild `assets/vendor/jarvis-svelte.{js,css}` bằng `npm run build:island` — bundle không còn
+  class `.jarvis-svelte-island` hay `.dot/.label/.sub` nào.
+- **`partials/settings.html` + `js/api-keys.js`:** thêm câu trạng thái `#sqlite-flag-status` trong
+  fieldset “🗄️ SQLite / OPFS (thử nghiệm)”: `SQLite: ON/OFF — …` (feature flag `jarvis_use_sqlite`),
+  cập nhật lúc mở Cài đặt và ngay khi gạt `#toggle-use-sqlite` (`wireSqliteMigrationUI`).
+- Cache buster: `assets/vendor/jarvis-svelte.js?v=5`, `jarvis-svelte.css?v=5`,
+  `js/api-keys.js?v=86`.
+
+## 2026-12-08 (tiếp) — Sửa: thiếu optgroup "🌐 Experiential Labs" trong #model-select
+
+- **Nguyên nhân:** `js/dynamic-providers.js` chỉ seed `DEFAULT_PROVIDERS`/`DEFAULT_MODELS` khi
+  localStorage CHƯA có key. Máy đã lưu cấu hình từ bản trước khi Experiential Labs được thêm vào
+  `PROVIDER_REGISTRY` không bao giờ nhận provider/model mới → `rebuildModelSelect()` không có nhóm
+  Explabs, và `window.EXPLABS_MODELS` rỗng nên model Explabs cũng không được nhận diện lúc gửi.
+- **`js/dynamic-providers.js`:** thêm `syncMissingBuiltins()` chạy trong `init()` — chỉ THÊM
+  provider/model built-in còn thiếu (không ghi đè provider/model người dùng đã sửa, không dùng
+  `deepClone` để giữ `extraHeaders` dạng function), đồng thời bổ sung model built-in vào
+  `provider.models` (bảng chọn model trong Cài đặt). Chạy một lần theo tag của registry
+  (`jarvis_builtin_sync_tag`) nên mục người dùng đã xoá sau đó không bị hồi sinh.
+- **Kết quả:** `#model-select` có lại optgroup `🌐 Experiential Labs` với `gpt-6-luna`,
+  `deepseek-v4.1-flash`, `qwen4-max:free` (`data-provider="explabs"`); model động trùng id
+  (`kilo/gpt-6-luna` vs `explabs/gpt-6-luna`) vẫn tách biệt nhờ composite key.
+- **Test:** `test/dynamic-providers.test.js` thêm 3 test (storage cũ thiếu explabs, trùng id giữa
+  provider động và Explabs, không hồi sinh sau khi xoá) — 14 test. Cache buster:
+  `js/dynamic-providers.js?v=88`.
+
+## 2026-12-08 (tiếp) — System instruction cho MỌI nhánh model không phải Gemini
+
+- **Rà soát:** `js/send-pipeline.js` có 2 nhánh chat ngoài Gemini — gateway OpenAI-compatible
+  (OpenRouter/NVIDIA/Cohere/provider động) và Experiential Labs — cả hai đã đặt
+  `messages[0] = { role: 'system', content: getDynamicSI(ragSnippet) }`; guard `if (compatSI)` /
+  `if (dynamicSI)` cũ đã bỏ nên system message KHÔNG bị bỏ qua khi chuỗi rỗng/bị đổi cách gọi.
+- **`js/agent/agent-chat.js`:** `callCompat` luôn dựng `messages = [system, user]`;
+  `getSessionSystemInstruction()` có fallback `Bạn là Jarvis AI - trợ lý thông minh và chuẩn xác.`
+  khi `window.getDynamicSI` chưa sẵn sàng (agent chạy trước app.js) hoặc ném lỗi; `callGoogle` cũng
+  luôn gửi `config.systemInstruction` (bỏ guard `systemInstruction ? ... : {}`).
+- **Test:** `test/agent-chat.test.js` +2 test khẳng định payload gateway có system message (lấy từ
+  `getDynamicSI`) và có fallback mặc định khi thiếu.
+- **Gemini (không đổi):** 2 nhánh `generateContentStream` (engine stream + interactions) giờ đặt
+  `systemInstruction` vô điều kiện.
+- **Cố ý KHÔNG gửi system instruction phiên** ở các lượt gọi phụ trợ (auto-name, auto-summary, RAG
+  learn, search keywords, briefing, follow-up chips, translate, TTS, ping key): chúng có prompt
+  chuyên biệt, chèn persona của phiên sẽ làm sai kết quả.
+- Cache buster: `js/send-pipeline.js?v=22`; SW `CACHE_NAME` v113 → v114 (agent-chat.js được import
+  không kèm `?v=` nên phải bump cache SW để tránh trộn bản cũ/mới).
+
+## 2026-12-08 (tiếp) — Gỡ hẳn fieldset "Tham số Sinh văn bản" và wiring temperature/top-p/top-k
+
+- **`partials/settings.html`:** xoá fieldset "🎛️ Tham số Sinh văn bản" (3 slider `#temperature`,
+  `#top-p`, `#top-k` + nhãn `#temp-val`/`#topp-val`/`#topk-val`). Ba giá trị này chưa từng được đưa
+  vào request nào (gateway OpenAI-compatible không gửi tham số sinh, engine Gemini không đọc
+  slider), nên chứng chỉ làm người dùng tưởng chỉnh được chất lượng câu trả lời.
+- **`js/app.js`:** bỏ `DOM.temp/tempVal/topP/toppVal/topK/topkVal`, 3 block `addEventListener` trong
+  `wireSettingsSlidersAndInputs()` và phần gán giá trị trong `hydrateSettingsModalDOM()`.
+- **`js/session-manager.js`:** phiên mới không còn `tmp/tpp/top`; mở phiên không gán slider nữa
+  (phiên cũ còn 3 trường này thì bỏ qua, không lỗi).
+- **`js/native-sync.js`:** `updateConfig()` không ghi `tmp/tpp/top` vào phiên (bỏ
+  `hasTemp/hasTopP/hasTopK`).
+- **`js/sync.js`:** bỏ `'temperature'` khỏi `SETTINGS_SYNC_KEYS`, khỏi snapshot (2 luồng push) và
+  khỏi `applySyncedSetting` + luồng khôi phục backup "Ghi đè Máy".
+- **`js/dynamic-providers.js`:** `updateModel()` không còn nhận `temperature/topP/topK`.
+- **Model metadata (dọn nốt):** bỏ `temperature/topP/topK` khỏi mọi model trong
+  `js/provider-registry.js` (22 model), khỏi mapping `addModel`/`buildRuntimeRegistry`/export của
+  `js/dynamic-providers.js` và khỏi fingerprint Gist trong `js/sync.js` — chúng không được gửi đi ở
+  bất kỳ nhánh nào nữa; `COMPAT_MODEL_OPTS` chỉ còn thông tin thật sự dùng (maxTokens,
+  contextWindow, levels, reasoning...).
+- **`js/export.js`:** `sanitizeSessionForBackup()` xoá `tmp/tpp/top` của phiên cũ nên backup JSON
+  không còn mang tham số sinh đã bỏ.
+- Android native: không có chỗ nào đọc/ghi `temperature`/`tmp`/`tpp` (đã rà
+  `android/app/src/main/java`, `.../kotlin`); mirror `assets/` cập nhật theo `npm run sync-assets`.
+- Cache buster: `js/app.js?v=221`, `js/session-manager.js?v=10`, `js/native-sync.js?v=4`,
+  `js/sync.js?v=92`, `js/provider-registry.js?v=3`, `js/dynamic-providers.js?v=90`,
+  `js/export.js?v=82`; SW `CACHE_NAME` v112 → v113 (SW chuẩn hoá cache key nên nếu không bump cache,
+  trình duyệt có thể chạy session-manager/app.js cũ trộn với bản mới → `TypeError` trong
+  `switchSessImpl`).
+
+## 2026-12-08 (tiếp) — Bỏ hẳn tham số sinh (temperature/top_p/top_k) cho gateway
+
+- **Quyết định của chủ dự án:** không gửi tham số sinh cho nhánh gateway OpenAI-compatible nữa —
+  model tự dùng mặc định của nó. Nhiều model (nhất là model tự thêm) không nhận `top_p`/`top_k` và
+  trả HTTP 400, đây là gốc rễ của lỗi người dùng báo.
+- **`js/send-pipeline.js`:** body gateway giờ chỉ còn `model`, `messages`, `stream`, `max_tokens` (+
+  `reasoning`/`reasoning_effort`/`chat_template_kwargs` theo Think Depth). Không còn `temperature`,
+  `top_p`, `top_k`; bỏ các biến `compatTemperature`/`compatTopP`/`compatTopK` và phần nhận diện/gỡ
+  `top_p`/`top_k` từng thêm tạm trước đó. Cơ chế gỡ tham số chung (`COMPAT_STRIPPABLE_PARAMS`) vẫn
+  giữ cho các tham số khác.
+- **`js/agent/agent-chat.js`:** `callCompat` cũng bỏ `temperature: 0.2` (đồng bộ quy tắc);
+  `callGoogle` (Gemini) giữ nguyên.
+- `COMPAT_STRIPPABLE_PARAMS` chỉ còn liệt kê tham số THẬT SỰ có trong body (`max_tokens`,
+  `reasoning*`, `chat_template_kwargs`); bỏ `top_p`/`top_k`/`temperature`/`seed`/`stop` /
+  `frequency_penalty`/`presence_penalty`/`stream_options` vì không còn gửi.
+- Slider `#top-p`/`#top-k`/`#temp` trong Cài đặt: **không gửi cho model nào** (kể cả Gemini — engine
+  Gemini không đọc các slider này). Sau đó đã gỡ hẳn cả fieldset lẫn wiring (xem mục "Gỡ hẳn
+  fieldset" ở trên).
+- Cache buster: `js/send-pipeline.js?v=20`.
+
 ## 2026-12-08 (tiếp) — Phase 3: nối agent loop vào luồng chat thật
 
 - **`js/agent/agent-chat.js` (mới):** cầu nối agent ↔ chat. `parseAgentCommand` nhận lệnh

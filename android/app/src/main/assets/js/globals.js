@@ -275,7 +275,6 @@ window.showToast = function (m, t) {
  * @param {string} contentSelector - Selector cho content element (mặc định tìm nội dung sau header)
  */
 window.makeCollapsibleSection = function (sectionId, headerSelector, contentSelector) {
-  const storageKey = 'jarvis_section_collapsed_' + sectionId;
   let header = document.querySelector(headerSelector);
   let content = document.querySelector(contentSelector);
 
@@ -307,8 +306,6 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
 
   // Thêm class và attribute cho header
   header.classList.add('collapsible-header');
-  header.style.cursor = 'pointer';
-  header.style.userSelect = 'none';
   header.setAttribute('role', 'button');
   header.setAttribute('aria-expanded', 'true');
 
@@ -318,9 +315,6 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
     toggleIcon = document.createElement('span');
     toggleIcon.className = 'section-toggle-icon';
     toggleIcon.innerHTML = '▼';
-    toggleIcon.style.marginLeft = '8px';
-    toggleIcon.style.display = 'inline-block';
-    toggleIcon.style.transition = 'transform 0.2s ease';
     header.appendChild(toggleIcon);
   }
 
@@ -330,18 +324,35 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
     'max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s ease-out, margin 0.3s ease-out';
   content.style.overflow = 'hidden';
 
+  // Gập/mở THẬT: đặt max-height tường minh cho wrapper.
+  // Trước đây chỉ toggle class .collapsed nhưng không có rule CSS nào cho nó và cũng không set
+  // max-height, nên bấm vào legend không thấy gì xảy ra (panel không gập).
+  // scrollHeight đo được cả khi wrapper đang bị max-height: 0 cắt bớt, nên mở lại vẫn đúng chiều cao.
+  const expandHeight = () => {
+    const h = content.scrollHeight;
+    return h > 0 ? h + 'px' : 'none';
+  };
+  const applyCollapsed = collapsed => {
+    content.classList.toggle('collapsed', collapsed);
+    content.style.maxHeight = collapsed ? '0px' : expandHeight();
+  };
+
   // Khôi phục trạng thái từ localStorage
   const saved = localStorage.getItem('jarvis_section_collapsed_' + sectionId);
   if (saved === '1') {
-    content.classList.add('collapsed');
+    applyCollapsed(true);
     header.setAttribute('aria-expanded', 'false');
-    if (content.querySelector('.section-toggle-icon')) {
-      content.querySelector('.section-toggle-icon').style.transform = 'rotate(-90deg)';
-    } else {
-      const icon = header.querySelector('.section-toggle-icon');
-      if (icon) icon.style.transform = 'rotate(-90deg)';
-    }
+    const icon = header.querySelector('.section-toggle-icon');
+    if (icon) icon.style.transform = 'rotate(-90deg)';
+  } else {
+    content.style.maxHeight = 'none';
   }
+
+  // Mở xong thì bỏ giới hạn max-height để nội dung dài ra (mở rộng thêm) không bị cắt
+  content.addEventListener('transitionend', e => {
+    if (/** @type {any} */ (e).propertyName !== 'max-height') return;
+    if (!content.classList.contains('collapsed')) content.style.maxHeight = 'none';
+  });
 
   // Click handler
   header.onclick = function (e) {
@@ -357,7 +368,8 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
       return;
     }
 
-    const isCollapsed = content.classList.toggle('collapsed');
+    const isCollapsed = !content.classList.contains('collapsed');
+    applyCollapsed(isCollapsed);
     header.setAttribute('aria-expanded', String(!isCollapsed));
 
     // Rotate icon

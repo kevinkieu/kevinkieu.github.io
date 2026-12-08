@@ -88,9 +88,6 @@
           defaultThinking: m.defaultThinking,
           maxTokens: m.maxOutputTokens || m.maxTokens,
           contextWindow: m.contextWindow,
-          temperature: m.temperature,
-          topP: m.topP,
-          topK: m.topK,
           inputModalities: m.inputModalities,
           noReasoning: m.noReasoning,
           reasoningToggle: m.reasoningToggle,
@@ -114,9 +111,6 @@
           label: m.label,
           maxTokens: m.maxOutputTokens || m.maxTokens,
           contextWindow: m.contextWindow,
-          temperature: m.temperature,
-          topP: m.topP,
-          topK: m.topK,
           inputModalities: m.inputModalities,
           noReasoning: m.noReasoning,
           reasoningToggle: m.reasoningToggle,
@@ -346,9 +340,6 @@
       label: model.label || modelId,
       maxTokens: model.maxTokens || 65536,
       contextWindow: model.contextWindow || 100000,
-      temperature: model.temperature ?? 0.7,
-      topP: model.topP ?? 0.9,
-      topK: model.topK ?? 40,
       inputModalities: model.inputModalities || ['text'],
       // Reasoning / thinking config
       noReasoning: model.noReasoning || false,
@@ -377,9 +368,6 @@
       'provider',
       'maxTokens',
       'contextWindow',
-      'temperature',
-      'topP',
-      'topK',
       'inputModalities',
       'noReasoning',
       'reasoningToggle',
@@ -600,9 +588,6 @@
         maxTokens: m.maxTokens,
         contextWindow: m.contextWindow,
         maxOutputTokens: m.maxTokens,
-        temperature: m.temperature,
-        topP: m.topP,
-        topK: m.topK,
         inputModalities: m.inputModalities,
         noReasoning: m.noReasoning,
         reasoningToggle: m.reasoningToggle,
@@ -653,6 +638,71 @@
     };
   }
 
+  // --- ĐỒNG BỘ BUILT-IN CÒN THIẾU (một lần cho mỗi phiên bản registry) ---
+  // init() chỉ seed DEFAULT_* khi localStorage CHƯA có key, nên máy đã lưu cấu hình từ bản
+  // cũ sẽ không bao giờ nhận provider/model built-in thêm sau (vd Experiential Labs):
+  // #model-select thiếu hẳn optgroup "🌐 Experiential Labs" và window.EXPLABS_MODELS rỗng.
+  // Hàm này CHỈ THÊM mục còn thiếu (không ghi đè provider/model người dùng đã sửa) và chạy
+  // một lần theo tag của registry, nên mục người dùng xoá sau đó không bị hồi sinh.
+  const BUILTIN_SYNC_FLAG = 'jarvis_builtin_sync_tag';
+  function builtinSyncTag() {
+    return (
+      Object.keys(DEFAULT_PROVIDERS).sort().join(',') +
+      '|' +
+      Object.values(DEFAULT_MODELS)
+        .map(m => m.id)
+        .sort()
+        .join(',')
+    );
+  }
+
+  function syncMissingBuiltins() {
+    const tag = builtinSyncTag();
+    if (ls.getItem(BUILTIN_SYNC_FLAG) === tag) return false;
+    const providers = getProviders();
+    const models = getModels();
+    let changed = false;
+
+    // 1. Provider built-in (kèm danh sách model cho bảng chọn trong Cài đặt) còn thiếu — vd Explabs
+    //    thêm sau khi máy đã lưu cấu hình. Provider đã có thì chỉ BỔ SUNG model còn thiếu.
+    Object.entries(DEFAULT_PROVIDERS).forEach(([id, p]) => {
+      const builtin = Array.isArray(p.models) ? p.models : [];
+      const prov = providers[id];
+      if (!prov) {
+        // Không dùng deepClone: extraHeaders là function, JSON sẽ làm mất.
+        providers[id] = { ...p, models: builtin.map(m => ({ ...m })) };
+        changed = true;
+        return;
+      }
+      if (!builtin.length) return;
+      const list = Array.isArray(prov.models) ? prov.models : [];
+      const existing = new Set(list.map(m => m.id));
+      const missing = builtin.filter(m => !existing.has(m.id));
+      if (missing.length) {
+        prov.models = [...list, ...missing.map(m => ({ ...m }))];
+        changed = true;
+      }
+    });
+
+    // 2. Model built-in còn thiếu trong map runtime (nguồn của #model-select)
+    Object.entries(DEFAULT_MODELS).forEach(([key, m]) => {
+      const isCompositeKey = key.includes('/') && m.id && key.startsWith(m.provider + '/');
+      const modelId = isCompositeKey ? m.id : key;
+      const compositeKey = isCompositeKey ? key : makeModelKey(m.provider, modelId);
+      if (models[compositeKey]) return;
+      models[compositeKey] = { ...m, id: modelId };
+      changed = true;
+    });
+
+    if (changed) {
+      setProviders(providers);
+      setModels(models);
+      console.log('[DynamicProviders] Đã bổ sung provider/model built-in còn thiếu');
+    }
+    ls.setItem(BUILTIN_SYNC_FLAG, tag);
+    return changed;
+  }
+
   // --- INIT / REBUILD ---
   function init() {
     // Ensure defaults exist
@@ -669,6 +719,9 @@
       });
       setModels(seeded);
     }
+
+    // Máy đã lưu cấu hình từ bản cũ vẫn phải nhận provider/model built-in mới
+    syncMissingBuiltins();
 
     const registry = buildRuntimeRegistry();
     window.DYNAMIC_PROVIDERS = registry.providers;
@@ -794,18 +847,7 @@
       html += '</optgroup>';
     });
 
-    // Local LLM (WebLLM) optgroup — chỉ hiện nếu có window.LocalLLM
-    if (window.LocalLLM) {
-      html += '<optgroup label="🧠 Offline (WebLLM)">';
-      html +=
-        '<option value="local:qwen2.5-1.5b" data-provider="local">🧠 Qwen 2.5 1.5B (Offline)</option>';
-      html +=
-        '<option value="local:qwen2.5-3b" data-provider="local">🧠 Qwen 2.5 3B (Offline)</option>';
-      html +=
-        '<option value="local:qwen2.5-7b" data-provider="local">🧠 Qwen 2.5 7B (Offline)</option>';
-      html += '</optgroup>';
-    }
-    // Luôn render danh sách model động từ registry (không phụ thuộc LocalLLM)
+    // Luôn render danh sách model động từ registry
     sel.innerHTML = html;
     // Restore value if still exists — ưu tiên khớp cả provider để không nhảy sang
     // provider khác có cùng model id; nếu rỗng thì chọn mặc định Gemini
@@ -1135,7 +1177,6 @@
       'dp-model-provider',
       'dp-model-maxin',
       'dp-model-maxout',
-      'dp-model-params',
     ].forEach(id => {
       const el = $(id);
       if (el) el.value = '';
@@ -1165,10 +1206,6 @@
     setVal('dp-model-provider', m.provider || '');
     setVal('dp-model-maxin', m.contextWindow || '');
     setVal('dp-model-maxout', m.maxTokens || '');
-    setVal(
-      'dp-model-params',
-      JSON.stringify({ temperature: m.temperature, topP: m.topP, topK: m.topK }, null, 2)
-    );
     const elBox = $('dp-model-modalities');
     if (elBox) {
       elBox.innerHTML = ['text', 'image', 'audio', 'video']
@@ -1199,12 +1236,6 @@
     const provider = $('dp-model-provider')?.value.trim();
     const maxIn = parseInt($('dp-model-maxin')?.value || '0', 10) || undefined;
     const maxOut = parseInt($('dp-model-maxout')?.value || '0', 10) || undefined;
-    let params = {};
-    try {
-      params = JSON.parse($('dp-model-params')?.value || '{}');
-    } catch {
-      return dpToast('Tham số phải là JSON hợp lệ', 'warning');
-    }
     const modalities = [...($('dp-model-modalities')?.querySelectorAll('input:checked') || [])].map(
       cb => cb.value
     );
@@ -1215,9 +1246,6 @@
       const updates = { label, provider };
       if (maxIn) updates.contextWindow = maxIn;
       if (maxOut) updates.maxTokens = maxOut;
-      if (params.temperature !== undefined) updates.temperature = params.temperature;
-      if (params.topP !== undefined) updates.topP = params.topP;
-      if (params.topK !== undefined) updates.topK = params.topK;
       if (modalities.length) updates.inputModalities = modalities;
       if (reasoning === 'none') updates.noReasoning = true;
       else if (reasoning === 'toggle') updates.reasoningToggle = true;

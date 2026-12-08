@@ -20,7 +20,7 @@
 
   // --- cfgMap từ PROVIDER_REGISTRY + config hệ thống ---
   // provider-registry.js export window.buildCfgMap() cho OpenAI-compat providers
-  // System configs (global context, search engines, proxy, temperature) vẫn khai báo ở đây
+  // System configs (global context, search engines, proxy) vẫn khai báo ở đây
   // Single source of truth: shared with key-config-sync.js (loaded earlier)
   const SYSTEM_CFG_MAP =
     window.SYSTEM_CFG_MAP && window.SYSTEM_CFG_MAP.length ? window.SYSTEM_CFG_MAP : [];
@@ -1236,6 +1236,17 @@
         status.style.color = c || 'var(--text-muted)';
       }
     };
+    // Câu trạng thái feature flag trong Cài đặt (thay thanh nổi "SQLite off" ngoài màn hình chat)
+    const flagNote = $('sqlite-flag-status');
+    const renderFlagNote = () => {
+      if (!flagNote) return;
+      const on =
+        typeof window.useSqliteSessions === 'function' ? window.useSqliteSessions() : false;
+      flagNote.innerHTML = on
+        ? 'SQLite: <strong>ON</strong> — phiên chat đọc/ghi từ SQLite (OPFS), IndexedDB vẫn ghi song song (feature flag <code>jarvis_use_sqlite</code>).'
+        : 'SQLite: <strong>OFF</strong> — phiên chat đọc/ghi bằng IndexedDB (feature flag <code>jarvis_use_sqlite</code>).';
+    };
+    renderFlagNote();
     const toggleSqlite = $('toggle-use-sqlite');
     if (toggleSqlite && !toggleSqlite.dataset.wired) {
       toggleSqlite.dataset.wired = '1';
@@ -1247,6 +1258,7 @@
         const msg = $('sqlite-migration-status');
         if (msg)
           msg.innerText = toggleSqlite.checked ? '✅ SQLite phiên: BẬT' : '⏸️ SQLite phiên: TẮT';
+        renderFlagNote();
       };
     }
     const btnMig = $('btn-migrate-sqlite');

@@ -27,9 +27,6 @@ function addKilo() {
     label: 'Ling 3.2 Flash (Free)',
     contextWindow: 262144,
     maxTokens: 65536,
-    temperature: 0.7,
-    topP: 0.9,
-    topK: 40,
     inputModalities: ['text', 'image'],
   });
   window.DynamicProviders.writeProviderKey('kilo', 1, 'kilo-key-1', 'Kilo #1');
@@ -62,7 +59,6 @@ describe('dynamic-providers.js — provider/model động (Kilo)', () => {
     expect(window.COMPAT_MODEL_OPTS[MODEL_ID]).toMatchObject({
       maxTokens: 65536,
       contextWindow: 262144,
-      temperature: 0.7,
     });
   });
 
@@ -129,9 +125,6 @@ describe('dynamic-providers.js — provider/model động (Kilo)', () => {
         label: 'Nemotron 3.5 Bolt E4B',
         maxTokens: 65536,
         contextWindow: 1000000,
-        temperature: 0.7,
-        topP: 0.9,
-        topK: 40,
         inputModalities: ['text'],
         noReasoning: true,
         // KHÔNG có trường id
@@ -236,5 +229,95 @@ describe('dynamic-providers.js — provider/model động (Kilo)', () => {
       // COMPAT_MODEL_OPTS keyed by model id user-facing
       expect(window.COMPAT_MODEL_OPTS['nvidia/nemotron-3.5-bolt-e4b']).toBeTruthy();
     });
+  });
+});
+
+describe('dynamic-providers.js — đồng bộ provider/model built-in còn thiếu', () => {
+  const PROVIDERS_KEY = 'jarvis_dynamic_providers';
+  const MODELS_KEY = 'jarvis_dynamic_models';
+
+  beforeEach(() => {
+    localStorage.clear();
+    loadModule('js/provider-registry.js');
+    loadModule('js/model-registry.js');
+    loadModule('js/dynamic-providers.js');
+  });
+
+  it('localStorage cũ thiếu explabs vẫn nhận lại provider + 3 model Experiential Labs', () => {
+    // Máy đã lưu cấu hình từ bản trước khi có Experiential Labs: chỉ có google + nvidia
+    localStorage.setItem(
+      PROVIDERS_KEY,
+      JSON.stringify({
+        google: {
+          id: 'google',
+          label: 'Google Gemini',
+          type: 'gemini',
+          keyCount: 10,
+          keyPrefix: 'jarvis_api',
+          keyNamePrefix: 'jarvis_api_name',
+          models: [],
+        },
+      })
+    );
+    localStorage.setItem(
+      MODELS_KEY,
+      JSON.stringify({
+        'google/gemini-4-hydrogen': {
+          id: 'gemini-4-hydrogen',
+          provider: 'google',
+          label: 'Gemini 4 Hydrogen',
+          maxTokens: 65536,
+        },
+      })
+    );
+
+    const registry = window.DynamicProviders.init();
+
+    // Provider Explabs phải được bổ sung (select #model-select dựng optgroup từ providers)
+    const explabs = window.DynamicProviders.getProvider('explabs');
+    expect(explabs).toBeTruthy();
+    expect(explabs.label).toBe('Experiential Labs');
+    // 3 model Explabs phải có trong runtime registry + EXPLABS_MODELS
+    expect(
+      Object.keys(registry.models)
+        .filter(k => k.startsWith('explabs/'))
+        .sort()
+    ).toEqual(['explabs/deepseek-v4.1-flash', 'explabs/gpt-6-luna', 'explabs/qwen4-max:free']);
+    expect(window.EXPLABS_MODELS).toEqual(['gpt-6-luna', 'deepseek-v4.1-flash', 'qwen4-max:free']);
+    // Model đã lưu của người dùng không bị mất
+    expect(registry.models['google/gemini-4-hydrogen']).toBeTruthy();
+  });
+
+  it('model động trùng id với model Explabs vẫn giữ cả hai (composite key)', () => {
+    window.DynamicProviders.addProvider({
+      id: 'kilo',
+      label: 'Kilo',
+      type: 'openai_compat',
+      baseUrl: 'https://ai-gateway.kilo.ai/api/v1',
+      keyCount: 1,
+      keyPrefix: 'jarvis_provider_kilo_api',
+      keyNamePrefix: 'jarvis_provider_kilo_api_name',
+    });
+    window.DynamicProviders.addModel({
+      id: 'gpt-6-luna',
+      provider: 'kilo',
+      label: 'GPT-6 Luna (Kilo)',
+      maxTokens: 32000,
+    });
+
+    const registry = window.DynamicProviders.init();
+
+    expect(registry.models['kilo/gpt-6-luna']).toBeTruthy();
+    expect(registry.models['explabs/gpt-6-luna']).toBeTruthy();
+    expect(registry.models['kilo/gpt-6-luna'].provider).toBe('kilo');
+    expect(registry.models['explabs/gpt-6-luna'].provider).toBe('explabs');
+    expect(window.DynamicProviders.findModelById('gpt-6-luna')).toBeTruthy();
+  });
+
+  it('chỉ chạy một lần theo tag registry: xoá Explabs sau đó không bị hồi sinh', () => {
+    window.DynamicProviders.init();
+    expect(window.DynamicProviders.deleteProvider('explabs')).toBe(true);
+    window.DynamicProviders.init();
+    expect(window.DynamicProviders.getProvider('explabs')).toBeNull();
   });
 });
