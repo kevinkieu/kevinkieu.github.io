@@ -11,7 +11,8 @@ test('app loads and key session buttons exist', async ({ page }) => {
 test('rename session flow works', async ({ page }) => {
   await page.goto('/');
   await page.click('#btn-rename-session');
-  const modalInput = page.locator('input[type="text"]').last();
+  await expect(page.locator('.cm-box')).toBeVisible({ timeout: 5000 });
+  const modalInput = page.locator('.cm-input');
   await expect(modalInput).toBeVisible({ timeout: 5000 });
   await modalInput.fill('Phiên Playwright');
   await page.click('button:has-text("OK")');
@@ -35,7 +36,9 @@ test('delete session flow works', async ({ page }) => {
   const sessionSelect = page.locator('select').first();
   const before = await sessionSelect.locator('option').count();
   await page.click('#btn-delete-session');
-  const okBtn = page.locator('button:has-text("OK")').last();
+  const cmBox = page.locator('.cm-box');
+  await expect(cmBox).toBeVisible({ timeout: 5000 });
+  const okBtn = page.locator('.cm-btn-primary').last();
   await expect(okBtn).toBeVisible({ timeout: 5000 });
   await okBtn.click();
   await page.waitForTimeout(500);

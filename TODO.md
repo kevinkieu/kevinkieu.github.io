@@ -37,6 +37,15 @@
 - [ ] HNSW vector index (hnswlib-wasm) tích hợp vào RAG.
 - [ ] Encrypted keystore wire vào api-keys.js (thay localStorage plain).
 
+## Vừa hoàn thành (2026-12-07) — Phase 2.2 hiện đại hóa (ConfirmModal Svelte)
+
+- [x] `src/svelte-island/ConfirmModal.svelte` + `confirm-store.ts` (queue-based, thay thế
+      confirm-modal.js vanilla). (2026-12-07)
+- [x] `island` override `window.appConfirm`/`appPrompt` (strangler; vanilla làm fallback).
+      (2026-12-07)
+- [x] E2E Playwright 4/4 passed (delete session qua Svelte modal). (2026-12-07)
+- [x] `npm run build:island` vào `build:web`; bundle bundle còn 660KB budget. (2026-12-07)
+
 ## Vừa hoàn thành (2026-12-07) — Phase 2.1 hiện đại hóa (Command Palette)
 
 - [x] `src/svelte-island/commands.ts`: 8 lệnh (phiên mới, tìm kiếm, cài đặt, sync Gist, toggle web

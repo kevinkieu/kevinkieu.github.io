@@ -1,9 +1,9 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-07):** Phase 0 ✅, Phase 1 (data layer) ✅ (wa-sqlite vendor + schema
-> v1 + migration importer + feature flag `jarvis_use_sqlite` + HNSW persist +
-> decrypt-all-providers). Phase 2 bắt đầu: **2.0 Svelte island** ✅, **2.1 Command Palette
-> (Ctrl+K)** ✅. Tests 185 + E2E 4 passed. Phase 2 còn lại (migrate components) chưa làm.
+> **Tiến độ (cập nhật 2026-12-08):** Phase 0 ✅, Phase 1 (data layer) ✅, Phase 2 đang chạy: **2.0
+> Svelte island** ✅, **2.1 Command Palette (Ctrl+K)** ✅, **2.2 ConfirmModal Svelte** ✅ (thay thế
+> confirm-modal.js theo strangler pattern, E2E 4/4). Phase 2 còn lại (migrate components) chưa làm.
+> Tests 185 + E2E 4 passed.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
@@ -96,9 +96,11 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
   `index.html` (`#svelte-root`). `npm run build:island`.
 - **2026-12-07 Phase 2.1** ✅: Command Palette (Ctrl+K / Cmd+K) Svelte island
   `src/svelte-island/CommandPalette.svelte` + `commands.ts` (8 lệnh: phiên mới, tìm kiếm, cài đặt,
-  sync Gist, toggle web search, toggle SQLite, migrate, RAG). E2E Playwright 4/4 passed. Pattern
-  island + strangler. **Next**: migrate component tiếp theo (ví dụ toast/confirm modal) hoặc
-  composer.
+  sync Gist, toggle web search, toggle SQLite, migrate, RAG). E2E Playwright 4/4 passed.
+- **2026-12-08 Phase 2.2** ✅: ConfirmModal Svelte (`ConfirmModal.svelte` + `confirm-store.ts`,
+  queue-based) thay thế `js/confirm-modal.js` vanilla thông qua override
+  `window.appConfirm/appPrompt` trong island (vanilla làm fallback). E2E Playwright 4/4 passed.
+  `build:island` wire vào `build:web`. Pattern island xác lập cho component thay thế dần vanilla.
 - **Tests**: 184 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
   assets 112 file.
 
