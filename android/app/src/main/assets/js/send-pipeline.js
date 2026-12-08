@@ -1377,6 +1377,12 @@ const __initSendPipeline = () => {
         };
         let compatThinking = '';
         let compatContent = '';
+        // Khai báo ngoài try để catch (compatErr) truy cập được (TDZ/ReferenceError:
+        // "compatRes is not defined" trước đây khi catch chạy trước khi let khai báo xong).
+        let compatBase = '';
+        let compatUrl = '';
+        let compatRes = null;
+        let compatErrText = '';
 
         try {
           const compatHeaders = {
@@ -1440,9 +1446,8 @@ const __initSendPipeline = () => {
           const nvThinking = buildNvidiaThinking(mOpts, thk);
           if (nvThinking) Object.assign(compatBody, nvThinking);
 
-          const compatBase =
-            typeof prov.getBaseUrl === 'function' ? prov.getBaseUrl() : prov.baseUrl;
-          const compatUrl = `${compatBase}/chat/completions`;
+          compatBase = typeof prov.getBaseUrl === 'function' ? prov.getBaseUrl() : prov.baseUrl;
+          compatUrl = `${compatBase}/chat/completions`;
           // Endpoint dự phòng cho proxy NVIDIA/Kilo. Endpoint chính hãng bị chặn CORS nên trình duyệt
           // BẮT BUỘC đi qua proxy freebuff.site. Preview và production là hai môi trường deploy riêng
           // (hạn mức/khoá publish riêng), nên một hostname bị pause/chặn thì hostname còn lại vẫn phục vụ.
@@ -1498,8 +1503,8 @@ const __initSendPipeline = () => {
             throw lastErr || new Error('Không kết nối được proxy ' + compatBasesToTry[0]);
           };
 
-          let compatRes = null;
-          let compatErrText = '';
+          compatRes = null;
+          compatErrText = '';
           // Bể key của provider: chỉ xoay sang key khác khi đang để "Tự động xoay tua"
           // (khóa thủ công 1 key thì giữ đúng key đó, giống nhánh Google).
           // Use generic key array for ALL OpenAI-compatible providers (NVIDIA, Cohere, OpenRouter, dynamic)

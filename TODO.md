@@ -37,6 +37,13 @@
 - [ ] HNSW vector index (hnswlib-wasm) tích hợp vào RAG.
 - [ ] Encrypted keystore wire vào api-keys.js (thay localStorage plain).
 
+## Vừa hoàn thành (2026-12-08) — Sửa lỗi người dùng báo cáo (đợt 2)
+
+- [x] **compatRes is not defined**: khai báo `compatRes`/`compatErrText`/`compatBase`/`compatUrl`
+      nằm trong `try` (block-scoped) → `catch (compatErr)` truy cập → ReferenceError "compatRes is
+      not defined" khi provider compat (OpenRouter/Cohere/Explabs/dynamic) gặp lỗi. Đã đưa khai báo
+      ra ngoài try. (2026-12-08)
+
 ## Vừa hoàn thành (2026-12-08) — Sửa lỗi người dùng báo cáo
 
 - [x] **Header buttons "không phản hồi" + TTS báo "mất mạng" + Gemini báo lỗi CDN**: nguyên nhân là
