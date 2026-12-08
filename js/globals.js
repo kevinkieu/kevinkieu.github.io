@@ -643,6 +643,34 @@ if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.
   if (btn) btn.style.display = 'none';
 }
 
+// --- COPY TEXT TO CLIPBOARD (global fallback; dùng cho nút Copy trong chat) ---
+// Trước đây copyRawText chỉ tồn tại trong js/export.js (lazy-load) nên nút Copy trong chat
+// ném ReferenceError khi export.js chưa nạp. Định nghĩa sớm ở đây để chat luôn dùng được.
+window.copyRawText = function copyRawText(t, msg) {
+  const done = function () {
+    if (typeof window.showToast === 'function') window.showToast(msg || '📋 Đã copy vào bộ nhớ!');
+  };
+  const fallback = function () {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      done();
+    } catch (e) {
+      if (typeof window.showToast === 'function') window.showToast('Lỗi copy', 'danger');
+    }
+    ta.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+};
+
 // --- GLOBAL ERROR HANDLERS ---
 window.addEventListener('error', function (e) {
   const err = e.error || new Error(e.message || 'Unknown error');

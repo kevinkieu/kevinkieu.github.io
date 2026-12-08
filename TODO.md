@@ -37,6 +37,22 @@
 - [ ] HNSW vector index (hnswlib-wasm) tích hợp vào RAG.
 - [ ] Encrypted keystore wire vào api-keys.js (thay localStorage plain).
 
+## Vừa hoàn thành (2026-12-08) — Sửa lỗi người dùng báo cáo
+
+- [x] **Header buttons "không phản hồi" + TTS báo "mất mạng" + Gemini báo lỗi CDN**: nguyên nhân là
+      Service Worker trả `image/webp` cho `genai.mjs` và `Failed to fetch` cho mọi `/partials/*` và
+      `/assets/*` chưa cache (do `clone.headers.set('sw-cached-at', …)` ném
+      `TypeError: Headers are immutable` trong `sw.js` → `.catch` fallback sai). Đã bỏ mutation
+      headers, bump cache v111. (2026-12-08)
+- [x] **Copy nút tin nhắn không hoạt động**: `copyRawText` chỉ tồn tại trong `js/export.js` (nạp
+      lười) → ReferenceError. Định nghĩa global `copyRawText` trong `js/globals.js`. Test E2E copy
+      clipboard xanh. (2026-12-08)
+- [x] **Chuyển tab luôn tải tin từ đầu**: `content-visibility: auto` +
+      `contain-intrinsic-size: 140px` trên `.message-container` làm sai `scrollHeight` (ước lượng
+      140px/tin) → đã gỡ (khôi phục fix 2026-12-01), test scroll đến đáy OK. (2026-12-08)
+- [x] E2E Playwright 11/11 (thêm test SW enabled cho 6 nút header + test copy), unit 185 xanh.
+      (2026-12-08)
+
 ## Vừa hoàn thành (2026-12-07) — Phase 2.2 hiện đại hóa (ConfirmModal Svelte)
 
 - [x] `src/svelte-island/ConfirmModal.svelte` + `confirm-store.ts` (queue-based, thay thế

@@ -101,8 +101,14 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
   queue-based) thay thế `js/confirm-modal.js` vanilla thông qua override
   `window.appConfirm/appPrompt` trong island (vanilla làm fallback). E2E Playwright 4/4 passed.
   `build:island` wire vào `build:web`. Pattern island xác lập cho component thay thế dần vanilla.
-- **Tests**: 184 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
-  assets 112 file.
+- **2026-12-08 Bugfixes (user report)** ✅: (1) SW v111 — bỏ `headers.set('sw-cached-at')` gây
+  `TypeError: Headers are immutable` → mọi fetch non-precache (genai.mjs, /partials/_, /assets/_)
+  trả sai → các nút header/TTS/Gemini CDN chết + toast "kiểm tra kết nối mạng". (2) `copyRawText`
+  global định nghĩa trong `js/globals.js` (trước chỉ có trong export.js lazy) — nút Copy hết chết.
+  (3) Gỡ `content-visibility:auto` + `contain-intrinsic-size` khỏi `.message-container` → scroll khi
+  chuyển phiên về đúng đáy. E2E 11/11 (thêm test SW enabled + copy clipboard).
+- **Tests**: 185 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
+  assets 157 file.
 
 ### Việc tiếp theo (ưu tiên)
 

@@ -1,5 +1,5 @@
 // Jarvis AI Service Worker for PWA - v2.0 with Workbox-style strategies
-const CACHE_NAME = 'jarvis-ai-pwa-v110';
+const CACHE_NAME = 'jarvis-ai-pwa-v111';
 const CACHE_MAX_AGE_DAYS = 30;
 const MAX_ENTRIES = {
   static: 50,
@@ -221,7 +221,6 @@ self.addEventListener('fetch', event => {
             .then(response => {
               if (response && response.status === 200) {
                 const clone = response.clone();
-                clone.headers.set('sw-cached-at', Date.now().toString());
                 cache.put(event.request, clone);
               }
               return response;
@@ -241,7 +240,6 @@ self.addEventListener('fetch', event => {
         .then(response => {
           if (response && response.status === 200) {
             const clone = response.clone();
-            clone.headers.set('sw-cached-at', Date.now().toString());
             caches
               .open(CACHE_NAME)
               .then(cache =>
@@ -273,7 +271,6 @@ self.addEventListener('fetch', event => {
             .then(response => {
               if (response && response.status === 200) {
                 const clone = response.clone();
-                clone.headers.set('sw-cached-at', Date.now().toString());
                 cache.put(event.request, clone);
               }
               return response;
@@ -293,7 +290,6 @@ self.addEventListener('fetch', event => {
         .then(response => {
           if (response && response.status === 200) {
             const clone = response.clone();
-            clone.headers.set('sw-cached-at', Date.now().toString());
             caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
           }
           return response;
@@ -327,7 +323,6 @@ self.addEventListener('fetch', event => {
               .then(fetchRes => {
                 if (fetchRes && fetchRes.status === 200) {
                   const clone = fetchRes.clone();
-                  clone.headers.set('sw-cached-at', Date.now().toString());
                   cachePutWithLimit(CACHE_NAME, event.request, clone, MAX_ENTRIES.images);
                   return fetchRes;
                 }
@@ -346,7 +341,6 @@ self.addEventListener('fetch', event => {
       .then(response => {
         if (response && response.status === 200) {
           const clone = response.clone();
-          clone.headers.set('sw-cached-at', Date.now().toString());
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return response;

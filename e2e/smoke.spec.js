@@ -45,3 +45,19 @@ test('delete session flow works', async ({ page }) => {
   const after = await sessionSelect.locator('option').count();
   expect(after).toBeLessThan(before);
 });
+
+test('copy button copies message text', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await page.waitForTimeout(2000);
+  await page.evaluate(async () => {
+    await window.appendMsg('user', 'Tin test copy abc123', 999, true);
+  });
+  const msg = page.locator('.message-container').last();
+  await msg.hover();
+  const btn = page.locator('.action-btn[onclick^="copy"]').last();
+  await btn.click({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('Tin test copy abc123');
+});

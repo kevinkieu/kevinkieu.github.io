@@ -1045,9 +1045,9 @@ textarea:focus-visible {
   min-height: fit-content;
   box-sizing: border-box;
   animation: fadeIn 0.25s ease-out;
-  contain: layout style paint;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 140px;
+  /* Không dùng content-visibility:auto ở đây: tin nhắn ngoài viewport bị ước lượng
+     sai chiều cao → scrollHeight sai → khi chuyển phiên, khung chat cuộn về đầu. */
+  contain: layout style;
 }
 
 @keyframes fadeIn {
