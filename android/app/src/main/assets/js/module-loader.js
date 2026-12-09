@@ -38,7 +38,7 @@
       // Nạp ngầm lúc rảnh: lỗi ở đây không nên bắn toast dọa người dùng.
       silent: true,
     },
-    sync: { files: ['./js/sync.js?v=94'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: { files: ['./js/sync.js?v=157'], modal: 'sync', label: 'Đồng bộ Gist' },
     medication: {
       files: ['./js/medication.js?v=77'],
       modal: 'medication',
@@ -55,7 +55,7 @@
       label: 'Bản tin ngày mới',
     },
     export: {
-      files: ['./js/export.js?v=83'],
+      files: ['./js/export.js?v=157'],
       label: 'Xuất & Sao lưu',
     },
   };

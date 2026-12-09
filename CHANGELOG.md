@@ -1,3 +1,9 @@
+## 2026-12-09 (tiếp) — Bump version 1.1.157
+
+- Tăng versionCode 156 → 157, versionName 1.1.157 để phân biệt bản sửa Gist Sync.
+- Cache buster toàn bộ index.html và CACHE_NAME sw.js lên v157; module-loader sync/export lên v157.
+- package.json version đồng bộ 1.1.157.
+
 ## 2026-12-09 — Fix: Gist Sync propagate additions/modifications/deletions cho model & provider động
 
 - Thêm timestamp `jarvis_dynamic_providers_updated_at` (bump khi thêm/sửa/xoá provider/model/key).

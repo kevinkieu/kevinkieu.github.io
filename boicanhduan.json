@@ -365,8 +365,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 74,
+    "entries": 75,
     "last_change_date": "2026-12-09",
-    "latest_summary": "Fix Gist Sync propagate additions/modifications/deletions cho model & provider động: timestamp jarvis_dynamic_providers_updated_at, pull D3 replace khi cloud mới hơn, restore Ghi đè Máy merge:false, importConfig khôi phục timestamp/extraHeaders, export backup timestamp. Kiểm chứng và sửa edge cases (stale keys, bump updatedAt, buildRuntimeRegistry fallback extraHeaders)."
+    "latest_summary": "Bump version 1.1.157 (versionCode 157) để phân biệt bản sửa Gist Sync; cache buster v157 và CACHE_NAME v157. Fix Gist Sync propagate additions/modifications/deletions cho model & provider động: timestamp jarvis_dynamic_providers_updated_at, pull D3 replace khi cloud mới hơn, restore Ghi đè Máy merge:false, importConfig khôi phục timestamp/extraHeaders, export backup timestamp. Kiểm chứng và sửa edge cases (stale keys, bump updatedAt, buildRuntimeRegistry fallback extraHeaders)."
   }
 }
