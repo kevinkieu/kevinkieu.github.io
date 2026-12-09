@@ -93,7 +93,8 @@
         "css/live.css": "Style modal gọi live.",
         "css/tts.css": "Style TTS studio.",
         "css/translate.css": "Style trình phiên dịch 2 màn hình.",
-        "css/rag.css": "Style knowledge/RAG/tìm kiếm."
+        "css/rag.css": "Style knowledge/RAG/tìm kiếm.",
+        "css/medication.css": "Style modal Nhắc thuốc Max (Max Care): overlay, tabs, thẻ thuốc, form, lịch sử, tủ thuốc."
       }
     },
     {
@@ -201,7 +202,8 @@
       "files": {
         "js/rag.js": "Gemini Embedding 2 (+ fallback embedding-001), vector store IndexedDB, chunking có overlap, index kèm tiến trình, tìm kiếm hybrid vector + lexical, lọc ý định cho câu hỏi về bản thân, lấy ngữ cảnh cho chat, auto-learn memory, tổng hợp persona, UI knowledge modal. Tìm kiếm ưu tiên worker: searchSimilarVectors qua js/rag.worker.js, fallback searchSimilarVectorsMain; cả hai dùng js/rag-core.js để chấm điểm/tokenize thống nhất. Phase 3: applyHybridRerank (BM25 + recency) tái sắp xếp shortlist trước topK, tắt bằng window.__useHybridRRF=false.",
         "js/rag/hybrid-search.js": "Phase 3 hybrid retrieval: reciprocalRankFusion (RRF), recencyDecay, bm25Score và hybridRank (tổng có trọng số vector+BM25+recency) — thuần, có test.",
-        "css/rag.css": "Style knowledge/RAG/tìm kiếm."
+        "css/rag.css": "Style knowledge/RAG/tìm kiếm.",
+        "css/medication.css": "Style modal Nhắc thuốc Max (Max Care): overlay, tabs, thẻ thuốc, form, lịch sử, tủ thuốc."
       }
     },
     {
@@ -365,8 +367,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 76,
+    "entries": 77,
     "last_change_date": "2026-12-09",
-    "latest_summary": "Fix Gist SmartSync không hồi sinh model/provider đã xóa: D3 additive chỉ legacy both-ts-0, local newer không import. Bump version 1.1.157 (versionCode 157) để phân biệt bản sửa Gist Sync; cache buster v157 và CACHE_NAME v157. Fix Gist Sync propagate additions/modifications/deletions cho model & provider động: timestamp jarvis_dynamic_providers_updated_at, pull D3 replace khi cloud mới hơn, restore Ghi đè Máy merge:false, importConfig khôi phục timestamp/extraHeaders, export backup timestamp. Kiểm chứng và sửa edge cases (stale keys, bump updatedAt, buildRuntimeRegistry fallback extraHeaders)."
+    "latest_summary": "Fix modal Nhắc thuốc Max Care mất CSS: khôi phục css/medication.css và wire module-loader. Fix Gist SmartSync không hồi sinh model/provider đã xóa: D3 additive chỉ legacy both-ts-0, local newer không import. Bump version 1.1.157 (versionCode 157) để phân biệt bản sửa Gist Sync; cache buster v157 và CACHE_NAME v157. Fix Gist Sync propagate additions/modifications/deletions cho model & provider động: timestamp jarvis_dynamic_providers_updated_at, pull D3 replace khi cloud mới hơn, restore Ghi đè Máy merge:false, importConfig khôi phục timestamp/extraHeaders, export backup timestamp. Kiểm chứng và sửa edge cases (stale keys, bump updatedAt, buildRuntimeRegistry fallback extraHeaders)."
   }
 }

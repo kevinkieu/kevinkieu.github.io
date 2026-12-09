@@ -1,3 +1,11 @@
+## 2026-12-09 (tiếp) — Fix: modal Nhắc thuốc (Max Care) mất toàn bộ CSS
+
+- Khôi phục toàn bộ CSS Max Care từ commit bbfaa8c vào `css/medication.css` (overlay, tabs, thẻ
+  thuốc, form, tủ thuốc, lịch sử).
+- `js/module-loader.js`: thêm `css: ['./css/medication.css?v=158']` cho module medication (nạp CSS
+  phụ theo nhu cầu).
+- Đồng bộ Android assets; `boicanhduan.json` thêm `css/medication.css`.
+
 ## 2026-12-09 (tiếp) — Fix: Gist SmartSync không hồi sinh model/provider đã xóa
 
 - `js/sync.js`: D3 — additive import missing providers/models chỉ trong legacy case cả hai timestamp

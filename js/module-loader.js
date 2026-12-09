@@ -41,6 +41,7 @@
     sync: { files: ['./js/sync.js?v=157'], modal: 'sync', label: 'Đồng bộ Gist' },
     medication: {
       files: ['./js/medication.js?v=77'],
+      css: ['./css/medication.css?v=158'],
       modal: 'medication',
       label: 'Nhắc thuốc Max',
     },
