@@ -1048,36 +1048,76 @@
             typeof remoteDP === 'object' &&
             typeof window.DynamicProviders?.importConfig === 'function'
           ) {
-            const localDP =
-              (typeof window.DynamicProviders.exportConfig === 'function'
-                ? window.DynamicProviders.exportConfig(false)
-                : null) || {};
-            const localProv = localDP.providers || {};
-            const localModels = localDP.models || {};
-            const missingDP = { providers: {}, models: {} };
+            const localTs =
+              typeof window.DynamicProviders?.getUpdatedAt === 'function'
+                ? window.DynamicProviders.getUpdatedAt()
+                : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0;
+            const cloudTs = parseInt(remoteDP.updatedAt || '0', 10) || 0;
+            const cloudHasData =
+              Object.keys(remoteDP.providers || {}).length > 0 ||
+              Object.keys(remoteDP.models || {}).length > 0;
 
-            // 1. Thêm provider/model mới (chưa có local)
-            Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
-              if (!localProv[id]) {
-                missingDP.providers[id] = p;
-              } else {
-                // Provider đã có local: keys handled by mergeRemoteKeySettings (3-way); chỉ restore usage.
-                if (p.usage && typeof window.saveProviderUsage === 'function') {
+            // Cloud mới hơn (hoặc có timestamp): thay thế toàn bộ để nhận
+            // additions + modifications + deletions từ Cloud.
+            if (cloudHasData && cloudTs > 0 && cloudTs > localTs) {
+              window.DynamicProviders.importConfig(remoteDP, { merge: false });
+              hasChanges = true;
+              console.log('[SmartSync] Thay thế provider/model động từ Cloud (cloud mới hơn)');
+            } else if (cloudHasData && localTs === 0 && cloudTs === 0) {
+              // Dữ liệu cũ không có timestamp: chỉ thêm những mục Cloud có mà máy chưa có,
+              // tránh ghi đè không cần thiết.
+              const localDP =
+                (typeof window.DynamicProviders.exportConfig === 'function'
+                  ? window.DynamicProviders.exportConfig(false)
+                  : null) || {};
+              const localProv = localDP.providers || {};
+              const localModels = localDP.models || {};
+              const missingDP = { providers: {}, models: {} };
+              Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
+                if (!localProv[id]) missingDP.providers[id] = p;
+                else if (p.usage && typeof window.saveProviderUsage === 'function') {
                   window.saveProviderUsage(id, p.usage);
                 }
+              });
+              Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
+                if (!localModels[id]) missingDP.models[id] = m;
+              });
+              const nProv = Object.keys(missingDP.providers).length;
+              const nModel = Object.keys(missingDP.models).length;
+              if (nProv || nModel) {
+                window.DynamicProviders.importConfig(missingDP, { merge: true });
+                hasChanges = true;
+                console.log(
+                  `[SmartSync] Nhận từ Cloud ${nProv} provider + ${nModel} model động mới`
+                );
               }
-            });
-
-            Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
-              if (!localModels[id]) missingDP.models[id] = m;
-            });
-
-            const nProv = Object.keys(missingDP.providers).length;
-            const nModel = Object.keys(missingDP.models).length;
-            if (nProv || nModel) {
-              window.DynamicProviders.importConfig(missingDP, { merge: true });
-              hasChanges = true;
-              console.log(`[SmartSync] Nhận từ Cloud ${nProv} provider + ${nModel} model động`);
+            } else {
+              // Cloud cũ hơn hoặc bằng: chỉ thêm mục mới, giữ thay đổi cục bộ.
+              const localDP =
+                (typeof window.DynamicProviders.exportConfig === 'function'
+                  ? window.DynamicProviders.exportConfig(false)
+                  : null) || {};
+              const localProv = localDP.providers || {};
+              const localModels = localDP.models || {};
+              const missingDP = { providers: {}, models: {} };
+              Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
+                if (!localProv[id]) missingDP.providers[id] = p;
+                else if (p.usage && typeof window.saveProviderUsage === 'function') {
+                  window.saveProviderUsage(id, p.usage);
+                }
+              });
+              Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
+                if (!localModels[id]) missingDP.models[id] = m;
+              });
+              const nProv = Object.keys(missingDP.providers).length;
+              const nModel = Object.keys(missingDP.models).length;
+              if (nProv || nModel) {
+                window.DynamicProviders.importConfig(missingDP, { merge: true });
+                hasChanges = true;
+                console.log(
+                  `[SmartSync] Nhận từ Cloud ${nProv} provider + ${nModel} model động mới`
+                );
+              }
             }
           }
           // E. HỢP NHẤT BỘ ĐẾM HẠN NGẠCH KEY FLASH (DISTRIBUTED G-COUNTER)
@@ -1347,9 +1387,19 @@
               });
             return JSON.stringify(out);
           };
-          const localFP = fingerprint(window.DynamicProviders.exportConfig(false) || {});
-          const cloudFP = fingerprint(cloudData.settings?.dynamicProviders || {});
-          if (localFP !== cloudFP) isLocalAhead = true;
+          const localTs =
+            typeof window.DynamicProviders?.getUpdatedAt === 'function'
+              ? window.DynamicProviders.getUpdatedAt()
+              : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0;
+          const cloudTs = parseInt(cloudData.settings?.dynamicProviders?.updatedAt || '0', 10) || 0;
+          // Dùng timestamp để xác định hướng; fallback fingerprint cho dữ liệu cũ.
+          if (localTs > 0 || cloudTs > 0) {
+            if (localTs > cloudTs) isLocalAhead = true;
+          } else {
+            const localFP = fingerprint(window.DynamicProviders.exportConfig(false) || {});
+            const cloudFP = fingerprint(cloudData.settings?.dynamicProviders || {});
+            if (localFP !== cloudFP) isLocalAhead = true;
+          }
 
           // So sánh cả BỂ KEY + TÊN + USAGE của provider động (giải mã Cloud trước khi so).
           // Nhờ vậy chỉ cần nhập/đổi key provider tự thêm là máy này được coi là "mới hơn"
@@ -1512,6 +1562,10 @@
             cohereKeyNames: getCohereKeyNamesList(),
             externalConfigs: getExternalConfigsObj(true),
             dynamicProviders: window.DynamicProviders?.exportConfig(true),
+            dynamicProvidersUpdatedAt:
+              typeof window.DynamicProviders?.getUpdatedAt === 'function'
+                ? window.DynamicProviders.getUpdatedAt()
+                : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0,
             personaConfig: ls.getItem('jarvis_persona_config') || '',
             personaProfile: ls.getItem('jarvis_persona_profile') || '',
             factsStore: ls.getItem('jarvis_facts') || '',
@@ -1852,6 +1906,10 @@
           cohereKeyNames: getCohereKeyNamesList(),
           externalConfigs: getExternalConfigsObj(true),
           dynamicProviders: window.DynamicProviders?.exportConfig(true),
+          dynamicProvidersUpdatedAt:
+            typeof window.DynamicProviders?.getUpdatedAt === 'function'
+              ? window.DynamicProviders.getUpdatedAt()
+              : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0,
           personaConfig: ls.getItem('jarvis_persona_config') || '',
           model: getDOM().model?.value || 'gemini-3.6-flash',
           // Provider đã chọn (model id có thể trùng giữa nhiều provider)
@@ -1988,7 +2046,7 @@
           parsed.settings.dynamicProviders &&
           typeof window.DynamicProviders?.importConfig === 'function'
         ) {
-          window.DynamicProviders.importConfig(parsed.settings.dynamicProviders, { merge: true });
+          window.DynamicProviders.importConfig(parsed.settings.dynamicProviders, { merge: false });
         }
         if (parsed.settings.personaConfig) {
           ls.setItem('jarvis_persona_config', parsed.settings.personaConfig);

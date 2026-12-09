@@ -187,6 +187,8 @@
     // Cấu hình provider/model động (định nghĩa provider/model)
     cfgs['jarvis_dynamic_providers'] = ls.getItem('jarvis_dynamic_providers') || '';
     cfgs['jarvis_dynamic_models'] = ls.getItem('jarvis_dynamic_models') || '';
+    cfgs['jarvis_dynamic_providers_updated_at'] =
+      ls.getItem('jarvis_dynamic_providers_updated_at') || '';
 
     // Bể key + tên gợi nhớ + bộ đếm của TỪNG provider động (Kilo, ...).
     // Bắt buộc phải có trong backup JSON và phải obfuscate (JVENC_) như key Google,

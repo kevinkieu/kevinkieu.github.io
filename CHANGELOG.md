@@ -1,3 +1,14 @@
+## 2026-12-09 — Fix: Gist Sync propagate additions/modifications/deletions cho model & provider động
+
+- Thêm timestamp `jarvis_dynamic_providers_updated_at` (bump khi thêm/sửa/xoá provider/model/key).
+- `js/sync.js`: pull D3 thay thế toàn bộ provider/model động từ Cloud khi Cloud mới hơn (nhận
+  modifications + deletions, không chỉ additions); dùng timestamp để xác định hướng thay vì luôn coi
+  máy là mới hơn; restore "Ghi đè Máy" dùng merge:false (ghi đè hoàn toàn).
+- `js/dynamic-providers.js`: exportConfig/importConfig mang `updatedAt`; importConfig khôi phục
+  timestamp và re-apply `extraHeaders` bị mất do JSON.
+- `js/export.js`: backup JSON thêm `jarvis_dynamic_providers_updated_at`.
+- Bump cache buster: dynamic-providers.js ?v=92, sync.js ?v=94, export.js ?v=83.
+
 ## 2026-12-08 (tiếp) — Sửa: engine "interactions" treo ở “⏳ Đang chờ Google…”
 
 - **Nguyên nhân 1 (lỗi thật trong code):** nhánh ENGINE 1 (`interactions`) trong

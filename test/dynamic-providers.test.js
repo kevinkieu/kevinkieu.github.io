@@ -321,3 +321,57 @@ describe('dynamic-providers.js — đồng bộ provider/model built-in còn thi
     expect(window.DynamicProviders.getProvider('explabs')).toBeNull();
   });
 });
+
+describe('dynamic-providers.js — sync edge cases', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    loadModule('js/provider-registry.js');
+    loadModule('js/model-registry.js');
+    loadModule('js/dynamic-providers.js');
+  });
+
+  it('importConfig merge:false xoá provider/model đã bị xóa và dọn key slot cũ', () => {
+    window.DynamicProviders.addProvider(KILO);
+    window.DynamicProviders.addModel({
+      id: MODEL_ID,
+      provider: 'kilo',
+      label: 'Ling 3.2 Flash (Free)',
+    });
+    window.DynamicProviders.writeProviderKey('kilo', 1, 'kilo-key-1', 'Kilo #1');
+
+    expect(localStorage.getItem('jarvis_provider_kilo_api_1')).toBe('kilo-key-1');
+    window.DynamicProviders.importConfig(
+      { providers: {}, models: {}, updatedAt: 12345 },
+      { merge: false }
+    );
+
+    expect(window.DynamicProviders.getProvider('kilo')).toBeNull();
+    expect(window.DynamicProviders.findModelById(MODEL_ID)).toBeNull();
+    expect(localStorage.getItem('jarvis_provider_kilo_api_1')).toBeNull();
+    expect(window.DynamicProviders.getUpdatedAt()).toBe(12345);
+  });
+
+  it('writeProviderKey và setProviderKeysList đều bump updatedAt', () => {
+    window.DynamicProviders.addProvider(KILO);
+    const before = window.DynamicProviders.getUpdatedAt();
+    // đảm bảo timestamp mới lớn hơn (Date.now)
+    const start = Date.now();
+    while (Date.now() <= start) {}
+    window.DynamicProviders.writeProviderKey('kilo', 1, 'new-key', 'New');
+    expect(window.DynamicProviders.getUpdatedAt()).toBeGreaterThan(before);
+
+    const before2 = window.DynamicProviders.getUpdatedAt();
+    const start2 = Date.now();
+    while (Date.now() <= start2) {}
+    window.DynamicProviders.setProviderKeysList('kilo', ['a', 'b']);
+    expect(window.DynamicProviders.getUpdatedAt()).toBeGreaterThan(before2);
+  });
+
+  it('buildRuntimeRegistry khôi phục extraHeaders cho openrouter/cohere sau khi mất do JSON', () => {
+    window.DynamicProviders.init();
+    const or = window.COMPAT_PROVIDERS.openrouter;
+    const co = window.COMPAT_PROVIDERS.cohere;
+    expect(typeof or.extraHeaders).toBe('function');
+    expect(typeof co.extraHeaders).toBe('function');
+  });
+});

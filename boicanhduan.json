@@ -365,8 +365,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 63,
-    "last_change_date": "2026-12-07",
-    "latest_summary": "Phase A hiện đại hoá an toàn: SW v110 bỏ CDN precache + discoverAssets nhận path không có ./ và loại URL tuyệt đối; markdown.worker dùng assets/vendor local; build-web copy assets/ vào dist (trước deploy Pages/APK thiếu vendor libs); bỏ preconnect CDN; genai fallback esm.sh ^3.7.0; manifest bỏ screenshots 404; Android allowBackup=false; husky v9 prepare. See CHANGELOG.md."
+    "entries": 74,
+    "last_change_date": "2026-12-09",
+    "latest_summary": "Fix Gist Sync propagate additions/modifications/deletions cho model & provider động: timestamp jarvis_dynamic_providers_updated_at, pull D3 replace khi cloud mới hơn, restore Ghi đè Máy merge:false, importConfig khôi phục timestamp/extraHeaders, export backup timestamp. Kiểm chứng và sửa edge cases (stale keys, bump updatedAt, buildRuntimeRegistry fallback extraHeaders)."
   }
 }

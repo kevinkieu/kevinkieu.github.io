@@ -31,10 +31,24 @@
   const STORAGE_KEYS = {
     PROVIDERS: 'jarvis_dynamic_providers',
     MODELS: 'jarvis_dynamic_models',
+    UPDATED_AT: 'jarvis_dynamic_providers_updated_at',
     PROVIDER_KEYS_PREFIX: 'jarvis_provider_', // jarvis_provider_<providerId>_1..5
     PROVIDER_KEY_NAMES_PREFIX: 'jarvis_provider_<providerId>_name_', // jarvis_provider_<providerId>_name_1..5
     PROVIDER_USAGE_PREFIX: 'jarvis_provider_<providerId>_usage', // usage counter per key
   };
+
+  function bumpUpdatedAt() {
+    try {
+      ls.setItem(STORAGE_KEYS.UPDATED_AT, String(Date.now()));
+    } catch (_) {}
+  }
+  function getUpdatedAt() {
+    try {
+      return parseInt(ls.getItem(STORAGE_KEYS.UPDATED_AT) || '0', 10) || 0;
+    } catch (_) {
+      return 0;
+    }
+  }
 
   // --- KEY PREFIX CỦA PROVIDER CÓ BẢNG KEY RIÊNG ---
   // NVIDIA/OpenRouter/Cohere đã có bảng nhập key riêng trong Cài đặt (api-keys.js vẽ) dùng
@@ -185,6 +199,7 @@
     };
     providers[id] = newProvider;
     setProviders(providers);
+    bumpUpdatedAt();
     return newProvider;
   }
 
@@ -213,6 +228,7 @@
       providers[id].keyCount = meta.keyCount;
     }
     setProviders(providers);
+    bumpUpdatedAt();
     return providers[id];
   }
 
@@ -235,6 +251,7 @@
     ls.removeItem(usageKey);
     delete providers[id];
     setProviders(providers);
+    bumpUpdatedAt();
     // Cần xóa model thuộc provider này
     const models = getModels();
     Object.keys(models).forEach(mid => {
@@ -357,6 +374,7 @@
     };
     models[key] = newModel;
     setModels(models);
+    bumpUpdatedAt();
     return newModel;
   }
 
@@ -395,9 +413,11 @@
       models[newKey] = { ...models[key], id: updates.id };
       delete models[key];
       setModels(models);
+      bumpUpdatedAt();
       return models[newKey];
     }
     setModels(models);
+    bumpUpdatedAt();
     return models[key];
   }
 
@@ -406,6 +426,7 @@
     if (!models[key]) return false;
     delete models[key];
     setModels(models);
+    bumpUpdatedAt();
     return true;
   }
 
@@ -444,6 +465,7 @@
     const namePrefix = getProviderKeyNamePrefix(providerId);
     ls.setItem(`${prefix}_${slot}`, key);
     ls.setItem(`${namePrefix}_${slot}`, name || '');
+    bumpUpdatedAt();
   }
 
   function getProviderKeysList(providerId, obfuscate = false) {
@@ -481,6 +503,7 @@
         $(`${prefix.replace('jarvis_', '')}-${i}`) || $(`provider-key-${providerId}-${i}`);
       if (input) input.value = key;
     }
+    bumpUpdatedAt();
     if (typeof afterCb === 'function') afterCb();
   }
 
@@ -496,6 +519,7 @@
         $(`provider-key-name-${providerId}-${i}`);
       if (input) input.value = name;
     }
+    bumpUpdatedAt();
     if (typeof afterCb === 'function') afterCb();
   }
 
@@ -567,7 +591,10 @@
           return () => normalizeCompatBaseUrl(raw());
         })(),
         models: providerModelIds,
-        extraHeaders: p.extraHeaders,
+        extraHeaders:
+          p.extraHeaders ||
+          (DEFAULT_PROVIDERS[p.id] && DEFAULT_PROVIDERS[p.id].extraHeaders) ||
+          null,
         includeReasoning: p.includeReasoning,
         unsupportedParams: p.unsupportedParams,
         reasoningEffortParam: p.reasoningEffortParam,
@@ -1351,23 +1378,72 @@
       exportedModels[id] = { ...m };
     });
 
-    return { providers: exportedProviders, models: exportedModels };
+    return { providers: exportedProviders, models: exportedModels, updatedAt: getUpdatedAt() };
   }
 
   function importConfig(data, { merge = true } = {}) {
     if (!data || typeof data !== 'object') return false;
 
     if (data.providers) {
-      const currentProviders = merge ? getProviders() : {};
+      const replacing = !merge;
+      const existingProviders = getProviders();
+      const currentProviders = merge ? { ...existingProviders } : {};
+
+      // Khi ghi đè hoàn toàn (merge:false): dọn key slot + usage của provider đã bị xóa
+      // ở máy kia, tránh key cũ sót lại trong localStorage và có thể hồi sinh sau này.
+      if (replacing) {
+        Object.keys(existingProviders).forEach(id => {
+          if (data.providers && data.providers[id]) return;
+          const oldP = existingProviders[id];
+          if (!oldP) return;
+          if (!isSharedKeyProvider(id)) {
+            const prefix = oldP.keyPrefix;
+            const namePrefix = oldP.keyNamePrefix;
+            const keyCount = oldP.keyCount || 0;
+            for (let i = 1; i <= keyCount; i++) {
+              try {
+                ls.removeItem(`${prefix}_${i}`);
+              } catch (_) {}
+              try {
+                ls.removeItem(`${namePrefix}_${i}`);
+              } catch (_) {}
+            }
+          }
+          const usageKey = STORAGE_KEYS.PROVIDER_USAGE_PREFIX.replace('<providerId>', id);
+          try {
+            ls.removeItem(usageKey);
+          } catch (_) {}
+        });
+      }
+
       Object.entries(data.providers).forEach(([id, p]) => {
         // Don't overwrite Google/Experiential Labs defaults unless forced
         if (merge && (id === 'google' || id === 'explabs') && currentProviders[id]) return;
+        // Re-apply extraHeaders (functions dropped by JSON serialization in sync/backup)
+        if (!p.extraHeaders && DEFAULT_PROVIDERS[id]?.extraHeaders) {
+          p.extraHeaders = DEFAULT_PROVIDERS[id].extraHeaders;
+        }
         currentProviders[id] = p;
         // Restore keys
         if (p.keys && Array.isArray(p.keys)) {
           const count = p.keyCount || p.keys.length;
           const keyPrefix = p.keyPrefix || `jarvis_provider_${id}_api`;
           const namePrefix = p.keyNamePrefix || `jarvis_provider_${id}_name`;
+          const oldCount = (existingProviders[id] && existingProviders[id].keyCount) || 0;
+          const totalCount = Math.max(oldCount, count);
+
+          // Khi ghi đè hoàn toàn: xóa trước các slot cũ để key đã xoá không sót lại.
+          if (replacing) {
+            for (let i = 1; i <= totalCount; i++) {
+              try {
+                ls.removeItem(`${keyPrefix}_${i}`);
+              } catch (_) {}
+              try {
+                ls.removeItem(`${namePrefix}_${i}`);
+              } catch (_) {}
+            }
+          }
+
           p.keys.forEach((key, i) => {
             if (i >= count) return;
             let k = key;
@@ -1378,9 +1454,20 @@
           if (p.keyNames && Array.isArray(p.keyNames)) {
             p.keyNames.forEach((name, i) => {
               if (i >= count) return;
-              const namePrefix = p.keyNamePrefix || `jarvis_provider_${id}_name`;
-              ls.setItem(`${namePrefix}_${i + 1}`, name || '');
+              const np = p.keyNamePrefix || `jarvis_provider_${id}_name`;
+              ls.setItem(`${np}_${i + 1}`, name || '');
             });
+          }
+          // Clear các slot còn thừa (nếu cloud có ít key hơn máy cũ) khi ghi đè.
+          if (replacing) {
+            for (let i = count + 1; i <= totalCount; i++) {
+              try {
+                ls.removeItem(`${keyPrefix}_${i}`);
+              } catch (_) {}
+              try {
+                ls.removeItem(`${namePrefix}_${i}`);
+              } catch (_) {}
+            }
           }
         }
         // Restore usage
@@ -1396,6 +1483,13 @@
         currentModels[id] = m;
       });
       setModels(currentModels);
+    }
+
+    // Restore updatedAt timestamp if present
+    if (data && data.updatedAt) {
+      try {
+        ls.setItem(STORAGE_KEYS.UPDATED_AT, String(data.updatedAt));
+      } catch (_) {}
     }
 
     // Rebuild runtime registry
@@ -1577,6 +1671,7 @@
     // Backup/Sync
     exportConfig,
     importConfig,
+    getUpdatedAt,
     migrateFromStatic,
     migrateKeyPrefixes,
     // UI management (provider/model trong Settings)
