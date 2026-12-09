@@ -1,3 +1,13 @@
+## 2026-12-09 (tiếp) — Fix: Gist SmartSync không hồi sinh model/provider đã xóa
+
+- `js/sync.js`: D3 — additive import missing providers/models chỉ trong legacy case cả hai timestamp
+  = 0; khi localTs > 0 và cloudTs <= localTs không import gì từ Cloud, local thắng và push sẽ ghi đè
+  Cloud. Cloud newer vẫn thay thế toàn bộ (merge:false).
+- Expose `mergeDynamicProviders(remoteDP)` trên `window.JarvisSync` để kiểm chứng.
+- Thêm test trong `test/sync-merge.test.js`: local newer giữ model đã xóa, both 0 thêm missing,
+  cloud newer propagate deletion.
+- Cache buster không đổi.
+
 ## 2026-12-09 (tiếp) — Bump version 1.1.157
 
 - Tăng versionCode 156 → 157, versionName 1.1.157 để phân biệt bản sửa Gist Sync.

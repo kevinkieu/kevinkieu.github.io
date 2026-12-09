@@ -1,7 +1,3 @@
-import { describe, it, expect, beforeAll } from 'vitest';
-import fs from 'node:fs';
-import path from 'node:path';
-
 beforeAll(() => {
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/sync-merge.js'), 'utf8');
   new Function(code)();
@@ -102,5 +98,160 @@ describe('SyncMerge.mergeMedHistory', () => {
     const remote = [{ id: 'h2', medId: 'm1', timeStr: '20:00', date: '2026-01-01', timestamp: 2 }];
     const r = window.SyncMerge.mergeMedHistory(local, remote);
     expect(r.history.map(h => h.id).sort()).toEqual(['h1', 'h2']);
+  });
+});
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function load(relativePath) {
+  const code = fs.readFileSync(path.resolve(process.cwd(), relativePath), 'utf8');
+  eval(code);
+}
+
+function stubDocumentIds() {
+  const original = document.getElementById.bind(document);
+  const cache = new Map();
+  const makeEl = id => ({
+    id,
+    onclick: null,
+    onchange: null,
+    value: '',
+    checked: false,
+    disabled: false,
+    textContent: '',
+    innerText: '',
+    innerHTML: '',
+    style: {},
+    dataset: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    addEventListener() {},
+    removeEventListener() {},
+    appendChild() {},
+    querySelector: () => makeEl(`${id}-child`),
+    querySelectorAll: () => [],
+  });
+  document.getElementById = id => {
+    if (!cache.has(id)) cache.set(id, makeEl(id));
+    return cache.get(id);
+  };
+  return () => {
+    document.getElementById = original;
+  };
+}
+
+describe('sync mergeDynamicProviders', () => {
+  beforeAll(() => {
+    load('js/cipher.js');
+    load('js/provider-registry.js');
+    load('js/model-registry.js');
+    load('js/dynamic-providers.js');
+    const restore = stubDocumentIds();
+    try {
+      load('js/sync.js');
+    } finally {
+      restore();
+    }
+  });
+  beforeEach(() => {
+    localStorage.clear();
+    // reload dynamic providers defaults
+    window.DynamicProviders.init();
+  });
+
+  it('local newer keeps deleted model deleted', () => {
+    // add a model then delete it
+    window.DynamicProviders.addProvider({
+      id: 'kilo',
+      label: 'Kilo',
+      type: 'openai_compat',
+      baseUrl: 'https://x',
+      keyCount: 1,
+      keyPrefix: 'jarvis_provider_kilo_api',
+      keyNamePrefix: 'jarvis_provider_kilo_api_name',
+    });
+    window.DynamicProviders.addModel({ id: 'm1', provider: 'kilo', label: 'M1' });
+    const modelKey = 'kilo/m1';
+    // delete model
+    window.DynamicProviders.deleteModel(modelKey);
+    expect(window.DynamicProviders.findModelById('m1')).toBeNull();
+    // bump timestamp already by deleteModel
+    const localTs = window.DynamicProviders.getUpdatedAt();
+    // cloud still contains deleted model, older timestamp
+    const cloudDP = {
+      providers: {
+        kilo: window.DynamicProviders.getProvider('kilo') || {
+          id: 'kilo',
+          label: 'Kilo',
+          type: 'openai_compat',
+          baseUrl: 'https://x',
+          keyCount: 1,
+          keyPrefix: 'jarvis_provider_kilo_api',
+          keyNamePrefix: 'jarvis_provider_kilo_api_name',
+        },
+      },
+      models: { 'kilo/m1': { id: 'm1', provider: 'kilo', label: 'M1' } },
+      updatedAt: localTs - 1000,
+    };
+    const changed = window.JarvisSync.mergeDynamicProviders(cloudDP);
+    expect(changed).toBe(false);
+    expect(window.DynamicProviders.findModelById('m1')).toBeNull();
+  });
+
+  it('both timestamps 0 adds missing models', () => {
+    // reset timestamp to 0
+    localStorage.setItem('jarvis_dynamic_providers_updated_at', '0');
+    // ensure no kilo
+    const cloudDP = {
+      providers: {
+        kilo: {
+          id: 'kilo',
+          label: 'Kilo',
+          type: 'openai_compat',
+          baseUrl: 'https://x',
+          keyCount: 1,
+          keyPrefix: 'jarvis_provider_kilo_api',
+          keyNamePrefix: 'jarvis_provider_kilo_api_name',
+        },
+      },
+      models: { 'kilo/m1': { id: 'm1', provider: 'kilo', label: 'M1' } },
+      updatedAt: 0,
+    };
+    const changed = window.JarvisSync.mergeDynamicProviders(cloudDP);
+    expect(changed).toBe(true);
+    expect(window.DynamicProviders.findModelById('m1')).toBeTruthy();
+  });
+
+  it('cloud newer propagates deletions via replace', () => {
+    window.DynamicProviders.addProvider({
+      id: 'kilo',
+      label: 'Kilo',
+      type: 'openai_compat',
+      baseUrl: 'https://x',
+      keyCount: 1,
+      keyPrefix: 'jarvis_provider_kilo_api',
+      keyNamePrefix: 'jarvis_provider_kilo_api_name',
+    });
+    window.DynamicProviders.addModel({ id: 'm1', provider: 'kilo', label: 'M1' });
+    const localTs = window.DynamicProviders.getUpdatedAt();
+    // cloud has no kilo model, newer timestamp
+    const cloudDP = {
+      providers: {
+        kilo: {
+          id: 'kilo',
+          label: 'Kilo',
+          type: 'openai_compat',
+          baseUrl: 'https://x',
+          keyCount: 1,
+          keyPrefix: 'jarvis_provider_kilo_api',
+          keyNamePrefix: 'jarvis_provider_kilo_api_name',
+        },
+      },
+      models: {},
+      updatedAt: localTs + 1000,
+    };
+    const changed = window.JarvisSync.mergeDynamicProviders(cloudDP);
+    expect(changed).toBe(true);
+    expect(window.DynamicProviders.findModelById('m1')).toBeNull();
   });
 });

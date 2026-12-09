@@ -771,6 +771,73 @@
   }
 
   // 2-WAY SMART MERGE (HỢP NHẤT DỮ LIỆU ĐA THIẾT BỊ - KHÔNG CHỚP MÀN HÌNH)
+  function mergeDynamicProviders(remoteDP) {
+    if (
+      !remoteDP ||
+      typeof remoteDP !== 'object' ||
+      typeof window.DynamicProviders?.importConfig !== 'function'
+    ) {
+      return false;
+    }
+    const localTs =
+      typeof window.DynamicProviders?.getUpdatedAt === 'function'
+        ? window.DynamicProviders.getUpdatedAt()
+        : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0;
+    const cloudTs = parseInt(remoteDP.updatedAt || '0', 10) || 0;
+    const cloudHasData =
+      Object.keys(remoteDP.providers || {}).length > 0 ||
+      Object.keys(remoteDP.models || {}).length > 0;
+
+    // Cloud mới hơn: thay thế toàn bộ (additions + modifications + deletions).
+    if (cloudHasData && cloudTs > 0 && cloudTs > localTs) {
+      window.DynamicProviders.importConfig(remoteDP, { merge: false });
+      return true;
+    }
+
+    // Legacy: cả hai phía đều không có timestamp -> chỉ thêm mục Cloud có mà máy chưa có.
+    if (cloudHasData && localTs === 0 && cloudTs === 0) {
+      const localDP =
+        (typeof window.DynamicProviders.exportConfig === 'function'
+          ? window.DynamicProviders.exportConfig(false)
+          : null) || {};
+      const localProv = localDP.providers || {};
+      const localModels = localDP.models || {};
+      const missingDP = { providers: {}, models: {} };
+      Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
+        if (!localProv[id]) missingDP.providers[id] = p;
+        else if (p.usage && typeof window.saveProviderUsage === 'function') {
+          window.saveProviderUsage(id, p.usage);
+        }
+      });
+      Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
+        if (!localModels[id]) missingDP.models[id] = m;
+      });
+      const nProv = Object.keys(missingDP.providers).length;
+      const nModel = Object.keys(missingDP.models).length;
+      if (nProv || nModel) {
+        window.DynamicProviders.importConfig(missingDP, { merge: true });
+        return true;
+      }
+      return false;
+    }
+
+    // Local mới hơn hoặc bằng: không import provider/model từ Cloud; giữ trạng thái local.
+    // Chỉ restore usage cho provider đã có (không import providers/models).
+    if (remoteDP.providers) {
+      Object.entries(remoteDP.providers).forEach(([id, p]) => {
+        if (
+          typeof window.DynamicProviders?.getProvider === 'function' &&
+          window.DynamicProviders.getProvider(id) &&
+          p.usage &&
+          typeof window.saveProviderUsage === 'function'
+        ) {
+          window.saveProviderUsage(id, p.usage);
+        }
+      });
+    }
+    return false;
+  }
+
   async function performSmartSync({ silent = false } = {}) {
     if (_isSyncing) return;
     if (_gistRateLimitedUntil && Date.now() < _gistRateLimitedUntil) {
@@ -1048,76 +1115,10 @@
             typeof remoteDP === 'object' &&
             typeof window.DynamicProviders?.importConfig === 'function'
           ) {
-            const localTs =
-              typeof window.DynamicProviders?.getUpdatedAt === 'function'
-                ? window.DynamicProviders.getUpdatedAt()
-                : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0;
-            const cloudTs = parseInt(remoteDP.updatedAt || '0', 10) || 0;
-            const cloudHasData =
-              Object.keys(remoteDP.providers || {}).length > 0 ||
-              Object.keys(remoteDP.models || {}).length > 0;
-
-            // Cloud mới hơn (hoặc có timestamp): thay thế toàn bộ để nhận
-            // additions + modifications + deletions từ Cloud.
-            if (cloudHasData && cloudTs > 0 && cloudTs > localTs) {
-              window.DynamicProviders.importConfig(remoteDP, { merge: false });
+            const dpChanged = mergeDynamicProviders(remoteDP);
+            if (dpChanged) {
               hasChanges = true;
-              console.log('[SmartSync] Thay thế provider/model động từ Cloud (cloud mới hơn)');
-            } else if (cloudHasData && localTs === 0 && cloudTs === 0) {
-              // Dữ liệu cũ không có timestamp: chỉ thêm những mục Cloud có mà máy chưa có,
-              // tránh ghi đè không cần thiết.
-              const localDP =
-                (typeof window.DynamicProviders.exportConfig === 'function'
-                  ? window.DynamicProviders.exportConfig(false)
-                  : null) || {};
-              const localProv = localDP.providers || {};
-              const localModels = localDP.models || {};
-              const missingDP = { providers: {}, models: {} };
-              Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
-                if (!localProv[id]) missingDP.providers[id] = p;
-                else if (p.usage && typeof window.saveProviderUsage === 'function') {
-                  window.saveProviderUsage(id, p.usage);
-                }
-              });
-              Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
-                if (!localModels[id]) missingDP.models[id] = m;
-              });
-              const nProv = Object.keys(missingDP.providers).length;
-              const nModel = Object.keys(missingDP.models).length;
-              if (nProv || nModel) {
-                window.DynamicProviders.importConfig(missingDP, { merge: true });
-                hasChanges = true;
-                console.log(
-                  `[SmartSync] Nhận từ Cloud ${nProv} provider + ${nModel} model động mới`
-                );
-              }
-            } else {
-              // Cloud cũ hơn hoặc bằng: chỉ thêm mục mới, giữ thay đổi cục bộ.
-              const localDP =
-                (typeof window.DynamicProviders.exportConfig === 'function'
-                  ? window.DynamicProviders.exportConfig(false)
-                  : null) || {};
-              const localProv = localDP.providers || {};
-              const localModels = localDP.models || {};
-              const missingDP = { providers: {}, models: {} };
-              Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
-                if (!localProv[id]) missingDP.providers[id] = p;
-                else if (p.usage && typeof window.saveProviderUsage === 'function') {
-                  window.saveProviderUsage(id, p.usage);
-                }
-              });
-              Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
-                if (!localModels[id]) missingDP.models[id] = m;
-              });
-              const nProv = Object.keys(missingDP.providers).length;
-              const nModel = Object.keys(missingDP.models).length;
-              if (nProv || nModel) {
-                window.DynamicProviders.importConfig(missingDP, { merge: true });
-                hasChanges = true;
-                console.log(
-                  `[SmartSync] Nhận từ Cloud ${nProv} provider + ${nModel} model động mới`
-                );
-              }
+              console.log('[SmartSync] Cập nhật provider/model động từ Cloud');
             }
           }
           // E. HỢP NHẤT BỘ ĐẾM HẠN NGẠCH KEY FLASH (DISTRIBUTED G-COUNTER)
@@ -1768,6 +1769,7 @@
     mergeRemoteSlotKeys,
     slotSettingsChanged,
     decVal,
+    mergeDynamicProviders,
   };
 
   // Khởi tạo trạng thái modal Cloud Sync
