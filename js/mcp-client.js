@@ -29,7 +29,7 @@ export class McpClient {
     const result = await this._rpc('initialize', {
       protocolVersion: '2024-11-05',
       capabilities: {},
-      clientInfo: { name: 'jarvis-ai', version: '1.1.156' },
+      clientInfo: { name: 'jarvis-ai', version: '1.1.160' },
     });
     this.initialized = true;
     // notifications/initialized (fire-and-forget)

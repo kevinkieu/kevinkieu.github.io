@@ -5,7 +5,7 @@
     "type": ["PWA", "Vanilla JS app", "Android WebView app"],
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "version": "1.1.156 (Android versionCode 156)",
+    "version": "1.1.160 (Android versionCode 160)",
     "architecture": "Vanilla JS nhiều module dạng IIFE gắn lên window, không bundler; IndexedDB cho dữ liệu lớn, localStorage cho cấu hình/key; Android WebView chạy lại chính bộ asset web đã mirror qua scripts/sync-web-assets.js"
   },
   "entry_points": {

@@ -10,7 +10,7 @@
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
-> **Trạng thái hiện tại:** v1.1.156, Vanilla JS (IIFE trên `window`), IndexedDB, PWA + Android
+> **Trạng thái hiện tại:** v1.1.160, Vanilla JS (IIFE trên `window`), IndexedDB, PWA + Android
 > WebView, đã qua nhiều phase tối ưu (A–D, virtual scroll, AudioWorklet, smart sync…).  
 > **Ngày:** 2026-12-08
 

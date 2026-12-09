@@ -8,7 +8,7 @@ frameworks. It leverages Google Gemini 3.8 Live API via bidirectional WebSockets
 human-like voice/video conversations, split-screen bilateral live interpretation, and real-time
 internet search capabilities.
 
-**Version**: 1.1.156  
+**Version**: 1.1.160  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
 
@@ -307,6 +307,6 @@ Other important files:
 - **10 Google API keys** maximum in key pool
 - **Gemini 3.8 Live** as the primary live conversation engine
 - **IndexedDB database**: `JavissUltimateOS_DB`
-- **PWA cache version**: `jarvis-ai-pwa-v116`
-- **Android**: versionCode 156 / versionName 1.1.156
+- **PWA cache version**: `jarvis-ai-pwa-v160`
+- **Android**: versionCode 160 / versionName 1.1.160
 - **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

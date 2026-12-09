@@ -1,6 +1,6 @@
 {
   "name": "jarvis-ai",
-  "version": "1.1.157",
+  "version": "1.1.160",
   "private": true,
   "description": "Jarvis AI - tr\u1ee3 l\u00fd AI c\u00e1 nh\u00e2n (PWA + Android WebView): chat \u0111a model, live voice, RAG/Second Brain v\u00e0 TTS studio.",
   "main": "bump-version.js",

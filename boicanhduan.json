@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 156 / versionName 1.1.156 (android/app/build.gradle), cache buster ?v= trong index.html (app.js ?v=221, chat-render.js ?v=83, send-pipeline.js ?v=24, chat-format.js ?v=3, uploads.js ?v=3, msg-actions.js ?v=3, perf-marks.js ?v=2, module-loader.js ?v=11, modal-loader.js ?v=2, failover.js ?v=2, offline-queue.js ?v=3, model-registry.js ?v=77, dynamic-providers.js ?v=90, sync.js ?v=92, rag.js ?v=79, api-keys.js ?v=86, provider-registry.js ?v=3, storage-manager.js ?v=81, export.js ?v=82, commands.js ?v=78, live.js ?v=79, medication.js ?v=77, briefing.js ?v=78, lazy-libs.js ?v=79, persona-config.js ?v=4, debug-overlay.js ?v=3, globals.js ?v=80, native-sync.js ?v=4, session-manager.js ?v=10, quota.js ?v=82, state.js ?v=2), sw cache jarvis-ai-pwa-v116, sanitize.js ?v=3, sync-merge.js ?v=2, style.css ?v=105, rag.css ?v=84, live.css ?v=86, database.js ?v=77"
+    "versioning": "Android versionCode 160 / versionName 1.1.160 (android/app/build.gradle), cache buster ?v= trong index.html (tất cả file js/css ?v=160), sw cache jarvis-ai-pwa-v160"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -63,7 +63,7 @@
     "lazy_cdn_libs": ["pdf.js (chỉ tải khi cần đọc PDF, qua js/lazy-libs.js)", "html2pdf.js (chỉ tải khi xuất PDF)"],
     "service_worker": {
       "file": "sw.js",
-      "cache": "jarvis-ai-pwa-v116",
+      "cache": "jarvis-ai-pwa-v160",
       "precache": "STATIC_ASSETS chỉ còn vỏ ứng dụng + css/style.css (index.html, manifest, icon-180.png, icon-192.webp, icon-512.webp) — an toàn cho cả bản root lẫn dist vì KHÔNG liệt kê tên file JS (dist đổi thành classic.bundle.min.js + send-pipeline.min.js + app.bundle.min.js). Precache thật lấy từ discoverAssets(): đọc chính index.html của bản đang chạy và precache đúng các asset nó tham chiếu, cộng ./js/markdown.worker.js (worker tạo bằng new Worker nên không có trong HTML). STATIC_ASSETS kèm ./assets/vendor/marked.min.js + highlight.min.js (markdown worker dùng bản vendored). CSS phụ (live/tts/translate/rag/debug-overlay), module lazy (tts/translate/rag/sync/medication/live/briefing/export) và partial modal KHÔNG precache — cache khi thực sự dùng. discoverAssets() chấp nhận đường dẫn tương đối không có ./ và loại URL tuyệt đối; không còn CDN_LIBS (toàn bộ lib đã vendored local).",
       "html": "network-first (để bản deploy GitHub Pages lên ngay), fallback cache → ./index.html",
       "js_css_cdn": "stale-while-revalidate",
