@@ -10,7 +10,7 @@
   const $ = window.$;
   const ls = window.ls;
 
-  const THEME_ICONS = { auto: '🤖', light: '☀️', dark: '🌙', sepia: '📖' };
+  const THEME_ICONS = { auto: '🤖', light: '☀️', dark: '🌙', sepia: '📖', amoled: '⬛' };
 
   // Theme modes
   const THEME_MODES = {
@@ -18,6 +18,7 @@
     light: 'Sáng (Light)',
     dark: 'Tối (Dark)',
     sepia: 'Đọc sách (Sepia)',
+    amoled: 'Đen tuyền AMOLED',
   };
 
   // Default schedule (24h format)
@@ -78,7 +79,7 @@
     root.setAttribute('data-theme', effectiveTheme);
 
     // Cập nhật theme-color meta để status bar / browser chrome đồng bộ với theme
-    const THEME_COLORS = { light: '#f8fafc', dark: '#090d16', sepia: '#fdf6e3' };
+    const THEME_COLORS = { light: '#f8fafc', dark: '#090d16', sepia: '#fdf6e3', amoled: '#000000' };
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[effectiveTheme] || '#090d16');
 

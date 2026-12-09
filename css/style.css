@@ -184,6 +184,54 @@
   --shadow-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
 }
 
+/* AMOLED (True Black) Theme — pure-black backgrounds, readable text, accent colors preserved */
+[data-theme='amoled'] {
+  --bg-main: #000000;
+  --bg-sidebar: #000000;
+  --bg-card: #0a0a0a;
+  --bg-elevated: #0a0a0a;
+  --bg-glass: rgba(10, 10, 10, 0.85);
+  --bg-input: #000000;
+  --bg-hover: #111111;
+  --bg-active: #1a1a1a;
+
+  --border: #1a1a1a;
+  --border-focus: #60a5fa;
+  --border-strong: #333333;
+
+  --text-main: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-inverse: #000000;
+  --text-link: #60a5fa;
+
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-container: rgba(59, 130, 246, 0.15);
+  --primary-glow: rgba(59, 130, 246, 0.3);
+
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.15);
+
+  --warning: #fbbf24;
+  --warning-hover: #f59e0b;
+  --warning-bg: rgba(245, 158, 11, 0.15);
+
+  --success: #34d399;
+  --success-hover: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.15);
+
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
 /* Sepia Theme */
 [data-theme='sepia'] {
   --bg-main: #fdf6e3;
@@ -804,6 +852,38 @@ textarea:focus-visible {
 }
 .fab:active {
   transform: scale(0.95);
+}
+
+/* Nút nhảy về tin nhắn mới nhất (mobile quick win) — chỉ hiện khi cuộn lên */
+#btn-scroll-to-bottom {
+  display: none;
+  position: fixed;
+  bottom: calc(220px + env(safe-area-inset-bottom));
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  z-index: calc(var(--z-sticky) - 1);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base);
+  -webkit-tap-highlight-color: transparent;
+}
+#btn-scroll-to-bottom.visible {
+  display: flex;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 
 /* ==========================================================================
@@ -1763,6 +1843,15 @@ think {
 .input-tools-scroll:hover::-webkit-scrollbar-thumb,
 .input-tools-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(59, 130, 246, 0.85);
+}
+
+/* Mobile: tool-chips row wraps to two rows so no chip is clipped mid-icon without a cue */
+@media (max-width: 480px) {
+  .input-tools-scroll {
+    flex-wrap: wrap;
+    overflow-x: hidden;
+    padding-bottom: 4px;
+  }
 }
 
 .tool-chip {

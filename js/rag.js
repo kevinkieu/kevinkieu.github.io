@@ -1464,7 +1464,12 @@ Nhiệm vụ:
   function openKnowledgeModal(tab = 'memory') {
     const modal = document.getElementById('knowledge-modal');
     const overlay = document.getElementById('modal-overlay');
-    if (!modal) return;
+    if (!modal) {
+      console.error('[RAG] #knowledge-modal không có trong DOM - module RAG chưa nạp xong.');
+      if (typeof window.showToast === 'function')
+        window.showToast('Không nạp được Trí nhớ RAG — hãy thử lại.', 'warning');
+      return;
+    }
 
     modal.style.display = 'flex';
     if (overlay) overlay.style.display = 'block';
@@ -2554,7 +2559,15 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
   window.showRetrievedRagDetails = showRetrievedDetails;
 
   // Global functions for inline DOM onclick handlers
-  window.openKnowledgeModal = tab => window.JarvisRAG?.openModal(tab);
+  window.openKnowledgeModal = tab => {
+    if (!window.JarvisRAG) {
+      console.error('[RAG] window.JarvisRAG chưa khởi tạo - module rag.js chưa nạp.');
+      if (typeof window.showToast === 'function')
+        window.showToast('Không nạp được Trí nhớ RAG — hãy thử lại.', 'warning');
+      return;
+    }
+    window.JarvisRAG.openModal(tab);
+  };
   window.closeKnowledgeModal = closeKnowledgeModal;
   window.openSearchModalWithQuery = openSearchModalWithQuery;
 

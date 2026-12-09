@@ -1,3 +1,24 @@
+## 2026-12-10 — Bump version 1.1.160: sửa nút Memory/RAG + quick win UI di động (390px)
+
+- **Sửa nút Memory/header bị lỗi:** `#btn-open-memory-header` trong `index.html` có
+  `onclick="openKnowledgeModal()"` (giống nút sidebar/chip Kho tri thức).
+- **Bỏ đường dẫn thất bại im lặng:** `js/rag.js` `openKnowledgeModal()` +
+  `window.openKnowledgeModal` hiển thị `console.error` và toast warning khi `#knowledge-modal` /
+  `window.JarvisRAG` chưa sẵn sàng.
+- **`js/module-loader.js`:** cảnh báo nạp RAG hiện MỌI lần bấm của người dùng (không giới hạn 1
+  lần/trang), stub `.catch()` tránh unhandled promise rejection; `injectScript()` gỡ thẻ script cũ
+  lỗi để có thể thử lại. Thêm `window.ragWarning` trong `js/app.js`.
+- **Cảnh báo RAG gọn (`#rag-error-warning`):** một dòng `⚠️ Không nạp được Trí nhớ RAG` trên
+  composer, bấm để mở rộng chi tiết + nút "Thử lại", thay vì banner danger lớn to ganze hàng.
+- **UI di động 390px:** nhóm nút header (5 nút dùng nhiều nhất hiện hành, phần còn lại vào menu
+  "..."), `#btn-toggle-side-panel` vào menu "..." (không còn float một mình), tool-chips xuống 2
+  hàng không bị cắt giữa icon, empty-state hiện 4 chip gợi ý tiếng Việt (điền composer + gửi), nút
+  nhảy về tin mới nhất (`#btn-scroll-to-bottom`) hiện khi cuộn lên, theme AMOLED (`#000000`) chọn
+  được và lưu `localStorage 'theme'`.
+- Tăng versionCode 159 → 160, versionName 1.1.160; cache buster index.html và CACHE_NAME sw.js lên
+  v160; đồng bộ Android assets.
+- `npm test`: 240/240 xanh; `node --check` toàn bộ file JS đã sửa.
+
 ## 2026-12-09 (tiếp) — Fix: modal Nhắc thuốc (Max Care) mất toàn bộ CSS
 
 - Khôi phục toàn bộ CSS Max Care từ commit bbfaa8c vào `css/medication.css` (overlay, tabs, thẻ

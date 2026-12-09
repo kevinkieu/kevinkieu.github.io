@@ -255,6 +255,9 @@
   // --- APPEND SINGLE MESSAGE ---
   async function appendMsg(sd, t, i, iHL = false, targetHost = null) {
     t = t || '';
+    // Khi có tin nhắn đầu tiên, gỡ màn hình rỗng (empty-state suggestions)
+    const empty = document.getElementById('chat-empty-state');
+    if (empty) empty.remove();
     const c = document.createElement('div');
     c.className = 'message-container';
     c.dataset.index = String(i);

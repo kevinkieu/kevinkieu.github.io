@@ -128,11 +128,9 @@
       const existing = document.querySelector('script[data-module-src="' + src + '"]');
       if (existing) {
         if (existing.dataset.loaded === '1') return resolve();
-        existing.addEventListener('load', () => resolve(), { once: true });
-        existing.addEventListener('error', () => reject(new Error('Không tải được ' + src)), {
-          once: true,
-        });
-        return;
+        // Đã có thẻ script cùng nguồn nhưng chưa tải xong/đã lỗi: gỡ bỏ để tạo mới,
+        // cho phép thử lại khi lần trước bị lỗi (tránh các listener không bao giờ bắn).
+        existing.remove();
       }
       const s = document.createElement('script');
       s.type = 'module';
@@ -151,7 +149,7 @@
    * Bảo đảm module đã nạp. Gọi nhiều lần chỉ tải một lần.
    * @param {'tts'|'translate'|'rag'|'sync'} name
    */
-  function ensureModule(name) {
+  function ensureModule(name, userInitiated = false) {
     const mod = MODULES[name];
     if (!mod) return Promise.reject(new Error('Module không hỗ trợ: ' + name));
     if (loaded[name]) return Promise.resolve(true);
@@ -179,12 +177,13 @@
       .catch(err => {
         delete pending[name];
         console.warn('[ModuleLoader] Không nạp được ' + name + ':', err);
-        if (!mod.silent && !toastShown[name] && typeof window.showToast === 'function') {
+        const msg = 'Không nạp được ' + (mod.label || name) + ' — kiểm tra kết nối mạng.';
+        // Bấm tay người dùng (qua stub) -> luôn hiện cảnh báo compact, không giới hạn 1 lần/trang.
+        if (userInitiated && typeof window.ragWarning?.show === 'function') {
+          window.ragWarning.show(msg);
+        } else if (!mod.silent && !toastShown[name] && typeof window.showToast === 'function') {
           toastShown[name] = true;
-          window.showToast(
-            'Không nạp được ' + (mod.label || name) + ' — kiểm tra kết nối mạng.',
-            'danger'
-          );
+          window.showToast(msg, 'danger');
         }
         throw err;
       });
@@ -195,10 +194,15 @@
     const current = /** @type {any} */ (window[fnName]);
     if (typeof current === 'function' && !current.__jarvisStub) return; // đã có hàm thật
     const stub = function (...args) {
-      return ensureModule(moduleName).then(() => {
-        const real = /** @type {any} */ (window[fnName]);
-        if (typeof real === 'function' && !real.__jarvisStub) return real.apply(window, args);
-      });
+      return ensureModule(moduleName, true)
+        .then(() => {
+          const real = /** @type {any} */ (window[fnName]);
+          if (typeof real === 'function' && !real.__jarvisStub) return real.apply(window, args);
+        })
+        .catch(err => {
+          // Cảnh báo đã được hiện trong ensureModule; swallow để không bị unhandled rejection.
+          console.warn('[Stub] ' + moduleName + ' chưa sẵn sàng:', err);
+        });
     };
     stub.__jarvisStub = true;
     /** @type {any} */ (window)[fnName] = stub;

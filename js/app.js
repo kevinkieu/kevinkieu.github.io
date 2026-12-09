@@ -636,6 +636,60 @@ const updateTokenCount = () => {
 // Theme scheduler owns initialization; app only wires the toggle button
 DOM.btnTheme.onclick = () => window.ThemeScheduler?.cycleMode?.();
 
+// Header "..." more-menu toggle (mobile quick win: group rarely used pills)
+window.toggleHeaderMore = () => {
+  const panel = document.getElementById('header-more-panel');
+  const btn = document.getElementById('btn-header-more');
+  if (!panel || !btn) return;
+  const showing = panel.style.display === 'block';
+  panel.style.display = showing ? 'none' : 'block';
+  btn.setAttribute('aria-expanded', String(!showing));
+};
+
+// --- CẢNH BÁO NGẮN RAG (compact inline warning) ---
+// Hiện 1 dòng nhỏ (⚠️ + văn bản) khi nạp Trí nhớ RAG thất bại do hành động của người dùng.
+// Bấm để mở rộng chi tiết, có nút "Thử lại" để tải lại module rag.
+const ragWarning = {
+  el: null,
+  textEl: null,
+  detailsEl: null,
+  retryBtn: null,
+  init() {
+    this.el = document.getElementById('rag-error-warning');
+    this.textEl = document.getElementById('rag-error-warning-text');
+    this.detailsEl = document.getElementById('rag-error-warning-details');
+    this.retryBtn = document.getElementById('rag-error-warning-retry');
+    if (this.el && this.retryBtn) {
+      this.retryBtn.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.hide();
+        if (typeof window.openKnowledgeModal === 'function') window.openKnowledgeModal();
+      };
+      // Bấm vào dòng chính để mở rộng/thu gọn chi tiết
+      this.el.addEventListener('click', e => {
+        if (e.target === this.retryBtn || this.retryBtn.contains(e.target)) return;
+        const showing = this.detailsEl.style.display === 'block';
+        this.detailsEl.style.display = showing ? 'none' : 'block';
+      });
+    }
+  },
+  show(msg) {
+    if (!this.el) return;
+    if (this.textEl) this.textEl.textContent = 'Không nạp được Trí nhớ RAG';
+    if (this.detailsEl) this.detailsEl.textContent = msg || '';
+    this.detailsEl.style.display = 'none';
+    this.el.style.display = 'block';
+  },
+  hide() {
+    if (!this.el) return;
+    this.el.style.display = 'none';
+    if (this.detailsEl) this.detailsEl.style.display = 'none';
+  },
+};
+ragWarning.init();
+window.ragWarning = ragWarning;
+
 // Phase 2: wiring của #user-input (draft/autosize/keydown) nay nằm trong
 // Composer island (src/svelte-island/Composer.svelte) — bản này đã bỏ để
 // tránh đăng ký handler 2 lần. Chat van xoá bằng event 'jarvis:composer-clear'.

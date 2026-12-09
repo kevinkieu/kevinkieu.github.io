@@ -309,6 +309,84 @@ async function newSess(n) {
 let __switchSeq = 0;
 let __cancelBottomPin = null;
 
+// Trả về true nếu phiên đang mở chưa có tin nhắn nào (dùng để hiển thị empty-state)
+function isEmptySession() {
+  return !chatHistory || chatHistory.length === 0;
+}
+
+// Hiển thị 4 gợi ý nhấn được trong màn hình chat trống. Mỗi gợi ý điền vào ô nhập
+// và gửi qua luồng gửi hiện có (cùng sự kiện nút Gửi). Ẩn ngay khi có tin nhắn.
+function renderEmptyState() {
+  if (!DOM.chat) return;
+  const existing = document.getElementById('chat-empty-state');
+  if (existing) existing.remove();
+  const box = document.createElement('div');
+  box.id = 'chat-empty-state';
+  box.style.cssText =
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:10px;color:var(--text-muted);font-size:0.86rem;text-align:center;padding:0 12px;';
+  box.innerHTML =
+    '<div style="font-size:2rem;line-height:1">💬</div>' +
+    '<div style="font-weight:600;color:var(--text-main);">Chưa có tin nhắn nào</div>' +
+    '<div style="font-size:0.78rem;max-width:260px;">Nhấn một gợi ý bên dưới hoặc gõ câu hỏi của bạn.</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px"></div>';
+  const chipsBox = box.querySelector('div:last-child');
+  const suggestions = [
+    { icon: '📰', text: 'Tóm tắt tin hôm nay' },
+    { icon: '💊', text: 'Nhắc uống thuốc' },
+    { icon: '🌐', text: 'Dịch câu này sang tiếng Anh' },
+    { icon: '💡', text: 'Gợi ý việc cần làm hôm nay' },
+  ];
+  suggestions.forEach(s => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.style.cssText =
+      'display:inline-flex;align-items:center;gap:6px;padding:8px 12px;font-size:0.82rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-main);cursor:pointer;white-space:nowrap;';
+    btn.title = s.text;
+    btn.innerHTML = '<span style="font-size:1rem">' + s.icon + '</span>' + s.text;
+    btn.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const input = $('user-input');
+      if (input) {
+        input.value = s.text;
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      }
+      window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
+    };
+    chipsBox.appendChild(btn);
+  });
+  DOM.chat.appendChild(box);
+}
+
+// --- NÚT NHẢY VỀ TIN NHẮN MỚI NHẤT (mobile quick win) ---
+let __jumpInit = false;
+function initJumpToBottom() {
+  if (__jumpInit) return;
+  __jumpInit = true;
+  const btn = document.getElementById('btn-scroll-to-bottom');
+  const chat = DOM.chat;
+  if (!btn || !chat) return;
+  btn.onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+    btn.classList.remove('visible');
+  };
+  function update() {
+    if (!chat) return;
+    const atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80;
+    if (chat.scrollHeight > chat.clientHeight && !atBottom) {
+      btn.classList.add('visible');
+    } else {
+      btn.classList.remove('visible');
+    }
+  }
+  chat.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
 function pinChatToBottom(seq) {
   if (__cancelBottomPin) {
     __cancelBottomPin();
@@ -415,6 +493,8 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
   // "Tải thêm tin nhắn cũ" để giảm DOM node trên phiên dài.
   const VIRT_WINDOW = 60;
   const __total = chatHistory.length;
+  // Khi phiên chưa có tin nhắn: hiển thị gợi ý nhấn được (empty-state), ẩn khi có tin nhắn.
+  if (__total === 0) renderEmptyState();
   window.__renderedStart = Math.max(0, __total - VIRT_WINDOW);
   const __rs = window.__renderedStart;
   if (__rs > 0) {
@@ -470,6 +550,7 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
   if (!openTabs.includes(id)) openTabs.push(id);
   renderTabs();
   pinChatToBottom(seq);
+  initJumpToBottom();
 }
 
 // Chuyển phiên: gọi trực tiếp, không bọc View Transitions (cross-fade toàn document gây trễ).
