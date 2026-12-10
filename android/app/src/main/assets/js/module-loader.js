@@ -100,6 +100,10 @@
   const pending = Object.create(null);
   const toastShown = Object.create(null);
   const cssLoaded = Object.create(null);
+  // B记住 taps của người dùng đang đợi module, phân biệt với lệnh nền (prefetch/idle)
+  // tạo ra cùng một pending promise. Fix race: bấm tay trong khi nền đang tải
+  // sẽ không bị "bảo thẹ" cờ userInitiated của lệnh nền.
+  const userWaiting = Object.create(null);
 
   function ensureCss(href) {
     if (!href) return Promise.resolve();
@@ -136,11 +140,30 @@
       s.type = 'module';
       s.src = src;
       s.dataset.moduleSrc = src;
+      let settled = false;
+      function markSettled() {
+        settled = true;
+      }
       s.onload = () => {
+        markSettled();
         s.dataset.loaded = '1';
         resolve();
       };
-      s.onerror = () => reject(new Error('Không tải được ' + src));
+      s.onerror = () => {
+        markSettled();
+        reject(new Error('Không tải được ' + src));
+      };
+      // Phòng khi module nạp xong nhưng ném lỗi khi đánh giá (trên WebView đôi khi
+      // không bắn onload/onerror): timeout từ chối pending để ensureModule có thể
+      // xóa pending và cho phép thử lại thay vì treo mãi.
+      const timeout = setTimeout(() => {
+        if (settled) return;
+        markSettled();
+        try {
+          s.remove();
+        } catch (_) {}
+        reject(new Error('Hết thời gian nạp module: ' + src));
+      }, 15000);
       document.body.appendChild(s);
     });
   }
@@ -166,6 +189,8 @@
         mod.files.reduce((chain, src) => chain.then(() => injectScript(src)), Promise.resolve())
       )
       .then(() => {
+        delete userWaiting[name];
+        if (name === 'rag') delete window.__jarvisLastRagError;
         loaded[name] = true;
         try {
           window.JarvisPerf?.mark('lazy:' + name, {
@@ -176,10 +201,14 @@
       })
       .catch(err => {
         delete pending[name];
+        if (name === 'rag') window.__jarvisLastRagError = err.message;
+        const wasUserWaiting = userWaiting[name];
+        delete userWaiting[name];
         console.warn('[ModuleLoader] Không nạp được ' + name + ':', err);
         const msg = 'Không nạp được ' + (mod.label || name) + ' — kiểm tra kết nối mạng.';
-        // Bấm tay người dùng (qua stub) -> luôn hiện cảnh báo compact, không giới hạn 1 lần/trang.
-        if (userInitiated && typeof window.ragWarning?.show === 'function') {
+        // Người dùng đang đợi (qua stub) -> luôn hiện cảnh báo compact,
+        // bất kể lệnh nào tạo ra pending promise (fix race nền ↔ bấm tay).
+        if ((userInitiated || wasUserWaiting) && typeof window.ragWarning?.show === 'function') {
           window.ragWarning.show(msg);
         } else if (!mod.silent && !toastShown[name] && typeof window.showToast === 'function') {
           toastShown[name] = true;
@@ -194,12 +223,21 @@
     const current = /** @type {any} */ (window[fnName]);
     if (typeof current === 'function' && !current.__jarvisStub) return; // đã có hàm thật
     const stub = function (...args) {
+      userWaiting[moduleName] = true;
       return ensureModule(moduleName, true)
         .then(() => {
+          delete userWaiting[moduleName];
           const real = /** @type {any} */ (window[fnName]);
           if (typeof real === 'function' && !real.__jarvisStub) return real.apply(window, args);
+          // ensureModule đã resolve nhưng hàm thật vẫn là stub (hoặc thiếu): coi là nạp thất bại.
+          const msg = moduleName + ' chưa sẵn sàng sau khi nạp — thử lại hoặc kiểm tra kết nối.';
+          console.error('[Stub] ' + moduleName + '(' + fnName + ') vẫn là stub sau khi nạp xong.');
+          if (typeof window.ragWarning?.show === 'function') window.ragWarning.show(msg);
+          else if (typeof window.showToast === 'function') window.showToast(msg, 'danger');
+          return undefined;
         })
         .catch(err => {
+          delete userWaiting[moduleName];
           // Cảnh báo đã được hiện trong ensureModule; swallow để không bị unhandled rejection.
           console.warn('[Stub] ' + moduleName + ' chưa sẵn sàng:', err);
         });

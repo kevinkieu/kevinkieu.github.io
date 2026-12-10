@@ -781,12 +781,53 @@ window.openSettingsModal = async scrollTargetId => {
   if (modal) modal.style.display = 'flex';
   if ($('modal-overlay')) $('modal-overlay').style.display = 'block';
   appRenderCompactSummary();
+  refreshDiagnostics();
+  const btnDiag = $('btn-diag-refresh');
+  if (btnDiag && !btnDiag.__jarvisDiagWired) {
+    btnDiag.__jarvisDiagWired = true;
+    btnDiag.onclick = () => refreshDiagnostics();
+  }
   if (scrollTargetId) {
     requestAnimationFrame(() =>
       document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' })
     );
   }
 };
+
+// Điền phiên bản + chẩn đoán Trí nhớ vào modal Cài đặt (hiện trên điện thoại).
+function refreshDiagnostics() {
+  const readMeta = name => {
+    const el = document.querySelector('meta[name="' + name + '"]');
+    return el ? el.getAttribute('content') : null;
+  };
+  const appVer = readMeta('jarvis-app-version') || '—';
+  const ciBuild = readMeta('jarvis-ci-build') || '—';
+  const elVer = document.getElementById('diag-app-version');
+  const elCi = document.getElementById('diag-ci-build');
+  if (elVer) elVer.textContent = 'Phiên bản: ' + appVer;
+  if (elCi) elCi.textContent = ciBuild === '—' ? 'CI: —' : 'CI: ' + ciBuild;
+  const elRag = document.getElementById('diag-rag-state');
+  if (elRag) {
+    elRag.textContent =
+      window.JarvisModules && typeof window.JarvisModules.isLoaded === 'function'
+        ? window.JarvisModules.isLoaded('rag')
+          ? 'Đã nạp'
+          : 'Chưa nạp'
+        : 'Không có JarvisModules';
+  }
+  const elJR = document.getElementById('diag-jarvis-rag');
+  if (elJR) elJR.textContent = typeof window.JarvisRAG !== 'undefined' ? 'Có' : 'Không';
+  const elKM = document.getElementById('diag-knowledge-modal');
+  if (elKM) elKM.textContent = document.getElementById('knowledge-modal') ? 'Có' : 'Không';
+  const elErr = document.getElementById('diag-rag-error');
+  if (elErr) elErr.textContent = window.__jarvisLastRagError || '—';
+  if (typeof caches !== 'undefined') {
+    caches.keys().then(keys => {
+      const elSW = document.getElementById('diag-sw-cache');
+      if (elSW) elSW.textContent = keys.length ? keys.join(', ') : '—';
+    });
+  }
+}
 $('btn-open-settings').onclick = () => window.openSettingsModal();
 
 const getDynamicSI = (ragSnippet = '') => {

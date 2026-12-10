@@ -782,5 +782,162 @@
         cho từng ô.
       </div>
     </fieldset>
+
+    <!-- PHIÊN BẢN & CHẨN ĐOÁN (hiển thị trên điện thoại, không cần máy tính) -->
+    <fieldset
+      class="settings-group collapsible-section"
+      style="border: 2px solid #64748b; background: rgba(100, 116, 139, 0.04)"
+    >
+      <legend style="color: #64748b; font-weight: 700">📋 Phiên bản & Chẩn đoán Trí nhớ</legend>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px">
+        <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-main)" id="diag-app-version"
+          >Phiên bản: …</span
+        >
+        <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-main)" id="diag-ci-build">CI: …</span>
+      </div>
+      <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4">
+        Trạng thái nạp Trí nhớ RAG, lỗi chi tiết (nếu có), sự tồn tại của window.JarvisRAG, phần tử #knowledge-modal
+        trong DOM và tên cache Service Worker đang hoạt động.
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          font-size: 0.72rem;
+          color: var(--text-secondary);
+        "
+      >
+        <div
+          style="
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+          "
+        >
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-bottom: 4px;
+            "
+          >
+            Trạng thái RAG
+          </div>
+          <div id="diag-rag-state" style="font-weight: 600">…</div>
+        </div>
+        <div
+          style="
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+          "
+        >
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-bottom: 4px;
+            "
+          >
+            Lỗi tải file
+          </div>
+          <div id="diag-rag-error" style="font-weight: 600; color: var(--text-main)">—</div>
+        </div>
+        <div
+          style="
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+          "
+        >
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-bottom: 4px;
+            "
+          >
+            window.JarvisRAG
+          </div>
+          <div id="diag-jarvis-rag" style="font-weight: 600">…</div>
+        </div>
+        <div
+          style="
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+          "
+        >
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-bottom: 4px;
+            "
+          >
+            #knowledge-modal trong DOM
+          </div>
+          <div id="diag-knowledge-modal" style="font-weight: 600">…</div>
+        </div>
+        <div
+          style="
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+          "
+        >
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-bottom: 4px;
+            "
+          >
+            Cache SW đang hoạt động
+          </div>
+          <div id="diag-sw-cache" style="font-weight: 600">…</div>
+        </div>
+        <div
+          style="
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 8px;
+            grid-column: 1 / -1;
+          "
+        >
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              margin-bottom: 4px;
+            "
+          >
+            Nút kiểm tra
+          </div>
+          <button id="btn-diag-refresh" class="btn" style="padding: 4px 8px; font-size: 0.7rem">
+            🔄 Làm mới chẩn đoán
+          </button>
+        </div>
+      </div>
+    </fieldset>
   </div>
 </div>

@@ -76,7 +76,9 @@ function shouldBypass(url) {
 function cacheKeyFor(url) {
   try {
     const u = new URL(url, self.location.href);
-    u.searchParams.delete('v');
+    // Giữ ?v= (cache buster) trong khóa cache: bản APK mới có ?v mới thì không bao
+    // giờ trả JS cũ từ cache. Xóa ?v sẽ gây precache (không ?v) ghét với yêu cầu
+    // có ?v -> phục vụ JS cũ trên điện thoại.
     return u.toString();
   } catch {
     return url;
