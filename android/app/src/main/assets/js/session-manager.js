@@ -178,7 +178,7 @@ function renderTabs() {
       // Nếu phiên không tồn tại trong sessions (đã xóa/chưa load), bỏ qua tab này
       if (!s) return '';
       const dot = s.color ? `<span class="color-dot" style="background:${s.color};"></span>` : '';
-      const tabName = (s.name || `Phiên ${tId.slice(0, 8)}`).substring(0, 16);
+      const tabName = s.name || `Phiên ${tId.slice(0, 8)}`;
       return `<div class="tab-item ${tId === activeId ? 'active' : ''}" onclick="window.switchSess('${tId}')" title="${escapeHtml(s.name || '')}">
         ${dot}
         <span>${escapeHtml(tabName)}</span>

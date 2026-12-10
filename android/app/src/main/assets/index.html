@@ -678,7 +678,7 @@
         </div>
 
         <!-- LATENCY & TOKEN COUNTER BAR WITH PROGRESS BAR -->
-        <div class="token-counter-bar">
+        <div class="token-counter-bar" style="display: none">
           <span>⏱️ Độ trễ: <strong id="latency-val">0</strong>ms</span>
           <span>
             ~ <strong id="token-count">0</strong> tokens
@@ -1525,5 +1525,36 @@
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js
          KHÔNG nạp ở đây nữa: js/module-loader.js nạp theo nhu cầu khi bấm tính năng hoặc lúc rảnh. -->
     <script type="module" src="./js/eventBus.js?v=160"></script>
+    <script>
+      (function () {
+        function setPh() {
+          var input = document.getElementById('user-input');
+          if (!input) return;
+          if (window.matchMedia('(max-width: 480px)').matches) input.placeholder = 'Nhắn Jarvis…';
+          else input.placeholder = 'Nhắn Jarvis… (Ctrl+Enter để gửi)';
+        }
+        setPh();
+        window.matchMedia('(max-width: 480px)').addEventListener('change', setPh);
+        var root = document.getElementById('composer-root') || document.body;
+        var mo = new MutationObserver(function () {
+          setPh();
+          if (document.getElementById('user-input')) {
+            mo.disconnect();
+          }
+        });
+        mo.observe(root, { childList: true, subtree: true });
+        var bar = document.querySelector('.token-counter-bar');
+        var lat = document.getElementById('latency-val');
+        var tok = document.getElementById('token-count');
+        function update() {
+          var l = parseInt(lat && lat.textContent, 10) || 0;
+          var t = parseInt(tok && tok.textContent, 10) || 0;
+          if (bar) bar.style.display = l > 0 || t > 0 ? '' : 'none';
+        }
+        if (lat) new MutationObserver(update).observe(lat, { childList: true, characterData: true, subtree: true });
+        if (tok) new MutationObserver(update).observe(tok, { childList: true, characterData: true, subtree: true });
+        update();
+      })();
+    </script>
   </body>
 </html>

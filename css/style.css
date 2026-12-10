@@ -828,7 +828,7 @@ textarea:focus-visible {
 .fab {
   display: none;
   position: fixed;
-  bottom: calc(148px + env(safe-area-inset-bottom));
+  bottom: calc(220px + env(safe-area-inset-bottom));
   right: 16px;
   width: 56px;
   height: 56px;
@@ -1845,11 +1845,11 @@ think {
   background: rgba(59, 130, 246, 0.85);
 }
 
-/* Mobile: tool-chips row wraps to two rows so no chip is clipped mid-icon without a cue */
+/* Mobile: keep composer chips in a single horizontally scrollable row */
 @media (max-width: 480px) {
   .input-tools-scroll {
-    flex-wrap: wrap;
-    overflow-x: hidden;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     padding-bottom: 4px;
   }
 }
@@ -2710,10 +2710,20 @@ think {
     height: 40px;
   }
 
-  /* Message actions */
+  /* Message actions: single scrollable row, no wrap */
   .msg-actions {
     gap: 5px;
     margin-top: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  /* Message bubble sane side padding on mobile */
+  .message-content,
+  .msg-content,
+  .bubble {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
   }
   .action-btn {
     padding: 4px 8px;
