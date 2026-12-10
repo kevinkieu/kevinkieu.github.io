@@ -57,6 +57,8 @@ const LAZY = [
   'translate.js',
   'rag-core.js',
   'rag.js',
+  'rag/hybrid-search.js',
+  'rag/vector-index.js',
   'sync.js',
   'medication.js',
   'live.js',
@@ -178,11 +180,15 @@ async function main() {
 
     for (const name of [...LAZY, ...EXTRA]) {
       const src = path.join(ROOT, 'js', name);
-      if (!fs.existsSync(src)) continue;
+      if (!fs.existsSync(src))
+        throw new Error(`Thiếu file nguồn LAZY/EXTRA: ${name} (đường dẫn: ${src})`);
+      // Giữ nguyên đường dẫn tương đối khỏi js/ (hỗ trợ thư mục con, vd js/rag/hybrid-search.js)
+      const out = path.join(OUT, 'js', name);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
       if (name === 'markdown.worker.js') {
-        fs.copyFileSync(src, path.join(OUT, 'js', name)); // worker: chép nguyên
+        fs.copyFileSync(src, out); // worker: chép nguyên
       } else {
-        await minifyJs(src, path.join(OUT, 'js', name));
+        await minifyJs(src, out);
       }
     }
   }
@@ -276,6 +282,35 @@ async function main() {
         )
       );
     }
+  }
+
+  // BUILD-TIME GUARD: đảm bảo dist/ chứa đủ mọi file mà js/module-loader.js
+  // declares trong MODULES.*.files. Nếu thiếu file nào -> fail build ngay tại
+  // đây, tránh tình trạng APK build xong mà module (vd RAG) không tải được.
+  {
+    const modLoaderSrc = fs.readFileSync(path.join(ROOT, 'js', 'module-loader.js'), 'utf8');
+    const filesRe = /files:\s*\[([^\]]*)\]/g;
+    const required = new Set();
+    let m;
+    while ((m = filesRe.exec(modLoaderSrc))) {
+      for (const token of m[1].match(/'([^']*)'|"([^"]*)"/g) || []) {
+        let file = token.slice(1, -1);
+        file = file.replace(/^\.\//, ''); // ./js/rag/hybrid-search.js?v=1 -> js/rag/hybrid-search.js?v=1
+        file = file.replace(/\?.*$/, ''); // cắt chuỗi ?v=...
+        if (file) required.add(file);
+      }
+    }
+    const missing = [...required].sort().filter(f => !fs.existsSync(path.join(OUT, f)));
+    if (missing.length) {
+      throw new Error(
+        '[build:web] BUILD GUARD FAILED: dist/ thiếu các file mà js/module-loader.js yêu cầu:\n  - ' +
+          missing.join('\n  - ') +
+          '\nHãy thêm file vào scripts/build-web.mjs (LAZY/EXTRA) rồi build lại.'
+      );
+    }
+    console.log(
+      `  guard: ${required.size} file trong MODULES.*.files đều có trong ${path.relative(ROOT, OUT)}/`
+    );
   }
 
   // 5. index.html cho dist: gộp 16 classic pre-module thành classic.bundle.min.js, giữ send-pipeline.min.js sau app.bundle.min.js
