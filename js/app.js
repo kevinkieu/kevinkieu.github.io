@@ -1683,8 +1683,20 @@ if (DOM.selSession) {
   };
 }
 
-// BOOTSTRAP APP
-appLoadSess();
+// BOOTSTRAP APP: defer session load until after first paint to avoid blocking initial render.
+function __bootstrapLoadSess() {
+  appLoadSess().catch(e => console.warn('[Bootstrap] loadSess lỗi:', e));
+}
+if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(__bootstrapLoadSess, { timeout: 200 });
+} else {
+  setTimeout(__bootstrapLoadSess, 0);
+}
+// Fallback ẩn splash nếu loadSess treo
+setTimeout(() => {
+  const sp = document.getElementById('jarvis-splash');
+  if (sp) sp.style.display = 'none';
+}, 8000);
 
 initSelectionToolbar();
 
@@ -2135,13 +2147,20 @@ async function sendMessage() {
   }
 }
 
-// Khởi tạo Max Medication Reminder khi DOM sẵn sàng
+// Khởi tạo Max Medication Reminder khi DOM sẵn sàng (defer sau first paint để không chặn render)
 const launchAppInits = () => {
-  if (typeof window.initMaxMedicationReminder === 'function') window.initMaxMedicationReminder();
-  if (window.JarvisNativeBridge && typeof window.JarvisNativeBridge.onAppReady === 'function') {
-    try {
-      window.JarvisNativeBridge.onAppReady();
-    } catch (e) {}
+  const run = () => {
+    if (typeof window.initMaxMedicationReminder === 'function') window.initMaxMedicationReminder();
+    if (window.JarvisNativeBridge && typeof window.JarvisNativeBridge.onAppReady === 'function') {
+      try {
+        window.JarvisNativeBridge.onAppReady();
+      } catch (e) {}
+    }
+  };
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(run, { timeout: 2000 });
+  } else {
+    setTimeout(run, 300);
   }
 };
 

@@ -226,12 +226,15 @@ async function loadSess() {
     }
     if (d && d.length > 0) {
       sessions = d.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
-      try {
-        renderFolders();
-      } catch (_) {}
-      try {
-        if (typeof window.renderSnippets === 'function') window.renderSnippets();
-      } catch (_) {}
+      // Defer sidebar extras (folders/snippets) to avoid blocking first render
+      setTimeout(() => {
+        try {
+          renderFolders();
+        } catch (_) {}
+        try {
+          if (typeof window.renderSnippets === 'function') window.renderSnippets();
+        } catch (_) {}
+      }, 0);
       activeId =
         ls.getItem('jarvis_active_id') ||
         ls.getItem('huanmu_active_id') ||
@@ -248,22 +251,26 @@ async function loadSess() {
       if (!openTabs.length) openTabs = [activeId];
       await switchSess(activeId);
     } else {
+      setTimeout(() => {
+        try {
+          renderFolders();
+        } catch (_) {}
+        try {
+          if (typeof window.renderSnippets === 'function') window.renderSnippets();
+        } catch (_) {}
+      }, 0);
+      await newSess();
+    }
+  } catch (e) {
+    console.error('Lỗi khởi động loadSess:', e);
+    setTimeout(() => {
       try {
         renderFolders();
       } catch (_) {}
       try {
         if (typeof window.renderSnippets === 'function') window.renderSnippets();
       } catch (_) {}
-      await newSess();
-    }
-  } catch (e) {
-    console.error('Lỗi khởi động loadSess:', e);
-    try {
-      renderFolders();
-    } catch (_) {}
-    try {
-      if (typeof window.renderSnippets === 'function') window.renderSnippets();
-    } catch (_) {}
+    }, 0);
   }
 }
 
@@ -533,6 +540,10 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
   if (seq !== __switchSeq) return;
   if (window.JarvisPerf && !window.JarvisPerf.marks['first-render'])
     window.JarvisPerf.mark('first-render');
+  try {
+    const sp = document.getElementById('jarvis-splash');
+    if (sp) sp.style.display = 'none';
+  } catch (_) {}
   let __idx = __firstEnd;
   while (__idx < __total) {
     const __end = Math.min(__idx + __batchSize, __total);

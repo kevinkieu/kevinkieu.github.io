@@ -223,7 +223,7 @@ class MainActivity : AppCompatActivity() {
         private const val PERMISSION_REQ_CODE = 1001
         private const val FILE_CHOOSER_REQ_CODE = 1002
         private const val MAX_MAIN_PAGE_LOAD_ATTEMPTS = 3
-        private const val MAIN_PAGE_LOAD_TIMEOUT_MS = 15000L
+        private const val MAIN_PAGE_LOAD_TIMEOUT_MS = 45000L
 
         private var sInstance: MainActivity? = null
 

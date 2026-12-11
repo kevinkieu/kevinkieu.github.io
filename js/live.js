@@ -26,6 +26,9 @@ let liveSilenceTimer = null,
 let liveFarewellTimer = null,
   liveSpeechRec = null,
   liveConnectTimeout = null;
+let liveHandlingFailure = false,
+  liveLastCloseCode = null,
+  liveLastCloseReason = '';
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -380,8 +383,9 @@ function getLiveCallSI() {
   return si;
 }
 
-function getLiveApiKey() {
-  const sel = $('live-key-select')?.value || 'auto';
+function getLiveApiKey(forceAuto) {
+  let sel = $('live-key-select')?.value || 'auto';
+  if (forceAuto) sel = 'auto';
   if (sel !== 'auto') {
     const idx = parseInt(sel);
     let k = (
@@ -571,9 +575,73 @@ function cleanupLive() {
   isLiveMiniBar = false;
 }
 
+function handleLivePreSetupFailure(code, reason) {
+  if (isLiveSetupComplete) return;
+  if (liveHandlingFailure) return;
+  liveHandlingFailure = true;
+  const closeCode = typeof code === 'number' ? code : parseInt(code, 10) || 1006;
+  const closeReason = String(reason || '').trim();
+  console.warn('[Live] Pre-setup failure:', closeCode, closeReason);
+  liveLastCloseCode = closeCode;
+  liveLastCloseReason = closeReason;
+  if (liveConnectTimeout) {
+    clearTimeout(liveConnectTimeout);
+    liveConnectTimeout = null;
+  }
+  // Đóng socket im lặng (không kích hoạt onclose lần nữa)
+  if (liveWs) {
+    try {
+      liveWs.onopen = liveWs.onmessage = liveWs.onerror = liveWs.onclose = null;
+      if (liveWs.readyState === WebSocket.OPEN || liveWs.readyState === WebSocket.CONNECTING) {
+        liveWs.close();
+      }
+    } catch {}
+    liveWs = null;
+  }
+  cleanupLive();
+
+  liveRetryCount = (Number(liveRetryCount) || 0) + 1;
+  const maxRetries = Math.min(3, Array.isArray(apiKeys) && apiKeys.length > 0 ? apiKeys.length : 1);
+  const stEl = $('live-call-status');
+  const trEl = $('live-transcript');
+  const orbEl = $('live-orb');
+
+  if (Array.isArray(apiKeys) && apiKeys.length > 0 && liveRetryCount < maxRetries) {
+    const prevIdx = liveKeyIndex;
+    liveKeyIndex = (liveKeyIndex + 1) % apiKeys.length;
+    if (stEl) stEl.innerText = `Đang kết nối [Key ${liveKeyIndex + 1}]...`;
+    if (trEl)
+      trEl.innerHTML = `<span style="color:#f59e0b;">Key ${prevIdx + 1} thất bại (Mã ${closeCode}${closeReason ? ' - ' + closeReason : ''}) ➔ chuyển sang Key ${liveKeyIndex + 1}...</span>`;
+    if (isLiveMiniBar) {
+      const hfStatus = $('hf-status-text');
+      if (hfStatus)
+        hfStatus.innerHTML = `<span style="color:#f59e0b;font-weight:600;">⚡ Đang kết nối Live [Key ${liveKeyIndex + 1}]...</span>`;
+    }
+    liveHandlingFailure = false;
+    setTimeout(() => {
+      startLiveVoiceCall();
+    }, 500);
+    return;
+  }
+
+  // Hết retry: báo lỗi cuối cùng kèm mã/reason thật
+  liveHandlingFailure = false;
+  if (stEl) stEl.innerText = 'Lỗi kết nối';
+  if (trEl)
+    trEl.innerHTML = `<span>Không kết nối được Live sau ${liveRetryCount} key. Lần cuối: mã ${closeCode}${closeReason ? ' - ' + closeReason : ''}. Kiểm tra model, key có quyền Live, quota.</span>`;
+  if (orbEl) orbEl.className = 'live-orb';
+  if (isLiveMiniBar) {
+    const hfStatus = $('hf-status-text');
+    if (hfStatus)
+      hfStatus.innerHTML =
+        '<span style="color:#ef4444;font-weight:600;">❌ Live: Không kết nối được máy chủ</span>';
+  }
+  cleanupLive();
+}
+
 async function startLiveVoiceCall(options = {}) {
   isLiveMiniBar = !!(options && options.miniBar);
-  const { key, index } = getLiveApiKey();
+  const { key, index } = getLiveApiKey(liveRetryCount > 0);
   if (!key) return showToast('Cần ít nhất 1 Google API Key trong Cài đặt!', 'danger');
 
   const m = $('live-call-modal'),
@@ -611,21 +679,7 @@ async function startLiveVoiceCall(options = {}) {
   liveConnectTimeout = setTimeout(() => {
     if (isLiveSetupComplete) return;
     console.warn('[Live] Connection timeout after 15s');
-    const stEl = $('live-call-status');
-    const trEl = $('live-transcript');
-    const orbEl = $('live-orb');
-    if (stEl) stEl.innerText = 'Lỗi kết nối';
-    if (trEl)
-      trEl.innerHTML =
-        '<span>Không kết nối được tới máy chủ Live sau 15 giây. Kiểm tra mạng (4G/WiFi), VPN/proxy hoặc thử lại. Nếu vẫn lỗi, kiểm tra Key API còn quota.</span>';
-    if (orbEl) orbEl.className = 'live-orb';
-    if (isLiveMiniBar) {
-      const hfStatus = $('hf-status-text');
-      if (hfStatus)
-        hfStatus.innerHTML =
-          '<span style="color:#ef4444;font-weight:600;">❌ Live: Không kết nối được máy chủ</span>';
-    }
-    cleanupLive();
+    handleLivePreSetupFailure(408, 'timeout 15s (máy chủ không phản hồi setupComplete)');
   }, 15000);
 
   try {
@@ -648,6 +702,9 @@ async function startLiveVoiceCall(options = {}) {
     );
     liveWs.onerror = ev => {
       console.error('[Live] WebSocket error:', ev);
+      if (!isLiveSetupComplete) {
+        handleLivePreSetupFailure(1006, 'WebSocket error (lỗi mạng/kết nối)');
+      }
     };
 
     liveWs.onopen = () => {
@@ -798,6 +855,10 @@ async function startLiveVoiceCall(options = {}) {
         if (msg.error) {
           console.error('[Live] Server error:', msg.error);
           const errMsg = msg.error?.message || msg.error?.status || JSON.stringify(msg.error);
+          if (!isLiveSetupComplete) {
+            handleLivePreSetupFailure(msg.error?.code || 1008, errMsg);
+            return;
+          }
           if (liveConnectTimeout) {
             clearTimeout(liveConnectTimeout);
             liveConnectTimeout = null;
@@ -817,6 +878,7 @@ async function startLiveVoiceCall(options = {}) {
         if (msg.setupComplete || msg.serverContent?.setupComplete) {
           isLiveSetupComplete = true;
           liveRetryCount = 0;
+          liveHandlingFailure = false;
           if (liveConnectTimeout) {
             clearTimeout(liveConnectTimeout);
             liveConnectTimeout = null;
@@ -985,6 +1047,16 @@ async function startLiveVoiceCall(options = {}) {
 
     liveWs.onclose = ev => {
       resetLiveSilenceTimer();
+      const __code = ev?.code;
+      const __reason = ev?.reason || '';
+      if (!isLiveSetupComplete) {
+        handleLivePreSetupFailure(__code, __reason);
+        if (orb) {
+          orb.className = 'live-orb';
+          orb.style.transform = 'scale(1)';
+        }
+        return;
+      }
       cleanupLive();
       if (orb) {
         orb.className = 'live-orb';
