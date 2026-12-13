@@ -631,7 +631,7 @@ function handleLivePreSetupFailure(code, reason) {
   liveHandlingFailure = false;
   if (stEl) stEl.innerText = 'Lỗi kết nối';
   if (trEl)
-    trEl.innerHTML = `<span>Không kết nối được Live sau ${liveRetryCount} key. Lần cuối: mã ${closeCode}${closeReason ? ' - ' + closeReason : ''}. Kiểm tra model, key có quyền Live, quota.</span>`;
+    trEl.innerHTML = `<span>Không kết nối được Live (model ${$('live-model-select')?.value || 'models/gemini-4-live'}) sau ${liveRetryCount} key. Lần cuối: mã ${closeCode}${closeReason ? ' - ' + closeReason : ''}. Kiểm tra model, key có quyền Live, quota.</span>`;
   if (orbEl) orbEl.className = 'live-orb';
   if (isLiveMiniBar) {
     const hfStatus = $('hf-status-text');
@@ -707,7 +707,16 @@ async function startLiveVoiceCall(options = {}) {
     liveWs.onerror = ev => {
       console.error('[Live] WebSocket error:', ev);
       if (!isLiveSetupComplete) {
-        handleLivePreSetupFailure(1006, 'WebSocket error (lỗi mạng/kết nối)');
+        // onerror của trình duyệt không mang mã/lý do; onclose ngay sau đó mới
+        // có mã đóng + reason thật từ máy chủ. Chờ onclose xử lý trước để
+        // không che mất bằng chứng bằng mã 1006 tự chế. Nếu 900ms không có
+        // onclose thì mới báo lỗi mạng 1006.
+        const wsAtError = liveWs;
+        setTimeout(() => {
+          if (!isLiveSetupComplete && liveWs === wsAtError && !liveHandlingFailure) {
+            handleLivePreSetupFailure(1006, 'WebSocket error (lỗi mạng/kết nối)');
+          }
+        }, 900);
       }
     };
 
