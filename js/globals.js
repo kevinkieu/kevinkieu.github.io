@@ -721,9 +721,7 @@ window.mintGeminiLiveToken = async function (apiKey) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.name) {
     const detail = data?.error?.message || JSON.stringify(data).slice(0, 200);
-    const err = new Error(`HTTP ${res.status}: ${detail}`);
-    err.status = res.status;
-    throw err;
+    throw Object.assign(new Error(`HTTP ${res.status}: ${detail}`), { status: res.status });
   }
   return data.name;
 };
