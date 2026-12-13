@@ -294,10 +294,16 @@ async function endLiveCall(reasonNotice = '') {
   }
   stopLiveSpeechRec();
 
-  try {
-    liveWs?.close();
-  } catch {}
-  liveWs = null;
+  // Gỡ handler TRƯỚC khi đóng: nếu không, onclose đến sau khi cleanupLive()
+  // đã đặt isLiveSetupComplete=false sẽ bị hiểu nhầm là lỗi tiền-setup,
+  // xoay key và tự gọi lại sau khi người dùng đã cúp máy.
+  if (liveWs) {
+    try {
+      liveWs.onopen = liveWs.onmessage = liveWs.onerror = liveWs.onclose = null;
+      liveWs.close();
+    } catch {}
+    liveWs = null;
+  }
   cleanupLive();
   const modal = $('live-call-modal');
   if (modal) modal.style.display = 'none';
