@@ -22,6 +22,8 @@ let isLiveMiniBar = false;
 // Lưu tùy chọn (miniBar, …) của lần gọi startLiveVoiceCall đầu tiên để truyền lại khi xoay key retry,
 // tránh mất chế độ mini-bar (hands-free) và bật nhầm modal gọi đầy đủ.
 let liveCallOptions = {};
+let liveStage = 'chưa kết nối'; // chẩn đoán: kẹt ở bắt tay hay ở setup
+let liveAttemptStartedAt = 0;
 let liveCallHistory = []; // Lưu lại toàn bộ hội thoại Live để đưa vào Chat Text khi kết thúc
 let liveSilenceTimer = null,
   liveSilenceInterval = null,
@@ -631,7 +633,7 @@ function handleLivePreSetupFailure(code, reason) {
   liveHandlingFailure = false;
   if (stEl) stEl.innerText = 'Lỗi kết nối';
   if (trEl)
-    trEl.innerHTML = `<span>Không kết nối được Live (model ${$('live-model-select')?.value || 'models/gemini-4-live'}) sau ${liveRetryCount} key. Lần cuối: mã ${closeCode}${closeReason ? ' - ' + closeReason : ''}. Kiểm tra model, key có quyền Live, quota.</span>`;
+    trEl.innerHTML = `<span>Không kết nối được Live (model ${$('live-model-select')?.value || 'models/gemini-4-live'}) sau ${liveRetryCount} key. Lần cuối: mã ${closeCode}${closeReason ? ' - ' + closeReason : ''}. Kẹt ở bước: ${liveStage} (sau ${Math.round((Date.now() - liveAttemptStartedAt) / 100) / 10} giây). Kiểm tra model, key có quyền Live, quota.</span>`;
   if (orbEl) orbEl.className = 'live-orb';
   if (isLiveMiniBar) {
     const hfStatus = $('hf-status-text');
@@ -644,6 +646,8 @@ function handleLivePreSetupFailure(code, reason) {
 
 async function startLiveVoiceCall(options = {}) {
   liveCallOptions = { ...options };
+  liveStage = 'đang bắt tay WebSocket';
+  liveAttemptStartedAt = Date.now();
   isLiveMiniBar = !!(options && options.miniBar);
   const { key, index } = getLiveApiKey(liveRetryCount > 0);
   if (!key) return showToast('Cần ít nhất 1 Google API Key trong Cài đặt!', 'danger');
@@ -702,21 +706,21 @@ async function startLiveVoiceCall(options = {}) {
     });
     console.log('[Live] Microphone granted, mở WebSocket...');
     liveWs = new WebSocket(
-      `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`
+      `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key.trim())}`
     );
     liveWs.onerror = ev => {
       console.error('[Live] WebSocket error:', ev);
       if (!isLiveSetupComplete) {
         // onerror của trình duyệt không mang mã/lý do; onclose ngay sau đó mới
         // có mã đóng + reason thật từ máy chủ. Chờ onclose xử lý trước để
-        // không che mất bằng chứng bằng mã 1006 tự chế. Nếu 900ms không có
+        // không che mất bằng chứng bằng mã 1006 tự chế. Nếu 2,5 giây không có
         // onclose thì mới báo lỗi mạng 1006.
         const wsAtError = liveWs;
         setTimeout(() => {
           if (!isLiveSetupComplete && liveWs === wsAtError && !liveHandlingFailure) {
             handleLivePreSetupFailure(1006, 'WebSocket error (lỗi mạng/kết nối)');
           }
-        }, 900);
+        }, 2500);
       }
     };
 
@@ -780,6 +784,7 @@ async function startLiveVoiceCall(options = {}) {
       };
 
       liveWs.send(JSON.stringify(setupMsg));
+      liveStage = 'đã gửi setup, chờ setupComplete';
 
       liveMicSource = liveAudioCtx.createMediaStreamSource(liveMediaStream);
       liveSilentGain = liveAudioCtx.createGain();
