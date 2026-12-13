@@ -24,7 +24,7 @@
       label: 'TTS Studio',
     },
     translate: {
-      files: ['./js/translate.js?v=77'],
+      files: ['./js/translate.js?v=78'],
       css: ['./css/translate.css?v=83'],
       modal: 'translate',
       label: 'Phiên dịch trực tiếp',
@@ -46,7 +46,7 @@
       label: 'Nhắc thuốc Max',
     },
     live: {
-      files: ['./js/live.js?v=80'],
+      files: ['./js/live.js?v=82'],
       css: ['./css/live.css?v=86'],
       label: 'Gọi Live AI',
     },

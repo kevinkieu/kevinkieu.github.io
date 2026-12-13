@@ -732,4 +732,114 @@ window.geminiLiveWsUrl = function (tokenName) {
   );
 };
 
+// --- NATIVE WEBSOCKET BRIDGE (Gemini Live on Android WebView) ---
+// Trình duyệt/WebView bị Google chặn bắt tay Live (1006). Trên Android, socket
+// được mở native qua OkHttp (không có Origin trình duyệt) rồi relay frame về JS.
+// Hàm này trả về đối tượng giả lập WebSocket; nếu không có bridge native (PWA
+// desktop) thì dùng WebSocket trình duyệt như cũ.
+window.__jarvisNativeWsRegistry = window.__jarvisNativeWsRegistry || {};
+window.__jarvisNativeWsSeq = window.__jarvisNativeWsSeq || 0;
+
+window.__jarvisNativeWsEvent = function (id, type, payload) {
+  const ws = window.__jarvisNativeWsRegistry[id];
+  if (!ws) return;
+  if (type === 'open') {
+    ws.readyState = 1; // OPEN
+    if (typeof ws.onopen === 'function') {
+      try {
+        ws.onopen();
+      } catch (e) {
+        console.error('[NativeWs] onopen error:', e);
+      }
+    }
+    return;
+  }
+  if (type === 'message') {
+    let data = payload;
+    if (typeof data !== 'string') {
+      try {
+        data = JSON.stringify(data);
+      } catch (e) {
+        data = String(data);
+      }
+    }
+    if (typeof ws.onmessage === 'function') {
+      try {
+        ws.onmessage({ data: data });
+      } catch (e) {
+        console.error('[NativeWs] onmessage error:', e);
+      }
+    }
+    return;
+  }
+  if (type === 'error') {
+    const msg =
+      payload && typeof payload === 'object' && payload.message ? payload.message : String(payload);
+    if (typeof ws.onerror === 'function') {
+      try {
+        ws.onerror({ message: msg });
+      } catch (e) {
+        console.error('[NativeWs] onerror error:', e);
+      }
+    }
+    return;
+  }
+  if (type === 'close') {
+    ws.readyState = 3; // CLOSED
+    delete window.__jarvisNativeWsRegistry[id];
+    const code =
+      payload && typeof payload === 'object' && typeof payload.code !== 'undefined'
+        ? payload.code
+        : 1006;
+    const reason = payload && typeof payload === 'object' && payload.reason ? payload.reason : '';
+    if (typeof ws.onclose === 'function') {
+      try {
+        ws.onclose({ code: code, reason: reason });
+      } catch (e) {
+        console.error('[NativeWs] onclose error:', e);
+      }
+    }
+    return;
+  }
+};
+
+window.createLiveWebSocket = function (url) {
+  // Bridge native (Android WebView)
+  if (window.JarvisNativeWs && typeof window.JarvisNativeWs.connect === 'function') {
+    const id = 'nws-' + ++window.__jarvisNativeWsSeq;
+    const ws = {
+      readyState: 0, // CONNECTING
+      _id: id,
+      send: function (text) {
+        try {
+          window.JarvisNativeWs.send(id, String(text == null ? '' : text));
+        } catch (e) {
+          console.error('[NativeWs] send error:', e);
+        }
+      },
+      close: function (code, reason) {
+        ws.readyState = 2; // CLOSING
+        try {
+          window.JarvisNativeWs.close(id, code == null ? 1000 : code, reason == null ? '' : reason);
+        } catch (e) {
+          console.error('[NativeWs] close error:', e);
+        }
+      },
+      onopen: null,
+      onmessage: null,
+      onerror: null,
+      onclose: null,
+    };
+    window.__jarvisNativeWsRegistry[id] = ws;
+    try {
+      window.JarvisNativeWs.connect(id, String(url));
+    } catch (e) {
+      console.error('[NativeWs] connect error:', e);
+    }
+    return ws;
+  }
+  // Fallback: browser WebSocket (PWA desktop)
+  return new WebSocket(url);
+};
+
 console.log('[globals.js] Global variables initialized');

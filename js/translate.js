@@ -258,7 +258,7 @@
       updateModelBadge(activeEngineModel);
 
       const liveToken = await window.mintGeminiLiveToken(key);
-      translateWs = new WebSocket(window.geminiLiveWsUrl(liveToken));
+      translateWs = window.createLiveWebSocket(window.geminiLiveWsUrl(liveToken));
 
       translateWs.onopen = () => {
         console.log(`Translate WS open: ${activeEngineModel}, guestLang: ${guestCode}`);

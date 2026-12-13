@@ -61,6 +61,11 @@ class MainActivity : AppCompatActivity() {
     private var mainPageLoadAttempts: Int = 0
     private var pendingAutoStartWakeWord: Boolean = false
 
+    // Native WebSocket bridge (Gemini Live) — relay frames to/from JS
+    private val nativeWsSockets = java.util.concurrent.ConcurrentHashMap<String, okhttp3.WebSocket>()
+    private val nativeWsClosed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val nativeWsClient = okhttp3.OkHttpClient()
+
     private val mainPageLoadTimeout = Runnable { retryMainPageLoad("page load timeout") }
 
     private inner class NativeStorageBridge(context: Context) {
@@ -214,6 +219,105 @@ class MainActivity : AppCompatActivity() {
             )
             Toast.makeText(this@MainActivity, "🐶 Max: Sẽ thử chuông sau 3 giây!", Toast.LENGTH_SHORT).show()
         }
+    }
+
+
+    private inner class NativeWsBridge {
+        @JavascriptInterface
+        fun connect(id: String?, url: String?) {
+            if (id == null || url == null) return
+            try {
+                val request = okhttp3.Request.Builder().url(url).build()
+                val listener = object : okhttp3.WebSocketListener() {
+                    override fun onOpen(webSocket: okhttp3.WebSocket, response: okhttp3.Response) {
+                        mainHandler.post { dispatchNativeWsEvent(id, "open", "null") }
+                    }
+
+                    override fun onMessage(webSocket: okhttp3.WebSocket, text: String) {
+                        mainHandler.post { dispatchNativeWsMessage(id, text) }
+                    }
+
+                    override fun onMessage(webSocket: okhttp3.WebSocket, bytes: okio.ByteString) {
+                        mainHandler.post { dispatchNativeWsMessage(id, bytes.utf8()) }
+                    }
+
+                    override fun onClosing(webSocket: okhttp3.WebSocket, code: Int, reason: String) {
+                        // chờ onClosed
+                    }
+
+                    override fun onClosed(webSocket: okhttp3.WebSocket, code: Int, reason: String) {
+                        nativeWsSockets.remove(id)
+                        if (nativeWsClosed.add(id)) {
+                            mainHandler.post { dispatchNativeWsClose(id, code, reason) }
+                        }
+                    }
+
+                    override fun onFailure(webSocket: okhttp3.WebSocket, t: Throwable, response: okhttp3.Response?) {
+                        nativeWsSockets.remove(id)
+                        val msg = t.message ?: "WebSocket failure"
+                        mainHandler.post { dispatchNativeWsError(id, msg) }
+                        if (nativeWsClosed.add(id)) {
+                            mainHandler.post { dispatchNativeWsClose(id, 1006, msg) }
+                        }
+                    }
+                }
+                val ws = nativeWsClient.newWebSocket(request, listener)
+                nativeWsSockets[id] = ws
+            } catch (e: Exception) {
+                val msg = e.message ?: "connect failed"
+                mainHandler.post { dispatchNativeWsError(id, msg) }
+                if (nativeWsClosed.add(id)) {
+                    mainHandler.post { dispatchNativeWsClose(id, 1006, msg) }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun send(id: String?, text: String?) {
+            if (id == null) return
+            val ws = nativeWsSockets[id] ?: return
+            try {
+                ws.send(text ?: "")
+            } catch (e: Exception) {
+                val msg = e.message ?: "send failed"
+                mainHandler.post { dispatchNativeWsError(id, msg) }
+            }
+        }
+
+        @JavascriptInterface
+        fun close(id: String?, code: Int, reason: String?) {
+            if (id == null) return
+            val ws = nativeWsSockets[id] ?: return
+            try {
+                ws.close(if (code == 0) 1000 else code, reason ?: "")
+            } catch (_: Exception) { }
+        }
+    }
+
+    private fun dispatchNativeWsEvent(id: String, type: String, payloadLiteral: String) {
+        val wv = webView ?: return
+        val js = "if (window.__jarvisNativeWsEvent) window.__jarvisNativeWsEvent(" +
+            org.json.JSONObject.quote(id) + ", " +
+            org.json.JSONObject.quote(type) + ", " +
+            payloadLiteral + ");"
+        wv.evaluateJavascript(js, null)
+    }
+
+    private fun dispatchNativeWsMessage(id: String, text: String) {
+        dispatchNativeWsEvent(id, "message", org.json.JSONObject.quote(text))
+    }
+
+    private fun dispatchNativeWsClose(id: String, code: Int, reason: String) {
+        val payload = org.json.JSONObject()
+        payload.put("code", code)
+        payload.put("reason", reason)
+        dispatchNativeWsEvent(id, "close", payload.toString())
+    }
+
+    private fun dispatchNativeWsError(id: String, message: String) {
+        val payload = org.json.JSONObject()
+        payload.put("message", message)
+        dispatchNativeWsEvent(id, "error", payload.toString())
     }
 
     companion object {
@@ -428,6 +532,7 @@ class MainActivity : AppCompatActivity() {
         wv.setBackgroundColor(0xFF0F172A.toInt())
 
         wv.addJavascriptInterface(NativeStorageBridge(this), "JarvisNativeBridge")
+        wv.addJavascriptInterface(NativeWsBridge(), "JarvisNativeWs")
 
         wv.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
@@ -641,6 +746,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        // Đóng mọi native WebSocket đang mở (Gemini Live bridge)
+        for (ws in nativeWsSockets.values) {
+            try { ws.close(1000, "") } catch (_: Exception) { }
+        }
+        nativeWsSockets.clear()
+        nativeWsClosed.clear()
+        try { nativeWsClient.dispatcher.executorService.shutdown() } catch (_: Exception) { }
         mainHandler.removeCallbacksAndMessages(null)
         sInstance = null
         webView?.destroy()

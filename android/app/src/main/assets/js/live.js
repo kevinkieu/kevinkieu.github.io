@@ -718,7 +718,7 @@ async function startLiveVoiceCall(options = {}) {
       return;
     }
     liveStage = 'đang bắt tay WebSocket';
-    liveWs = new WebSocket(window.geminiLiveWsUrl(liveToken));
+    liveWs = window.createLiveWebSocket(window.geminiLiveWsUrl(liveToken));
     liveWs.onerror = ev => {
       console.error('[Live] WebSocket error:', ev);
       if (!isLiveSetupComplete) {
@@ -966,10 +966,9 @@ async function startLiveVoiceCall(options = {}) {
                 toolResponse: {
                   functionResponses: [
                     {
-                      response: {
-                        output: { results: searchOutput || 'Không tìm thấy dữ liệu liên quan.' },
-                      },
                       id: call.id,
+                      name: call.name,
+                      response: { result: searchOutput || 'Không tìm thấy dữ liệu liên quan.' },
                     },
                   ],
                 },

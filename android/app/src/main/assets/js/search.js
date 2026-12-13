@@ -11,6 +11,9 @@
   const deobfuscateKey = k =>
     typeof window.deobfuscateKey === 'function' ? window.deobfuscateKey(k) : k;
 
+  // Embedded fallback Tavily key (free-tier). User's own setting takes precedence.
+  const TAVILY_FALLBACK_API_KEY = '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';
+
   // --- SEARCH CACHE ENGINE (1 HOUR TTL) ---
   const SEARCH_CACHE_TTL = 3600000;
 
@@ -46,7 +49,7 @@
     if (cached) return cached;
     let k = (ls.getItem('tavily_api_key') || '').trim();
     if (k.startsWith('JVENC_') || k.startsWith('ENC_')) k = deobfuscateKey(k);
-    if (!k) throw new Error('Chưa nhập Tavily API Key trong cài đặt!');
+    if (!k) k = TAVILY_FALLBACK_API_KEY;
     const r = await fetch('https://api.tavily.com/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

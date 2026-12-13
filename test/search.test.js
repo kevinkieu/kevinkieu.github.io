@@ -89,9 +89,15 @@ describe('search.js', () => {
   });
 
   describe('fetchTavilySearch', () => {
-    it('throws error when no API key', async () => {
+    it('uses embedded fallback key when no API key setting', async () => {
       localStorage.removeItem('tavily_api_key');
-      await expect(search.fetchTavilySearch('test')).rejects.toThrow('Tavily API Key');
+      fetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({ answer: 'Fallback answer', results: [] }),
+      });
+      const r = await search.fetchTavilySearch('test');
+      expect(r).toContain('Fallback answer');
+      expect(fetch).toHaveBeenCalledTimes(1);
     });
 
     it('uses deobfuscated key when JVENC_ prefix', async () => {
