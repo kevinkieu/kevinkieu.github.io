@@ -257,8 +257,8 @@
       updateStatusPill(`⏳ Đang kết nối [Key ${index + 1}] ➔ ${guestName}...`);
       updateModelBadge(activeEngineModel);
 
-      const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`;
-      translateWs = new WebSocket(wsUrl);
+      const liveToken = await window.mintGeminiLiveToken(key);
+      translateWs = new WebSocket(window.geminiLiveWsUrl(liveToken));
 
       translateWs.onopen = () => {
         console.log(`Translate WS open: ${activeEngineModel}, guestLang: ${guestCode}`);

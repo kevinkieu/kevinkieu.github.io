@@ -703,4 +703,35 @@ window.addEventListener('unhandledrejection', function (e) {
   }
 });
 
+// --- GEMINI LIVE EPHEMERAL TOKEN ---
+// Google chặn WebSocket Live gắn key thẳng từ trình duyệt/WebView (bắt tay
+// 1006). Đường đúng cho client: xin thẻ tạm (ephemeral token) bằng key qua
+// REST (header x-goog-api-key), rồi mở WS ở endpoint Constrained với thẻ đó.
+window.mintGeminiLiveToken = async function (apiKey) {
+  const now = Date.now();
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': String(apiKey || '').trim() },
+    body: JSON.stringify({
+      uses: 1,
+      expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
+      newSessionExpireTime: new Date(now + 2 * 60 * 1000).toISOString(),
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.name) {
+    const detail = data?.error?.message || JSON.stringify(data).slice(0, 200);
+    const err = new Error(`HTTP ${res.status}: ${detail}`);
+    err.status = res.status;
+    throw err;
+  }
+  return data.name;
+};
+window.geminiLiveWsUrl = function (tokenName) {
+  return (
+    'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
+    encodeURIComponent(tokenName)
+  );
+};
+
 console.log('[globals.js] Global variables initialized');

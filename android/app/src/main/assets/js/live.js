@@ -704,10 +704,21 @@ async function startLiveVoiceCall(options = {}) {
         channelCount: 1,
       },
     });
-    console.log('[Live] Microphone granted, mở WebSocket...');
-    liveWs = new WebSocket(
-      `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key.trim())}`
-    );
+    console.log('[Live] Microphone granted, xin thẻ tạm Live...');
+    liveStage = 'đang xin thẻ tạm Live';
+    let liveToken;
+    try {
+      liveToken = await window.mintGeminiLiveToken(key);
+    } catch (mintErr) {
+      console.error('[Live] Xin thẻ tạm thất bại:', mintErr);
+      handleLivePreSetupFailure(
+        mintErr?.status || 0,
+        'Xin thẻ tạm Live thất bại: ' + (mintErr?.message || mintErr)
+      );
+      return;
+    }
+    liveStage = 'đang bắt tay WebSocket';
+    liveWs = new WebSocket(window.geminiLiveWsUrl(liveToken));
     liveWs.onerror = ev => {
       console.error('[Live] WebSocket error:', ev);
       if (!isLiveSetupComplete) {
