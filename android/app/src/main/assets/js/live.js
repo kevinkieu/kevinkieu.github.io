@@ -617,6 +617,27 @@ function handleLivePreSetupFailure(code, reason) {
   const trEl = $('live-transcript');
   const orbEl = $('live-orb');
 
+  // Trên trình duyệt (không có cầu nối gốc Android), Google chặn kết nối Live
+  // ở bước bắt tay (1006) hoặc từ chối cấp thẻ tạm — đổi key không giải quyết
+  // được. Báo rõ ngay thay vì xoay key rồi báo mã lỗi khó hiểu.
+  const hasNativeBridge = !!(window.JarvisNativeWs && window.JarvisNativeWs.connect);
+  if (!hasNativeBridge && (closeCode === 1006 || liveStage.includes('thẻ tạm'))) {
+    liveHandlingFailure = false;
+    if (stEl) stEl.innerText = 'Live chỉ chạy trong app Android';
+    if (trEl)
+      trEl.innerHTML =
+        '<span>Google chặn kết nối Gọi Live từ trình duyệt (mã 1006 ở bước bắt tay), dù key và chat chữ vẫn bình thường. Hãy mở <b>app Jarvis AI trên Android</b> để gọi Live.</span>';
+    if (orbEl) orbEl.className = 'live-orb';
+    if (isLiveMiniBar) {
+      const hfStatus = $('hf-status-text');
+      if (hfStatus)
+        hfStatus.innerHTML =
+          '<span style="color:#ef4444;font-weight:600;">❌ Live chỉ chạy trong app Android</span>';
+    }
+    cleanupLive();
+    return;
+  }
+
   if (Array.isArray(apiKeys) && apiKeys.length > 0 && liveRetryCount < maxRetries) {
     const prevIdx = liveKeyIndex;
     liveKeyIndex = (liveKeyIndex + 1) % apiKeys.length;

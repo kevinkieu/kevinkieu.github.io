@@ -394,6 +394,15 @@ YOUR STRICT RULES:
         lastCloseInfo = { code: e.code, reason: e.reason || '' };
         updateAudioMeters(0);
 
+        // Trình duyệt bị Google chặn kết nối Live (1006 bắt tay): đổi model/key
+        // không ích gì, báo rõ là chỉ chạy trong app Android.
+        if (!wasReady && !(window.JarvisNativeWs && window.JarvisNativeWs.connect)) {
+          updateStatusPill(
+            '⚠️ Google chặn Phiên dịch Live từ trình duyệt. Hãy mở app Jarvis AI trên Android.'
+          );
+          return;
+        }
+
         // Model đóng trước khi sẵn sàng -> tự chuyển model dự phòng
         // (4 Live -> 3.8 Live; 3.5 Translate -> 4 Live)
         if (!wasReady && activeEngineModel !== MODEL_38_LIVE) {
