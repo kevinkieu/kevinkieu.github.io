@@ -212,6 +212,7 @@ window.forkSessionAt = window.forkSessionAt || forkSessionAt;
   let pressStart = null;
   let pressContainer = null;
   let suppressNextClick = false;
+  let lastLongPressAt = 0;
 
   function closeAllActions(except) {
     document.querySelectorAll('.message-container.actions-open').forEach(c => {
@@ -245,6 +246,7 @@ window.forkSessionAt = window.forkSessionAt || forkSessionAt;
       pressStart = { x: e.clientX, y: e.clientY };
       pressTimer = setTimeout(() => {
         suppressNextClick = true;
+        lastLongPressAt = Date.now();
         toggleActions(container);
         cancelPress();
       }, LONG_PRESS_MS);
@@ -263,11 +265,14 @@ window.forkSessionAt = window.forkSessionAt || forkSessionAt;
   document.addEventListener('pointerup', cancelPress, { passive: true });
   document.addEventListener('pointercancel', cancelPress, { passive: true });
 
-  // Chuột phải trên tin nhắn cũng xổ/ẩn menu (desktop)
+  // Chuột phải trên tin nhắn cũng xổ/ẩn menu (desktop). Trên điện thoại,
+  // nhấn giữ cũng bắn sự kiện contextmenu ngay sau bộ hẹn giờ — phải bỏ qua
+  // lần đó, nếu không menu vừa xổ ra đã bị đóng lại ngay.
   document.addEventListener('contextmenu', e => {
     const container = e.target.closest?.('.message-container');
     if (!container || e.target.closest('.msg-actions')) return;
     e.preventDefault();
+    if (Date.now() - lastLongPressAt < 1000) return;
     toggleActions(container);
   });
 
