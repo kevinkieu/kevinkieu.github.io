@@ -1,12 +1,13 @@
 /* ==========================================================================
    Jarvis AI - Dual-Screen Face-to-Face Live Translator Module (js/translate.js)
-   Powered by Gemini 3.8 Bilateral Real-Time Voice Interpreter
+   Powered by Gemini 4 Live Bilateral Real-Time Voice Interpreter
    ========================================================================== */
 
 (function () {
   'use strict';
 
   // --- SUPPORTED MODELS ---
+  const MODEL_4_LIVE = 'models/gemini-4-live';
   const MODEL_38_LIVE = 'models/gemini-3.8-live';
   const MODEL_35_TRANSLATE = 'models/gemini-3.5-live-translate-preview';
 
@@ -23,7 +24,7 @@
   let isTranslateWsReady = false;
   let isConnecting = false;
   let currentGuestLangCode = 'en';
-  let activeEngineModel = MODEL_38_LIVE;
+  let activeEngineModel = MODEL_4_LIVE;
   let currentKeyIdx = 0;
   let sentPacketCount = 0;
   let lastCloseInfo = { code: 0, reason: '' };
@@ -120,7 +121,11 @@
   function updateModelBadge(modelName) {
     const badge = $('translate-active-model-tag');
     if (!badge) return;
-    if (modelName === MODEL_38_LIVE) {
+    if (modelName === MODEL_4_LIVE) {
+      badge.innerHTML = '🚀 Gemini 4 Live (Song song)';
+      badge.style.color = '#34d399';
+      badge.style.borderColor = 'rgba(52, 211, 153, 0.35)';
+    } else if (modelName === MODEL_38_LIVE) {
       badge.innerHTML = '⚡ Gemini 3.8 Live (Song song)';
       badge.style.color = '#38bdf8';
       badge.style.borderColor = 'rgba(56, 189, 248, 0.35)';
@@ -236,7 +241,7 @@
       const selPref =
         $('translate-model-select')?.value ||
         localStorage.getItem('jarvis_translate_model_pref') ||
-        MODEL_38_LIVE;
+        MODEL_4_LIVE;
       activeEngineModel = selPref;
     }
 
@@ -278,13 +283,15 @@
             },
           };
         } else {
-          // Gemini 3.8 Live: THÔNG DỊCH VIÊN 2 CHIỀU SONG SONG (TIẾNG VIỆT ⇄ TIẾNG KHÁCH)
+          // Gemini 4/3.8 Live: THÔNG DỊCH VIÊN 2 CHIỀU SONG SONG (TIẾNG VIỆT ⇄ TIẾNG KHÁCH)
           setupMsg = {
             setup: {
-              model: MODEL_38_LIVE,
+              model: activeEngineModel,
               generationConfig: {
                 responseModalities: ['AUDIO'],
-                temperature: 0.1,
+                ...(activeEngineModel === MODEL_4_LIVE
+                  ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } }
+                  : { temperature: 0.1 }),
               },
               inputAudioTranscription: {},
               outputAudioTranscription: {},
@@ -387,20 +394,22 @@ YOUR STRICT RULES:
         lastCloseInfo = { code: e.code, reason: e.reason || '' };
         updateAudioMeters(0);
 
-        // NẾU Gemini 3.5 đóng trước khi sẵn sàng -> Lập tức tự chuyển sang Gemini 3.8 Live
-        if (!wasReady && activeEngineModel === MODEL_35_TRANSLATE) {
+        // Model đóng trước khi sẵn sàng -> tự chuyển model dự phòng
+        // (4 Live -> 3.8 Live; 3.5 Translate -> 4 Live)
+        if (!wasReady && activeEngineModel !== MODEL_38_LIVE) {
+          const fallbackModel = activeEngineModel === MODEL_4_LIVE ? MODEL_38_LIVE : MODEL_4_LIVE;
           console.log(
-            `[Live Translate] Gemini 3.5 closed (code ${e.code}), falling back to Gemini 3.8 Live...`
+            `[Live Translate] ${activeEngineModel} closed (code ${e.code}), falling back to ${fallbackModel}...`
           );
           updateStatusPill(
-            `🔄 Gemini 3.5 ngắt (Mã ${e.code}) ➔ Tự động chuyển sang Gemini 3.8 Live...`
+            `🔄 Model ngắt (Mã ${e.code}) ➔ Tự động chuyển sang ${fallbackModel === MODEL_4_LIVE ? 'Gemini 4 Live' : 'Gemini 3.8 Live'}...`
           );
-          activeEngineModel = MODEL_38_LIVE;
+          activeEngineModel = fallbackModel;
           const modelSel = $('translate-model-select');
-          if (modelSel) modelSel.value = MODEL_38_LIVE;
-          localStorage.setItem('jarvis_translate_model_pref', MODEL_38_LIVE);
-          updateModelBadge(MODEL_38_LIVE);
-          setTimeout(() => connectTranslateWs(currentGuestLangCode, MODEL_38_LIVE), 250);
+          if (modelSel) modelSel.value = fallbackModel;
+          localStorage.setItem('jarvis_translate_model_pref', fallbackModel);
+          updateModelBadge(fallbackModel);
+          setTimeout(() => connectTranslateWs(currentGuestLangCode, fallbackModel), 250);
           return;
         }
 
@@ -749,13 +758,19 @@ YOUR STRICT RULES:
     // Đổi mô hình thủ công từ select
     const modelSelect = $('translate-model-select');
     if (modelSelect) {
+      // Nâng cấp một lần lên Gemini 4 Live: lựa chọn cũ (3.8) từ trước khi có
+      // 4 Live không tính là lựa chọn thủ công; sau lần này tôn trọng lựa chọn của người dùng.
+      if (!localStorage.getItem('jarvis_translate_model_pref_v2')) {
+        localStorage.setItem('jarvis_translate_model_pref_v2', '1');
+        localStorage.setItem('jarvis_translate_model_pref', MODEL_4_LIVE);
+      }
       const savedModel = localStorage.getItem('jarvis_translate_model_pref');
-      if (savedModel && [MODEL_38_LIVE, MODEL_35_TRANSLATE].includes(savedModel)) {
+      if (savedModel && [MODEL_4_LIVE, MODEL_38_LIVE, MODEL_35_TRANSLATE].includes(savedModel)) {
         modelSelect.value = savedModel;
         activeEngineModel = savedModel;
       } else {
-        modelSelect.value = MODEL_38_LIVE;
-        activeEngineModel = MODEL_38_LIVE;
+        modelSelect.value = MODEL_4_LIVE;
+        activeEngineModel = MODEL_4_LIVE;
       }
 
       modelSelect.onchange = () => {

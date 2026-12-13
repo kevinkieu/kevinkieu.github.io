@@ -24,7 +24,7 @@
       label: 'TTS Studio',
     },
     translate: {
-      files: ['./js/translate.js?v=78'],
+      files: ['./js/translate.js?v=79'],
       css: ['./css/translate.css?v=83'],
       modal: 'translate',
       label: 'Phiên dịch trực tiếp',
