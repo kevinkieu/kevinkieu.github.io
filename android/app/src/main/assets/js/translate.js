@@ -262,8 +262,8 @@
       updateStatusPill(`⏳ Đang kết nối [Key ${index + 1}] ➔ ${guestName}...`);
       updateModelBadge(activeEngineModel);
 
-      const liveToken = await window.mintGeminiLiveToken(key);
-      translateWs = window.createLiveWebSocket(window.geminiLiveWsUrl(liveToken));
+      const liveUrl = await window.geminiLiveConnectUrl(key);
+      translateWs = window.createLiveWebSocket(liveUrl);
 
       translateWs.onopen = () => {
         console.log(`Translate WS open: ${activeEngineModel}, guestLang: ${guestCode}`);

@@ -702,7 +702,9 @@ async function startLiveVoiceCall(options = {}) {
     if (liveAudioCtx.state === 'suspended') await liveAudioCtx.resume();
     const actualSampleRate = liveAudioCtx.sampleRate;
 
-    liveMediaStream = await navigator.mediaDevices.getUserMedia({
+    // Mở micro và chuẩn bị địa chỉ kết nối song song (trên Android địa chỉ có
+    // ngay, không phải chờ xin thẻ tạm như trình duyệt).
+    const micPromise = navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: true,
         noiseSuppression: true,
@@ -710,21 +712,25 @@ async function startLiveVoiceCall(options = {}) {
         channelCount: 1,
       },
     });
-    console.log('[Live] Microphone granted, xin thẻ tạm Live...');
     liveStage = 'đang xin thẻ tạm Live';
-    let liveToken;
+    const urlPromise = window.geminiLiveConnectUrl(key);
+    let liveUrl;
     try {
-      liveToken = await window.mintGeminiLiveToken(key);
-    } catch (mintErr) {
-      console.error('[Live] Xin thẻ tạm thất bại:', mintErr);
-      handleLivePreSetupFailure(
-        mintErr?.status || 0,
-        'Xin thẻ tạm Live thất bại: ' + (mintErr?.message || mintErr)
-      );
-      return;
+      [liveMediaStream, liveUrl] = await Promise.all([micPromise, urlPromise]);
+    } catch (prepErr) {
+      if (prepErr && typeof prepErr.status === 'number') {
+        console.error('[Live] Xin thẻ tạm thất bại:', prepErr);
+        handleLivePreSetupFailure(
+          prepErr.status,
+          'Xin thẻ tạm Live thất bại: ' + (prepErr?.message || prepErr)
+        );
+        return;
+      }
+      throw prepErr;
     }
+    console.log('[Live] Microphone granted, mở WebSocket...');
     liveStage = 'đang bắt tay WebSocket';
-    liveWs = window.createLiveWebSocket(window.geminiLiveWsUrl(liveToken));
+    liveWs = window.createLiveWebSocket(liveUrl);
     liveWs.onerror = ev => {
       console.error('[Live] WebSocket error:', ev);
       if (!isLiveSetupComplete) {

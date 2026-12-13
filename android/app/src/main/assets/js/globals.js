@@ -732,6 +732,21 @@ window.geminiLiveWsUrl = function (tokenName) {
   );
 };
 
+// Địa chỉ kết nối Live nhanh nhất theo môi trường:
+// - Android (cầu nối gốc OkHttp, không dấu trình duyệt): gắn key thẳng như
+//   Jarvis Assistant, bỏ qua vòng xin thẻ tạm (tiết kiệm ~1 giây).
+// - Trình duyệt/PWA: vẫn phải xin thẻ tạm rồi nối endpoint Constrained.
+window.geminiLiveConnectUrl = async function (apiKey) {
+  if (window.JarvisNativeWs && typeof window.JarvisNativeWs.connect === 'function') {
+    return (
+      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' +
+      encodeURIComponent(String(apiKey || '').trim())
+    );
+  }
+  const token = await window.mintGeminiLiveToken(apiKey);
+  return window.geminiLiveWsUrl(token);
+};
+
 // --- NATIVE WEBSOCKET BRIDGE (Gemini Live on Android WebView) ---
 // Trình duyệt/WebView bị Google chặn bắt tay Live (1006). Trên Android, socket
 // được mở native qua OkHttp (không có Origin trình duyệt) rồi relay frame về JS.
