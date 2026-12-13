@@ -1,18 +1,21 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-08, cuối phiên):** Phase 0 ✅, Phase 1 ✅ (đã có parity test
-> SQLite/IDB), Phase 2 ✅ phần đã chốt (**2.0 Svelte island**, **2.1 Command Palette**, **2.2
-> ConfirmModal**, **2.3 Composer island**, **2.4 multi-pane Ghi chú/Agent**), Phase 3 ✅ phần đã
-> chốt (**hybrid retrieval BM25+recency**, **agent loop + tool registry + MCP bridge**). Tests 226 +
-> E2E 15 passed. **Chưa làm trong phiên này (giữ nguyên kế hoạch):** Tailwind v4, migrate
-> Sidebar/ChatView, knowledge graph, memory tiers, Pyodide runner, fact-check.
+> **Tiến độ (cập nhật 2026-12-13):** Phase 0 ✅, Phase 1 ✅ (parity test SQLite/IDB), Phase 2 ✅
+> phần đã chốt (**2.0 Svelte island**, **2.1 Command Palette**, **2.2 ConfirmModal**, **2.3 Composer
+> island**, **2.4 multi-pane Ghi chú/Agent**), Phase 3 ✅ phần đã chốt (**hybrid retrieval
+> BM25+recency**, **agent loop + tool registry + MCP bridge**). 2026-12-11/13: Live lên Gemini 4
+> Live mặc định + cầu nối WebSocket native OkHttp + Tavily fallback + chẩn đoán browser bị Google
+> chặn Live; cúp máy không tự gọi lại; Phiên dịch trực tiếp lên 4 Live; UI glassmorphism +
+> long-press menu tin nhắn; tăng tốc kết nối. Tests 240 / 29 file. **Chưa làm (giữ nguyên kế
+> hoạch):** Tailwind v4, migrate Sidebar/ChatView, knowledge graph, memory tiers, Pyodide runner,
+> fact-check.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
 > **Trạng thái hiện tại:** v1.1.160, Vanilla JS (IIFE trên `window`), IndexedDB, PWA + Android
 > WebView, đã qua nhiều phase tối ưu (A–D, virtual scroll, AudioWorklet, smart sync…).  
-> **Ngày:** 2026-12-08
+> **Ngày:** 2026-12-13
 
 ---
 

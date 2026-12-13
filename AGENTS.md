@@ -62,3 +62,44 @@ having to ask again.
   `js/model-registry.js`.
 - Finish with `node --check` on touched JS, `npm run check-models`, `npm run sync-assets`,
   `npm run check-assets`, and update `CHANGELOG.md` + `boicanhduan.json`.
+
+## Durable lessons / rules (chốt 2026-12-13)
+
+### Live WebSocket / native bridge
+
+- **Live chỉ chạy trong app Android.** Google chặn bắt tay WebSocket Live từ trình duyệt/WebView
+  (đóng 1006) với cả raw API key lẫn ephemeral token (`auth_tokens` + endpoint
+  `BidiGenerateContentConstrained`). Text chat REST và native OkHttp thì OK. Kết luận: browser/PWA
+  Live không thể kết nối. Khi browser gọi Live/Phiên dịch → hiện rõ "chỉ chạy trong app Android",
+  không xoay key, không hiện raw 400/1006. KHÔNG debug lại vấn đề này.
+- **Cầu nối WebSocket gốc OkHttp là bắt buộc trên Android.** `MainActivity` cung cấp
+  `window.JarvisNativeWs` (`connect`/`send`/`close` theo id, hỗ trợ ≥2 socket đồng thời, frame nhị
+  phân relay dưới dạng UTF-8, không log URL/token). `js/globals.js` có adapter
+  `window.createLiveWebSocket` (fallback `new WebSocket` cho PWA). `live.js`/`translate.js` phải
+  dùng adapter này, không gọi `new WebSocket` trực tiếp.
+- **Trên Android dùng URL raw-key** `BidiGenerateContent?key=...` (bỏ qua vòng xin thẻ tạm), mở
+  micro
+  - chuẩn bị URL song song (`window.geminiLiveConnectUrl`). Browser vẫn phải mint ephemeral token.
+- **Cúp máy Live: gỡ handler trước khi close.** `endLiveCall` phải đặt
+  `liveWs.onopen/onmessage/onerror/onclose = null` TRƯỚC `liveWs.close()`. Nếu không, `onclose` đến
+  sau `cleanupLive()` đặt `isLiveSetupComplete=false` sẽ bị hiểu nhầm là lỗi tiền-setup → xoay key
+  và tự gọi lại sau khi người dùng đã cúp máy.
+
+### UI / glass & message actions
+
+- **Glass UI: không bật `backdrop-filter` toàn cục trên mobile.** `css/style.css` tắt
+  `backdrop-filter` cho `*` ở `max-width: 768px` vì WebView GPU yếu; trên phone dùng gradient
+  "fake-glass" thay thế. Desktop giữ blur.
+- **Hàng nút hành động tin nhắn ẩn mặc định.** Chỉ hiện khi nhấn giữ tin nhắn 450ms (rung nhẹ) hoặc
+  hover/right-click trên desktop; chạm ra ngoài/Esc đóng. Khi nhấn giữ trên Android WebView, sự kiện
+  `contextmenu` bắn ngay sau bộ hẹn giờ — phải bỏ qua `contextmenu` trong 1s sau long-press, nếu
+  không menu vừa xổ ra đã bị đóng lại ngay.
+
+### Live model defaults (2026-12-13)
+
+- Live default model: `models/gemini-4-live` (dự phòng `models/gemini-3.8-live`).
+- Phiên dịch trực tiếp default Gemini 4 Live (`thinkingLevel MINIMAL`, không `temperature`), 3.8 dự
+  phòng, 3.5 translate preview giữ lại; migration pref một lần qua `jarvis_translate_model_pref_v2`.
+- 4-live bắt buộc `thinkingConfig.thinkingLevel = MINIMAL` (cần cho blocking tool calls); camera qua
+  `realtimeInput.video` (đã bỏ `mediaChunks`); bỏ `temperature` khỏi setup; giữ mini-bar khi xoay
+  key.

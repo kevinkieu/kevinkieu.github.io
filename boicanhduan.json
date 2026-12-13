@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 160 / versionName 1.1.160 (android/app/build.gradle), cache buster ?v= trong index.html (tất cả file js/css ?v=160), sw cache jarvis-ai-pwa-v160"
+    "versioning": "Android versionCode 160 / versionName 1.1.160 (android/app/build.gradle); CI tự tăng GitHub release tag (v1.1.246+ tính đến 2026-12-13); cache buster ?v= trong index.html (tất cả file js/css ?v=160), sw cache jarvis-ai-pwa-v160"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -15,7 +15,7 @@
     "versioning_script": "bump-version.js",
     "asset_sync": "scripts/sync-web-assets.js",
     "npm_scripts": {
-      "test": "npx vitest run — chạy toàn bộ test (test/*.test.js, 13 file / 124 test)",
+      "test": "npx vitest run — chạy toàn bộ test (test/*.test.js, 29 file / 240 test)",
       "test:watch": "npx vitest",
       "check-models": "node scratch/check_model_registry.js — đối chiếu optgroup model trong index.html ↔ COMPAT_PROVIDERS ↔ COMPAT_MODEL_OPTS",
       "smoke:openrouter": "node scratch/openrouter_nemotron_smoke.js — gọi thật OpenRouter khi có OPENROUTER_API_KEY",
@@ -89,7 +89,7 @@
         "manifest.json": "PWA manifest (icons WebP/PNG, display, theme color, app name, start URL, share_target, file_handlers).",
         "sw.js": "Service Worker: precache vỏ ứng dụng + css/style.css + 2 CDN lib cần cho chat (marked, @google/genai), network-first cho HTML và /partials/*.html, stale-while-revalidate cho JS/CSS/CDN, bypass các endpoint API/search/Gist. Không precache CSS phụ và module lazy.",
         "partials/*": "HTML của 7 modal nặng, nạp theo nhu cầu qua js/modal-loader.js: tts.html, translate.html, rag.html, sync.html, settings.html, medication.html, briefing.html. Tách khỏi index.html giúp giảm >110KB HTML và >2.000 dòng DOM lúc khởi động; vẫn được mirror sang Android assets.",
-        "css/style.css": "Style lõi: layout, sidebar, bong bóng chat, khối 💭, modal, input, biến theme, nhãn chờ '.wait-label' trong bong bóng suy luận.",
+        "css/style.css": "Style lõi: layout, sidebar, bong bóng chat, khối 💭, modal, input, biến theme, nhãn chờ '.wait-label' trong bong bóng suy luận. Glassmorphism 2026-12-13: tokens light/dark, gradient fake-glass trên phone; backdrop-filter tắt toàn cục <=768px vì WebView yếu.",
         "css/live.css": "Style modal gọi live.",
         "css/tts.css": "Style TTS studio.",
         "css/translate.css": "Style trình phiên dịch 2 màn hình.",
@@ -172,7 +172,7 @@
       "id": "live_voice_video",
       "name": "Multimodal live voice/video call",
       "files": {
-        "js/live.js": "Gemini bidirectional live WebSocket (BidiGenerateContent), PCM streaming (16kHz vào, 24kHz phát), stream camera, nhận dạng lời nói, phát hiện tạm biệt/im lặng để cúp máy, tool calls search_web/read_url, xoay key khi mất kết nối, ghi transcript về chat. Tích hợp Barge-in (gesture live-call đã gỡ 2026-12-08).",
+        "js/live.js": "Gemini bidirectional live WebSocket (BidiGenerateContent), model mặc định models/gemini-4-live (dự phòng 3.8-live), PCM streaming (16kHz vào, 24kHz phát), stream camera qua realtimeInput.video, nhận dạng lời nói, phát hiện tạm biệt/im lặng để cúp máy, tool calls search_web/read_url, xoay key khi mất kết nối, ghi transcript về chat. Trên Android dùng cầu nối WebSocket native OkHttp (window.JarvisNativeWs / createLiveWebSocket); trình duyệt/PWA bị Google chặn bắt tay Live (1006) → Live chỉ chạy trong app Android. Barge-in gesture đã gỡ 2026-12-08.",
         "js/audio-worklet-processor.js": "AudioWorklet processor cho Live Call: downsample PCM 16kHz + RMS trên audio thread riêng (Phase 4).",
         "js/backoff.js": "Backoff reconnect helper: exponential + jitter cho WebSocket/fetch retry (Phase 4).",
         "js/debug-overlay.js": "Debug Console Overlay cho mobile: capture console.log/warn/error, filter, copy, clear, drag, resize. Toggle qua `window.toggleDebugOverlay()` (gesture đã gỡ 2026-12-08).",
@@ -184,7 +184,7 @@
       "id": "translate",
       "name": "Phiên dịch trực tiếp 2 màn hình",
       "files": {
-        "js/translate.js": "Phiên dịch song ngữ qua model live translate/bidirectional, toggle người nói, VU meter, transcript SpeechRecognition cục bộ, fallback model/key, chọn ngôn ngữ khách, helper lật màn hình.",
+        "js/translate.js": "Phiên dịch song ngữ qua model live translate/bidirectional, mặc định Gemini 4 Live (dự phòng 3.8-live), toggle người nói, VU meter, transcript SpeechRecognition cục bộ, fallback model/key, chọn ngôn ngữ khách, helper lật màn hình. Dùng adapter createLiveWebSocket; migration pref một lần qua jarvis_translate_model_pref_v2.",
         "css/translate.css": "Style màn hình chia đôi."
       }
     },
@@ -367,8 +367,8 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
-    "entries": 77,
-    "last_change_date": "2026-12-09",
-    "latest_summary": "Fix modal Nhắc thuốc Max Care mất CSS: khôi phục css/medication.css và wire module-loader. Fix Gist SmartSync không hồi sinh model/provider đã xóa: D3 additive chỉ legacy both-ts-0, local newer không import. Bump version 1.1.157 (versionCode 157) để phân biệt bản sửa Gist Sync; cache buster v157 và CACHE_NAME v157. Fix Gist Sync propagate additions/modifications/deletions cho model & provider động: timestamp jarvis_dynamic_providers_updated_at, pull D3 replace khi cloud mới hơn, restore Ghi đè Máy merge:false, importConfig khôi phục timestamp/extraHeaders, export backup timestamp. Kiểm chứng và sửa edge cases (stale keys, bump updatedAt, buildRuntimeRegistry fallback extraHeaders)."
+    "entries": 80,
+    "last_change_date": "2026-12-13",
+    "latest_summary": "Live/Phiên dịch lên Gemini 4 Live mặc định + cầu nối WebSocket native OkHttp (window.JarvisNativeWs/createLiveWebSocket); browser/PWA bị Google chặn Live (1006) → chỉ app Android; Tavily fallback key nhúng; cúp máy không tự gọi lại (gỡ handler trước close); UI glassmorphism + long-press menu tin nhắn; tăng tốc kết nối raw-key + micro song song; tests 240/29 file."
   }
 }

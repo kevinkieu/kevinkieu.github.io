@@ -2,6 +2,43 @@
 
 > Cập nhật 2026-12-08. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-13) — Live/Phiên dịch + cầu nối native + UI glass + long-press menu
+
+- [x] **Live default model `models/gemini-4-live`** (dự phòng `models/gemini-3.8-live`):
+      `thinkingConfig.thinkingLevel = MINIMAL` (chỉ 4-live), camera qua `realtimeInput.video` (bỏ
+      `mediaChunks`), bỏ `temperature` khỏi setup, giữ mini-bar khi xoay key. (a94cb82, 2026-12-13)
+- [x] **Chẩn đoán Google chặn Live từ browser/WebView (1006)** với cả raw key lẫn ephemeral token;
+      kết luận browser/PWA Live không kết nối được; hiện rõ "chỉ chạy trong app Android", không xoay
+      key (f894363, 2026-12-13).
+- [x] **Cầu nối WebSocket gốc OkHttp** trong `MainActivity` (`window.JarvisNativeWs`) + adapter
+      `window.createLiveWebSocket` trong `js/globals.js`; `live.js`/`translate.js` dùng adapter;
+      Tavily fallback key nhúng trong `js/search.js` (user key ưu tiên); sửa `toolResponse` shape
+      `{id, name, response:{result}}`. (57ae640, 2026-12-13)
+- [x] **Cúp máy Live không tự gọi lại** — gỡ handler trước khi close (85c548c, 2026-12-13).
+- [x] **Phiên dịch trực tiếp nâng lên Gemini 4 Live mặc định** (7067784, 2026-12-13): 3.8 dự phòng,
+      3.5 preview giữ, migration pref `jarvis_translate_model_pref_v2`. Người dùng xác nhận OK.
+- [x] **Tăng tốc kết nối Live/Phiên dịch trên Android** (f305d8e, 2026-12-13): raw-key URL, micro +
+      URL song song (`window.geminiLiveConnectUrl`). Chờ người dùng đo lại thời gian.
+- [x] **UI glassmorphism hiện đại** (1f21c04, 2026-12-13): tokens light/dark, fake-glass trên phone,
+      `backdrop-filter` tắt ≤768px. Người dùng duyệt.
+- [x] **Bỏ FAB tạo mới nổi**, cặp nút cuộn lên/xuống 38px glass stacked bên phải (f179c41,
+      2026-12-13).
+- [x] **Hàng nút hành động tin nhắn ẩn mặc định** (7f2d11f + 0befcf6, 2026-12-13): long-press 450ms
+      mới xổ; desktop hover/right-click; chạm ra ngoài/Esc đóng; bỏ qua `contextmenu` trong 1s sau
+      long-press. Chờ retest trên phone.
+
+## Vừa hoàn thành (2026-12-11) — Splash defer + Live fail-fast pre-setup
+
+- [x] **Splash defer + Live fail-fast pre-setup failure handling** (ef50d1e, 2026-12-11): xoay tối
+      đa 3 key khi Live thất bại ở bước tiền-setup; defer splash.
+
+## Còn chờ người dùng kiểm tra (2026-12-13)
+
+- [ ] Retest menu nhấn giữ tin nhắn trên phone sau fix `0befcf6`.
+- [ ] Đo lại thời gian kết nối Live sau `f305d8e` (raw-key + micro song song).
+- [ ] Xác nhận styling modal Max Care trên phone.
+- [ ] Splash speed re-confirm.
+
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
 - [x] **System instruction không còn bị bỏ sót**: bỏ mọi guard `if (compatSI)` / `if (dynamicSI)` —

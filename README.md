@@ -4,16 +4,16 @@
 
 ![Jarvis AI Banner](icon-512.webp)
 
-**Trợ lý AI đa phương thức thông minh thế hệ mới tích hợp Gemini 3.8, Live Voice & Video Call, Thông
-dịch viên 2 chiều và Tra cứu Internet thời gian thực.**
+**Trợ lý AI đa phương thức thông minh thế hệ mới tích hợp Gemini 4 Live, Live Voice & Video Call,
+Thông dịch viên 2 chiều và Tra cứu Internet thời gian thực.**
 
-_Next-Generation Multimodal AI Assistant powered by Google Gemini 3.8, Live Voice & Video Calls,
+_Next-Generation Multimodal AI Assistant powered by Google Gemini 4 Live, Live Voice & Video Calls,
 Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 
 ---
 
 [![PWA Ready](https://img.shields.io/badge/PWA-Ready-10b981?style=for-the-badge&logo=pwa)](manifest.json)
-[![Gemini Live API](https://img.shields.io/badge/Gemini-3.8_Live_API-38bdf8?style=for-the-badge&logo=google)](https://ai.google.dev/)
+[![Gemini Live API](https://img.shields.io/badge/Gemini-4_Live_API-38bdf8?style=for-the-badge&logo=google)](https://ai.google.dev/)
 [![JavaScript ES6+](https://img.shields.io/badge/Vanilla_JS-ES_Modules-f59e0b?style=for-the-badge&logo=javascript)](js/)
 [![WebSockets](https://img.shields.io/badge/WebSockets-BidiStreaming-8b5cf6?style=for-the-badge)](js/live.js)
 [![Platform](https://img.shields.io/badge/Platform-Web_|_PWA_|_Android-ec4899?style=for-the-badge)](android/)
@@ -137,9 +137,11 @@ _APK được build tự động bởi GitHub Actions khi push lên main/master.
 lập, được xây dựng hoàn toàn bằng **Vanilla JavaScript (ES Modules)** nguyên bản, không phụ thuộc
 vào các framework nặng nề.
 
-Ứng dụng kết hợp sức mạnh của **Google Gemini 3.8 Live API** qua kết nối WebSocket hai chiều
-(Bi-directional Streaming), mang lại trải nghiệm đàm thoại giọng nói, video trực tiếp, phiên dịch
-đối mặt 2 chiều và tra cứu mạng Internet siêu tốc.
+Ứng dụng kết hợp sức mạnh của **Google Gemini 4 Live API** (dự phòng Gemini 3.8 Live) qua kết nối
+WebSocket hai chiều (Bi-directional Streaming), mang lại trải nghiệm đàm thoại giọng nói, video trực
+tiếp, phiên dịch đối mặt 2 chiều và tra cứu mạng Internet siêu tốc. Live WebSocket trên Android đi
+qua cầu nối native OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live
+(1006) nên Live chỉ chạy trong app Android.
 
 ---
 
@@ -149,8 +151,8 @@ vào các framework nặng nề.
 
 - **Thiết kế màn hình gập đôi (Dual-Screen UI)**: Nửa trên xoay ngược 180° hướng về phía người đối
   diện (khách nước ngoài), nửa dưới quay về phía bạn.
-- **Công nghệ Gemini 3.8 Bilateral Interpreter**: Hoạt động như một thông dịch viên song ngữ trực
-  tiếp trong cùng một phiên kết nối duy nhất:
+- **Công nghệ Gemini 4 Live Bilateral Interpreter** (dự phòng 3.8 Live): Hoạt động như một thông
+  dịch viên song ngữ trực tiếp trong cùng một phiên kết nối duy nhất:
   - Bạn nói tiếng Việt ➔ Tự động dịch và phát âm thanh tiếng Khách.
   - Khách nói tiếng nước ngoài ➔ Tự động dịch và phát âm thanh tiếng Việt.
 - **Độ trễ chuyển đổi 0ms**: Giữ kết nối liên tục, chuyển mic không cần tải lại socket.
@@ -162,7 +164,7 @@ vào các framework nặng nề.
 #### 2. 📞 Cuộc Gọi Thoại & Video Trực Tiếp (Multimodal Live Voice & Video Call)
 
 - **Âm thanh độ trễ cực thấp**: Xử lý luồng âm thanh PCM 16kHz gửi lên máy chủ và phát lại PCM 24kHz
-  trực tiếp từ Gemini 3.8 Live.
+  trực tiếp từ Gemini 4 Live (dự phòng 3.8 Live).
 - **Chia sẻ Camera thời gian thực**: Trợ lý AI có thể "nhìn thấy" môi trường xung quanh qua camera
   điện thoại/laptop để phân tích hình ảnh, đọc tài liệu, hướng dẫn thực tế.
 - **Tìm kiếm Web trong cuộc gọi**: AI tự động gọi công cụ **Tavily AI** hoặc **Jina Reader** để tra
@@ -174,8 +176,10 @@ vào các framework nặng nề.
 
 #### 3. 💬 Trò Chuyện Thông Minh & Tư Duy Độc Lập (Multi-Model Chat)
 
-- **Kho mô hình đa dạng**: Gemini 2.5 Flash, Gemini 2.5 Pro, Gemini 3.8 Live, Gemini 3.1 Flash Live
-  Preview.
+- **Kho mô hình đa dạng**: Gemini 2.5 Flash, Gemini 2.5 Pro, Gemini 4 Live, Gemini 3.8 Live, Gemini
+  3.1 Flash Live Preview.
+- **Tìm kiếm Web trong Live**: AI gọi Tavily/Jina; có key Tavily nhúng sẵn làm dự phòng (user key
+  trong Settings ưu tiên).
 - **Tư duy mở rộng (Thinking Mode)**: Cho phép điều chỉnh ngân sách tokens suy nghĩ để giải quyết
   các bài toán logic, lập trình phức tạp.
 - **Tra cứu Internet đa nền tảng**: Tích hợp Tavily AI, Serper Dev, Brave Search, Jina Reader với cơ
@@ -187,6 +191,14 @@ vào các framework nặng nề.
   - Tô màu mã nguồn (Syntax Highlighting) kèm nút sao chép nhanh 1 chạm.
 - **Đa phương thức (Multimodal Input)**: Kéo thả hình ảnh, tài liệu PDF, file mã nguồn TXT/JS/PY,
   file ghi âm để phân tích.
+
+#### 3b. 🎨 Giao diện kính mờ & menu tin nhắn (Glass UI + Long-press)
+
+- **Glassmorphism hiện đại**: tokens sáng/tối trong `css/style.css`, gradient "fake-glass" trên
+  phone; `backdrop-filter` tắt toàn cục ≤768px vì WebView GPU yếu, desktop giữ blur.
+- **Hàng nút hành động tin nhắn ẩn mặc định**: long-press 450ms (rung nhẹ) mới xổ menu; desktop
+  hover/right-click; chạm ra ngoài/Esc đóng. Android WebView bắn `contextmenu` ngay sau long-press
+  nên phải bỏ qua trong 1s.
 
 #### 4. 💊 Tủ Thuốc Max Care & Báo Thức Nhắc Uống Thuốc (Max Care Pill & Health Reminder)
 
@@ -307,7 +319,7 @@ Jarvis AI/
 │   ├── app.js          # Logic ứng dụng, Chat, Markdown, Quản lý Key & Max Care
 │   ├── sync.js         # Đồng bộ Cloud 2 chiều & Tự động hợp nhất GitHub Gist
 │   ├── live.js         # Multimodal Live Voice & Video WebSocket
-│   ├── translate.js    # Thông dịch viên 2 chiều Gemini 3.8 Bilateral
+│   ├── translate.js    # Thông dịch viên 2 chiều Gemini 4 Live (dự phòng 3.8)
 │   ├── tts.js          # Chuyển văn bản thành giọng nói
 │   └── rag.js          # Động cơ RAG, Vector IndexedDB & Gemini Embedding 2
 │
@@ -370,9 +382,11 @@ Jarvis AI/
 application built entirely with **Vanilla JavaScript (ES Modules)**, without the overhead of heavy
 front-end frameworks.
 
-Leveraging the cutting-edge **Google Gemini 3.8 Live API** via bidirectional WebSockets
-(`BidiGenerateContent`), Jarvis AI delivers instant, human-like voice/video conversations,
-split-screen bilateral live interpretation, and real-time internet search capabilities.
+Leveraging the cutting-edge **Google Gemini 4 Live API** (fallback Gemini 3.8 Live) via
+bidirectional WebSockets (`BidiGenerateContent`), Jarvis AI delivers instant, human-like voice/video
+conversations, split-screen bilateral live interpretation, and real-time internet search
+capabilities. Live runs on Android via the native OkHttp WebSocket bridge; browsers/PWA are blocked
+by Google (1006) and show "Android app only".
 
 ---
 
@@ -382,8 +396,8 @@ split-screen bilateral live interpretation, and real-time internet search capabi
 
 - **Split-Screen Inverted UI**: The top half of the screen is rotated 180° for the person sitting
   across from you (guest/foreigner), while the bottom half faces you.
-- **Bilateral Interpretation (Gemini 3.8 Live)**: Operates as an authentic simultaneous interpreter
-  in a single continuous session:
+- **Bilateral Interpretation (Gemini 4 Live, fallback 3.8 Live)**: Operates as an authentic
+  simultaneous interpreter in a single continuous session:
   - Speak Vietnamese ➔ Instantly translates and voices in the guest's language.
   - Speak foreign language ➔ Instantly translates and voices in Vietnamese.
 - **0ms Switch Latency**: Persistent WebSocket connection allows instantaneous speaker toggling
@@ -408,7 +422,10 @@ split-screen bilateral live interpretation, and real-time internet search capabi
 
 #### 3. 💬 Intelligent Chat & Extended Reasoning
 
-- **Wide Range of Gemini Models**: Gemini 2.5 Flash, 2.5 Pro, 3.8 Live, and 3.1 Flash Live Preview.
+- **Wide Range of Gemini Models**: Gemini 2.5 Flash, 2.5 Pro, 4 Live, 3.8 Live, and 3.1 Flash Live
+  Preview.
+- **In-Call Web Search**: AI triggers Tavily/Jina; an embedded fallback Tavily key is provided (user
+  key in Settings takes precedence).
 - **Extended Thinking Mode**: Custom thinking token budget controls for deep logical reasoning and
   complex coding problems.
 - **Multi-Engine Search Grounding**: Seamless integration with Tavily AI, Serper Dev, Brave Search,
@@ -419,6 +436,14 @@ split-screen bilateral live interpretation, and real-time internet search capabi
   - Syntax highlighted code blocks with one-click copying.
 - **Multimodal Uploads**: Drag-and-drop support for images, PDFs, audio clips, and source code
   files.
+
+#### 3b. 🎨 Glass UI & Message Actions (Long-press)
+
+- **Modern glassmorphism**: light/dark tokens in `css/style.css`, fake-glass gradients on phones;
+  `backdrop-filter` disabled globally ≤768px for WebView performance; blur kept on desktop.
+- **Message action row hidden by default**: long-press 450ms (vibrate) reveals it; desktop
+  hover/right- click; tap outside/Esc closes. Android WebView fires `contextmenu` right after
+  long-press, so ignore it within 1s.
 
 #### 4. 💊 Max Care Pill & Health Medication Reminder
 
@@ -516,7 +541,7 @@ Jarvis AI/
 │   ├── app.js          # Core app controller, chat, markdown, keys & Max Care
 │   ├── sync.js         # 2-Way Smart Merge GitHub Gist sync engine
 │   ├── live.js         # Multimodal Live WebSockets streaming module
-│   ├── translate.js    # Gemini 3.8 bilateral translation engine
+│   ├── translate.js    # Gemini 4 Live bilateral translation engine (fallback 3.8)
 │   ├── tts.js          # Speech synthesis audio studio
 │   └── rag.js          # Gemini Embedding 2 RAG & Vector Engine
 │

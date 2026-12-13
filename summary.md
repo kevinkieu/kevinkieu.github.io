@@ -4,11 +4,14 @@
 
 **Jarvis AI** is an advanced, privacy-first Progressive Web App (PWA) and standalone Android WebView
 application built entirely with **Vanilla JavaScript (ES Modules)**, without heavy front-end
-frameworks. It leverages Google Gemini 3.8 Live API via bidirectional WebSockets to deliver instant,
-human-like voice/video conversations, split-screen bilateral live interpretation, and real-time
-internet search capabilities.
+frameworks. It leverages Google Gemini 4 Live API (dự phòng Gemini 3.8 Live) via bidirectional
+WebSockets to deliver instant, human-like voice/video conversations, split-screen bilateral live
+interpretation, and real-time internet search capabilities. Live trên Android đi qua cầu nối native
+OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
+chạy trong app Android.
 
-**Version**: 1.1.160  
+**Version**: 1.1.160 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
+v1.1.246+ tính đến 2026-12-13).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
 
@@ -46,7 +49,7 @@ internet search capabilities.
 
 ### 1. 🗣️ Dual-Screen Face-to-Face Live Translator
 
-- Gemini 3.8 Bilateral Interpreter in single continuous session
+- Gemini 4 Live mặc định (dự phòng 3.8 Live) bilateral interpreter trong một phiên liên tục
 - Split-screen UI: top half rotated 180° for opposite person, bottom for user
 - 20+ target languages supported
 - Real-time VU meter & on-device speech recognition
@@ -54,6 +57,9 @@ internet search capabilities.
 
 ### 2. 📞 Multimodal Live Voice & Video Calls
 
+- Model mặc định `models/gemini-4-live` (dự phòng `models/gemini-3.8-live`);
+  `thinkingLevel MINIMAL`, camera qua `realtimeInput.video`, không `temperature`, giữ mini-bar khi
+  xoay key.
 - Ultra-low latency audio: 16kHz PCM input → 24kHz PCM playback
 - Live camera streaming for AI "seeing" surroundings
 - In-call web grounding: automatic Tavily/Jina Reader search
@@ -64,7 +70,7 @@ internet search capabilities.
 
 ### 3. 💬 Intelligent Chat & Extended Reasoning
 
-- Multiple Gemini models: 2.5 Flash, 2.5 Pro, 3.8 Live, 3.1 Flash Live Preview
+- Multiple Gemini models: 2.5 Flash, 2.5 Pro, 4 Live, 3.8 Live, 3.1 Flash Live Preview
 - Extended Thinking Mode: custom thinking token budget
 - Multi-engine search grounding: Tavily, Serper, Brave, Jina AI
 - Rich markdown: KaTeX/LaTeX math, Mermaid.js diagrams, syntax-highlighted code blocks
@@ -203,7 +209,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (13 test files, 124 tests)
+- `npm test`: Vitest run (29 test files, 240 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
 - `npm run lint`: ESLint
 - `npm run build:web`: esbuild build to dist/ (minify, bundle)
@@ -243,7 +249,7 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (29 file, 234 test)
+- Vitest unit tests in `test/` directory (29 file, 240 test)
 - Playwright E2E smoke tests
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
@@ -262,6 +268,29 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-13 (Live + Phiên dịch + cầu nối native + UI glass + long-press)
+
+- Live default `models/gemini-4-live` (dự phòng 3.8), `thinkingLevel MINIMAL`, camera
+  `realtimeInput.video`, bỏ `temperature`, giữ mini-bar khi xoay key (a94cb82).
+- Diagnosis: Google chặn Live WebSocket từ browser/WebView (1006) với cả raw key và ephemeral token;
+  browser/PWA Live không thể kết nối → chỉ chạy trong app Android (f894363).
+- Cầu nối WebSocket native OkHttp trong `MainActivity` (`window.JarvisNativeWs`) + adapter
+  `window.createLiveWebSocket` trong `js/globals.js`; `live.js`/`translate.js` dùng adapter; Tavily
+  fallback key nhúng trong `js/search.js` (user key ưu tiên); sửa `toolResponse` shape
+  `{id, name, response:{result}}` (57ae640).
+- Cúp máy không tự gọi lại: gỡ handler trước khi close (85c548c).
+- Phiên dịch trực tiếp default Gemini 4 Live, 3.8 dự phòng, 3.5 preview giữ; migration pref v2
+  (7067784).
+- Tăng tốc kết nối trên Android: raw-key URL, micro + URL song song (f305d8e).
+- UI glassmorphism (tokens light/dark, fake-glass trên phone, backdrop-filter tắt ≤768px) (1f21c04).
+- Bỏ FAB tạo mới; cặp nút cuộn lên/xuống 38px glass stacked bên phải (f179c41).
+- Hàng nút hành động tin nhắn ẩn mặc định; long-press 450ms mới xổ; lesson contextmenu Android
+  (7f2d11f, 0befcf6).
+
+### 2026-12-11
+
+- Splash defer + Live fail-fast pre-setup failure handling (xoay tối đa 3 key) (ef50d1e).
 
 ### 2026-12-08 (sửa lỗi người dùng báo)
 
@@ -305,7 +334,7 @@ Other important files:
 - **6 CSS files** for themed styling
 - **7 large modals** loaded lazily via `modal-loader.js`
 - **10 Google API keys** maximum in key pool
-- **Gemini 3.8 Live** as the primary live conversation engine
+- **Gemini 4 Live** as the primary live conversation engine (dự phòng 3.8 Live)
 - **IndexedDB database**: `JavissUltimateOS_DB`
 - **PWA cache version**: `jarvis-ai-pwa-v160`
 - **Android**: versionCode 160 / versionName 1.1.160

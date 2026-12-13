@@ -1,3 +1,43 @@
+## 2026-12-13 — Live/Phiên dịch: Gemini 4 Live mặc định, cầu nối WebSocket native OkHttp, Tavily dự phòng, UI glass + long-press menu
+
+- **Live default model `models/gemini-4-live`** (dự phòng `models/gemini-3.8-live`):
+  `thinkingConfig.thinkingLevel = MINIMAL` (chỉ 4-live, bắt buộc cho blocking tool calls), camera
+  qua `realtimeInput.video` (đã bỏ `mediaChunks`), bỏ `temperature` khỏi setup, giữ mini-bar khi
+  xoay key. Sửa `toolResponse` shape thành `{id, name, response:{result:<string>}}` (a94cb82,
+  57ae640).
+- **Chẩn đoán Google chặn Live từ trình duyệt/WebView (đóng 1006)** với cả raw API key lẫn ephemeral
+  token (`auth_tokens` + endpoint `BidiGenerateContentConstrained`); text chat REST và native OkHttp
+  OK. Kết luận: browser/PWA Live không kết nối được. Khi browser gọi Live/Phiên dịch → hiện rõ "chỉ
+  chạy trong app Android", không xoay key, không hiện raw 400/1006 (f894363).
+- **Cầu nối WebSocket gốc OkHttp trong `MainActivity`** (`window.JarvisNativeWs`:
+  `connect`/`send`/`close` theo id, hỗ trợ ≥2 socket đồng thời, frame nhị phân relay UTF-8, không
+  log URL/token) + adapter `window.createLiveWebSocket` trong `js/globals.js` (fallback
+  `new WebSocket` cho PWA). `js/live.js`/`js/translate.js` dùng adapter (57ae640).
+- **Tăng tốc kết nối Live/Phiên dịch trên Android** (f305d8e): dùng URL raw-key
+  `BidiGenerateContent?key=...` (bỏ qua vòng xin thẻ tạm), mở micro + chuẩn bị URL song song
+  (`window.geminiLiveConnectUrl`); trình duyệt vẫn mint ephemeral token. Chờ người dùng đo lại thời
+  gian.
+- **Cúp máy Live không tự gọi lại** (85c548c): `endLiveCall` gỡ `onopen/onmessage/onerror/onclose`
+  TRƯỚC `close()`, tránh `onclose` muộn bị hiểu là lỗi tiền-setup → xoay key và tự gọi lại.
+- **Phiên dịch trực tiếp nâng lên Gemini 4 Live mặc định** (7067784): `thinkingLevel MINIMAL`, không
+  `temperature`, 3.8 dự phòng, 3.5 translate preview giữ lại; migration pref một lần qua
+  `jarvis_translate_model_pref_v2`. Người dùng xác nhận OK.
+- **Tavily fallback key nhúng sẵn** trong `js/search.js` (user Settings key ưu tiên; key free-tier,
+  chủ dự án đồng ý nhúng) (57ae640).
+- **UI glassmorphism hiện đại** (1f21c04): tokens CSS ở `css/style.css` cho light+dark, gradient
+  "fake-glass" trên phone; `backdrop-filter` tắt toàn cục ≤768px vì WebView yếu. Người dùng duyệt.
+- **Bỏ FAB tạo mới nổi**, làm lại cặp nút cuộn lên/xuống 38px glass stacked bên phải trên composer
+  (f179c41).
+- **Hàng nút hành động tin nhắn ẩn mặc định** (7f2d11f + 0befcf6): long-press 450ms (rung nhẹ) mới
+  xổ menu; desktop hover/right-click; chạm ra ngoài/Esc đóng. Bài học: Android WebView bắn
+  `contextmenu` ngay sau long-press — bỏ qua `contextmenu` trong 1s sau long-press, nếu không menu
+  vừa xổ ra đóng lại ngay. Chờ người dùng retest menu trên phone.
+
+## 2026-12-11 — Splash defer + Live fail-fast pre-setup
+
+- **Splash defer + Live fail-fast pre-setup failure handling** (ef50d1e): xoay tối đa 3 key khi Live
+  thất bại ở bước tiền-setup; defer splash để không chặn.
+
 ## 2026-12-10 — Bump version 1.1.160: sửa nút Memory/RAG + quick win UI di động (390px)
 
 - **Sửa nút Memory/header bị lỗi:** `#btn-open-memory-header` trong `index.html` có
