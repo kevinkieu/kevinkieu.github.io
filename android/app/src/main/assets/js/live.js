@@ -19,6 +19,9 @@ let liveCamInterval = null,
   isLiveCamOn = false,
   isLiveSetupComplete = false;
 let isLiveMiniBar = false;
+// Lưu tùy chọn (miniBar, …) của lần gọi startLiveVoiceCall đầu tiên để truyền lại khi xoay key retry,
+// tránh mất chế độ mini-bar (hands-free) và bật nhầm modal gọi đầy đủ.
+let liveCallOptions = {};
 let liveCallHistory = []; // Lưu lại toàn bộ hội thoại Live để đưa vào Chat Text khi kết thúc
 let liveSilenceTimer = null,
   liveSilenceInterval = null,
@@ -619,7 +622,7 @@ function handleLivePreSetupFailure(code, reason) {
     }
     liveHandlingFailure = false;
     setTimeout(() => {
-      startLiveVoiceCall();
+      startLiveVoiceCall(liveCallOptions);
     }, 500);
     return;
   }
@@ -640,6 +643,7 @@ function handleLivePreSetupFailure(code, reason) {
 }
 
 async function startLiveVoiceCall(options = {}) {
+  liveCallOptions = { ...options };
   isLiveMiniBar = !!(options && options.miniBar);
   const { key, index } = getLiveApiKey(liveRetryCount > 0);
   if (!key) return showToast('Cần ít nhất 1 Google API Key trong Cài đặt!', 'danger');
@@ -708,16 +712,20 @@ async function startLiveVoiceCall(options = {}) {
     };
 
     liveWs.onopen = () => {
-      const selectedLiveModel = $('live-model-select')?.value || 'models/gemini-3.8-live';
-      const voice = $('live-voice-select')?.value || 'Charon',
-        temp = parseFloat($('live-temperature')?.value || 0.7);
+      const selectedLiveModel = $('live-model-select')?.value || 'models/gemini-4-live';
+      const voice = $('live-voice-select')?.value || 'Charon';
+      const isGemini4Live = selectedLiveModel === 'models/gemini-4-live';
 
       const setupMsg = {
         setup: {
           model: selectedLiveModel,
           generationConfig: {
             responseModalities: ['AUDIO'],
-            temperature: temp,
+            ...(isGemini4Live
+              ? {
+                  thinkingConfig: { thinkingLevel: 'MINIMAL' },
+                }
+              : {}),
             speechConfig: {
               voiceConfig: {
                 prebuiltVoiceConfig: { voiceName: voice },
@@ -1181,9 +1189,10 @@ $('btn-live-cam-toggle').onclick = async () => {
         liveWs.send(
           JSON.stringify({
             realtimeInput: {
-              mediaChunks: [
-                { mimeType: 'image/jpeg', data: cv.toDataURL('image/jpeg', 0.6).split(',')[1] },
-              ],
+              video: {
+                mimeType: 'image/jpeg',
+                data: cv.toDataURL('image/jpeg', 0.6).split(',')[1],
+              },
             },
           })
         );
