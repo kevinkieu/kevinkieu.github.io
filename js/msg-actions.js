@@ -204,3 +204,88 @@ window.jarvisMsgTombstones = window.jarvisMsgTombstones || {
   sig: msgSig,
 };
 window.forkSessionAt = window.forkSessionAt || forkSessionAt;
+
+// --- ẨN HÀNG NÚT HÀNH ĐỘNG: nhấn giữ tin nhắn mới xổ menu ---
+(function () {
+  const LONG_PRESS_MS = 450;
+  let pressTimer = null;
+  let pressStart = null;
+  let pressContainer = null;
+  let suppressNextClick = false;
+
+  function closeAllActions(except) {
+    document.querySelectorAll('.message-container.actions-open').forEach(c => {
+      if (c !== except) c.classList.remove('actions-open');
+    });
+  }
+
+  function toggleActions(container) {
+    const willOpen = !container.classList.contains('actions-open');
+    closeAllActions(container);
+    container.classList.toggle('actions-open', willOpen);
+    if (willOpen && navigator.vibrate) navigator.vibrate(10);
+  }
+
+  function cancelPress() {
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = null;
+    pressStart = null;
+    pressContainer = null;
+  }
+
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const container = e.target.closest?.('.message-container');
+      if (!container) return;
+      // Không kích hoạt khi chạm vào chính hàng nút, link, nút bấm, ô nhập
+      if (e.target.closest('.msg-actions, a, button, input, textarea, select')) return;
+      pressContainer = container;
+      pressStart = { x: e.clientX, y: e.clientY };
+      pressTimer = setTimeout(() => {
+        suppressNextClick = true;
+        toggleActions(container);
+        cancelPress();
+      }, LONG_PRESS_MS);
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'pointermove',
+    e => {
+      if (!pressTimer || !pressStart) return;
+      if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 12) cancelPress();
+    },
+    { passive: true }
+  );
+  document.addEventListener('pointerup', cancelPress, { passive: true });
+  document.addEventListener('pointercancel', cancelPress, { passive: true });
+
+  // Chuột phải trên tin nhắn cũng xổ/ẩn menu (desktop)
+  document.addEventListener('contextmenu', e => {
+    const container = e.target.closest?.('.message-container');
+    if (!container || e.target.closest('.msg-actions')) return;
+    e.preventDefault();
+    toggleActions(container);
+  });
+
+  // Chạm ra ngoài hoặc Esc thì đóng menu; nuốt click ngay sau nhấn giữ
+  document.addEventListener(
+    'click',
+    e => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (!e.target.closest?.('.message-container')) closeAllActions(null);
+    },
+    true
+  );
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAllActions(null);
+  });
+})();

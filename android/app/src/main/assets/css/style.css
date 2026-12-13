@@ -1449,15 +1449,38 @@ textarea:focus-visible {
 .msg-actions {
   display: flex;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 0;
   flex-wrap: wrap;
-  transition: all var(--transition-fast);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    max-height var(--transition-base),
+    opacity var(--transition-base),
+    margin-top var(--transition-base),
+    transform var(--transition-base);
+}
+/* Nhấn giữ tin nhắn (hoặc chuột phải) mới xổ hàng nút hành động */
+.message-container.actions-open .msg-actions {
+  max-height: 96px;
+  margin-top: 8px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
 }
 @media (hover: hover) and (pointer: fine) {
-  .message-container:not(:hover) .msg-actions {
-    opacity: 0;
-    pointer-events: none;
+  .message-container:hover .msg-actions {
+    max-height: 96px;
+    margin-top: 8px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
+}
+.message-container {
+  -webkit-touch-callout: none;
 }
 .action-btn {
   background: var(--glass-surface);
@@ -2866,10 +2889,12 @@ think {
   /* Message actions: single scrollable row, no wrap */
   .msg-actions {
     gap: 5px;
-    margin-top: 6px;
     flex-wrap: nowrap;
     overflow-x: auto;
     max-width: 100%;
+  }
+  .message-container.actions-open .msg-actions {
+    margin-top: 6px;
   }
   /* Message bubble sane side padding on mobile */
   .message-content,
