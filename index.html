@@ -86,7 +86,7 @@
 
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
-    <link rel="stylesheet" href="./css/style.css?v=160" />
+    <link rel="stylesheet" href="./css/style.css?v=161" />
 
     <!-- Android: dọn Service Worker cũ (nếu có) để tránh stale cache gây màn hình trống khi mở app.
          Chạy đồng bộ sớm ở <head> để unregister trước khi các script defer/module khác nạp. -->
@@ -907,27 +907,11 @@
       <!-- MULTI-PANE: panel phụ (desktop) do island Svelte render (Phase 2) -->
       <div id="side-panel-root"></div>
 
-      <!-- FAB - Floating Action Button (MOBILE) -->
-      <button class="fab" id="fab-new-chat" aria-label="Tin nhắn mới" title="Tin nhắn mới">
-        <svg class="icon icon-lg" viewBox="0 0 24 24">
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-
       <!-- Nút nhảy về tin nhắn mới nhất (hiện khi người dùng cuộn lên đọc tin cũ) -->
       <button id="btn-scroll-to-bottom" aria-label="Nhảy đến tin nhắn mới nhất" title="Nhảy đến tin nhắn mới nhất">
-        <svg class="icon" viewBox="0 0 24 24" style="width: 20px; height: 20px">
+        <svg class="icon" viewBox="0 0 24 24" style="width: 18px; height: 18px">
           <path
-            d="M18 15l-6-6-6 6"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M12 3v18"
+            d="M6 9l6 6 6-6"
             fill="none"
             stroke="currentColor"
             stroke-width="2.5"
@@ -1471,7 +1455,18 @@
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <button id="scroll-to-top" title="Cuộn lên đầu trang">▲</button>
+    <button id="scroll-to-top" aria-label="Cuộn lên đầu trang" title="Cuộn lên đầu trang">
+      <svg class="icon" viewBox="0 0 24 24" style="width: 18px; height: 18px">
+        <path
+          d="M6 15l6-6 6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
 
     <!-- MAX CARE MEDICATION: nạp theo nhu cầu từ partials/medication.html (js/modal-loader.js) -->
 
@@ -1487,22 +1482,6 @@
       crossorigin="anonymous"
       onerror="console.warn('[marked] CDN không tải được — app vẫn chạy, markdown render thô.')"
     ></script>
-    <!-- FAB Handler (inline, runs early) -->
-    <script>
-      (function () {
-        'use strict';
-        var fab = document.getElementById('fab-new-chat');
-        if (fab) {
-          fab.addEventListener('click', function () {
-            if (window.newSess) window.newSess();
-            setTimeout(function () {
-              var userInput = document.getElementById('user-input');
-              if (userInput) userInput.focus();
-            }, 100);
-          });
-        }
-      })();
-    </script>
     <script defer src="./js/perf-marks.js?v=160"></script>
     <script defer src="./js/sanitize.js?v=160"></script>
     <script defer src="./js/backoff.js?v=160"></script>

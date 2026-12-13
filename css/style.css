@@ -824,66 +824,55 @@ textarea:focus-visible {
   -webkit-backdrop-filter: blur(2px);
 }
 
-/* FAB - Floating Action Button for Mobile */
-.fab {
-  display: none;
-  position: fixed;
-  bottom: calc(220px + env(safe-area-inset-bottom));
-  right: 16px;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-full);
-  background: var(--primary);
-  color: white;
-  border: none;
-  box-shadow: var(--shadow-lg);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  z-index: calc(var(--z-sticky) - 1);
-  transition: all var(--transition-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.fab:hover {
-  background: var(--primary-hover);
-  transform: scale(1.05);
-}
-.fab:active {
-  transform: scale(0.95);
-}
-
-/* Nút nhảy về tin nhắn mới nhất (mobile quick win) — chỉ hiện khi cuộn lên */
+/* Nút cuộn lên đầu / xuống cuối — một cặp đồng bộ, nhỏ gọn, xếp dọc mép phải
+   phía trên khung soạn tin. Nút xuống ở dưới, nút lên ở trên, cách nhau 8px. */
+#scroll-to-top,
 #btn-scroll-to-bottom {
-  display: none;
   position: fixed;
-  bottom: calc(220px + env(safe-area-inset-bottom));
-  right: 16px;
-  width: 44px;
-  height: 44px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--bg-card);
   border: 1px solid var(--border);
   color: var(--text-main);
   box-shadow: var(--shadow-md);
   cursor: pointer;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-  z-index: calc(var(--z-sticky) - 1);
   opacity: 0;
   pointer-events: none;
+  transform: translateY(4px);
   transition:
     opacity var(--transition-base),
-    transform var(--transition-base);
+    transform var(--transition-base),
+    background var(--transition-fast),
+    color var(--transition-fast);
+  z-index: calc(var(--z-sticky) - 1);
   -webkit-tap-highlight-color: transparent;
 }
+#btn-scroll-to-bottom {
+  bottom: calc(150px + env(safe-area-inset-bottom));
+}
+#scroll-to-top {
+  bottom: calc(196px + env(safe-area-inset-bottom));
+}
+#scroll-to-top.visible,
 #btn-scroll-to-bottom.visible {
-  display: flex;
-  opacity: 1;
+  opacity: 0.95;
   pointer-events: auto;
   transform: translateY(0);
+}
+#scroll-to-top:hover,
+#btn-scroll-to-bottom:hover {
+  opacity: 1;
+  background: var(--primary);
+  color: #fff;
+}
+#scroll-to-top:active,
+#btn-scroll-to-bottom:active {
+  transform: scale(0.94);
 }
 
 /* ==========================================================================
@@ -2352,36 +2341,6 @@ think {
   background: var(--warning);
 }
 
-#scroll-to-top {
-  position: fixed;
-  bottom: 170px;
-  right: 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-main);
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  pointer-events: none;
-  transition: all var(--transition-base);
-  z-index: 998;
-}
-#scroll-to-top.visible {
-  opacity: 0.9;
-  pointer-events: auto;
-}
-#scroll-to-top:hover {
-  opacity: 1;
-  background: var(--primary);
-  color: #fff;
-}
-
 /* ==========================================================================
    25. SEARCH HEADER BAR
    ========================================================================== */
@@ -2579,8 +2538,13 @@ think {
     display: none !important;
   }
 
-  .fab {
-    display: flex;
+  #btn-scroll-to-bottom {
+    bottom: calc(216px + env(safe-area-inset-bottom));
+    right: 12px;
+  }
+  #scroll-to-top {
+    bottom: calc(262px + env(safe-area-inset-bottom));
+    right: 12px;
   }
 
   .main-content {
@@ -2765,10 +2729,6 @@ think {
     max-width: none;
     justify-content: center;
   }
-  #scroll-to-top {
-    bottom: calc(96px + env(safe-area-inset-bottom));
-    right: 12px;
-  }
 }
 
 /* ==========================================================================
@@ -2825,9 +2785,6 @@ think {
   .mobile-only {
     display: none !important;
   }
-  .fab {
-    display: none !important;
-  }
 }
 
 /* ==========================================================================
@@ -2837,7 +2794,7 @@ think {
   .sidebar,
   .main-header,
   .bottom-input-panel,
-  .fab,
+  #btn-scroll-to-bottom,
   .modal-overlay-bg,
   .modal-box,
   .toast,
