@@ -1412,6 +1412,22 @@ function wireImportAllInput() {
               await window.JarvisRAG.importKnowledge(d.knowledgeBase, true);
             } catch (e) {}
           }
+          // Phase 3: restore memory tiers + knowledge graph (best-effort)
+          try {
+            if (Array.isArray(d.memoryEpisodes) && typeof window.saveMemoryEpisode === 'function') {
+              for (const it of d.memoryEpisodes)
+                if (it && it.id) await window.saveMemoryEpisode(it);
+            }
+            if (Array.isArray(d.memoryFacts) && typeof window.saveMemoryFact === 'function') {
+              for (const it of d.memoryFacts) if (it && it.id) await window.saveMemoryFact(it);
+            }
+            if (Array.isArray(d.kgEntities) && typeof window.saveKgEntity === 'function') {
+              for (const it of d.kgEntities) if (it && it.id) await window.saveKgEntity(it);
+            }
+            if (Array.isArray(d.kgEdges) && typeof window.saveKgEdge === 'function') {
+              for (const it of d.kgEdges) if (it && it.id) await window.saveKgEdge(it);
+            }
+          } catch (e) {}
           if (d.configs) {
             Object.entries(d.configs).forEach(([k, v]) => {
               // Chỉ nhận key nằm trong danh sách cho phép — chặn file backup bị làm nhọ

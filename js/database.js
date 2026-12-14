@@ -16,12 +16,17 @@
   const BACKUP_STORE = 'session_backup';
   // Store ghi log lỗi JS (uncaught exception + unhandled rejection)
   const ERROR_LOG_STORE = 'error_log';
+  // Phase 3: Memory tiers + Knowledge graph stores
+  const MEMORY_EPISODES_STORE = 'memory_episodes';
+  const MEMORY_FACTS_STORE = 'memory_facts';
+  const KG_ENTITIES_STORE = 'kg_entities';
+  const KG_EDGES_STORE = 'kg_edges';
   let db;
 
   // --- INITIALIZE DATABASE ---
   function initDB() {
     return new Promise((res, rej) => {
-      const rq = indexedDB.open(DB_NAME, 9);
+      const rq = indexedDB.open(DB_NAME, 10);
       rq.onupgradeneeded = e => {
         let d = e.target.result;
         if (!d.objectStoreNames.contains(STORE_NAME))
@@ -44,6 +49,15 @@
           d.createObjectStore(BACKUP_STORE, { keyPath: 'id' });
         if (!d.objectStoreNames.contains(ERROR_LOG_STORE))
           d.createObjectStore(ERROR_LOG_STORE, { keyPath: 'id', autoIncrement: true });
+        // Phase 3: Memory tiers + Knowledge graph stores (additive, preserve existing)
+        if (!d.objectStoreNames.contains(MEMORY_EPISODES_STORE))
+          d.createObjectStore(MEMORY_EPISODES_STORE, { keyPath: 'id' });
+        if (!d.objectStoreNames.contains(MEMORY_FACTS_STORE))
+          d.createObjectStore(MEMORY_FACTS_STORE, { keyPath: 'id' });
+        if (!d.objectStoreNames.contains(KG_ENTITIES_STORE))
+          d.createObjectStore(KG_ENTITIES_STORE, { keyPath: 'id' });
+        if (!d.objectStoreNames.contains(KG_EDGES_STORE))
+          d.createObjectStore(KG_EDGES_STORE, { keyPath: 'id' });
       };
       rq.onblocked = () =>
         console.warn(
@@ -404,6 +418,91 @@
       }
     });
   }
+
+  // --- PHASE 3: MEMORY TIERS / KNOWLEDGE GRAPH HELPERS ---
+  function _store(name) {
+    return db ? db.objectStoreNames.contains(name) : false;
+  }
+  function _txStores(names) {
+    return db.transaction(names, 'readwrite');
+  }
+
+  function _saveItem(storeName, item) {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!_store(storeName)) return resolve(item);
+        const t = db.transaction(storeName, 'readwrite');
+        t.objectStore(storeName).put(item);
+        t.oncomplete = () => resolve(item);
+        t.onerror = e => reject(e);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+  function _getAll(storeName) {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!_store(storeName)) return resolve([]);
+        const rq = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+        rq.onsuccess = () => resolve(rq.result || []);
+        rq.onerror = e => reject(e);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+  function _deleteItem(storeName, id) {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!_store(storeName)) return resolve(true);
+        const t = db.transaction(storeName, 'readwrite');
+        t.objectStore(storeName).delete(id);
+        t.oncomplete = () => resolve(true);
+        t.onerror = e => reject(e);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+  function _clear(storeName) {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!_store(storeName)) return resolve(true);
+        const t = db.transaction(storeName, 'readwrite');
+        t.objectStore(storeName).clear();
+        t.oncomplete = () => resolve(true);
+        t.onerror = e => reject(e);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  window.saveMemoryEpisode = item => _saveItem(MEMORY_EPISODES_STORE, item);
+  window.getAllMemoryEpisodes = () => _getAll(MEMORY_EPISODES_STORE);
+  window.deleteMemoryEpisode = id => _deleteItem(MEMORY_EPISODES_STORE, id);
+  window.clearMemoryEpisodes = () => _clear(MEMORY_EPISODES_STORE);
+
+  window.saveMemoryFact = item => _saveItem(MEMORY_FACTS_STORE, item);
+  window.getAllMemoryFacts = () => _getAll(MEMORY_FACTS_STORE);
+  window.deleteMemoryFact = id => _deleteItem(MEMORY_FACTS_STORE, id);
+  window.clearMemoryFacts = () => _clear(MEMORY_FACTS_STORE);
+
+  window.saveKgEntity = item => _saveItem(KG_ENTITIES_STORE, item);
+  window.getAllKgEntities = () => _getAll(KG_ENTITIES_STORE);
+  window.deleteKgEntity = id => _deleteItem(KG_ENTITIES_STORE, id);
+  window.clearKgEntities = () => _clear(KG_ENTITIES_STORE);
+
+  window.saveKgEdge = item => _saveItem(KG_EDGES_STORE, item);
+  window.getAllKgEdges = () => _getAll(KG_EDGES_STORE);
+  window.deleteKgEdge = id => _deleteItem(KG_EDGES_STORE, id);
+  window.clearKgEdges = () => _clear(KG_EDGES_STORE);
+
+  window.MEMORY_EPISODES_STORE = MEMORY_EPISODES_STORE;
+  window.MEMORY_FACTS_STORE = MEMORY_FACTS_STORE;
+  window.KG_ENTITIES_STORE = KG_ENTITIES_STORE;
+  window.KG_EDGES_STORE = KG_EDGES_STORE;
 
   // --- PUBLIC API ---
   window.initDB = initDB;

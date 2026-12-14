@@ -1,3 +1,21 @@
+## 2026-12-14 — Phase 3 remainder: Memory Tiers + Knowledge Graph
+
+- **IndexedDB v10** (`js/database.js`): thêm store `memory_episodes`, `memory_facts`, `kg_entities`,
+  `kg_edges` (additive, giữ nguyên dữ liệu cũ).
+- **Pure logic** `js/rag/memory-graph.js`: normalize (tiếng Việt không dấu),
+  containsSecret/filterSecrets, findEntityIndex/mergeEntity, expandOneHop, rankFacts,
+  parseExtractionJSON, matchEntitiesInText, buildMemoryContext. 30+ test.
+- **Extraction** thủ công từ phiên (button trong Knowledge modal): Gemini Flash Lite, JSON-only,
+  drop confidence <0.5, regex-filter secret.
+- **Retrieval** tiêm "[Trí nhớ dài hạn]" (cap ~1500 ký tự) khi gửi tin, best-effort, rỗng thì không
+  đổi hành vi.
+- **UI** tab "Trí nhớ & Đồ thị": stats, toggle, danh sách facts grouped by entity + delete,
+  episodes + delete.
+- **Backup JSON** (`js/export.js` + `js/app.js` import): episodes/facts/entities/edges. Gist sync
+  chưa tích hợp (rủi ro) — chỉ export/import.
+- Bump cache: module-loader 160→161, rag.js 79→80, database.js 162→163, app.js 161→162,
+  send-pipeline 160→161, export.js 157→158; sync Android assets.
+
 ## 2026-12-14 — Tối ưu khởi động lạnh Android (4 bước): V8 bytecode cache header, offload sessions_backup ra file, fast-boot snapshot, build config
 
 - **V8 bytecode cache** (`MainActivity.kt`): trong `shouldInterceptRequest()`, gắn

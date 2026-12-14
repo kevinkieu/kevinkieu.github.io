@@ -236,11 +236,29 @@
         localKnowledge = await window.JarvisRAG.getAllKnowledge();
       } catch (e) {}
     }
+    // Phase 3: memory tiers + knowledge graph (best-effort)
+    let memoryEpisodes = [];
+    let memoryFacts = [];
+    let kgEntities = [];
+    let kgEdges = [];
+    try {
+      if (typeof window.getAllMemoryEpisodes === 'function')
+        memoryEpisodes = await window.getAllMemoryEpisodes();
+      if (typeof window.getAllMemoryFacts === 'function')
+        memoryFacts = await window.getAllMemoryFacts();
+      if (typeof window.getAllKgEntities === 'function')
+        kgEntities = await window.getAllKgEntities();
+      if (typeof window.getAllKgEdges === 'function') kgEdges = await window.getAllKgEdges();
+    } catch (e) {}
     const backupObj = {
       brand: 'Jarvis AI',
       sessions: cleanSessions,
       configs: cfgs,
       knowledgeBase: localKnowledge,
+      memoryEpisodes,
+      memoryFacts,
+      kgEntities,
+      kgEdges,
     };
     const jsonStr = JSON.stringify(backupObj, null, 2);
     const filename = `JarvisAI_Backup_${Date.now()}.json`;

@@ -31,7 +31,12 @@
     },
     rag: {
       // hybrid-search.js trước rag.js: cung cấp BM25 + recency re-rank
-      files: ['./js/rag/hybrid-search.js?v=1', './js/rag-core.js?v=76', './js/rag.js?v=79'],
+      files: [
+        './js/rag/hybrid-search.js?v=1',
+        './js/rag/memory-graph.js?v=1',
+        './js/rag-core.js?v=76',
+        './js/rag.js?v=80',
+      ],
       css: ['./css/rag.css?v=84'],
       modal: 'rag',
       label: 'Trí nhớ RAG',
@@ -56,7 +61,7 @@
       label: 'Bản tin ngày mới',
     },
     export: {
-      files: ['./js/export.js?v=157'],
+      files: ['./js/export.js?v=158'],
       label: 'Xuất & Sao lưu',
     },
   };

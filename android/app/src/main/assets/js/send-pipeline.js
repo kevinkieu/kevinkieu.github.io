@@ -1050,6 +1050,16 @@ const __initSendPipeline = () => {
         }
       }
 
+      // Phase 3: Memory tiers / knowledge graph context (best-effort, never break chat)
+      try {
+        if (window.JarvisRAG && typeof window.JarvisRAG.retrieveMemoryContext === 'function') {
+          const memBlock = await window.JarvisRAG.retrieveMemoryContext(fP);
+          if (memBlock) {
+            ragSnippet = ragSnippet ? ragSnippet + '\\n\\n' + memBlock : memBlock;
+          }
+        }
+      } catch (_) {}
+
       // BẮT BUỘC TIÊM TRÍ NHỚ RAG TRỰC TIẾP VÀO PROMPT ĐỂ ĐẢM BẢO MODEL LUÔN NHÌN THẤY VÀ ƯU TIÊN TUYỆT ĐỐI
       if (ragSnippet) {
         fnP = `${ragSnippet}\n\n[CÂU HỎI CỦA NGƯỜI DÙNG]:\n${fnP}`;

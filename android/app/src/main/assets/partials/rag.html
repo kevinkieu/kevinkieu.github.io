@@ -28,6 +28,7 @@
     <button type="button" class="rag-tab-btn" data-tab="test" id="rag-tab-test">
       🔍 Thử nghiệm Truy vấn (RAG Tester)
     </button>
+    <button type="button" class="rag-tab-btn" data-tab="tiers" id="rag-tab-tiers">🕸️ Trí nhớ & Đồ thị</button>
   </div>
 
   <div
@@ -340,6 +341,37 @@
         <div id="rag-test-results" style="display: flex; flex-direction: column; gap: 8px">
           <i style="color: var(--text-muted); font-size: 0.8rem; padding: 8px">Chưa có lượt kiểm thử nào.</i>
         </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: MEMORY TIERS + KNOWLEDGE GRAPH -->
+    <div id="rag-pane-tiers" class="rag-tab-pane" style="display: none">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px">
+          <div>
+            <div style="font-weight: 700; font-size: 0.85rem">🕸️ Trí nhớ dài hạn & Đồ thị tri thức</div>
+            <div id="memory-tiers-stats" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px">
+              Episodes: 0 · Facts: 0 · Entities: 0 · Edges: 0
+            </div>
+          </div>
+          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; cursor: pointer">
+            <input type="checkbox" id="toggle-memory-tiers" /> Bật tiêm trí nhớ
+          </label>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button
+            type="button"
+            id="btn-extract-memory"
+            class="btn primary"
+            style="padding: 6px 12px; font-size: 0.8rem"
+          >
+            ⚡ Trích xuất trí nhớ từ phiên này
+          </button>
+        </div>
+        <div
+          id="memory-tiers-container"
+          style="display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto"
+        ></div>
       </div>
     </div>
   </div>

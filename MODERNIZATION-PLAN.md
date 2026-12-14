@@ -389,8 +389,10 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 - [x] Hybrid retrieval (vector + BM25 + recency): `js/rag/hybrid-search.js`, weighted-sum
       (`hybridRank`) + RRF, wire `applyHybridRerank` vào `js/rag.js`, tắt bằng
       `window.__useHybridRRF`. 16 test. (rerank model mạnh hơn chưa làm) ✅
-- [ ] Knowledge graph. (chưa)
-- [ ] Memory tiers (ngắn/dài/trung). (chưa)
+- [x] Knowledge graph. (Phase 3 remainder: js/rag/memory-graph.js + stores kg_entities/kg_edges,
+      dedupe/merge/1-hop) ✅
+- [x] Memory tiers (ngắn/dài/trung). (Phase 3 remainder: memory_episodes/memory_facts + retrieval
+      injection) ✅
 - [x] Agent loop + tool registry + MCP client: `js/agent/tool-registry.js`, `agent-loop.js`,
       `mcp-tools.js` (config `jarvis_mcp_servers`) + `js/mcp-client.js` (Phase 0), bridge
       `window.JarvisAgent`. 20 test. (chưa: nối agent vào luồng chat thật + eval set) ✅
