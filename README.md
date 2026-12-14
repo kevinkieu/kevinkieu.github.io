@@ -125,6 +125,20 @@ _APK được build tự động bởi GitHub Actions khi push lên main/master.
 - **Phase D (PWA APIs):** Badging API (offline queue count), File Handling API (manifest +
   launchQueue).
 
+### Cập nhật hiệu năng khởi động 2026-12-14 (Boot optimization round 1+2)
+
+- **Round 1 (082d5d9)**: splash ẩn ở app-shell ready + skeleton `#chat-container` (fallback 8s);
+  first history render trên main thread, bỏ markdown worker; `getAllDataJson` loại
+  `jarvis_sessions_backup`; bỏ warm-up `genai.mjs` 1.07MB (lazy); script tag sqlite/migration/
+  keystore/key-storage bỏ, dynamic import khi dùng; flag migration `jarvis_huanmu_checked_v1`;
+  `syncBackupFromMain` defer idle. Release v1.1.252.
+- **Round 2 (46c5720)**: `Cache-Control: immutable` cho asset tĩnh trong `shouldInterceptRequest`;
+  offload `jarvis_sessions_backup` ra `sessions_backup.json` (async atomic write, read fallback
+  prefs, setItem redirect); fast-boot snapshot `jarvis_fast_boot_session` (metadata + 15 tin cuối)
+  render ngay rồi đồng bộ IndexedDB; `storage/sqlite.js` vào build-web LAZY. Cold start giờ nhanh
+  (trước >10s splash), người dùng xác nhận. Lưu ý: fast-boot double render cho phiên >15 tin là CỐ
+  Ý/bảo vệ — không bỏ nếu chưa restore full `chatHistory` + fix baked indices.
+
 ---
 
 <a name="-tiếng-việt"></a>
@@ -199,6 +213,19 @@ qua cầu nối native OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị
 - **Hàng nút hành động tin nhắn ẩn mặc định**: long-press 450ms (rung nhẹ) mới xổ menu; desktop
   hover/right-click; chạm ra ngoài/Esc đóng. Android WebView bắn `contextmenu` ngay sau long-press
   nên phải bỏ qua trong 1s.
+
+#### 3c. 🧠 Trí nhớ dài hạn & Đồ thị tri thức (Memory Tiers + Knowledge Graph, 2026-12-14)
+
+- **IndexedDB v10** thêm store `memory_episodes`, `memory_facts`, `kg_entities`, `kg_edges`
+  (additive, giữ dữ liệu cũ).
+- **Pure logic** `js/rag/memory-graph.js`: chuẩn hoá tiếng Việt không dấu, lọc secret, gộp thực thể,
+  mở rộng 1-hop, xếp hạng fact, khớp thực thể trong văn bản, dựng ngữ cảnh `[Trí nhớ dài hạn]`.
+- **Trích xuất thủ công** từ phiên (nút trong Knowledge modal, tab "Trí nhớ & Đồ thị"): Gemini Flash
+  Lite, JSON-only, bỏ confidence <0.5, lọc secret bằng regex, không auto-extract nền.
+- **Truy hồi 1-hop**: khi gửi tin, tiêm khối `[Trí nhớ dài hạn]` (cap ~1500 ký tự) nếu có thực thể
+  khớp; rỗng/lỗi thì không đổi hành vi. Công tắc `jarvis_memory_tiers_enabled`.
+- **Backup JSON** export/import bao gồm episodes/facts/entities/edges; **Gist sync chưa tích hợp**
+  (known gap). Tests 259/30.
 
 #### 4. 💊 Tủ Thuốc Max Care & Báo Thức Nhắc Uống Thuốc (Max Care Pill & Health Reminder)
 
@@ -321,7 +348,9 @@ Jarvis AI/
 │   ├── live.js         # Multimodal Live Voice & Video WebSocket
 │   ├── translate.js    # Thông dịch viên 2 chiều Gemini 4 Live (dự phòng 3.8)
 │   ├── tts.js          # Chuyển văn bản thành giọng nói
-│   └── rag.js          # Động cơ RAG, Vector IndexedDB & Gemini Embedding 2
+│   ├── rag.js          # Động cơ RAG, Vector IndexedDB & Gemini Embedding 2
+│   └── rag/
+│       └── memory-graph.js  # Memory Tiers + Knowledge Graph pure logic (v10)
 │
 └── android/            # Mã nguồn dự án Android (WebView Bridge & Max Care Native Alarms)
 ```
@@ -445,6 +474,19 @@ by Google (1006) and show "Android app only".
   hover/right- click; tap outside/Esc closes. Android WebView fires `contextmenu` right after
   long-press, so ignore it within 1s.
 
+#### 3c. 🧠 Long-term Memory & Knowledge Graph (Memory Tiers, 2026-12-14)
+
+- **IndexedDB v10** adds `memory_episodes`, `memory_facts`, `kg_entities`, `kg_edges` (additive,
+  keeps old data).
+- **Pure logic** `js/rag/memory-graph.js`: normalize Vietnamese, secret filter, entity merge, 1-hop
+  expansion, fact ranking, entity match in text, `[Trí nhớ dài hạn]` context builder.
+- **Manual extraction** from a session (button in Knowledge modal, tab "Trí nhớ & Đồ thị"): Gemini
+  Flash Lite, JSON-only, drop confidence <0.5, regex secret filter, no background auto-extraction.
+- **1-hop retrieval**: injects `[Trí nhớ dài hạn]` block (cap ~1500 chars) on send when entities
+  match; empty/error = no injection. Toggle `jarvis_memory_tiers_enabled`.
+- **Backup JSON** export/import includes episodes/facts/entities/edges; **Gist sync not integrated**
+  yet (known gap). Tests 259/30.
+
 #### 4. 💊 Max Care Pill & Health Medication Reminder
 
 - **Comprehensive Medication & Supplement Tracking**: Schedule daily medication regimens, dosages,
@@ -543,7 +585,9 @@ Jarvis AI/
 │   ├── live.js         # Multimodal Live WebSockets streaming module
 │   ├── translate.js    # Gemini 4 Live bilateral translation engine (fallback 3.8)
 │   ├── tts.js          # Speech synthesis audio studio
-│   └── rag.js          # Gemini Embedding 2 RAG & Vector Engine
+│   ├── rag.js          # Gemini Embedding 2 RAG & Vector Engine
+│   └── rag/
+│       └── memory-graph.js  # Memory Tiers + Knowledge Graph pure logic (v10)
 │
 └── android/            # Android native project assets (WebView Bridge & Max Care Alarms)
 ```

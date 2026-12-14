@@ -15,12 +15,23 @@
   chưa tích hợp (rủi ro) — chỉ export/import.
 - Bump cache: module-loader 160→161, rag.js 79→80, database.js 162→163, app.js 161→162,
   send-pipeline 160→161, export.js 157→158; sync Android assets.
+- Tests: 259 / 30 file.
 
-## 2026-12-14 — Tối ưu khởi động lạnh Android (4 bước): V8 bytecode cache header, offload sessions_backup ra file, fast-boot snapshot, build config
+## 2026-12-14 — Tối ưu khởi động lạnh Android (round 1 + round 2): splash sớm, main-thread render, lazy module, V8 cache header, offload sessions_backup, fast-boot snapshot, build config
 
-- **V8 bytecode cache** (`MainActivity.kt`): trong `shouldInterceptRequest()`, gắn
-  `Cache-Control: public, max-age=31536000, immutable` cho asset tĩnh (`.js`, `.mjs`, `.css`,
-  `.woff2`), giữ nguyên header cũ.
+- **Round 1 (082d5d9):**
+  - Splash ẩn ở app-shell ready + skeleton trong `#chat-container` (fallback 8s giữ nguyên).
+  - First history render trên main thread, bỏ markdown worker (`window.__jarvisBootRender`).
+  - `getAllDataJson` loại `jarvis_sessions_backup` khỏi payload cầu nối.
+  - Bỏ warm-up `genai.mjs` 1.07MB (lazy khi gửi Google đầu tiên).
+  - Bỏ script tag `sqlite/migration/keystore/key-storage`, dynamic import khi dùng.
+  - Flag migration `jarvis_huanmu_checked_v1`.
+  - `syncBackupFromMain` defer đến idle.
+  - Release v1.1.252.
+- **Round 2 (46c5720, user-directed qua OpenCode):**
+  - **V8 bytecode cache** (`MainActivity.kt`): trong `shouldInterceptRequest()`, gắn
+    `Cache-Control: public, max-age=31536000, immutable` cho asset tĩnh (`.js`, `.mjs`, `.css`,
+    `.woff2`), giữ nguyên header cũ.
 - **Offload `jarvis_sessions_backup`** (`MainActivity.kt` `NativeStorageBridge`):
   `saveSessionsBackupFile` ghi async (single-thread executor, atomic `.tmp` → `renameTo` →
   `sessions_backup.json`); `readSessionsBackupFile` đọc file, fallback prefs cũ;
@@ -28,7 +39,10 @@
   `js/session-manager.js` ưu tiên method mới, tương thích APK cũ.
 - **Fast-boot active session** (`js/database.js`, `js/session-manager.js`): `saveToDB` lưu snapshot
   compact (metadata + 15 tin cuối) vào `localStorage['jarvis_fast_boot_session']`; `loadSess` render
-  ngay từ cache rồi đồng bộ IndexedDB, chỉ `switchSess` lại nếu số tin khác hoặc `activeId` đổi.
+  ngay từ cache rồi đồng bộ IndexedDB, chỉ `switchSess` lại nếu số tin khác hoặc `activeId` đổi. Với
+  phiên >15 tin sẽ render 2 lần (preview → full) — đây là hành vi CỐ Ý/bảo vệ; không bỏ nếu chưa
+  restore full `chatHistory` + fix baked action-button indices. Cold start Android giờ nhanh
+  (trước >10s splash), người dùng xác nhận.
 - **Build config** (`scripts/build-web.mjs`): thêm `'storage/sqlite.js'` vào `LAZY`; bump `?v=` cho
   `database.js`, `session-manager.js`, `native-sync.js` trong `index.html`. Đồng bộ android assets.
 

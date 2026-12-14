@@ -11,7 +11,7 @@ OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt ta
 chạy trong app Android.
 
 **Version**: 1.1.160 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
-v1.1.246+ tính đến 2026-12-13).  
+v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
 
@@ -29,7 +29,7 @@ v1.1.246+ tính đến 2026-12-13).
 ### Data Storage
 
 - **IndexedDB** (`JavissUltimateOS_DB`): chat_sessions, knowledge/vector store, file_library,
-  tts_audio_library, session_backup
+  tts_audio_library, session_backup, memory_episodes, memory_facts, kg_entities, kg_edges (v10)
 - **localStorage**: API keys, configuration, user preferences, medication data, tombstone IDs
 - **SessionStorage**: Search cache (TTL 1 hour)
 
@@ -146,6 +146,7 @@ js/
 ├── translate.js              # Gemini 3.8 bilateral translation
 ├── tts.js                    # Gemini TTS studio
 ├── rag.js                    # Gemini Embedding 2 RAG & Vector Engine
+├── rag/memory-graph.js       # Memory tiers + knowledge graph pure logic (v10)
 ├── model-registry.js         # Model metadata registry
 ├── provider-registry.js      # Provider Single Source of Truth
 ├── api-keys.js               # UI + key storage (10 Google + others)
@@ -209,7 +210,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (29 test files, 240 tests)
+- `npm test`: Vitest run (30 test files, 259 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
 - `npm run lint`: ESLint
 - `npm run build:web`: esbuild build to dist/ (minify, bundle)
@@ -249,7 +250,7 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (29 file, 240 test)
+- Vitest unit tests in `test/` directory (30 file, 259 test)
 - Playwright E2E smoke tests
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
@@ -268,6 +269,28 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-14 (Boot optimization round 1+2 + Memory Tiers/Knowledge Graph)
+
+- Boot round 1 (082d5d9): splash ẩn ở app-shell ready + skeleton `#chat-container` (fallback 8s);
+  history render đầu trên main thread, bỏ markdown worker (`window.__jarvisBootRender`);
+  `getAllDataJson` loại `jarvis_sessions_backup`; warm-up `genai.mjs` 1.07MB bỏ (lazy khi gửi Google
+  đầu); script tag sqlite/migration/keystore/key-storage bỏ, dynamic import khi dùng; flag migration
+  `jarvis_huanmu_checked_v1`; `syncBackupFromMain` defer idle. Release v1.1.252.
+- Boot round 2 (46c5720): `Cache-Control: immutable` cho asset tĩnh trong `shouldInterceptRequest`;
+  offload `jarvis_sessions_backup` ra `sessions_backup.json` (async atomic write, read fallback
+  prefs, setItem redirect); fast-boot snapshot `jarvis_fast_boot_session` (metadata + 15 tin cuối)
+  render ngay rồi đồng bộ IndexedDB; `storage/sqlite.js` vào build-web LAZY. Cold start nhanh
+  (trước >10s splash), người dùng xác nhận. Lesson: fast-boot double render cho phiên >15 tin là CỐ
+  Ý/bảo vệ — không bỏ nếu chưa restore full `chatHistory` + fix baked indices.
+- Memory Tiers + Knowledge Graph (f25c14d, Phase 3 remainder): IndexedDB v9→v10 additive stores
+  `memory_episodes`, `memory_facts`, `kg_entities`, `kg_edges`; pure logic `js/rag/memory-graph.js`
+  (module-loader + build-web LAZY); nút trích xuất thủ công trong Knowledge modal tab "Trí nhớ & Đồ
+  thị" (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret regex filter, không
+  auto-extract); retrieval 1-hop entity match tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự trong
+  send-pipeline (rỗng/lỗi = không tiêm); flag `jarvis_memory_tiers_enabled`; backup JSON
+  export/import bao gồm episodes/facts/entities/edges; Gist sync chưa tích hợp (known gap). Tests
+  259/30.
 
 ### 2026-12-13 (Live + Phiên dịch + cầu nối native + UI glass + long-press)
 

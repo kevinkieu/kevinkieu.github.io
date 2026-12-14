@@ -1,6 +1,29 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-12-08. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-14. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-14) — Boot optimization round 1+2 + Memory Tiers/Knowledge Graph
+
+- [x] **Boot optimization round 1** (082d5d9, 2026-12-14): splash ẩn ở app-shell ready + skeleton
+      `#chat-container` (fallback 8s); first history render trên main thread, bỏ markdown worker
+      (`window.__jarvisBootRender`); `getAllDataJson` loại `jarvis_sessions_backup`; bỏ warm-up
+      `genai.mjs` 1.07MB (lazy khi gửi Google đầu); script tag sqlite/migration/keystore/key-storage
+      bỏ, dynamic import khi dùng; flag migration `jarvis_huanmu_checked_v1`; `syncBackupFromMain`
+      defer idle. Release v1.1.252.
+- [x] **Boot optimization round 2** (46c5720, 2026-12-14, user-directed qua OpenCode):
+      `Cache-Control: immutable` cho asset tĩnh trong `shouldInterceptRequest`; offload
+      `jarvis_sessions_backup` ra `sessions_backup.json` (async atomic write, read fallback prefs,
+      `setItem` redirect); fast-boot snapshot `jarvis_fast_boot_session` (metadata + 15 tin cuối)
+      render ngay rồi đồng bộ IndexedDB; `storage/sqlite.js` vào build-web LAZY. Cold start giờ
+      nhanh (trước
+  > 10s splash), người dùng xác nhận.
+- [x] **Memory Tiers + Knowledge Graph** (f25c14d, 2026-12-14, Phase 3 remainder): IndexedDB v9→v10
+      additive stores `memory_episodes`/`memory_facts`/`kg_entities`/`kg_edges`; pure logic
+      `js/rag/memory-graph.js`; nút trích xuất thủ công trong Knowledge modal tab "Trí nhớ & Đồ thị"
+      (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret regex filter, không auto-extract);
+      retrieval 1-hop tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự trong send-pipeline; flag
+      `jarvis_memory_tiers_enabled`; backup JSON export/import bao gồm
+      episodes/facts/entities/edges; Gist sync chưa tích hợp (known gap). Tests 259/30.
 
 ## Vừa hoàn thành (2026-12-13) — Live/Phiên dịch + cầu nối native + UI glass + long-press menu
 
@@ -32,12 +55,12 @@
 - [x] **Splash defer + Live fail-fast pre-setup failure handling** (ef50d1e, 2026-12-11): xoay tối
       đa 3 key khi Live thất bại ở bước tiền-setup; defer splash.
 
-## Còn chờ người dùng kiểm tra (2026-12-13)
+## Còn chờ người dùng kiểm tra (2026-12-14)
 
+- [ ] Trích xuất trí nhớ từ một phiên thật + recall ở phiên mới (memory tiers).
 - [ ] Retest menu nhấn giữ tin nhắn trên phone sau fix `0befcf6`.
 - [ ] Đo lại thời gian kết nối Live sau `f305d8e` (raw-key + micro song song).
 - [ ] Xác nhận styling modal Max Care trên phone.
-- [ ] Splash speed re-confirm.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
@@ -118,7 +141,8 @@
 - [x] E2E `e2e/composer-panel.spec.js` (composer gửi được, panel toggle, tab Agent chạy tool) — toàn
       bộ Playwright 15/15, vitest 226/226, typecheck/lint 0 lỗi. (2026-12-08)
 - [ ] Phase 2 còn lại: Tailwind v4 + migrate Sidebar/ChatView sang island.
-- [ ] Phase 3 còn lại: memory tiers, knowledge graph, Pyodide runner, fact-check.
+- [x] Phase 3 (phần đã làm): memory tiers + knowledge graph (f25c14d, 2026-12-14).
+- [ ] Phase 3 còn lại: Pyodide runner, fact-check.
 - [x] **Nối `window.JarvisAgent.runAgent` vào luồng chat thật**: `/agent <mục tiêu>` + Agent mode
       (`js/agent/agent-chat.js`), trace từng bước trong bong bóng chat + tab Agent, lưu history như
       lượt chat thường; 7 unit test + 2 E2E `e2e/agent-mode.spec.js`. (2026-12-08)

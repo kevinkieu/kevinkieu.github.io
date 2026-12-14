@@ -1,14 +1,18 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-13):** Phase 0 ✅, Phase 1 ✅ (parity test SQLite/IDB), Phase 2 ✅
+> **Tiến độ (cập nhật 2026-12-14):** Phase 0 ✅, Phase 1 ✅ (parity test SQLite/IDB), Phase 2 ✅
 > phần đã chốt (**2.0 Svelte island**, **2.1 Command Palette**, **2.2 ConfirmModal**, **2.3 Composer
 > island**, **2.4 multi-pane Ghi chú/Agent**), Phase 3 ✅ phần đã chốt (**hybrid retrieval
-> BM25+recency**, **agent loop + tool registry + MCP bridge**). 2026-12-11/13: Live lên Gemini 4
-> Live mặc định + cầu nối WebSocket native OkHttp + Tavily fallback + chẩn đoán browser bị Google
-> chặn Live; cúp máy không tự gọi lại; Phiên dịch trực tiếp lên 4 Live; UI glassmorphism +
-> long-press menu tin nhắn; tăng tốc kết nối. Tests 240 / 29 file. **Chưa làm (giữ nguyên kế
-> hoạch):** Tailwind v4, migrate Sidebar/ChatView, knowledge graph, memory tiers, Pyodide runner,
-> fact-check.
+> BM25+recency**, **agent loop + tool registry + MCP bridge**, **memory tiers + knowledge graph**).
+> 2026-12-11/13: Live lên Gemini 4 Live mặc định + cầu nối WebSocket native OkHttp + Tavily fallback
+>
+> - chẩn đoán browser bị Google chặn Live; cúp máy không tự gọi lại; Phiên dịch trực tiếp lên 4
+>   Live; UI glassmorphism + long-press menu tin nhắn; tăng tốc kết nối. 2026-12-14: boot
+>   optimization round 1+2 (splash sớm, main-thread render, lazy module, V8 cache header, offload
+>   sessions_backup, fast-boot snapshot, build config) — cold start nhanh, user xác nhận; memory
+>   tiers + knowledge graph (IndexedDB v10, js/rag/memory-graph.js, trích xuất thủ công, retrieval
+>   1-hop, backup JSON). Tests 259 / 30 file. **Chưa làm (giữ nguyên kế hoạch):** Tailwind v4,
+>   migrate Sidebar/ChatView, Pyodide runner, fact-check.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
@@ -148,11 +152,27 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 - **Tests**: 226 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
   assets 161 file.
 
+- **2026-12-14 Boot optimization round 1 ✅**: splash sớm + skeleton, main-thread first render, no
+  markdown worker, getAllDataJson excludes backup, genai warm-up removed, sqlite/migration/keystore/
+  key-storage dynamic import, flag `jarvis_huanmu_checked_v1`, syncBackupFromMain defer idle.
+  Release v1.1.252.
+- **2026-12-14 Boot optimization round 2 ✅**: Cache-Control immutable header; offload
+  `jarvis_sessions_backup` ra `sessions_backup.json`; fast-boot snapshot `jarvis_fast_boot_session`;
+  `storage/sqlite.js` vào build-web LAZY. Cold start nhanh, user xác nhận. Lesson: fast-boot double
+  render cho phiên >15 tin là CỐ Ý/bảo vệ.
+- **2026-12-14 Phase 3 remainder ✅**: Memory Tiers + Knowledge Graph — IndexedDB v10 stores
+  `memory_episodes`/`memory_facts`/`kg_entities`/`kg_edges`; `js/rag/memory-graph.js` (module-loader
+  - build-web LAZY); trích xuất thủ công (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret
+    regex filter); retrieval 1-hop tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự; flag
+    `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync chưa tích hợp (known gap).
+    Tests 259/30.
+
 ### Việc tiếp theo (ưu tiên)
 
 1. Phase 2 phần chưa làm: Tailwind v4 design tokens và migrate Sidebar/ChatView sang island (giữ
    strangler, E2E từng bước).
-2. Phase 3 phần chưa làm: memory tiers, knowledge graph, Pyodide runner, fact-check.
+2. Phase 3 phần chưa làm: Pyodide runner, fact-check. (Memory tiers + knowledge graph đã xong
+   2026-12-14.)
 3. ~~Nối `window.JarvisAgent.runAgent` vào luồng chat thật~~ ✅ 2026-12-08 (`agent-chat.js`,
    `/agent`, Agent mode, trace trong chat).
 4. Persist trace agent + hiển thị lịch sử tool call trong tab Agent (hiện trace chỉ giữ trong RAM).

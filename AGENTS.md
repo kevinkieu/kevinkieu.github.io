@@ -103,3 +103,41 @@ having to ask again.
 - 4-live bắt buộc `thinkingConfig.thinkingLevel = MINIMAL` (cần cho blocking tool calls); camera qua
   `realtimeInput.video` (đã bỏ `mediaChunks`); bỏ `temperature` khỏi setup; giữ mini-bar khi xoay
   key.
+
+### Boot / fast-boot snapshot (2026-12-14)
+
+- **Fast-boot double render là CỐ Ý và bảo vệ.** `saveToDB` lưu snapshot compact (metadata + 15 tin
+  cuối) vào `localStorage['jarvis_fast_boot_session']`; `loadSess` render ngay từ cache rồi đồng bộ
+  IndexedDB. Với phiên >15 tin, màn hình sẽ render 2 lần (preview 15 tin → full). **KHÔNG** "tối ưu"
+  bỏ lần render thứ hai nếu chưa khôi phục đầy đủ `chatHistory` và sửa baked action-button indices
+  của preview: preview chỉ có 15 tin với chỉ số baked; bỏ full re-render sẽ để `chatHistory` bị cắt
+  cụt và lưu sẽ phá huỷ lịch sử. Chỉ tắt double render khi đã restore full `chatHistory` + fix baked
+  indices.
+- **Cache-Control immutable cho asset tĩnh**: `MainActivity.shouldInterceptRequest()` gắn
+  `Cache-Control: public, max-age=31536000, immutable` cho `.js/.mjs/.css/.woff2` để V8 bytecode
+  cache reuse; giữ nguyên header cũ.
+- **Offload `jarvis_sessions_backup`** ra file `sessions_backup.json` (async atomic write
+  `.tmp`→rename, read fallback prefs, `setItem` redirect + xoá prefs); `js/native-sync.js` và
+  `js/session-manager.js` ưu tiên method mới, tương thích APK cũ.
+- **`storage/sqlite.js` đưa vào build-web LAZY**; splash ẩn ở app-shell ready + skeleton trong
+  `#chat-container` (fallback 8s); history render đầu trên main thread, bỏ markdown worker
+  (`window.__jarvisBootRender`); `getAllDataJson` loại `jarvis_sessions_backup`; warm-up `genai.mjs`
+  1.07MB bỏ (lazy khi gửi Google đầu tiên); script tag `sqlite/migration/keystore/key-storage` bỏ,
+  dynamic import khi dùng; flag migration `jarvis_huanmu_checked_v1`; `syncBackupFromMain` defer
+  idle.
+- Cold start Android giờ nhanh (trước >10s splash); người dùng xác nhận.
+
+### Memory tiers & Knowledge Graph (2026-12-14, Phase 3 remainder)
+
+- **IndexedDB v9→v10 additive** stores: `memory_episodes`, `memory_facts`, `kg_entities`, `kg_edges`
+  (giữ dữ liệu cũ).
+- **Pure logic** `js/rag/memory-graph.js` (module-loader + build-web LAZY): normalize tiếng Việt
+  không dấu, containsSecret/filterSecrets, findEntityIndex/mergeEntity, expandOneHop, rankFacts,
+  parseExtractionJSON, matchEntitiesInText, buildMemoryContext. 30+ test.
+- **Trích xuất thủ công** từ phiên (button trong Knowledge modal, tab "Trí nhớ & Đồ thị"): Gemini
+  Flash Lite, JSON-only, drop confidence <0.5, regex-filter secret, không auto-extract nền.
+- **Truy hồi 1-hop** entity match tiêm khối `[Trí nhớ dài hạn]` cap ~1500 ký tự trong send-pipeline,
+  rỗng/lỗi = không tiêm.
+- **Feature flag** `jarvis_memory_tiers_enabled`; backup JSON export/import bao gồm
+  episodes/facts/entities/edges; **Gist sync chưa tích hợp** (known gap).
+- Tests: 259 / 30 file.
