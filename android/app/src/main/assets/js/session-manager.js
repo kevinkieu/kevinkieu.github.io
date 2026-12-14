@@ -1,4 +1,5 @@
 // Phase 2 session-manager (extracted from app.js)
+if (typeof window.__jarvisBootRender === 'undefined') window.__jarvisBootRender = true;
 async function tryAutoNameSession(sessionObj, userText, botText, preferredKey = null) {
   if (!sessionObj) return;
   const normName = (sessionObj.name || '').normalize('NFC').trim();
@@ -557,6 +558,7 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     if (seq !== __switchSeq) return;
   }
   renderPendingQueue();
+  if (window.__jarvisBootRender) window.__jarvisBootRender = false;
   renderSel();
   if (!openTabs.includes(id)) openTabs.push(id);
   renderTabs();

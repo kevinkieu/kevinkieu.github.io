@@ -190,9 +190,19 @@
     );
 
     let html = '';
-    const workerResult = await renderMarkdownInWorker(markdownForWorker);
+    // Boot render: render markdown on main thread to avoid worker cold-start latency.
+    const __bootRender = !!window.__jarvisBootRender;
+    const workerResult = __bootRender
+      ? { error: new Error('boot-no-worker') }
+      : await renderMarkdownInWorker(markdownForWorker);
     if (workerResult.error) {
-      html = marked.parse(markdownForWorker);
+      if (window.marked && typeof window.marked.parse === 'function') {
+        html = window.marked.parse(markdownForWorker);
+      } else if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+        html = marked.parse(markdownForWorker);
+      } else {
+        html = escapeHtml(markdownForWorker);
+      }
       html = html.replace(/<img\b/g, '<img loading="lazy" decoding="async"');
       el.innerHTML = sanitizeHtml(html);
       if (thinkingHtml) el.insertAdjacentHTML('afterbegin', thinkingHtml);

@@ -95,7 +95,11 @@ class MainActivity : AppCompatActivity() {
             try {
                 val obj = JSONObject()
                 val keys = prefs.all
+                // Exclude multi-MB history/backup payloads from boot sync (read on demand via getItem)
+                val excluded = setOf("jarvis_sessions_backup")
                 for ((k, v) in keys) {
+                    if (k in excluded) continue
+                    if (k.endsWith("_sessions_backup")) continue
                     obj.put(k, v)
                 }
                 return obj.toString()

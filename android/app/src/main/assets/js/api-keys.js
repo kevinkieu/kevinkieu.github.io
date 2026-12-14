@@ -708,6 +708,11 @@
   // --- ASYNC DECRYPT PASS (Phase 1.1, opt-in encrypted at-rest) ---
   // Khi có passphrase, giải mã các slot JVKS_ đã lưu và cập nhật window.* + input.
   async function decryptStoredKeys() {
+    if (!window.secureKeyStorage) {
+      try {
+        await import('./crypto/key-storage.js');
+      } catch (_) {}
+    }
     const sks = window.secureKeyStorage;
     if (!sks) return;
     const pass = sks.getPassphrase();
@@ -842,6 +847,11 @@
 
   // --- SAVE KEYS BUTTON HANDLER ---
   async function handleSaveKeys() {
+    if (!window.secureKeyStorage) {
+      try {
+        await import('./crypto/key-storage.js');
+      } catch (_) {}
+    }
     const sks = window.secureKeyStorage;
     const pass = sks ? sks.getPassphrase() : '';
     // Google 10 keys
@@ -1224,6 +1234,15 @@
     wireSettingsKeyButtons();
     wireKeystoreUI();
     wireSqliteMigrationUI();
+    // Lazy-load keystore module on demand (không chặn boot)
+    import('./crypto/key-storage.js')
+      .then(() => {
+        try {
+          wireKeystoreUI();
+        } catch (_) {}
+        if (typeof decryptStoredKeys === 'function') decryptStoredKeys();
+      })
+      .catch(() => {});
     // Phase 1.1: async decrypt pass (opt-in, no-op nếu không có passphrase)
     if (typeof decryptStoredKeys === 'function') decryptStoredKeys();
   }
@@ -1266,6 +1285,14 @@
       btnMig.dataset.wired = '1';
       btnMig.onclick = async () => {
         if (!window.migrationImporter) {
+          try {
+            await import('./storage/migration-importer.js');
+          } catch (e) {
+            setMsg('⚠️ Module chưa nạp', 'var(--danger)');
+            return;
+          }
+        }
+        if (!window.migrationImporter) {
           setMsg('⚠️ Module chưa nạp', 'var(--danger)');
           return;
         }
@@ -1287,6 +1314,15 @@
     if (btnStatus && !btnStatus.dataset.wired) {
       btnStatus.dataset.wired = '1';
       btnStatus.onclick = async () => {
+        if (!window.sqliteAdapter) {
+          try {
+            const mod = await import('./storage/sqlite.js');
+            window.sqliteAdapter = window.sqliteAdapter || mod.default || mod;
+          } catch (e) {
+            setMsg('⚠️ SQLite chưa nạp', 'var(--danger)');
+            return;
+          }
+        }
         const adapter = window.sqliteAdapter;
         if (!adapter) {
           setMsg('⚠️ SQLite chưa nạp', 'var(--danger)');
@@ -1318,6 +1354,16 @@
   function wireKeystoreUI() {
     const input = $('keystore-passphrase-input');
     const status = $('keystore-status-msg');
+    if (!window.secureKeyStorage) {
+      import('./crypto/key-storage.js')
+        .then(() => {
+          try {
+            wireKeystoreUI();
+          } catch (_) {}
+        })
+        .catch(() => {});
+      return;
+    }
     const sks = window.secureKeyStorage;
     if (!sks) return;
     const current = sks.getPassphrase();

@@ -1683,6 +1683,43 @@ if (DOM.selSession) {
   };
 }
 
+// Skeleton nhẹ trong #chat-container cho đến khi render tin nhắn đầu tiên
+function __showChatSkeleton() {
+  const chat = document.getElementById('chat-container');
+  if (!chat || document.getElementById('jarvis-chat-skeleton')) return;
+  const sk = document.createElement('div');
+  sk.id = 'jarvis-chat-skeleton';
+  sk.style.cssText = 'padding:16px;display:flex;flex-direction:column;gap:10px;opacity:0.7;';
+  sk.innerHTML =
+    '<div style="height:14px;width:60%;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,0.08),rgba(255,255,255,0.18),rgba(255,255,255,0.08));background-size:200% 100%;animation:jarvis-skel 1.2s infinite;"></div>' +
+    '<div style="height:14px;width:80%;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,0.08),rgba(255,255,255,0.18),rgba(255,255,255,0.08));background-size:200% 100%;animation:jarvis-skel 1.2s infinite;"></div>' +
+    '<div style="height:14px;width:45%;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,0.08),rgba(255,255,255,0.18),rgba(255,255,255,0.08));background-size:200% 100%;animation:jarvis-skel 1.2s infinite;"></div>';
+  chat.appendChild(sk);
+}
+function __hideChatSkeleton() {
+  const sk = document.getElementById('jarvis-chat-skeleton');
+  if (sk) sk.remove();
+}
+window.__hideChatSkeleton = __hideChatSkeleton;
+try {
+  const style = document.createElement('style');
+  style.textContent =
+    '@keyframes jarvis-skel{0%{background-position:200% 0}100%{background-position:-200% 0}}';
+  document.head.appendChild(style);
+} catch (_) {}
+
+// Ẩn splash ngay khi app-shell sẵn sàng (sau first paint), hiện skeleton thay thế
+function __hideSplashShowSkeleton() {
+  const sp = document.getElementById('jarvis-splash');
+  if (sp) sp.style.display = 'none';
+  __showChatSkeleton();
+}
+if (typeof requestAnimationFrame === 'function') {
+  requestAnimationFrame(() => requestAnimationFrame(__hideSplashShowSkeleton));
+} else {
+  setTimeout(__hideSplashShowSkeleton, 0);
+}
+
 // BOOTSTRAP APP: defer session load until after first paint to avoid blocking initial render.
 function __bootstrapLoadSess() {
   appLoadSess().catch(e => console.warn('[Bootstrap] loadSess lỗi:', e));
@@ -1696,6 +1733,7 @@ if (typeof requestIdleCallback === 'function') {
 setTimeout(() => {
   const sp = document.getElementById('jarvis-splash');
   if (sp) sp.style.display = 'none';
+  __hideChatSkeleton();
 }, 8000);
 
 initSelectionToolbar();

@@ -53,29 +53,69 @@
         db = e.target.result;
         window.db = db;
         window.getDB = () => db;
-        // Cross-DB migration: HuanMU_DB -> JavissUltimateOS_DB
-        try {
-          const checkHuan = indexedDB.open('HuanMU_DB', 6);
-          checkHuan.onsuccess = () => {
-            const hDb = checkHuan.result;
-            if (hDb && hDb.objectStoreNames.contains(STORE_NAME)) {
-              const getItems = hDb
-                .transaction(STORE_NAME, 'readonly')
-                .objectStore(STORE_NAME)
-                .getAll();
-              getItems.onsuccess = () => {
-                const hSessions = getItems.result || [];
-                if (hSessions.length) {
-                  const wrTrans = db.transaction(STORE_NAME, 'readwrite');
-                  hSessions.forEach(hs => {
-                    if (hs.his && hs.his.length > 0) wrTrans.objectStore(STORE_NAME).put(hs);
-                  });
+        // Cross-DB migration: HuanMU_DB -> JavissUltimateOS_DB (chỉ lần đầu)
+        const HUANMU_FLAG = 'jarvis_huanmu_checked_v1';
+        if (!ls.getItem(HUANMU_FLAG)) {
+          try {
+            const checkHuan = indexedDB.open('HuanMU_DB', 6);
+            checkHuan.onsuccess = () => {
+              try {
+                const hDb = checkHuan.result;
+                if (hDb && hDb.objectStoreNames.contains(STORE_NAME)) {
+                  const getItems = hDb
+                    .transaction(STORE_NAME, 'readonly')
+                    .objectStore(STORE_NAME)
+                    .getAll();
+                  getItems.onsuccess = () => {
+                    const hSessions = getItems.result || [];
+                    if (hSessions.length) {
+                      const wrTrans = db.transaction(STORE_NAME, 'readwrite');
+                      hSessions.forEach(hs => {
+                        if (hs.his && hs.his.length > 0) wrTrans.objectStore(STORE_NAME).put(hs);
+                      });
+                    }
+                    try {
+                      ls.setItem(HUANMU_FLAG, '1');
+                    } catch (_) {}
+                  };
+                  getItems.onerror = () => {
+                    try {
+                      ls.setItem(HUANMU_FLAG, '1');
+                    } catch (_) {}
+                  };
+                } else {
+                  try {
+                    ls.setItem(HUANMU_FLAG, '1');
+                  } catch (_) {}
                 }
-              };
-            }
-          };
-        } catch {}
-        syncBackupFromMain();
+              } catch (_) {
+                try {
+                  ls.setItem(HUANMU_FLAG, '1');
+                } catch (__) {}
+              }
+            };
+            checkHuan.onerror = () => {
+              try {
+                ls.setItem(HUANMU_FLAG, '1');
+              } catch (_) {}
+            };
+          } catch (_) {
+            try {
+              ls.setItem(HUANMU_FLAG, '1');
+            } catch (__) {}
+          }
+        }
+        // Defer mirror sync to idle to avoid I/O contention at boot
+        const __deferSync = () => {
+          try {
+            syncBackupFromMain();
+          } catch (_) {}
+        };
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(__deferSync, { timeout: 10000 });
+        } else {
+          setTimeout(__deferSync, 1000);
+        }
         res();
       };
       rq.onerror = e => rej(e);
