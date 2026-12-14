@@ -139,5 +139,7 @@ having to ask again.
 - **Truy hồi 1-hop** entity match tiêm khối `[Trí nhớ dài hạn]` cap ~1500 ký tự trong send-pipeline,
   rỗng/lỗi = không tiêm.
 - **Feature flag** `jarvis_memory_tiers_enabled`; backup JSON export/import bao gồm
-  episodes/facts/entities/edges; **Gist sync chưa tích hợp** (known gap).
-- Tests: 259 / 30 file.
+  episodes/facts/entities/edges; **Gist sync đã tích hợp** (b3e7fe3): payload
+  `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, hợp nhất union theo id (bản có timestamp
+  mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận.
+- Tests: 268 / 31 file.

@@ -11,8 +11,10 @@
 >   optimization round 1+2 (splash sớm, main-thread render, lazy module, V8 cache header, offload
 >   sessions_backup, fast-boot snapshot, build config) — cold start nhanh, user xác nhận; memory
 >   tiers + knowledge graph (IndexedDB v10, js/rag/memory-graph.js, trích xuất thủ công, retrieval
->   1-hop, backup JSON). Tests 259 / 30 file. **Chưa làm (giữ nguyên kế hoạch):** Tailwind v4,
->   migrate Sidebar/ChatView, Pyodide runner, fact-check.
+>   1-hop, backup JSON, Gist sync b3e7fe3: payload memoryEpisodes/memoryFacts/kgEntities/kgEdges,
+>   union-by-id, newer timestamp wins, empty device không wipe, legacy accepted). Tests 268 / 31
+>   file. **Chưa làm (giữ nguyên kế hoạch):** Tailwind v4, migrate Sidebar/ChatView, Pyodide runner,
+>   fact-check.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
@@ -164,15 +166,32 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
   `memory_episodes`/`memory_facts`/`kg_entities`/`kg_edges`; `js/rag/memory-graph.js` (module-loader
   - build-web LAZY); trích xuất thủ công (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret
     regex filter); retrieval 1-hop tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự; flag
-    `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync chưa tích hợp (known gap).
-    Tests 259/30.
+    `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync đã tích hợp (b3e7fe3:
+    payload memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty
+    device không wipe, legacy accepted). Tests 268/31.
 
 ### Việc tiếp theo (ưu tiên)
 
+Trạng thái 2026-12-14 (HEAD b3e7fe3, main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ Tailwind v4
+design tokens và migrate Sidebar/ChatView sang island; Phase 3 ✅ trừ Pyodide code runner và
+fact-check pipeline (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice local),
+Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
+
+Thứ tự khuyến nghị tiếp theo:
+
+1. Persist trace agent vào disk (lịch sử tool call trong tab Agent) — hiện trace chỉ giữ trong RAM.
+2. Fact-check pipeline.
+3. Pyodide code runner (sandbox).
+4. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+5. Phase 7 (Hardening & polish).
+6. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+
+Ghi chú:
+
 1. Phase 2 phần chưa làm: Tailwind v4 design tokens và migrate Sidebar/ChatView sang island (giữ
    strangler, E2E từng bước).
-2. Phase 3 phần chưa làm: Pyodide runner, fact-check. (Memory tiers + knowledge graph đã xong
-   2026-12-14.)
+2. Phase 3 phần chưa làm: Pyodide runner, fact-check. (Memory tiers + knowledge graph + Gist sync đã
+   xong 2026-12-14, b3e7fe3.)
 3. ~~Nối `window.JarvisAgent.runAgent` vào luồng chat thật~~ ✅ 2026-12-08 (`agent-chat.js`,
    `/agent`, Agent mode, trace trong chat).
 4. Persist trace agent + hiển thị lịch sử tool call trong tab Agent (hiện trace chỉ giữ trong RAM).
@@ -413,6 +432,9 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
       dedupe/merge/1-hop) ✅
 - [x] Memory tiers (ngắn/dài/trung). (Phase 3 remainder: memory_episodes/memory_facts + retrieval
       injection) ✅
+- [x] Gist sync cho Memory tiers + Knowledge graph (b3e7fe3): payload
+      memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty device
+      không wipe, legacy accepted. ✅
 - [x] Agent loop + tool registry + MCP client: `js/agent/tool-registry.js`, `agent-loop.js`,
       `mcp-tools.js` (config `jarvis_mcp_servers`) + `js/mcp-client.js` (Phase 0), bridge
       `window.JarvisAgent`. 20 test. (chưa: nối agent vào luồng chat thật + eval set) ✅

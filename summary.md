@@ -210,7 +210,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (30 test files, 259 tests)
+- `npm test`: Vitest run (31 test files, 268 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
 - `npm run lint`: ESLint
 - `npm run build:web`: esbuild build to dist/ (minify, bundle)
@@ -250,7 +250,7 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (30 file, 259 test)
+- Vitest unit tests in `test/` directory (31 file, 268 test)
 - Playwright E2E smoke tests
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
@@ -289,8 +289,9 @@ Other important files:
   thị" (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret regex filter, không
   auto-extract); retrieval 1-hop entity match tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự trong
   send-pipeline (rỗng/lỗi = không tiêm); flag `jarvis_memory_tiers_enabled`; backup JSON
-  export/import bao gồm episodes/facts/entities/edges; Gist sync chưa tích hợp (known gap). Tests
-  259/30.
+  export/import bao gồm episodes/facts/entities/edges; Gist sync đã tích hợp (b3e7fe3: payload
+  memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty device
+  không wipe, legacy accepted). Tests 268/31.
 
 ### 2026-12-13 (Live + Phiên dịch + cầu nối native + UI glass + long-press)
 

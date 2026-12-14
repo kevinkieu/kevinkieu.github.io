@@ -17,13 +17,15 @@
       render ngay rồi đồng bộ IndexedDB; `storage/sqlite.js` vào build-web LAZY. Cold start giờ
       nhanh (trước
   > 10s splash), người dùng xác nhận.
-- [x] **Memory Tiers + Knowledge Graph** (f25c14d, 2026-12-14, Phase 3 remainder): IndexedDB v9→v10
-      additive stores `memory_episodes`/`memory_facts`/`kg_entities`/`kg_edges`; pure logic
-      `js/rag/memory-graph.js`; nút trích xuất thủ công trong Knowledge modal tab "Trí nhớ & Đồ thị"
-      (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret regex filter, không auto-extract);
-      retrieval 1-hop tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự trong send-pipeline; flag
-      `jarvis_memory_tiers_enabled`; backup JSON export/import bao gồm
-      episodes/facts/entities/edges; Gist sync chưa tích hợp (known gap). Tests 259/30.
+- [x] **Memory Tiers + Knowledge Graph** (f25c14d + b3e7fe3, 2026-12-14, Phase 3 remainder):
+      IndexedDB v9→v10 additive stores `memory_episodes`/`memory_facts`/`kg_entities`/`kg_edges`;
+      pure logic `js/rag/memory-graph.js`; nút trích xuất thủ công trong Knowledge modal tab "Trí
+      nhớ & Đồ thị" (Gemini Flash Lite, JSON-only, drop confidence <0.5, secret regex filter, không
+      auto-extract); retrieval 1-hop tiêm `[Trí nhớ dài hạn]` cap ~1500 ký tự trong send-pipeline;
+      flag `jarvis_memory_tiers_enabled`; backup JSON export/import bao gồm
+      episodes/facts/entities/edges; **Gist sync đã tích hợp** (b3e7fe3: payload
+      memoryEpisodes/memoryFacts/kgEntities/kgEdges, union theo id, timestamp mới hơn thắng, máy
+      rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận). Tests 268/31.
 
 ## Vừa hoàn thành (2026-12-13) — Live/Phiên dịch + cầu nối native + UI glass + long-press menu
 
@@ -61,6 +63,24 @@
 - [ ] Retest menu nhấn giữ tin nhắn trên phone sau fix `0befcf6`.
 - [ ] Đo lại thời gian kết nối Live sau `f305d8e` (raw-key + micro song song).
 - [ ] Xác nhận styling modal Max Care trên phone.
+
+## Lộ trình hiện đại hóa (trạng thái 2026-12-14, HEAD b3e7fe3)
+
+- [x] Phase 0 ✅, Phase 1 ✅.
+- [x] Phase 2 ✅ trừ Tailwind v4 design tokens và migrate Sidebar/ChatView sang island.
+- [x] Phase 3 ✅ trừ Pyodide code runner và fact-check pipeline (memory tiers + knowledge graph +
+      Gist sync đã xong).
+- [ ] Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening)
+      chưa bắt đầu.
+
+Thứ tự khuyến nghị tiếp theo:
+
+1. Persist trace agent vào disk (lịch sử tool call trong tab Agent).
+2. Fact-check pipeline.
+3. Pyodide code runner (sandbox).
+4. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+5. Phase 7 (Hardening & polish).
+6. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 

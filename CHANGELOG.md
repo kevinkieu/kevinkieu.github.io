@@ -25,7 +25,7 @@
 - **UI** tab "Trí nhớ & Đồ thị": stats, toggle, danh sách facts grouped by entity + delete,
   episodes + delete.
 - **Backup JSON** (`js/export.js` + `js/app.js` import): episodes/facts/entities/edges. Gist sync
-  chưa tích hợp (rủi ro) — chỉ export/import.
+  chưa tích hợp tại thời điểm này (rủi ro) — chỉ export/import; đã tích hợp sau ở commit b3e7fe3.
 - Bump cache: module-loader 160→161, rag.js 79→80, database.js 162→163, app.js 161→162,
   send-pipeline 160→161, export.js 157→158; sync Android assets.
 - Tests: 259 / 30 file.
