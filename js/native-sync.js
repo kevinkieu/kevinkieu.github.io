@@ -6,7 +6,13 @@ function syncSessionsToNative() {
     try {
       const all = await getAllFromDB();
       if (all && all.length > 0) {
-        saveToNativeBridge('jarvis_sessions_backup', JSON.stringify(all));
+        const json = JSON.stringify(all);
+        const bridge = window.JarvisNativeBridge;
+        if (bridge && typeof bridge.saveSessionsBackupFile === 'function') {
+          bridge.saveSessionsBackupFile(json);
+        } else {
+          saveToNativeBridge('jarvis_sessions_backup', json);
+        }
       }
     } catch {}
   }, 300);

@@ -1,3 +1,19 @@
+## 2026-12-14 — Tối ưu khởi động lạnh Android (4 bước): V8 bytecode cache header, offload sessions_backup ra file, fast-boot snapshot, build config
+
+- **V8 bytecode cache** (`MainActivity.kt`): trong `shouldInterceptRequest()`, gắn
+  `Cache-Control: public, max-age=31536000, immutable` cho asset tĩnh (`.js`, `.mjs`, `.css`,
+  `.woff2`), giữ nguyên header cũ.
+- **Offload `jarvis_sessions_backup`** (`MainActivity.kt` `NativeStorageBridge`):
+  `saveSessionsBackupFile` ghi async (single-thread executor, atomic `.tmp` → `renameTo` →
+  `sessions_backup.json`); `readSessionsBackupFile` đọc file, fallback prefs cũ;
+  `setItem("jarvis_sessions_backup")` redirect + xóa prefs. `js/native-sync.js` và
+  `js/session-manager.js` ưu tiên method mới, tương thích APK cũ.
+- **Fast-boot active session** (`js/database.js`, `js/session-manager.js`): `saveToDB` lưu snapshot
+  compact (metadata + 15 tin cuối) vào `localStorage['jarvis_fast_boot_session']`; `loadSess` render
+  ngay từ cache rồi đồng bộ IndexedDB, chỉ `switchSess` lại nếu số tin khác hoặc `activeId` đổi.
+- **Build config** (`scripts/build-web.mjs`): thêm `'storage/sqlite.js'` vào `LAZY`; bump `?v=` cho
+  `database.js`, `session-manager.js`, `native-sync.js` trong `index.html`. Đồng bộ android assets.
+
 ## 2026-12-13 — Live/Phiên dịch: Gemini 4 Live mặc định, cầu nối WebSocket native OkHttp, Tavily dự phòng, UI glass + long-press menu
 
 - **Live default model `models/gemini-4-live`** (dự phòng `models/gemini-3.8-live`):

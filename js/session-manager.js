@@ -208,12 +208,46 @@ function renderFolders() {
 }
 
 async function loadSess() {
+  // Capture saved tabs before any fast-boot clobbering
+  const savedTabsRaw = ls.getItem('jarvis_tabs');
+  let fastSess = null;
+  try {
+    const rawFast = ls.getItem('jarvis_fast_boot_session');
+    if (rawFast) {
+      const parsedFast = JSON.parse(rawFast);
+      if (parsedFast && parsedFast.id) fastSess = parsedFast;
+    }
+  } catch (_) {}
+  // Fast-boot: hydrate from cached snapshot for instant render
+  if (fastSess) {
+    try {
+      sessions = [fastSess];
+      activeId = fastSess.id;
+      try {
+        const savedTabs = JSON.parse(savedTabsRaw || '[]');
+        if (Array.isArray(savedTabs) && savedTabs.includes(fastSess.id)) {
+          openTabs = [fastSess.id];
+        } else {
+          openTabs = [fastSess.id];
+        }
+      } catch (_) {
+        openTabs = [fastSess.id];
+      }
+      await switchSess(activeId);
+    } catch (e) {
+      console.warn('Fast-boot render lỗi:', e);
+    }
+  }
   try {
     await initDB();
     let d = await getAllFromDB();
     if ((!d || d.length === 0) && window.JarvisNativeBridge) {
       try {
-        const raw = window.JarvisNativeBridge.getItem('jarvis_sessions_backup');
+        const bridge = window.JarvisNativeBridge;
+        const raw =
+          bridge && typeof bridge.readSessionsBackupFile === 'function'
+            ? bridge.readSessionsBackupFile()
+            : bridge.getItem('jarvis_sessions_backup');
         if (raw) {
           const nativeSessions = JSON.parse(raw);
           if (Array.isArray(nativeSessions) && nativeSessions.length > 0) {
@@ -226,7 +260,10 @@ async function loadSess() {
       }
     }
     if (d && d.length > 0) {
-      sessions = d.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+      const fullSessions = d.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+      const fastActiveId = fastSess ? fastSess.id : null;
+      const fastMsgCount = fastSess ? (fastSess.his || []).length : null;
+      sessions = fullSessions;
       // Defer sidebar extras (folders/snippets) to avoid blocking first render
       setTimeout(() => {
         try {
@@ -244,13 +281,28 @@ async function loadSess() {
       if (!sessions.find(s => s.id === activeId)) activeId = sessions[0].id;
       // Khôi phục các tab đang mở từ lần trước (bảo toàn tab khi tắt/mở lại app)
       try {
-        const savedTabs = JSON.parse(ls.getItem('jarvis_tabs') || '[]');
+        const savedTabs = JSON.parse(savedTabsRaw || '[]');
         if (Array.isArray(savedTabs)) {
           openTabs = savedTabs.filter(id => sessions.some(s => s.id === id));
         }
       } catch (e) {}
       if (!openTabs.length) openTabs = [activeId];
-      await switchSess(activeId);
+      // Refresh dropdown + tabs
+      try {
+        renderSel();
+      } catch (_) {}
+      try {
+        renderTabs();
+      } catch (_) {}
+      const fullActive = sessions.find(s => s.id === activeId);
+      const fullMsgCount = fullActive ? (fullActive.his || []).length : 0;
+      const needReswitch =
+        !fastSess ||
+        activeId !== fastActiveId ||
+        (fastMsgCount !== null && fullMsgCount !== fastMsgCount);
+      if (needReswitch) {
+        await switchSess(activeId);
+      }
     } else {
       setTimeout(() => {
         try {
@@ -260,7 +312,7 @@ async function loadSess() {
           if (typeof window.renderSnippets === 'function') window.renderSnippets();
         } catch (_) {}
       }, 0);
-      await newSess();
+      if (!fastSess) await newSess();
     }
   } catch (e) {
     console.error('Lỗi khởi động loadSess:', e);

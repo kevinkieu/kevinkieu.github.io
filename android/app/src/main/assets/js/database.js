@@ -144,6 +144,32 @@
 
   // --- SAVE SESSION TO DB ---
   function saveToDB(s) {
+    // Fast-boot snapshot for instant initial render of active session
+    try {
+      if (s && s.id === window.activeId) {
+        const snap = {
+          id: s.id,
+          name: s.name,
+          mod: s.mod,
+          modProvider: s.modProvider,
+          engine: s.engine,
+          keySel: s.keySel,
+          thk: s.thk,
+          thkMap: s.thkMap,
+          useGlob: s.useGlob,
+          sch: s.sch,
+          schEngine: s.schEngine,
+          mem: s.mem,
+          rag: s.rag,
+          color: s.color,
+          sys: s.sys,
+          his: (s.his || []).slice(-15),
+        };
+        ls.setItem('jarvis_fast_boot_session', JSON.stringify(snap));
+      }
+    } catch (e) {
+      // ignore QuotaExceededError
+    }
     return new Promise((resolve, reject) => {
       try {
         if (s && typeof s === 'object') {

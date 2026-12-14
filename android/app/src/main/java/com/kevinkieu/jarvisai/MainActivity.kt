@@ -70,10 +70,42 @@ class MainActivity : AppCompatActivity() {
 
     private inner class NativeStorageBridge(context: Context) {
         private val prefs: SharedPreferences = context.getSharedPreferences("JarvisPersistentStore", Context.MODE_PRIVATE)
+        private val sessionBackupExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
         @JavascriptInterface
         fun setItem(key: String?, value: String?) {
+            if (key == "jarvis_sessions_backup") {
+                saveSessionsBackupFile(value)
+                try { prefs.edit().remove(key).apply() } catch (_: Exception) {}
+                return
+            }
             if (key != null && value != null) {
                 prefs.edit().putString(key, value).apply()
+            }
+        }
+
+        @JavascriptInterface
+        fun saveSessionsBackupFile(json: String?) {
+            if (json == null) return
+            sessionBackupExecutor.execute {
+                try {
+                    val file = File(this@MainActivity.filesDir, "sessions_backup.json")
+                    val tmp = File(this@MainActivity.filesDir, "sessions_backup.json.tmp")
+                    FileOutputStream(tmp).use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                    tmp.renameTo(file)
+                } catch (e: Exception) {
+                    Log.e(TAG, "saveSessionsBackupFile error: ${e.message}")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun readSessionsBackupFile(): String? {
+            return try {
+                val file = File(this@MainActivity.filesDir, "sessions_backup.json")
+                if (file.exists()) file.readText(Charsets.UTF_8) else prefs.getString("jarvis_sessions_backup", null)
+            } catch (e: Exception) {
+                Log.e(TAG, "readSessionsBackupFile error: ${e.message}")
+                prefs.getString("jarvis_sessions_backup", null)
             }
         }
 
@@ -543,7 +575,15 @@ class MainActivity : AppCompatActivity() {
                 val uri = request?.url
                 if (assetLoader != null && uri != null && uri.toString().startsWith(LOCAL_ORIGIN)) {
                     val resp = assetLoader!!.shouldInterceptRequest(uri)
-                    if (resp != null) return resp
+                    if (resp != null) {
+                        val path = (uri.path ?: "").lowercase()
+                        if (path.endsWith(".js") || path.endsWith(".mjs") || path.endsWith(".css") || path.endsWith(".woff2")) {
+                            val headers = (resp.responseHeaders ?: emptyMap()).toMutableMap()
+                            headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                            resp.responseHeaders = headers
+                        }
+                        return resp
+                    }
                 }
                 return super.shouldInterceptRequest(view, request)
             }
