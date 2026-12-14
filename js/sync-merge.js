@@ -238,6 +238,99 @@
     return { history: Array.from(map.values()), changed, localAhead };
   }
 
+  function recordTime(r) {
+    if (!r || typeof r !== 'object') return 0;
+    const cands = [r.updatedAt, r.createdAt, r.timestamp, r.editedAt, r.time];
+    for (const c of cands) {
+      const n = Number(c);
+      if (Number.isFinite(n)) return n;
+    }
+    return 0;
+  }
+
+  /**
+   * Hợp nhất mảng bản ghi theo id (union): bản ghi có mặt ở một bên đều sống;
+   * cùng id thì bản có timestamp (updatedAt/createdAt/timestamp) mới hơn thắng.
+   * opts.deletedIds: tombstone id cần loại.
+   * opts.timeOf: hàm lấy timestamp tùy chỉnh.
+   * Trả về {records, merged, items, data, episodes, facts, entities, edges,
+   *          memoryEpisodes, memoryFacts, kgEntities, kgEdges, changed, localAhead}.
+   */
+  function mergeRecords(localArr, remoteArr, opts) {
+    const o = opts || {};
+    const deleted = toSet(o.deletedIds || o.deletedMemoryIds || o.deleted || []);
+    const timeOf = typeof o.timeOf === 'function' ? o.timeOf : recordTime;
+
+    const map = new Map();
+    const localList = Array.isArray(localArr) ? localArr : [];
+    const remoteList = Array.isArray(remoteArr) ? remoteArr : [];
+
+    const localIds = new Set();
+    localList.forEach(r => {
+      if (!r || typeof r !== 'object' || r.id == null) return;
+      if (deleted.has(r.id)) return;
+      map.set(String(r.id), r);
+      localIds.add(String(r.id));
+    });
+
+    const remoteIds = new Set();
+    let changed = false;
+    let localAhead = false;
+
+    remoteList.forEach(r => {
+      if (!r || typeof r !== 'object' || r.id == null) return;
+      if (deleted.has(r.id)) return;
+      const key = String(r.id);
+      remoteIds.add(key);
+      const cur = map.get(key);
+      if (!cur) {
+        map.set(key, r);
+        changed = true;
+        return;
+      }
+      const tR = timeOf(r);
+      const tL = timeOf(cur);
+      if (tR > tL) {
+        map.set(key, r);
+        changed = true;
+      } else if (tL > tR) {
+        localAhead = true;
+      }
+    });
+
+    // id chỉ có ở local -> máy này mới hơn, cần đẩy lên
+    localIds.forEach(id => {
+      if (!remoteIds.has(id)) localAhead = true;
+    });
+
+    const out = Array.from(map.values());
+    const result = {
+      records: out,
+      merged: out,
+      items: out,
+      data: out,
+      episodes: out,
+      facts: out,
+      entities: out,
+      edges: out,
+      memoryEpisodes: out,
+      memoryFacts: out,
+      kgEntities: out,
+      kgEdges: out,
+      changed,
+      localAhead,
+    };
+    return result;
+  }
+
+  // Aliases cho từng loại bản ghi Memory/KG (cùng logic union theo id).
+  const mergeMemoryRecords = mergeRecords;
+  const mergeMemoryEpisodes = mergeRecords;
+  const mergeMemoryFacts = mergeRecords;
+  const mergeKgEntities = mergeRecords;
+  const mergeKgEdges = mergeRecords;
+  const mergeById = mergeRecords;
+
   globalThis.SyncMerge = {
     msgSig,
     msgKey,
@@ -245,5 +338,12 @@
     mergeSessions,
     mergeMedications,
     mergeMedHistory,
+    mergeRecords,
+    mergeMemoryRecords,
+    mergeMemoryEpisodes,
+    mergeMemoryFacts,
+    mergeKgEntities,
+    mergeKgEdges,
+    mergeById,
   };
 })();

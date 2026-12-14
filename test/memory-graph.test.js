@@ -13,6 +13,7 @@ const {
   parseExtractionJSON,
   matchEntitiesInText,
   buildMemoryContext,
+  mergeRecords,
 } = mod;
 
 describe('memory-graph.js (Phase 3)', () => {
@@ -196,6 +197,33 @@ describe('memory-graph.js (Phase 3)', () => {
       };
       const out = buildMemoryContext(data, 'dự án của tôi', { maxChars: 1500 });
       expect(out).toContain('Tóm tắt phiên');
+    });
+  });
+
+  describe('memory-graph merge helpers (Gist sync)', () => {
+    it('union of disjoint records', () => {
+      const local = [{ id: 'a', v: 1, updatedAt: 1 }];
+      const remote = [{ id: 'b', v: 2, updatedAt: 2 }];
+      const r = mergeRecords ? mergeRecords(local, remote) : mod.mergeRecords(local, remote);
+      expect(r.records.map(x => x.id).sort()).toEqual(['a', 'b']);
+    });
+
+    it('same-id conflict resolved by timestamp', () => {
+      const local = [{ id: 'a', v: 'L', updatedAt: 5 }];
+      const remote = [{ id: 'a', v: 'R', updatedAt: 9 }];
+      const r = (mergeRecords || mod.mergeRecords)(local, remote);
+      expect(r.records[0].v).toBe('R');
+    });
+
+    it('empty local does not wipe remote', () => {
+      const remote = [{ id: 'a', v: 1, updatedAt: 1 }];
+      const r = (mergeRecords || mod.mergeRecords)([], remote);
+      expect(r.records).toHaveLength(1);
+    });
+
+    it('legacy/missing arrays accepted', () => {
+      const r = (mergeRecords || mod.mergeRecords)(undefined, undefined);
+      expect(r.records).toEqual([]);
     });
   });
 });

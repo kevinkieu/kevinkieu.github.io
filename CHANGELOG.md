@@ -1,3 +1,16 @@
+## 2026-12-14 — Gist sync cho Memory Tiers + Knowledge Graph
+
+- **Gist sync** (`js/sync.js`): episodes/facts/entities/edges được gom vào payload ở cả Smart Sync
+  (push) và "Ghi đè Cloud", hợp nhất (union theo id) khi kéo về, khôi phục ở "Ghi đè Máy".
+- **Merge** (`js/sync-merge.js`, `js/rag/memory-graph.js`): union theo record id; cùng id thì bản có
+  timestamp (updatedAt/createdAt/timestamp) mới hơn thắng; local rỗng không xoá dữ liệu Cloud;
+  payload legacy không có trường memory được chấp nhận.
+- **An toàn**: flag `jarvis_memory_tiers_enabled` tắt thì không trích xuất/chèn và không xoá dữ liệu
+  đã sync; không thêm key/PAT/token vào payload; giữ lọc secret hiện có.
+- **Tests**: thêm `test/memory-graph.test.js` (merge) và `test/memory-sync-merge.test.js`; 268 test
+  pass.
+- Đồng bộ Android assets.
+
 ## 2026-12-14 — Phase 3 remainder: Memory Tiers + Knowledge Graph
 
 - **IndexedDB v10** (`js/database.js`): thêm store `memory_episodes`, `memory_facts`, `kg_entities`,

@@ -895,8 +895,31 @@
         }
       }
 
+      // Memory tiers + Knowledge graph (IndexedDB stores) — gom để sync Gist.
+      let localMemoryEpisodes = [];
+      let localMemoryFacts = [];
+      let localKgEntities = [];
+      let localKgEdges = [];
+      try {
+        if (typeof window.getAllMemoryEpisodes === 'function')
+          localMemoryEpisodes = await window.getAllMemoryEpisodes();
+        if (typeof window.getAllMemoryFacts === 'function')
+          localMemoryFacts = await window.getAllMemoryFacts();
+        if (typeof window.getAllKgEntities === 'function')
+          localKgEntities = await window.getAllKgEntities();
+        if (typeof window.getAllKgEdges === 'function') localKgEdges = await window.getAllKgEdges();
+      } catch (mErr) {
+        console.warn('[SmartSync] Lỗi đọc Memory/KG:', mErr);
+      }
+
       let finalSessions = localSessions;
       let finalKnowledge = localKnowledge;
+      let finalMemoryEpisodes = localMemoryEpisodes;
+      let finalMemoryFacts = localMemoryFacts;
+      let finalKgEntities = localKgEntities;
+      let finalKgEdges = localKgEdges;
+      let memoryLocalAhead = false;
+      let memoryChanged = false;
       let finalFolders = JSON.parse(ls.getItem('jarvis_folders') || '["Mặc định"]');
       let finalPrompts = JSON.parse(ls.getItem('jarvis_custom_prompts') || '[]');
 
@@ -1053,6 +1076,81 @@
             if (finalKnowledge.length !== localKnowledge.length) {
               hasChanges = true;
             }
+          }
+
+          // B2. HỢP NHẤT MEMORY TIERS + KNOWLEDGE GRAPH (union theo id, bản mới hơn thắng)
+          const mergeMemoryArr = (localArr, remoteArr) => {
+            if (window.SyncMerge && typeof window.SyncMerge.mergeMemoryRecords === 'function') {
+              return window.SyncMerge.mergeMemoryRecords(localArr, remoteArr);
+            }
+            if (
+              window.JarvisMemoryGraph &&
+              typeof window.JarvisMemoryGraph.mergeMemoryRecords === 'function'
+            ) {
+              return window.JarvisMemoryGraph.mergeMemoryRecords(localArr, remoteArr);
+            }
+            const map = new Map();
+            (Array.isArray(localArr) ? localArr : []).forEach(r => {
+              if (r && r.id != null) map.set(String(r.id), r);
+            });
+            let ch = false;
+            let la = false;
+            const remoteIds = new Set();
+            (Array.isArray(remoteArr) ? remoteArr : []).forEach(r => {
+              if (!r || r.id == null) return;
+              remoteIds.add(String(r.id));
+              const cur = map.get(String(r.id));
+              const t = v => (v && (v.updatedAt || v.createdAt || v.timestamp || 0)) || 0;
+              if (!cur) {
+                map.set(String(r.id), r);
+                ch = true;
+              } else if (t(r) > t(cur)) {
+                map.set(String(r.id), r);
+                ch = true;
+              } else if (t(cur) > t(r)) {
+                la = true;
+              }
+            });
+            (Array.isArray(localArr) ? localArr : []).forEach(r => {
+              if (r && r.id != null && !remoteIds.has(String(r.id))) la = true;
+            });
+            return { records: Array.from(map.values()), changed: ch, localAhead: la };
+          };
+          if (Array.isArray(cloudData.memoryEpisodes)) {
+            const r = mergeMemoryArr(finalMemoryEpisodes, cloudData.memoryEpisodes);
+            finalMemoryEpisodes = r.records;
+            if (r.changed) {
+              memoryChanged = true;
+              hasChanges = true;
+            }
+            if (r.localAhead) memoryLocalAhead = true;
+          }
+          if (Array.isArray(cloudData.memoryFacts)) {
+            const r = mergeMemoryArr(finalMemoryFacts, cloudData.memoryFacts);
+            finalMemoryFacts = r.records;
+            if (r.changed) {
+              memoryChanged = true;
+              hasChanges = true;
+            }
+            if (r.localAhead) memoryLocalAhead = true;
+          }
+          if (Array.isArray(cloudData.kgEntities)) {
+            const r = mergeMemoryArr(finalKgEntities, cloudData.kgEntities);
+            finalKgEntities = r.records;
+            if (r.changed) {
+              memoryChanged = true;
+              hasChanges = true;
+            }
+            if (r.localAhead) memoryLocalAhead = true;
+          }
+          if (Array.isArray(cloudData.kgEdges)) {
+            const r = mergeMemoryArr(finalKgEdges, cloudData.kgEdges);
+            finalKgEdges = r.records;
+            if (r.changed) {
+              memoryChanged = true;
+              hasChanges = true;
+            }
+            if (r.localAhead) memoryLocalAhead = true;
           }
 
           // C. HỢP NHẤT THƯ MỤC & PROMPTS MẪU
@@ -1266,6 +1364,24 @@
           isLocalAhead = true;
         }
 
+        // Memory tiers + KG: so sánh số lượng bản ghi
+        if (!isLocalAhead) {
+          const remoteMemEp = Array.isArray(cloudData.memoryEpisodes)
+            ? cloudData.memoryEpisodes
+            : [];
+          const remoteMemFacts = Array.isArray(cloudData.memoryFacts) ? cloudData.memoryFacts : [];
+          const remoteKgEnt = Array.isArray(cloudData.kgEntities) ? cloudData.kgEntities : [];
+          const remoteKgEdg = Array.isArray(cloudData.kgEdges) ? cloudData.kgEdges : [];
+          if (
+            localMemoryEpisodes.length > remoteMemEp.length ||
+            localMemoryFacts.length > remoteMemFacts.length ||
+            localKgEntities.length > remoteKgEnt.length ||
+            localKgEdges.length > remoteKgEdg.length
+          ) {
+            isLocalAhead = true;
+          }
+        }
+
         // 2. So sánh chi tiết từng phiên: tin nhắn mới, thời gian cập nhật, tên phiên, pinned
         if (!isLocalAhead) {
           const remoteMap = new Map();
@@ -1359,6 +1475,10 @@
 
         // 5. Key/config vừa nhập/đổi ở máy này (3-way) phải được đẩy lên Cloud
         if (!isLocalAhead && (keysNeedPush || settingsNeedPush)) {
+          isLocalAhead = true;
+        }
+        // 5b. Memory tiers + KG mới hơn ở máy này
+        if (!isLocalAhead && memoryLocalAhead) {
           isLocalAhead = true;
         }
         // 7. Provider/model động (Kilo, ...) vừa thêm HOẶC vừa sửa ở máy này
@@ -1475,6 +1595,21 @@
         if (window.JarvisRAG && typeof window.JarvisRAG.importKnowledge === 'function') {
           await window.JarvisRAG.importKnowledge(finalKnowledge, true);
         }
+        // Persist merged Memory tiers + KG records (union) to IndexedDB.
+        try {
+          if (typeof window.saveMemoryEpisode === 'function')
+            for (const it of finalMemoryEpisodes || [])
+              if (it && it.id) await window.saveMemoryEpisode(it);
+          if (typeof window.saveMemoryFact === 'function')
+            for (const it of finalMemoryFacts || [])
+              if (it && it.id) await window.saveMemoryFact(it);
+          if (typeof window.saveKgEntity === 'function')
+            for (const it of finalKgEntities || []) if (it && it.id) await window.saveKgEntity(it);
+          if (typeof window.saveKgEdge === 'function')
+            for (const it of finalKgEdges || []) if (it && it.id) await window.saveKgEdge(it);
+        } catch (mErr) {
+          console.warn('[SmartSync] Lỗi lưu Memory/KG đã merge:', mErr);
+        }
       }
 
       // TUYỆT ĐỐI GIỮ NGUYÊN phiên hoạt động hiện tại (activeId) của máy này!
@@ -1532,6 +1667,10 @@
           deletedSessionIds: Array.from(deletedSessionIds),
           knowledgeBase: finalKnowledge,
           deletedVectorIds: Array.from(deletedVectorIds),
+          memoryEpisodes: finalMemoryEpisodes,
+          memoryFacts: finalMemoryFacts,
+          kgEntities: finalKgEntities,
+          kgEdges: finalKgEdges,
           medications: JSON.parse(ls.getItem('jarvis_medications') || '[]'),
           medHistory: JSON.parse(ls.getItem('jarvis_med_history') || '[]'),
           deletedMedIds: JSON.parse(ls.getItem('jarvis_deleted_med_ids') || '[]'),
@@ -1867,6 +2006,22 @@
         }
       }
 
+      let allMemoryEpisodes = [];
+      let allMemoryFacts = [];
+      let allKgEntities = [];
+      let allKgEdges = [];
+      try {
+        if (typeof window.getAllMemoryEpisodes === 'function')
+          allMemoryEpisodes = await window.getAllMemoryEpisodes();
+        if (typeof window.getAllMemoryFacts === 'function')
+          allMemoryFacts = await window.getAllMemoryFacts();
+        if (typeof window.getAllKgEntities === 'function')
+          allKgEntities = await window.getAllKgEntities();
+        if (typeof window.getAllKgEdges === 'function') allKgEdges = await window.getAllKgEdges();
+      } catch (mErr) {
+        console.warn('Lỗi trích xuất Memory/KG:', mErr);
+      }
+
       const _settingsTs2 = bumpSettingsTimestamps();
       const _keyTs2 = bumpKeyTimestamps();
       const backupData = {
@@ -1881,6 +2036,10 @@
         folders: JSON.parse(ls.getItem('jarvis_folders') || '["Mặc định"]'),
         knowledgeBase: allKnowledge,
         deletedVectorIds: Array.from(readDeletedVectorIds()),
+        memoryEpisodes: allMemoryEpisodes,
+        memoryFacts: allMemoryFacts,
+        kgEntities: allKgEntities,
+        kgEdges: allKgEdges,
         medications: JSON.parse(ls.getItem('jarvis_medications') || '[]'),
         medHistory: JSON.parse(ls.getItem('jarvis_med_history') || '[]'),
         keyUsageFlash:
@@ -2143,6 +2302,35 @@
         } catch (kErr) {
           console.warn('Lỗi khôi phục Kho Tri Thức từ Gist:', kErr);
         }
+      }
+
+      // Khôi phục Memory tiers + Knowledge graph (ghi đè máy)
+      try {
+        if (Array.isArray(parsed.memoryEpisodes)) {
+          if (typeof window.clearMemoryEpisodes === 'function') await window.clearMemoryEpisodes();
+          for (const it of parsed.memoryEpisodes)
+            if (it && it.id && typeof window.saveMemoryEpisode === 'function')
+              await window.saveMemoryEpisode(it);
+        }
+        if (Array.isArray(parsed.memoryFacts)) {
+          if (typeof window.clearMemoryFacts === 'function') await window.clearMemoryFacts();
+          for (const it of parsed.memoryFacts)
+            if (it && it.id && typeof window.saveMemoryFact === 'function')
+              await window.saveMemoryFact(it);
+        }
+        if (Array.isArray(parsed.kgEntities)) {
+          if (typeof window.clearKgEntities === 'function') await window.clearKgEntities();
+          for (const it of parsed.kgEntities)
+            if (it && it.id && typeof window.saveKgEntity === 'function')
+              await window.saveKgEntity(it);
+        }
+        if (Array.isArray(parsed.kgEdges)) {
+          if (typeof window.clearKgEdges === 'function') await window.clearKgEdges();
+          for (const it of parsed.kgEdges)
+            if (it && it.id && typeof window.saveKgEdge === 'function') await window.saveKgEdge(it);
+        }
+      } catch (mErr) {
+        console.warn('Lỗi khôi phục Memory/KG từ Gist:', mErr);
       }
 
       const timeStr = new Date().toLocaleString('vi-VN');

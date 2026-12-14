@@ -244,6 +244,119 @@ export function buildMemoryContext(data, userMsg, opts = {}) {
   return block;
 }
 
+export function recordTime(r) {
+  if (!r || typeof r !== 'object') return 0;
+  const cands = [r.updatedAt, r.createdAt, r.timestamp, r.editedAt, r.time];
+  for (const c of cands) {
+    const n = Number(c);
+    if (Number.isFinite(n)) return n;
+  }
+  return 0;
+}
+
+function _toSet(value) {
+  if (value instanceof Set) return value;
+  if (Array.isArray(value)) return new Set(value.filter(Boolean));
+  return new Set();
+}
+
+export function mergeRecords(localArr, remoteArr, opts) {
+  const o = opts || {};
+  const deleted = _toSet(o.deletedIds || o.deletedMemoryIds || o.deleted || []);
+  const timeOf = typeof o.timeOf === 'function' ? o.timeOf : recordTime;
+
+  const map = new Map();
+  const localList = Array.isArray(localArr) ? localArr : [];
+  const remoteList = Array.isArray(remoteArr) ? remoteArr : [];
+
+  const localIds = new Set();
+  localList.forEach(r => {
+    if (!r || typeof r !== 'object' || r.id == null) return;
+    if (deleted.has(r.id)) return;
+    map.set(String(r.id), r);
+    localIds.add(String(r.id));
+  });
+
+  const remoteIds = new Set();
+  let changed = false;
+  let localAhead = false;
+
+  remoteList.forEach(r => {
+    if (!r || typeof r !== 'object' || r.id == null) return;
+    if (deleted.has(r.id)) return;
+    const key = String(r.id);
+    remoteIds.add(key);
+    const cur = map.get(key);
+    if (!cur) {
+      map.set(key, r);
+      changed = true;
+      return;
+    }
+    const tR = timeOf(r);
+    const tL = timeOf(cur);
+    if (tR > tL) {
+      map.set(key, r);
+      changed = true;
+    } else if (tL > tR) {
+      localAhead = true;
+    }
+  });
+
+  localIds.forEach(id => {
+    if (!remoteIds.has(id)) localAhead = true;
+  });
+
+  const out = Array.from(map.values());
+  return {
+    records: out,
+    merged: out,
+    items: out,
+    data: out,
+    episodes: out,
+    facts: out,
+    entities: out,
+    edges: out,
+    memoryEpisodes: out,
+    memoryFacts: out,
+    kgEntities: out,
+    kgEdges: out,
+    changed,
+    localAhead,
+  };
+}
+
+export const mergeMemoryRecords = mergeRecords;
+export const mergeMemoryEpisodes = mergeRecords;
+export const mergeMemoryFacts = mergeRecords;
+export const mergeKgEntities = mergeRecords;
+export const mergeKgEdges = mergeRecords;
+export const mergeById = mergeRecords;
+
+export function mergeMemoryTiers(local, remote, opts) {
+  const l = local || {};
+  const r = remote || {};
+  const ep = mergeRecords(
+    l.episodes || l.memoryEpisodes || [],
+    r.episodes || r.memoryEpisodes || [],
+    opts
+  );
+  const fa = mergeRecords(l.facts || l.memoryFacts || [], r.facts || r.memoryFacts || [], opts);
+  const en = mergeRecords(l.entities || l.kgEntities || [], r.entities || r.kgEntities || [], opts);
+  const ed = mergeRecords(l.edges || l.kgEdges || [], r.edges || r.kgEdges || [], opts);
+  return {
+    episodes: ep.records,
+    memoryEpisodes: ep.records,
+    facts: fa.records,
+    memoryFacts: fa.records,
+    entities: en.records,
+    kgEntities: en.records,
+    edges: ed.records,
+    kgEdges: ed.records,
+    changed: ep.changed || fa.changed || en.changed || ed.changed,
+    localAhead: ep.localAhead || fa.localAhead || en.localAhead || ed.localAhead,
+  };
+}
+
 const api = {
   normalizeText,
   normalizeName,
@@ -257,10 +370,21 @@ const api = {
   parseExtractionJSON,
   matchEntitiesInText,
   buildMemoryContext,
+  recordTime,
+  mergeRecords,
+  mergeMemoryRecords,
+  mergeMemoryEpisodes,
+  mergeMemoryFacts,
+  mergeKgEntities,
+  mergeKgEdges,
+  mergeById,
+  mergeMemoryTiers,
 };
 
 if (typeof window !== 'undefined') {
   window.JarvisMemoryGraph = api;
+  // Alias merge helpers at top-level for callers/tests
+  window.mergeMemoryRecords = window.mergeMemoryRecords || mergeRecords;
 }
 
 export default api;

@@ -33,9 +33,9 @@
       // hybrid-search.js trước rag.js: cung cấp BM25 + recency re-rank
       files: [
         './js/rag/hybrid-search.js?v=1',
-        './js/rag/memory-graph.js?v=1',
+        './js/rag/memory-graph.js?v=2',
         './js/rag-core.js?v=76',
-        './js/rag.js?v=80',
+        './js/rag.js?v=81',
       ],
       css: ['./css/rag.css?v=84'],
       modal: 'rag',
@@ -43,7 +43,7 @@
       // Nạp ngầm lúc rảnh: lỗi ở đây không nên bắn toast dọa người dùng.
       silent: true,
     },
-    sync: { files: ['./js/sync.js?v=157'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: { files: ['./js/sync.js?v=158'], modal: 'sync', label: 'Đồng bộ Gist' },
     medication: {
       files: ['./js/medication.js?v=77'],
       css: ['./css/medication.css?v=158'],

@@ -308,7 +308,9 @@
         "test/migrations.test.js": "Test migration runner.",
         "test/key-storage.test.js": "Test encrypted key storage.",
         "test/vector-index.test.js": "Test HNSW vector index (skip nếu WASM không có).",
-        "test/migration-importer.test.js": "Test migration importer (skip nếu OPFS không có)."
+        "test/migration-importer.test.js": "Test migration importer (skip nếu OPFS không có).",
+        "test/memory-graph.test.js": "Tests unit pure logic memory-graph (normalize, secret filter, entity merge, expandOneHop, rankFacts, parseExtractionJSON, matchEntities, buildMemoryContext) + merge helpers union/timestamp/empty/legacy.",
+        "test/memory-sync-merge.test.js": "Tests SyncMerge.mergeMemoryRecords (union disjoint, same-id conflict by timestamp, empty local không wipe remote, legacy arrays)."
       }
     },
     {

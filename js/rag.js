@@ -2607,6 +2607,11 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
   }
 
   async function extractMemoriesFromSession(sessionId) {
+    if (!mtEnabled()) {
+      if (typeof window.showToast === 'function')
+        window.showToast('Trí nhớ dài hạn đang tắt. Bật lại để trích xuất.', 'warning');
+      return { episodes: 0, facts: 0, entities: 0 };
+    }
     const sessions = window.sessions || [];
     const cs =
       sessions.find(s => s.id === sessionId) || sessions.find(s => s.id === window.activeId);
