@@ -42,6 +42,7 @@
               class="btn header-pill mobile-hidden"
               onclick={() => window.openCloudSyncModal?.()}
               title="Đồng bộ Cloud Đa thiết bị (Gist)"
+              aria-label="Đồng bộ Cloud (Gist)"
             >
               ☁️ <span id="header-sync-label">Đồng bộ</span>
               <span
@@ -56,6 +57,7 @@
               class="btn header-pill accent"
               onclick={() => window.startLiveVoiceCall?.()}
               title="Gọi Live AI"
+              aria-label="Gọi Live AI"
             >
               <svg class="icon icon-sm" viewBox="0 0 24 24">
                 <path
@@ -71,17 +73,18 @@
               class="btn header-pill"
               onclick={() => window.openKnowledgeModal?.()}
               title="Bộ Não Jarvis & Bản Đồ Tri Thức (Second Brain)"
+              aria-label="Trí nhớ & Bản đồ tri thức"
             >
               🧠 <span class="mobile-hidden">Trí nhớ</span>
             </button>
 
             <!-- THEME BUTTON -->
-            <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối">
+            <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
               🌙 <span class="mobile-hidden">Tự động</span>
             </button>
 
             <!-- QUICK COMMAND PALETTE BUTTON -->
-            <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)">
+            <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh">
               <svg class="icon icon-sm" viewBox="0 0 24 24">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
@@ -107,6 +110,7 @@
                 class="btn header-pill"
                 onclick={() => window.toggleHeaderMore?.()}
                 title="Thêm nút khác"
+                aria-label="Thêm thao tác"
                 style="padding: 5px 8px"
               >
                 <span style="font-size: 1.1rem; line-height: 1">…</span>
@@ -118,6 +122,7 @@
                   class="btn header-pill"
                   onclick={() => window.openLiveTranslateModal?.()}
                   title="Thông dịch viên Đối thoại 2 chiều (Gemini 3.5 Live Translate)"
+                  aria-label="Thông dịch Live 2 chiều"
                 >
                   🌐 <span class="mobile-hidden">Dịch Live</span>
                 </button>
@@ -128,6 +133,7 @@
                   class="btn header-pill"
                   onclick={() => window.openDailyBriefing?.()}
                   title="Bản tin Ngày mới · Jarvis Briefing (Thời tiết, Tin nóng AI/Tech, Kế hoạch)"
+                  aria-label="Bản tin ngày mới"
                 >
                   🌅 <span class="mobile-hidden">Bản tin</span>
                 </button>
@@ -138,6 +144,7 @@
                   class="btn header-pill"
                   onclick={() => window.openTTSStudioModal?.()}
                   title="Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)"
+                  aria-label="Studio TTS"
                 >
                   🎙️ <span class="mobile-hidden">Studio TTS</span>
                 </button>
@@ -147,6 +154,7 @@
                   id="btn-key-quota-header"
                   class="btn header-pill"
                   title="Hạn ngạch Google AI Studio (20 RPD cho 3.6/3.8 Flash) • Bấm hoặc gõ /quota để xem chi tiết 10 Key"
+                  aria-label="Hạn ngạch Key Google AI Studio"
                 >
                   <span
                     id="key-quota-dot"
@@ -160,6 +168,7 @@
                   id="btn-toggle-side-panel"
                   class="btn header-pill"
                   title="Mở/đóng panel Ghi chú nhanh (multi-pane)"
+                  aria-label="Mở/đóng panel Ghi chú nhanh"
                 >
                   📝 <span class="mobile-hidden">Panel</span>
                 </button>

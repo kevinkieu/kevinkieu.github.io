@@ -2,6 +2,20 @@
 
 > Cập nhật 2026-12-14. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-15) — Phase 7 Hardening (slice 1): CSP + accessibility + visual regression
+
+- [x] **CSP siết chặt** (`index.html`, v1.1.169): `default-src 'self'`; `script-src` chỉ CDN
+      `https://esm.sh` (phần còn lại đã vendor); `style-src` bỏ `https:`; thêm `font-src`,
+      `form-action 'none'`, `frame-src 'self'`. Giữ `unsafe-inline` (inline handler/polyfill/style),
+      `wasm-unsafe-eval` (wa-sqlite/hnswlib), `connect-src https:` (provider động + Gist/search).
+- [x] **Accessibility**: aria-label cho nút icon-only (header, Live, panel, sync/translate),
+      aria-label cho 13 `role="dialog"`, chip màu phiên thành `<button>` (bàn phím), `Escape` đóng
+      modal, tăng tương phản `--text-muted` nền sáng & sepia đạt WCAG AA.
+- [x] **Visual regression**: `e2e/visual-regression.spec.js` (3 ảnh mobile 390×844, Playwright sẵn
+      có, baseline kèm theo). Không thêm dependency.
+- [ ] Phase 7 còn lại: focus trap đầy đủ cho modal, gỡ dần `unsafe-inline`, at-rest encryption full,
+      observability dashboard, E2E mở rộng, ADRs/Storybook.
+
 ## Vừa hoàn thành (2026-12-14) — Boot optimization round 1+2 + Memory Tiers/Knowledge Graph
 
 - [x] **Boot optimization round 1** (082d5d9, 2026-12-14): splash ẩn ở app-shell ready + skeleton
@@ -73,8 +87,10 @@
       tabs/sidebar), chờ sếp cài APK CI mới nhất xác nhận.
 - [x] Phase 3 ✅ đóng 2026-12-15: fact-check pipeline xong (v1.1.162), Pyodide bỏ theo quyết định
       của sếp (memory tiers + knowledge graph + Gist sync đã xong).
-- [ ] Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening)
-      chưa bắt đầu.
+- [ ] Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri) chưa bắt đầu.
+- [x] Phase 7 (Hardening) — slice 1 xong 2026-12-15 (v1.1.169): CSP siết chặt, accessibility
+      (aria-label/contrast/Escape/chip bàn phím), visual regression mobile. Còn: focus trap, gỡ
+      `unsafe-inline`, at-rest encryption full, observability, E2E mở rộng.
 
 Thứ tự khuyến nghị tiếp theo:
 

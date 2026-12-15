@@ -469,11 +469,16 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 
 ### Phase 7 — Hardening & polish (2–3 tuần)
 
-- [ ] CSP strict (no unsafe-inline).
+- [x] CSP tightening slice 1 (2026-12-15, v1.1.169): `default-src 'self'`, `script-src` chỉ CDN
+      `https://esm.sh`, `style-src` bỏ `https:`, thêm `font-src`/`form-action`/`frame-src`. Còn nợ:
+      gỡ `unsafe-inline` (cần chuyển hết inline handler/style + nonce).
 - [ ] At-rest encryption full.
 - [ ] Observability dashboard.
-- [ ] Visual regression + E2E mở rộng.
-- [ ] Accessibility audit (WCAG 2.2 AA).
+- [x] Visual regression nhẹ (`e2e/visual-regression.spec.js`, 3 ảnh mobile 390×844, Playwright sẵn
+      có) + E2E mở rộng dần.
+- [x] Accessibility audit slice 1 (2026-12-15): aria-label nút icon-only + dialog, chip màu thành
+      button (bàn phím), Escape đóng modal, tăng tương phản `--text-muted` đạt WCAG AA. Còn nợ:
+      focus trap đầy đủ, WCAG 2.2 AA toàn diện.
 - [ ] Documentation (Storybook, ADRs).
 
 **Tổng thời lượng ước tính**: ~26–33 tuần (6–8 tháng) nếu làm bán thời gian. Có thể cắt Phase 4/6

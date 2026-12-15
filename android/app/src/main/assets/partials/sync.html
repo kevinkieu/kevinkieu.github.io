@@ -1,6 +1,13 @@
 <!-- Jarvis AI - partial "sync" (nạp theo nhu cầu bởi js/modal-loader.js) -->
 <!-- MODAL CLOUD SYNC (GITHUB GIST) -->
-<div id="cloud-sync-modal" class="modal-box" role="dialog" aria-modal="true" style="max-width: 580px">
+<div
+  id="cloud-sync-modal"
+  class="modal-box"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Đồng bộ Cloud qua GitHub Gist"
+  style="max-width: 580px"
+>
   <div class="modal-header">
     <h3 style="display: flex; align-items: center; gap: 8px">☁️ Đồng bộ Cloud qua GitHub Gist</h3>
     <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -22,7 +29,7 @@
           class="modern-input"
           style="flex: 1"
         />
-        <button id="btn-toggle-pat-eye" class="btn" title="Hiện/Ẩn Token">👁️</button>
+        <button id="btn-toggle-pat-eye" class="btn" title="Hiện/Ẩn Token" aria-label="Hiện hoặc ẩn token">👁️</button>
       </div>
       <small style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block">
         Token chỉ cần cấp quyền duy nhất: <code>gist</code>.

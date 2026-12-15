@@ -72,18 +72,20 @@
               "
             >
               <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted)">Màu nhãn:</span>
-              <div class="color-picker-row" id="session-color-picker">
-                <span class="color-chip-btn" data-color="#2563eb" style="background: #2563eb" title="Xanh Dương"></span>
-                <span class="color-chip-btn" data-color="#10b981" style="background: #10b981" title="Xanh Lá"></span>
-                <span class="color-chip-btn" data-color="#f59e0b" style="background: #f59e0b" title="Vàng Cam"></span>
-                <span class="color-chip-btn" data-color="#ef4444" style="background: #ef4444" title="Đỏ"></span>
-                <span class="color-chip-btn" data-color="#8b5cf6" style="background: #8b5cf6" title="Tím"></span>
-                <span
+              <div class="color-picker-row" id="session-color-picker" role="group" aria-label="Gán màu nhãn cho phiên">
+                <button type="button" class="color-chip-btn" data-color="#2563eb" style="background: #2563eb" title="Xanh Dương" aria-label="Nhãn màu Xanh Dương"></button>
+                <button type="button" class="color-chip-btn" data-color="#10b981" style="background: #10b981" title="Xanh Lá" aria-label="Nhãn màu Xanh Lá"></button>
+                <button type="button" class="color-chip-btn" data-color="#f59e0b" style="background: #f59e0b" title="Vàng Cam" aria-label="Nhãn màu Vàng Cam"></button>
+                <button type="button" class="color-chip-btn" data-color="#ef4444" style="background: #ef4444" title="Đỏ" aria-label="Nhãn màu Đỏ"></button>
+                <button type="button" class="color-chip-btn" data-color="#8b5cf6" style="background: #8b5cf6" title="Tím" aria-label="Nhãn màu Tím"></button>
+                <button
+                  type="button"
                   class="color-chip-btn"
                   data-color="none"
                   style="background: transparent; border: 1px dashed var(--border); position: relative"
                   title="Không màu"
-                  >×</span
+                  aria-label="Bỏ nhãn màu"
+                  >×</button
                 >
               </div>
             </div>

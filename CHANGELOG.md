@@ -1,3 +1,38 @@
+## 2026-12-15 — Phase 7 Hardening (slice 1): CSP, accessibility, visual regression (v1.1.169)
+
+- **CSP siết chặt (`index.html`)**: `default-src 'self'` (bỏ `https: data: blob:` toàn cục);
+  `script-src` chỉ còn CDN `https://esm.sh` (fallback `@google/genai`; marked/KaTeX/highlight… đều
+  đã vendor trong `assets/vendor`); `style-src` bỏ `https:`; thêm `font-src 'self' data:`,
+  `form-action 'none'`, `frame-src 'self'`. Giữ nguyên có lý do (đã ghi chú trong file):
+  `script-src 'unsafe-inline'` (polyfill boot/splash + inline `onclick=` đang dùng),
+  `style-src 'unsafe-inline'` (nhiều thuộc tính `style=` + Svelte island), `'wasm-unsafe-eval'`
+  (wa-sqlite/hnswlib), `connect-src https:` (provider động cho phép dán base URL tuỳ ý, Gist/Tavily/
+  NVIDIA/Experiential…), `img-src`/`media-src https: data: blob:` (ảnh/preview/YouTube thumbnail).
+- **Accessibility**:
+  - `aria-label` cho nút chỉ có icon/emoji: header ChatView (đồng bộ, Live, trí nhớ, theme, lệnh,
+    “…” , dịch/bản tin/TTS/quota/panel), điều khiển Live (mic/cam/ngắt), panel Ghi chú (đóng/xoá/ô
+    nhập), ô nhập chat, nút ẩn/hiện token (Sync), mic/xoay (Translate).
+  - `aria-label` cho mọi `role="dialog"` thiếu tên (share, prompt, search, file, camera, bulk-edit,
+    quota, briefing, rag, sync, tts, translate, medication).
+  - Chip màu phiên đổi từ `<span>` sang `<button>` → focus/Enter/Space hoạt động (bàn phím).
+  - `Escape` đóng modal đang mở (dùng `window.closeActiveModal`, tương đương phím Back Android).
+  - Tương phản token: `--text-muted` nền sáng `#64748b → #5f6f86` và sepia `#8b7355 → #7a6247` (đạt
+    WCAG AA ≥4.5:1; trước đó 4.47 và 3.6–4.3).
+- **Visual regression nhẹ** (`e2e/visual-regression.spec.js`): 3 ảnh chụp màn hình chính ở mobile
+  390×844 (chat, sidebar drawer, thanh nhập) bằng Playwright sẵn có (`toHaveScreenshot`,
+  `maxDiffPixelRatio 0.02`, tắt animation). Baseline trong
+  `e2e/visual-regression.spec.js-snapshots/`. Không thêm dependency.
+- **Test**: `npm test` 292/292; E2E mới 3/3 (so baseline ổn định); smoke + boot-failsafe xanh; CSP
+  không phát sinh lỗi console/`pageerror`. 5 test E2E cũ (`composer-panel` side-panel/agent,
+  `sw.spec` 3 nút trong menu “…”) vẫn đỏ **y hệt trên HEAD** (đã xác minh bằng worktree) vì các nút
+  nằm trong `#header-more-panel` đang ẩn — không phải regression của đợt này.
+- **Còn cố ý để ngỏ**: focus trap đầy đủ cho modal (mới có Escape + nhãn), nhãn file-upload chưa
+  focus được bằng bàn phím (input `display:none`), tương phản chữ trắng trên `--brand-gradient` (giữ
+  nhận diện thương hiệu, đạt AA-large), và `unsafe-inline` (cần refactor toàn bộ inline
+  handler/style trước khi gỡ).
+- **Phiên bản/cache**: bump 168→169 (versionCode 169 / versionName 1.1.169, `?v=169`, SW cache
+  `jarvis-ai-pwa-v169`), rebuild island + sync Android assets.
+
 ## 2026-12-15 — Hotfix round 3: tabs + sidebar trên WebView cũ (v1.1.168)
 
 - **Lỗi mới**: APK (dist) nạp `app.bundle.min.js` TRƯỚC `jarvis-svelte.js`, nên `js/app.js` đọc DOM

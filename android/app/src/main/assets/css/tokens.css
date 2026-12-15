@@ -46,7 +46,8 @@
 
   --text-main: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  /* #5f6f86: tăng tương phản lên ≥4.5:1 trên nền sáng (WCAG AA), #64748b chỉ đạt 4.47. */
+  --text-muted: #5f6f86;
   --text-inverse: #ffffff;
   --text-link: #2563eb;
 
@@ -282,7 +283,8 @@
 
   --text-main: #3d2b1f;
   --text-secondary: #5d4b3f;
-  --text-muted: #8b7355;
+  /* #7a6247: tăng tương phản lên ≥4.5:1 trên nền sepia (WCAG AA), #8b7355 chỉ đạt 3.6–4.3. */
+  --text-muted: #7a6247;
   --text-inverse: #fdf6e3;
   --text-link: #b8860b;
 

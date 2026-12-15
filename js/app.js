@@ -1136,6 +1136,16 @@ document.addEventListener('click', e => {
 });
 if (oLay) oLay.onclick = closeModals;
 
+// Accessibility (Phase 7): Escape đóng modal đang mở, giống phím Back của Android.
+// closeActiveModal() trả về false khi không có modal nào mở nên không cản trở
+// các handler Escape khác (Command Palette, thanh hành động tin nhắn…).
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (typeof window.closeActiveModal === 'function' && window.closeActiveModal()) {
+    e.preventDefault();
+  }
+});
+
 // [Storage Manager: js/storage-manager.js tự khởi tạo]
 
 // CLIPBOARD PASTE (SCREENSHOTS & IMAGES)

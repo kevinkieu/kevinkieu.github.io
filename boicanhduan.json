@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 168 / versionName 1.1.168 (android/app/build.gradle); CI tự tăng GitHub release tag (v1.1.246+ tính đến 2026-12-13); cache buster ?v= trong index.html (tất cả file js/css ?v=168), sw cache jarvis-ai-pwa-v168"
+    "versioning": "Android versionCode 169 / versionName 1.1.169 (android/app/build.gradle); CI tự tăng GitHub release tag (v1.1.246+ tính đến 2026-12-13); cache buster ?v= trong index.html (tất cả file js/css ?v=169), sw cache jarvis-ai-pwa-v169"
   },
   "runtime_entry": {
     "web": "index.html",
@@ -303,6 +303,7 @@
         "test/collapsible-sections.test.js": "Test section thu gọn trong Cài đặt (js/globals.js → initCollapsibleSections/makeCollapsibleSection): bọc nội dung fieldset.collapsible-section vào .collapsible-content-wrapper, gắn handler cho legend + icon ▼, click gập (class .collapsed + max-height 0px) rồi mở lại, lưu/khôi phục trạng thái localStorage jarvis_section_collapsed_<id>, và click vào input trong legend không toggle.",
         "test/jvenc-roundtrip.test.js": "Test hồi quy vòng mã hoá JVENC_ thật: cipher obfuscate/deobfuscate (UTF-8, ENC_ cũ) → key-config-sync (Google + external configs) → backup JSON của export.js (gồm provider động) → khôi phục plaintext, và bể key sync.js (setSlotKeysList/mergeRemoteSlotKeys/slotSettingsChanged/decVal).",
         "e2e/smoke.spec.js": "Playwright E2E smoke test: app load + button bindings + rename/delete session flow (confirm-modal).",
+        "e2e/visual-regression.spec.js": "Playwright visual regression nhẹ (Phase 7): chụp màn hình chat, sidebar drawer, thanh nhập ở mobile 390×844 bằng toHaveScreenshot (baseline trong thư mục -snapshots, maxDiffPixelRatio 0.02, tắt animation); chạy --update-snapshots để tạo/cập nhật baseline.",
         "playwright.config.mjs": "Cấu hình Playwright: chromium headless, webServer python http.server 8125, chặn service worker để tránh cache stale.",
         "test/message-search.test.js": "Test inverted index message-search.",
         "test/mcp-client.test.js": "Test MCP client.",

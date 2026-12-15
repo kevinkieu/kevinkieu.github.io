@@ -163,13 +163,14 @@
         onclick={() => uiStore.setPanelTab('agent')}>🤖 Agent</button
       >
     </div>
-    <button class="icon-btn panel-close" title="Đóng panel" onclick={() => uiStore.setRightPanelOpen(false)}>×</button>
+    <button class="icon-btn panel-close" title="Đóng panel" aria-label="Đóng panel" onclick={() => uiStore.setRightPanelOpen(false)}>×</button>
   </div>
 
   {#if tab === 'notes'}
     <textarea
       class="panel-notes"
       placeholder="Ghi chú, ý tưởng, prompt dùng lại… (tự lưu)"
+      aria-label="Ghi chú nhanh"
       value={notes}
       oninput={onNotesInput}
     ></textarea>
@@ -177,7 +178,7 @@
       <span class="panel-count">{words} từ</span>
       <div class="panel-actions">
         <button class="btn" onclick={sendToComposer} title="Đưa nội dung vào ô nhập chat">↗️ Vào chat</button>
-        <button class="btn danger" onclick={clearNotes} title="Xoá ghi chú">🗑️</button>
+        <button class="btn danger" onclick={clearNotes} title="Xoá ghi chú" aria-label="Xoá ghi chú">🗑️</button>
       </div>
     </div>
   {:else}

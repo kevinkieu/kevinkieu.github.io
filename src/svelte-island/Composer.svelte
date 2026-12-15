@@ -112,6 +112,7 @@
     class="composer-input"
     rows="1"
     placeholder="Nhắn Jarvis… (Ctrl+Enter để gửi)"
+    aria-label="Ô nhập tin nhắn"
     title="Ctrl+Enter gửi · #từ khóa# tìm web khi bật Tìm kiếm Web · Ctrl+K mở lệnh"
     oninput={onInput}
     onkeydown={onKeydown}

@@ -8,11 +8,25 @@
     />
     <title>Jarvis AI - Ultimate Intelligence Assistant</title>
 
-    <!-- CSP: chặn script data:/blob:, plugin, base tag bị chiếm. Vẫn cho phép CDN + inline handler
-         mà app đang dùng; lá chắn XSS chính là js/sanitize.js (allowlist). -->
+    <!-- CSP (Phase 7 hardening). Lá chắn XSS chính vẫn là js/sanitize.js (allowlist); CSP là lớp
+         phòng thủ thứ hai. Các directive được siết tối đa mà không phá app:
+           - default-src 'self': mọi loại tài nguyên còn lại (manifest, frame… ) chỉ cùng origin.
+           - script-src: script local + inline (polyfill boot/splash, inline handler onclick=… mà app
+             đang dùng) + WebAssembly ('wasm-unsafe-eval' cho wa-sqlite/hnswlib). CDN duy nhất được
+             phép là esm.sh (fallback nạp @google/genai khi bundle local lỗi). marked/KaTeX/highlight…
+             đều đã vendor ở assets/vendor nên KHÔNG cần CDN nào khác.
+           - style-src: 'unsafe-inline' BẮT BUỘC vì app dùng nhiều thuộc tính style="…" và Svelte island
+             chèn style; không có stylesheet https nào (KaTeX/highlight CSS đều local).
+           - connect-src: giữ https: (không host cụ thể) vì provider động cho phép người dùng dán base
+             URL tuỳ ý (OpenRouter-compatible). Ngoài ra Gist (api.github.com), Tavily/Serper, NVIDIA
+             proxy, Experiential Labs… đều https. Thêm ws:/wss: cho WebSocket Live (fallback PWA) và
+             HMR của Vite dev. localhost chỉ để dev/proxy.
+           - img/media: https: + data: + blob: vì nội dung người dùng (ảnh sinh ra, preview tệp,
+             YouTube thumbnail i.ytimg.com) là tuỳ ý.
+           - frame-src 'self': app không nhúng iframe bên thứ ba. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self' https:;"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https: wss: ws: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self';"
     />
 
     <!-- PWA META & MANIFEST -->
@@ -20,7 +34,7 @@
     <meta name="theme-color" content="#2563eb" />
     <!-- Phiên bản ứng dụng (đồng bộ package.json / build.gradle). CI/APK có thể ghi đè
          jarvis-ci-build lúc build để hiển thị số bản build, ví dụ "1.1.160 / CI 232". -->
-    <meta name="jarvis-app-version" content="1.1.160" />
+    <meta name="jarvis-app-version" content="1.1.169" />
     <meta name="jarvis-ci-build" content="" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -75,8 +89,8 @@
 
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
-    <link rel="stylesheet" href="./css/tokens.css?v=168" />
-    <link rel="stylesheet" href="./css/style.css?v=168" />
+    <link rel="stylesheet" href="./css/tokens.css?v=169" />
+    <link rel="stylesheet" href="./css/style.css?v=169" />
 
     <!-- Polyfill API thiếu trên WebView cũ (globalThis, queueMicrotask, replaceAll, ResizeObserver, IntersectionObserver, AbortController) để Svelte island bundle chạy được. -->
     <script>
@@ -332,6 +346,7 @@
         class="modal-box"
         role="dialog"
         aria-modal="true"
+        aria-label="Nhận nội dung chia sẻ từ thiết bị"
         style="max-width: 540px; display: none"
       >
         <div
@@ -410,7 +425,13 @@
       </div>
 
       <!-- MODAL PROMPT LIBRARY (KHO PROMPT CÁ NHÂN) -->
-      <div id="prompt-library-modal" class="modal-box" role="dialog" aria-modal="true">
+      <div
+        id="prompt-library-modal"
+        class="modal-box"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Kho Prompt mẫu cá nhân"
+      >
         <div class="modal-header">
           <h3>
             <svg class="icon" viewBox="0 0 24 24">
@@ -552,9 +573,25 @@
             <option value="Kore">👩 Kore</option>
             <option value="Fenrir">👨 Fenrir</option>
           </select>
-          <button id="btn-live-mic-toggle" class="live-control-btn active" title="Bật/Tắt Micro">🎙️</button>
-          <button id="btn-live-cam-toggle" class="live-control-btn" title="Bật/Tắt Camera">📹</button>
-          <button id="btn-live-end-call" class="live-control-btn end-call" title="Ngắt cuộc gọi">🛑</button>
+          <button
+            id="btn-live-mic-toggle"
+            class="live-control-btn active"
+            title="Bật/Tắt Micro"
+            aria-label="Bật/tắt micro"
+          >
+            🎙️
+          </button>
+          <button id="btn-live-cam-toggle" class="live-control-btn" title="Bật/Tắt Camera" aria-label="Bật/tắt camera">
+            📹
+          </button>
+          <button
+            id="btn-live-end-call"
+            class="live-control-btn end-call"
+            title="Ngắt cuộc gọi"
+            aria-label="Ngắt cuộc gọi"
+          >
+            🛑
+          </button>
         </div>
       </div>
 
@@ -564,7 +601,14 @@
       <!-- MODAL SETTINGS: nạp theo nhu cầu từ partials/settings.html (js/modal-loader.js) -->
 
       <!-- MODAL GLOBAL & SEMANTIC SEARCH -->
-      <div id="search-modal" class="modal-box" role="dialog" aria-modal="true" style="max-width: 620px; width: 92%">
+      <div
+        id="search-modal"
+        class="modal-box"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tìm kiếm nâng cao và ngữ nghĩa"
+        style="max-width: 620px; width: 92%"
+      >
         <div class="modal-header">
           <div style="display: flex; align-items: center; gap: 8px">
             <h3 style="margin: 0; font-size: 1.05rem">🔍 Tìm kiếm Nâng cao & Ngữ nghĩa AI</h3>
@@ -604,6 +648,7 @@
               class="icon-btn"
               style="position: absolute; right: 8px; width: 24px; height: 24px; display: none; color: var(--text-muted)"
               title="Xóa tìm kiếm"
+              aria-label="Xoá nội dung tìm kiếm"
             >
               &times;
             </button>
@@ -661,7 +706,7 @@
       <!-- MODAL KNOWLEDGE / RAG STUDIO + RAG DETAILS: nạp theo nhu cầu từ partials/rag.html (js/modal-loader.js) -->
 
       <!-- MODAL FILE LIBRARY -->
-      <div id="file-library-modal" class="modal-box" role="dialog" aria-modal="true">
+      <div id="file-library-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Thư viện tài liệu">
         <div class="modal-header">
           <h3>🗄️ Thư viện Tài liệu</h3>
           <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -679,7 +724,7 @@
       </div>
 
       <!-- MODAL CAMERA -->
-      <div id="camera-modal" class="modal-box" role="dialog" aria-modal="true">
+      <div id="camera-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Chụp ảnh từ camera">
         <div class="modal-header">
           <h3>📷 Chụp ảnh từ Camera</h3>
           <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -696,7 +741,7 @@
       </div>
 
       <!-- MODAL BULK EDIT MESSAGES -->
-      <div id="bulk-edit-modal" class="modal-box" role="dialog" aria-modal="true">
+      <div id="bulk-edit-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Quản lý lịch sử tin nhắn">
         <div class="modal-header">
           <h3>🛠️ Quản lý Lịch sử Tin nhắn</h3>
           <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -731,6 +776,7 @@
         class="modal-box"
         role="dialog"
         aria-modal="true"
+        aria-label="Hạn ngạch Key Google AI Studio"
         style="max-width: 440px; width: 92%; display: none; z-index: 2150"
       >
         <div
@@ -881,62 +927,62 @@
       crossorigin="anonymous"
       onerror="console.warn('[marked] CDN không tải được — app vẫn chạy, markdown render thô.')"
     ></script>
-    <script defer src="./js/perf-marks.js?v=168"></script>
-    <script defer src="./js/sanitize.js?v=168"></script>
-    <script defer src="./js/backoff.js?v=168"></script>
-    <script defer src="./js/sync-merge.js?v=168"></script>
-    <script defer src="./js/globals.js?v=168"></script>
-    <script defer src="./js/chat-ui-helpers.js?v=168"></script>
-    <script defer src="./js/ui-notify.js?v=168"></script>
-    <script defer src="./js/session-manager.js?v=168"></script>
-    <script defer src="./js/hands-free.js?v=168"></script>
-    <script defer src="./js/message-tts.js?v=168"></script>
-    <script defer src="./js/native-sync.js?v=168"></script>
-    <script defer src="./js/offline-queue-ui.js?v=168"></script>
-    <script defer src="./js/confirm-modal.js?v=168"></script>
-    <script defer src="./js/lazy-libs.js?v=168"></script>
-    <script defer src="./js/modal-loader.js?v=168"></script>
-    <script defer src="./js/module-loader.js?v=168"></script>
-    <script type="module" src="./js/search.js?v=168"></script>
-    <script type="module" src="./js/extract.js?v=168"></script>
-    <script type="module" src="./js/blob.js?v=168"></script>
-    <script type="module" src="./js/quota.js?v=168"></script>
-    <script type="module" src="./js/storage-manager.js?v=168"></script>
-    <script type="module" src="./js/color-tags.js?v=168"></script>
-    <script type="module" src="./js/follow-up-chips.js?v=168"></script>
-    <script type="module" src="./js/selection-toolbar.js?v=168"></script>
-    <script type="module" src="./js/web-share-target.js?v=168"></script>
-    <script type="module" src="./js/key-config-sync.js?v=168"></script>
-    <script type="module" src="./js/commands.js?v=168"></script>
-    <script type="module" src="./js/cipher.js?v=168"></script>
-    <script type="module" src="./js/database.js?v=168"></script>
-    <script type="module" src="./js/session-cleanup.js?v=168"></script>
-    <script type="module" src="./js/debug-overlay.js?v=168"></script>
-    <script type="module" src="./js/provider-registry.js?v=168"></script>
-    <script type="module" src="./js/model-registry.js?v=168"></script>
-    <script type="module" src="./js/failover.js?v=168"></script>
-    <script type="module" src="./js/offline-queue.js?v=168"></script>
-    <script type="module" src="./js/dynamic-providers.js?v=168"></script>
-    <script type="module" src="./js/chat-render.js?v=168"></script>
-    <script type="module" src="./js/chat-format.js?v=168"></script>
-    <script type="module" src="./js/uploads.js?v=168"></script>
-    <script type="module" src="./js/msg-actions.js?v=168"></script>
-    <script type="module" src="./js/persona-config.js?v=168"></script>
-    <script type="module" src="./js/theme-scheduler.js?v=168"></script>
-    <script type="module" src="./js/personalization.js?v=168"></script>
-    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=168" />
+    <script defer src="./js/perf-marks.js?v=169"></script>
+    <script defer src="./js/sanitize.js?v=169"></script>
+    <script defer src="./js/backoff.js?v=169"></script>
+    <script defer src="./js/sync-merge.js?v=169"></script>
+    <script defer src="./js/globals.js?v=169"></script>
+    <script defer src="./js/chat-ui-helpers.js?v=169"></script>
+    <script defer src="./js/ui-notify.js?v=169"></script>
+    <script defer src="./js/session-manager.js?v=169"></script>
+    <script defer src="./js/hands-free.js?v=169"></script>
+    <script defer src="./js/message-tts.js?v=169"></script>
+    <script defer src="./js/native-sync.js?v=169"></script>
+    <script defer src="./js/offline-queue-ui.js?v=169"></script>
+    <script defer src="./js/confirm-modal.js?v=169"></script>
+    <script defer src="./js/lazy-libs.js?v=169"></script>
+    <script defer src="./js/modal-loader.js?v=169"></script>
+    <script defer src="./js/module-loader.js?v=169"></script>
+    <script type="module" src="./js/search.js?v=169"></script>
+    <script type="module" src="./js/extract.js?v=169"></script>
+    <script type="module" src="./js/blob.js?v=169"></script>
+    <script type="module" src="./js/quota.js?v=169"></script>
+    <script type="module" src="./js/storage-manager.js?v=169"></script>
+    <script type="module" src="./js/color-tags.js?v=169"></script>
+    <script type="module" src="./js/follow-up-chips.js?v=169"></script>
+    <script type="module" src="./js/selection-toolbar.js?v=169"></script>
+    <script type="module" src="./js/web-share-target.js?v=169"></script>
+    <script type="module" src="./js/key-config-sync.js?v=169"></script>
+    <script type="module" src="./js/commands.js?v=169"></script>
+    <script type="module" src="./js/cipher.js?v=169"></script>
+    <script type="module" src="./js/database.js?v=169"></script>
+    <script type="module" src="./js/session-cleanup.js?v=169"></script>
+    <script type="module" src="./js/debug-overlay.js?v=169"></script>
+    <script type="module" src="./js/provider-registry.js?v=169"></script>
+    <script type="module" src="./js/model-registry.js?v=169"></script>
+    <script type="module" src="./js/failover.js?v=169"></script>
+    <script type="module" src="./js/offline-queue.js?v=169"></script>
+    <script type="module" src="./js/dynamic-providers.js?v=169"></script>
+    <script type="module" src="./js/chat-render.js?v=169"></script>
+    <script type="module" src="./js/chat-format.js?v=169"></script>
+    <script type="module" src="./js/uploads.js?v=169"></script>
+    <script type="module" src="./js/msg-actions.js?v=169"></script>
+    <script type="module" src="./js/persona-config.js?v=169"></script>
+    <script type="module" src="./js/theme-scheduler.js?v=169"></script>
+    <script type="module" src="./js/personalization.js?v=169"></script>
+    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=169" />
     <!-- Phase 2.0: Svelte island — nạp TRƯỚC app.js để sidebar DOM sẵn sàng -->
-    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=168"></script>
-    <script type="module" src="./js/app.js?v=168"></script>
-    <script type="module" src="./js/state.js?v=168"></script>
-    <script type="module" src="./js/storage/session-store.js?v=168"></script>
-    <script type="module" src="./js/send-pipeline.js?v=168"></script>
-    <script type="module" src="./js/api-keys.js?v=168"></script>
+    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=169"></script>
+    <script type="module" src="./js/app.js?v=169"></script>
+    <script type="module" src="./js/state.js?v=169"></script>
+    <script type="module" src="./js/storage/session-store.js?v=169"></script>
+    <script type="module" src="./js/send-pipeline.js?v=169"></script>
+    <script type="module" src="./js/api-keys.js?v=169"></script>
     <!-- Phase 2.0: Svelte island (status pill) -->
     <div id="svelte-root"></div>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js
          KHÔNG nạp ở đây nữa: js/module-loader.js nạp theo nhu cầu khi bấm tính năng hoặc lúc rảnh. -->
-    <script type="module" src="./js/eventBus.js?v=168"></script>
+    <script type="module" src="./js/eventBus.js?v=169"></script>
     <script>
       (function () {
         function setPh() {
