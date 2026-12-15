@@ -1,3 +1,21 @@
+## 2026-12-15 — Design tokens layer (Tailwind v4 Phase 2 remaining)
+
+- **Tách token**: tạo `css/tokens.css` chứa toàn bộ CSS custom properties (biến theme
+  light/dark/amoled/sepia, bảng màu brand/accent/semantic, radius, shadow, gradient, spacing,
+  z-index). `css/style.css` không còn định nghĩa `:root` token; chỉ giữ override
+  compact-ui/high-contrast và các style component. Giá trị và tên biến giữ nguyên 100%, không đổi
+  giao diện.
+- **Dùng chung**: `index.html` nạp `css/tokens.css` trước `css/style.css`; Svelte island tiếp tục
+  dùng cùng biến toàn cục. `sw.js` precache thêm `css/tokens.css`; discoverAssets tự phát hiện qua
+  link trong HTML.
+- **Build/sync**: `scripts/build-web.mjs` minify `css/tokens.css` như các CSS khác;
+  `scripts/sync-web-assets.js` mirror tự động (đã đồng bộ Android assets).
+- **Tailwind v4**: chưa tích hợp. Lý do: island build hiện chỉ cần CSS variables toàn cục, thêm
+  `@tailwindcss/vite` + theme mapping sẽ tăng phụ thuộc và kích thước mà không có utility usage mới;
+  chuyển CSS component sang utility có rủi ro lệch giao diện. Token layer đã đạt mục tiêu chia sẻ
+  giữa vanilla CSS và Svelte island. Có thể tích hợp Tailwind sau khi có nhu cầu utility rõ ràng.
+- Bump version/cache: 162→163; đồng bộ Android assets.
+
 ## 2026-12-15 — Fact-check pipeline (trích xuất mệnh đề -> tìm web -> badge kết luận)
 
 - **Pure logic** `js/fact-check.js`: `buildClaimExtractionPrompt`, `parseClaimsJSON` (chịu lỗi, trả

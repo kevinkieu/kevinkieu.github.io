@@ -67,7 +67,8 @@
 ## Lộ trình hiện đại hóa (trạng thái 2026-12-14, HEAD b3e7fe3)
 
 - [x] Phase 0 ✅, Phase 1 ✅.
-- [x] Phase 2 ✅ trừ Tailwind v4 design tokens và migrate Sidebar/ChatView sang island.
+- [x] Phase 2 ✅ trừ migrate Sidebar/ChatView sang island (design tokens xong 2026-12-15, v1.1.163;
+      Tailwind v4 thật chưa gắn, island dùng CSS variables).
 - [x] Phase 3 ✅ đóng 2026-12-15: fact-check pipeline xong (v1.1.162), Pyodide bỏ theo quyết định
       của sếp (memory tiers + knowledge graph + Gist sync đã xong).
 - [ ] Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening)
@@ -75,7 +76,7 @@
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+1. Migrate Sidebar/ChatView sang island.
 2. Phase 7 (Hardening & polish).
 3. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
@@ -157,7 +158,7 @@ Thứ tự khuyến nghị tiếp theo:
       (2026-12-08)
 - [x] E2E `e2e/composer-panel.spec.js` (composer gửi được, panel toggle, tab Agent chạy tool) — toàn
       bộ Playwright 15/15, vitest 226/226, typecheck/lint 0 lỗi. (2026-12-08)
-- [ ] Phase 2 còn lại: Tailwind v4 + migrate Sidebar/ChatView sang island.
+- [ ] Phase 2 còn lại: migrate Sidebar/ChatView sang island (tokens xong).
 - [x] Phase 3 (phần đã làm): memory tiers + knowledge graph (f25c14d, 2026-12-14).
 - [x] Phase 3 đóng 2026-12-15: fact-check xong, Pyodide bỏ.
 - [x] **Nối `window.JarvisAgent.runAgent` vào luồng chat thật**: `/agent <mục tiêu>` + Agent mode

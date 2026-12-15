@@ -173,14 +173,15 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 
 ### Việc tiếp theo (ưu tiên)
 
-Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ Tailwind v4 design tokens và
-migrate Sidebar/ChatView sang island; Phase 3 ✅ đóng 2026-12-15 (fact-check xong v1.1.162, Pyodide
-bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice
-local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
+Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ migrate Sidebar/ChatView sang
+island (design tokens xong 2026-12-15, v1.1.163); Phase 3 ✅ đóng 2026-12-15 (fact-check xong
+v1.1.162, Pyodide bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong);
+Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa
+bắt đầu.
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+1. Migrate Sidebar/ChatView sang island.
 2. Phase 7 (Hardening & polish).
 3. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
@@ -418,7 +419,8 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
       song với island, chưa dọn consumer)
 - [x] Command palette (Ctrl+K / Cmd+K) — 9 lệnh. ✅
 - [x] Multi-pane layout trên desktop: `#side-panel-root` resizable (Ghi chú + Agent). ✅
-- [ ] Tailwind v4 + design tokens. (chưa)
+- [x] Design tokens (css/tokens.css) xong 2026-12-15 v1.1.163; Tailwind v4 thật chưa gắn (island
+      dùng CSS variables, gắn khi có nhu cầu utility).
 
 **Deliverable**: UI chính chạy Svelte; bundle size ≤ hiện tại + 20%; test E2E xanh.
 

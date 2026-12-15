@@ -1,5 +1,5 @@
 // Jarvis AI Service Worker for PWA - v2.0 with Workbox-style strategies
-const CACHE_NAME = 'jarvis-ai-pwa-v162';
+const CACHE_NAME = 'jarvis-ai-pwa-v163';
 const CACHE_MAX_AGE_DAYS = 30;
 const MAX_ENTRIES = {
   static: 50,
@@ -16,6 +16,7 @@ const STATIC_ASSETS = [
   './icon-180.png',
   './icon-192.webp',
   './icon-512.webp',
+  './css/tokens.css',
   './css/style.css',
   './assets/vendor/marked.min.js',
   './assets/vendor/highlight.min.js',
