@@ -44,6 +44,10 @@
       silent: true,
     },
     sync: { files: ['./js/sync.js?v=158'], modal: 'sync', label: 'Đồng bộ Gist' },
+    factcheck: {
+      files: ['./js/fact-check.js?v=1'],
+      label: 'Kiểm chứng',
+    },
     medication: {
       files: ['./js/medication.js?v=77'],
       css: ['./css/medication.css?v=158'],
@@ -91,6 +95,7 @@
     ],
     live: ['startLiveVoiceCall'],
     briefing: ['openDailyBriefing', 'generateDailyBriefing'],
+    factcheck: ['factCheckMsg'],
     export: [
       'exportAllSessions',
       'exportChatDoc',

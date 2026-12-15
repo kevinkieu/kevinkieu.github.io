@@ -68,18 +68,16 @@
 
 - [x] Phase 0 ✅, Phase 1 ✅.
 - [x] Phase 2 ✅ trừ Tailwind v4 design tokens và migrate Sidebar/ChatView sang island.
-- [x] Phase 3 ✅ trừ Pyodide code runner và fact-check pipeline (memory tiers + knowledge graph +
-      Gist sync đã xong).
+- [x] Phase 3 ✅ đóng 2026-12-15: fact-check pipeline xong (v1.1.162), Pyodide bỏ theo quyết định
+      của sếp (memory tiers + knowledge graph + Gist sync đã xong).
 - [ ] Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening)
       chưa bắt đầu.
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Fact-check pipeline.
-2. Pyodide code runner (sandbox).
-3. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
-4. Phase 7 (Hardening & polish).
-5. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+1. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+2. Phase 7 (Hardening & polish).
+3. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
@@ -161,7 +159,7 @@ Thứ tự khuyến nghị tiếp theo:
       bộ Playwright 15/15, vitest 226/226, typecheck/lint 0 lỗi. (2026-12-08)
 - [ ] Phase 2 còn lại: Tailwind v4 + migrate Sidebar/ChatView sang island.
 - [x] Phase 3 (phần đã làm): memory tiers + knowledge graph (f25c14d, 2026-12-14).
-- [ ] Phase 3 còn lại: Pyodide runner, fact-check.
+- [x] Phase 3 đóng 2026-12-15: fact-check xong, Pyodide bỏ.
 - [x] **Nối `window.JarvisAgent.runAgent` vào luồng chat thật**: `/agent <mục tiêu>` + Agent mode
       (`js/agent/agent-chat.js`), trace từng bước trong bong bóng chat + tab Agent, lưu history như
       lượt chat thường; 7 unit test + 2 E2E `e2e/agent-mode.spec.js`. (2026-12-08)
@@ -327,7 +325,8 @@ Thứ tự khuyến nghị tiếp theo:
 - [x] Ghi nhớ nhanh bằng lệnh chat `/remember <nội dung>`.
 - [ ] Phân cấp trí nhớ: session summary → topic cluster → knowledge graph (hiện chỉ có summary +
       vector).
-- [ ] Fact-check câu trả lời (claim extraction → search → badge ✅/⚠️/❓).
+- [x] Fact-check câu trả lời (claim extraction → search → badge) — 2026-12-15, v1.1.162, tests
+      292/33; verdict giữ trong bộ nhớ, chưa persist.
 - [ ] RAG nâng cao: chunk theo ngữ nghĩa, BM25 + cosine + recency, re-ranker, trích dẫn nội tuyến.
 
 ## Kỹ thuật / nợ dọn dẹp

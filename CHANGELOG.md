@@ -1,3 +1,19 @@
+## 2026-12-15 — Fact-check pipeline (trích xuất mệnh đề -> tìm web -> badge kết luận)
+
+- **Pure logic** `js/fact-check.js`: `buildClaimExtractionPrompt`, `parseClaimsJSON` (chịu lỗi, trả
+  `[]` khi hỏng), `buildVerdictPrompt`, `parseVerdictsJSON`, `aggregateVerdicts`. Export mặc định +
+  named cho test.
+- **Orchestration**: nút `✅ Kiểm chứng` trong hàng hành động tin nhắn (chỉ tin Jarvis), trích xuất
+  tối đa 5 mệnh đề bằng Gemini Flash Lite, tìm từng mệnh đề qua `executeLiveSearch` (Tavily/Serper),
+  model phán xét supported/contradicted/unverified kèm nguồn.
+- **UI**: badge tóm tắt + danh sách chi tiết mở rộng dưới tin nhắn, văn bản tiếng Việt. Giữ trong bộ
+  nhớ (không persist verdict vào lịch sử).
+- **Cờ** `jarvis_fact_check_enabled` trong Cài đặt (mặc định bật), chỉ chạy khi người dùng bấm;
+  không gọi tự động/nền. Không thêm API key mới.
+- **Module lazy**: `factcheck` trong `js/module-loader.js` + `LAZY` trong `scripts/build-web.mjs`.
+- **Tests**: `test/fact-check.test.js` (16 test).
+- Bump version/cache: 160→161; đồng bộ Android assets.
+
 ## 2026-12-15 — Persist agent traces (survive reload/restart)
 
 - **Module mới** `js/agent/agent-trace-store.js` (+ shim cùng tên ở `js/agent/*` và `js/*`):

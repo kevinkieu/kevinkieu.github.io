@@ -174,24 +174,22 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 ### Việc tiếp theo (ưu tiên)
 
 Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ Tailwind v4 design tokens và
-migrate Sidebar/ChatView sang island; Phase 3 ✅ trừ Pyodide code runner và fact-check pipeline
-(memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice local), Phase 5 (Sync/backend),
-Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
+migrate Sidebar/ChatView sang island; Phase 3 ✅ đóng 2026-12-15 (fact-check xong v1.1.162, Pyodide
+bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice
+local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Fact-check pipeline.
-2. Pyodide code runner (sandbox).
-3. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
-4. Phase 7 (Hardening & polish).
-5. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+1. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+2. Phase 7 (Hardening & polish).
+3. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 Ghi chú:
 
 1. Phase 2 phần chưa làm: Tailwind v4 design tokens và migrate Sidebar/ChatView sang island (giữ
    strangler, E2E từng bước).
-2. Phase 3 phần chưa làm: Pyodide runner, fact-check. (Memory tiers + knowledge graph + Gist sync đã
-   xong 2026-12-14, b3e7fe3.)
+2. Phase 3 đã đóng 2026-12-15: fact-check xong, Pyodide bỏ. (Memory tiers + knowledge graph + Gist
+   sync đã xong 2026-12-14, b3e7fe3.)
 3. ~~Nối `window.JarvisAgent.runAgent` vào luồng chat thật~~ ✅ 2026-12-08 (`agent-chat.js`,
    `/agent`, Agent mode, trace trong chat).
 4. ~~Persist trace agent xuống disk~~ ✅ 2026-12-15 (`js/agent/agent-trace-store.js`, localStorage,
@@ -439,8 +437,8 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 - [x] Agent loop + tool registry + MCP client: `js/agent/tool-registry.js`, `agent-loop.js`,
       `mcp-tools.js` (config `jarvis_mcp_servers`) + `js/mcp-client.js` (Phase 0), bridge
       `window.JarvisAgent`. 20 test. (chưa: nối agent vào luồng chat thật + eval set) ✅
-- [ ] Code execution sandbox (Pyodide) + file tools. (chưa)
-- [ ] Fact-check pipeline. (chưa)
+- [x] Code execution sandbox (Pyodide): bỏ theo quyết định của sếp 2026-12-15, đóng Phase 3.
+- [x] Fact-check pipeline. (xong 2026-12-15, v1.1.162)
 
 **Deliverable**: RAG chính xác hơn (đo bằng eval set cá nhân); agent thực hiện tác vụ nhiều bước.
 
@@ -491,7 +489,7 @@ nếu ưu tiên web-only.
    `js/message-search.js` (inverted index) cho search tin nhắn nhanh. ✅
 5. **Web Vitals logging** vào IndexedDB + view trong settings. (chưa)
 6. **Accent color picker** (TODO còn lại) + message grouping. (chưa)
-7. **Pyodide code runner** trong chat (sandbox) → AI chạy code thật. (chưa)
+7. ~~**Pyodide code runner** trong chat (sandbox)~~ bỏ 2026-12-15 theo quyết định của sếp.
 8. **MCP server config + gọi tool** (tab Agent, `js/agent/mcp-tools.js`). ✅
 
 ---

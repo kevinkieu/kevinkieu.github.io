@@ -226,7 +226,7 @@ qua cầu nối native OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị
   khớp; rỗng/lỗi thì không đổi hành vi. Công tắc `jarvis_memory_tiers_enabled`.
 - **Backup JSON** export/import bao gồm episodes/facts/entities/edges; **Gist sync đã tích hợp**
   (b3e7fe3): payload `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, union theo id (timestamp
-  mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận. Tests 276/32.
+  mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận. Tests 292/33.
 
 #### 4. 💊 Tủ Thuốc Max Care & Báo Thức Nhắc Uống Thuốc (Max Care Pill & Health Reminder)
 
@@ -487,7 +487,7 @@ by Google (1006) and show "Android app only".
   match; empty/error = no injection. Toggle `jarvis_memory_tiers_enabled`.
 - **Backup JSON** export/import includes episodes/facts/entities/edges; **Gist sync integrated**
   (b3e7fe3): payload `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, union by id (newer
-  timestamp wins), empty device cannot wipe the other side, legacy payloads accepted. Tests 276/32.
+  timestamp wins), empty device cannot wipe the other side, legacy payloads accepted. Tests 292/33.
 
 #### 4. 💊 Max Care Pill & Health Medication Reminder
 

@@ -803,6 +803,11 @@
       $('toggle-url-scrape').onchange = e =>
         ls.setItem('jarvis_url_scrape_enabled', e.target.checked ? 'true' : 'false');
     }
+    if ($('toggle-fact-check')) {
+      $('toggle-fact-check').checked = ls.getItem('jarvis_fact_check_enabled') !== 'false';
+      $('toggle-fact-check').onchange = e =>
+        ls.setItem('jarvis_fact_check_enabled', e.target.checked ? 'true' : 'false');
+    }
     if ($('live-toggle-context'))
       $('live-toggle-context').checked = ls.getItem('live_context_enabled') !== 'false';
     if ($('hide-deepseek-thinking-checkbox')) {
@@ -872,6 +877,7 @@
     );
     ls.setItem('live_search_enabled', $('live-toggle-search')?.checked ? 'true' : 'false');
     ls.setItem('jarvis_url_scrape_enabled', $('toggle-url-scrape')?.checked ? 'true' : 'false');
+    ls.setItem('jarvis_fact_check_enabled', $('toggle-fact-check')?.checked ? 'true' : 'false');
     ls.setItem('live_context_enabled', $('live-toggle-context')?.checked ? 'true' : 'false');
     ls.setItem(
       'jarvis_hide_deepseek_thinking',
