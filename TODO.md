@@ -180,10 +180,8 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
       duyệt facts/entities, chỉ lưu khi bấm duyệt, tôn trọng flag + secret filter +
       confidence >=0.5.
 
-### Đợt 3 — Thông minh và vận hành
+### Đợt 3A — Vận hành và giao diện
 
-- [ ] Smart Model Router /auto theo ý định + quota (hỏi nhanh Flash Lite, khó Pro/Reasoning, ảnh/tài
-      liệu dài model Vision context lớn).
 - [ ] Observability Dashboard: cold start, TTFT theo provider/model, lỗi 429/503/failover, dung
       lượng SQLite/IndexedDB/HNSW.
 - [ ] Accent Color Picker, Message Grouping, View Transitions khi đổi theme/mở panel.
@@ -196,7 +194,7 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 - [ ] BiometricPrompt mở khoá passphrase keystore; Android Share Intent nhận ảnh/PDF/link.
 - [ ] Lớp LiveProvider tách logic audio/UI khỏi giao thức Gemini.
 
-### Để sau cùng — rủi ro cao
+### Đợt 3B — Chuyển danh sách tin nhắn (rủi ro cao, làm sau cùng)
 
 - [ ] Chuyển danh sách phiên/tin nhắn sang Svelte reactive thật (/), xoá shim globals.js; chỉ khi đó
       mới nâng fast-boot bỏ double render. Chạm lịch sử chat, test kỹ.
@@ -205,6 +203,7 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 - Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): ngừng hẳn theo quyết định của sếp 2026-12-15.
 - Agent native tool calling / MCP Streamable HTTP: bỏ hẳn, Jarvis không dùng để code.
+- Smart Model Router /auto: bỏ hẳn theo quyết định của sếp 2026-12-16.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
