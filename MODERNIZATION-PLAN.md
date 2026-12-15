@@ -173,9 +173,10 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 ### Việc tiếp theo (ưu tiên)
 
 Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ đóng 2026-12-15 (tokens v1.1.163,
-Sidebar v1.1.164, ChatView v1.1.165); Phase 3 ✅ đóng 2026-12-15 (fact-check xong v1.1.162, Pyodide
-bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice
-local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
+Sidebar v1.1.164, ChatView v1.1.165, hotfix boot WebView cũ v1.1.167 chờ xác nhận trên máy); Phase 3
+✅ đóng 2026-12-15 (fact-check xong v1.1.162, Pyodide bỏ theo quyết định của sếp) (memory tiers +
+knowledge graph + Gist sync đã xong); Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6
+(Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
 
 Thứ tự khuyến nghị tiếp theo:
 
