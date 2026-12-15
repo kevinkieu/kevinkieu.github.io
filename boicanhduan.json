@@ -215,14 +215,7 @@
         "js/agent/agent-loop.js": "Phase 3: vòng lặp planner→executor→critic tối giản. LLM tiêm qua llm() trả JSON {action:'tool'|'final'}; extractJsonAction bóc JSON từ ```json``` hoặc text; dừng theo final/maxSteps/3 lỗi liên tiếp; có onStep cho trace.",
         "js/agent/mcp-tools.js": "Phase 3: đọc/ghi cấu hình MCP server (localStorage jarvis_mcp_servers) và bọc client MCP thành {list, call} handlers cho tool registry.",
         "js/agent/agent-chat.js": "Phase 3: nối agent loop vào chat thật — parse lệnh /agent <mục tiêu>, Agent mode (localStorage jarvis_agent_mode), resolveAgentTarget (gateway OpenAI-compatible nếu có key, fallback Google aux Flash Lite), makeLLM (callGoogle/callCompat có timeout + abort), runTurn (ưu tiên registry của island qua window.JarvisAgent), formatStepsHtml cho trace trong bong bóng chat.",
-        "js/agent/agent-trace-store.js": "Persist agent traces (pure logic + localStorage): load/save/push/clear, retention cap (count+age), secret redaction/omission, corrupt/old-format fallback. Dùng bởi Svelte store.",
-        "js/agent/agent-trace.js": "Shim re-export js/agent/agent-trace-store.js.",
-        "js/agent/agent-traces.js": "Shim re-export js/agent/agent-trace-store.js.",
-        "js/agent/agent-trace-storage.js": "Shim re-export js/agent/agent-trace-store.js.",
-        "js/agent-trace-store.js": "Shim re-export js/agent/agent-trace-store.js.",
-        "js/agent-trace.js": "Shim re-export js/agent/agent-trace-store.js.",
-        "js/agent-traces.js": "Shim re-export js/agent/agent-trace-store.js.",
-        "js/agent-trace-storage.js": "Shim re-export js/agent/agent-trace-store.js."
+        "js/agent/agent-trace-store.js": "Persist agent traces (pure logic + localStorage): load/save/push/clear, retention cap (count+age), secret redaction/omission, corrupt/old-format fallback. Dùng bởi Svelte store."
       }
     },
     {
