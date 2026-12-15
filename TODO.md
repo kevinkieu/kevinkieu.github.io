@@ -69,8 +69,8 @@
 - [x] Phase 0 ✅, Phase 1 ✅.
 - [x] Phase 2 ✅ đóng 2026-12-15: design tokens v1.1.163, Sidebar island v1.1.164, ChatView island
       v1.1.165 (Tailwind v4 thật chưa gắn, island dùng CSS variables). Hotfix boot WebView cũ
-      v1.1.166–167 (polyfill, guard onclick, target es2018, splash failsafe) đã push 4d4741b, chờ
-      sếp cài APK CI mới nhất xác nhận.
+      v1.1.166–168 (polyfill, guard onclick, target es2018, splash failsafe, thứ tự nạp island cho
+      tabs/sidebar), chờ sếp cài APK CI mới nhất xác nhận.
 - [x] Phase 3 ✅ đóng 2026-12-15: fact-check pipeline xong (v1.1.162), Pyodide bỏ theo quyết định
       của sếp (memory tiers + knowledge graph + Gist sync đã xong).
 - [ ] Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening)
