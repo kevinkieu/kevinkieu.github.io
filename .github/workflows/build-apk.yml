@@ -158,10 +158,8 @@ jobs:
         run: |
           if [ "$BUILD_RELEASE" = "true" ]; then
             cp android/app/build/outputs/apk/release/app-release.apk JarvisAI.apk
-            cp android/app/build/outputs/apk/release/app-release.apk JarvisAI-release.apk || true
           else
             cp android/app/build/outputs/apk/debug/app-debug.apk JarvisAI.apk
-            cp android/app/build/outputs/apk/debug/app-debug.apk JarvisAI-debug.apk || true
           fi
           ls -la JarvisAI*.apk || true
 
@@ -171,8 +169,6 @@ jobs:
           name: JarvisAI-Android-App
           path: |
             JarvisAI.apk
-            JarvisAI-release.apk
-            JarvisAI-debug.apk
           retention-days: 30
 
       - name: Chỉ tạo GitHub Release khi release build thành công
@@ -190,7 +186,6 @@ jobs:
             - Runtime: ubuntu-latest
           files: |
             JarvisAI.apk
-            JarvisAI-release.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
