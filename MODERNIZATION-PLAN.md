@@ -13,8 +13,7 @@
 >   tiers + knowledge graph (IndexedDB v10, js/rag/memory-graph.js, trích xuất thủ công, retrieval
 >   1-hop, backup JSON, Gist sync b3e7fe3: payload memoryEpisodes/memoryFacts/kgEntities/kgEdges,
 >   union-by-id, newer timestamp wins, empty device không wipe, legacy accepted). Tests 268 / 31
->   file. **Chưa làm (giữ nguyên kế hoạch):** Tailwind v4, migrate Sidebar/ChatView, Pyodide runner,
->   fact-check.
+>   file. **Chưa làm:** Tailwind v4 thật (tokens xong), Pyodide runner (đã bỏ), fact-check.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
@@ -173,22 +172,20 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 
 ### Việc tiếp theo (ưu tiên)
 
-Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ migrate Sidebar/ChatView sang
-island (design tokens xong 2026-12-15, v1.1.163); Phase 3 ✅ đóng 2026-12-15 (fact-check xong
-v1.1.162, Pyodide bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong);
-Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa
-bắt đầu.
+Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ đóng 2026-12-15 (tokens v1.1.163,
+Sidebar v1.1.164, ChatView v1.1.165); Phase 3 ✅ đóng 2026-12-15 (fact-check xong v1.1.162, Pyodide
+bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice
+local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Migrate Sidebar/ChatView sang island.
-2. Phase 7 (Hardening & polish).
-3. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+1. Phase 7 (Hardening & polish).
+2. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 Ghi chú:
 
-1. Phase 2 phần chưa làm: Tailwind v4 design tokens và migrate Sidebar/ChatView sang island (giữ
-   strangler, E2E từng bước).
+1. Phase 2 đã đóng 2026-12-15: tokens + Sidebar + ChatView island (Tailwind v4 thật chưa gắn, island
+   dùng CSS variables).
 2. Phase 3 đã đóng 2026-12-15: fact-check xong, Pyodide bỏ. (Memory tiers + knowledge graph + Gist
    sync đã xong 2026-12-14, b3e7fe3.)
 3. ~~Nối `window.JarvisAgent.runAgent` vào luồng chat thật~~ ✅ 2026-12-08 (`agent-chat.js`,
@@ -414,7 +411,8 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
       `window.JarvisUI`). ✅
 - [x] Migrate component đầu — **đã xong**: Composer (giữ id `#user-input`/`#send-button`, event
       `jarvis:composer-send`), ConfirmModal, Command Palette, SidePanel multi-pane. ✅
-- [ ] Migrate component còn lại: **Sidebar, ChatView, Modal tổng quát** → Svelte (strangler). (chưa)
+- [x] Migrate Sidebar (v1.1.164) + ChatView shell (v1.1.165) → Svelte island, đóng Phase 2
+      2026-12-15. Render tin nhắn giữ vanilla trong container island.
 - [ ] Strangler fig: `globals.js` shim gọi store; xoá khi consumer = 0. (chưa — shim hiện chạy song
       song với island, chưa dọn consumer)
 - [x] Command palette (Ctrl+K / Cmd+K) — 9 lệnh. ✅

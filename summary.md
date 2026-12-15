@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.164 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
+**Version**: 1.1.165 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
@@ -361,5 +361,5 @@ Other important files:
 - **Gemini 4 Live** as the primary live conversation engine (dự phòng 3.8 Live)
 - **IndexedDB database**: `JavissUltimateOS_DB`
 - **PWA cache version**: `jarvis-ai-pwa-v160`
-- **Android**: versionCode 164 / versionName 1.1.164
+- **Android**: versionCode 165 / versionName 1.1.165
 - **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

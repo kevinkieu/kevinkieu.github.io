@@ -1,3 +1,23 @@
+## 2026-12-15 — Migrate ChatView sang Svelte island (strangler, final Phase 2)
+
+- **ChatView island**: tạo `src/svelte-island/ChatView.svelte` chứa nguyên markup/ID của
+  `<main class="main-content">` cũ (header, tabs, chat-container, attachment preview, token bar,
+  bottom input panel). Mount tại `#chat-view-root` (`<main class="main-content">`) trong
+  `index.html` qua `mountJarvisChatView()` trong `src/svelte-island/main.ts`. Inline `onclick="..."`
+  chuyển thành biểu thức Svelte (`onclick={() => window.xxx?.()}`).
+- **Message list rendering**: `js/chat-render.js` vẫn vanilla, ghi vào `#chat-container` do island
+  cung cấp — boundary sạch, không half-break. Fast-boot second render, action-button indices,
+  long-press menu, fact-check badge, agent trace, streaming, scroll buttons,
+  Composer/SidePanel/Sidebar giữ nguyên.
+- **Thứ tự nạp**: island bundle (`jarvis-svelte.js`) nạp TRƯỚC `js/app.js` để DOM ChatView sẵn sàng
+  khi app.js đọc tham chiếu (getter lazy cho composer giữ nguyên).
+- **Fallback**: confirm-modal vanilla vẫn fallback; ChatView không có module vanilla riêng, island
+  là nguồn DOM.
+- **Build/sync**: bump version/cache 164→165, `npm run build:web`, `npm run sync-assets`; tests
+  292/33 xanh, check-assets/check-models/check-map pass.
+- **Bundle size delta**: island bundle 157.83 kB (gzip 46.25 kB) — tăng so với trước do chứa markup
+  ChatView (~387 dòng), trong ngưỡng Phase 2 (+20%).
+
 ## 2026-12-15 — Migrate Sidebar sang Svelte island (strangler, ChatView chưa migrate)
 
 - **Sidebar island**: tạo `src/svelte-island/Sidebar.svelte` chứa nguyên markup/ID của

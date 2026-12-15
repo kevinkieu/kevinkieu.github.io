@@ -3,6 +3,7 @@ import Island from './Island.svelte';
 import Composer from './Composer.svelte';
 import SidePanel from './SidePanel.svelte';
 import Sidebar from './Sidebar.svelte';
+import ChatView from './ChatView.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 // Phase 3: agent framework (registry + loop + MCP bridge)
@@ -26,6 +27,12 @@ export function mountJarvisSidebar(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('sidebar-root');
   if (!t) return null;
   return mount(Sidebar, { target: t });
+}
+
+export function mountJarvisChatView(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('chat-view-root');
+  if (!t) return null;
+  return mount(ChatView, { target: t });
 }
 
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
@@ -74,6 +81,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisComposer = mountJarvisComposer;
   window.mountJarvisSidePanel = mountJarvisSidePanel;
   window.mountJarvisSidebar = mountJarvisSidebar;
+  window.mountJarvisChatView = mountJarvisChatView;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -107,6 +115,7 @@ if (typeof window !== 'undefined') {
   const mountAll = () => {
     if (document.getElementById('svelte-root')) mountJarvisIsland();
     if (document.getElementById('sidebar-root')) mountJarvisSidebar();
+    if (document.getElementById('chat-view-root')) mountJarvisChatView();
     if (document.getElementById('composer-root')) mountJarvisComposer();
     if (document.getElementById('side-panel-root')) mountJarvisSidePanel();
     wirePanelToggleButton();
