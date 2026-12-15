@@ -706,10 +706,103 @@ window.toggleHeaderMore = () => {
   const panel = document.getElementById('header-more-panel');
   const btn = document.getElementById('btn-header-more');
   if (!panel || !btn) return;
-  const showing = panel.style.display === 'block';
-  panel.style.display = showing ? 'none' : 'block';
+  // Chọn xong một hành động thì đóng menu.
+  if (!panel.dataset.wired) {
+    panel.dataset.wired = '1';
+    panel.addEventListener('click', e => {
+      if (e.target.closest('.btn')) {
+        panel.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+  const showing = panel.classList.contains('open');
+  if (!showing) {
+    // Neo panel theo nút bằng position:fixed để không bị cắt bởi .header-right
+    // (vùng cuộn ngang overflow-x:auto của header).
+    const r = btn.getBoundingClientRect();
+    panel.style.top = Math.round(r.bottom + 8) + 'px';
+    panel.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+    panel.style.left = 'auto';
+    panel.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 16) + 'px';
+    panel.style.overflowY = 'auto';
+  }
+  panel.classList.toggle('open', !showing);
   btn.setAttribute('aria-expanded', String(!showing));
+  if (!showing) {
+    // Đóng khi bấm ra ngoài (một lần) hoặc Escape.
+    setTimeout(() => {
+      const close = e => {
+        if (panel.contains(e.target) || btn.contains(e.target)) return;
+        panel.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('click', close, true);
+        document.removeEventListener('keydown', onKey, true);
+      };
+      const onKey = e => {
+        if (e.key === 'Escape') close({ target: document.body });
+      };
+      document.addEventListener('click', close, true);
+      document.addEventListener('keydown', onKey, true);
+    }, 0);
+  }
 };
+
+// Mobile composer "+" action sheet (chip phụ: Kho tri thức, TTS, Bản tin, Dịch, Đồng bộ)
+window.toggleComposerMore = () => {
+  const sheet = document.getElementById('composer-more-sheet');
+  const btn = document.getElementById('btn-composer-more');
+  if (!sheet || !btn) return;
+  if (!sheet.dataset.wired) {
+    sheet.dataset.wired = '1';
+    sheet.addEventListener('click', e => {
+      if (e.target.closest('.tool-chip')) {
+        sheet.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+  const open = !sheet.classList.contains('open');
+  sheet.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) {
+    setTimeout(() => {
+      const close = e => {
+        if (sheet.contains(e.target) || btn.contains(e.target)) return;
+        sheet.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('click', close, true);
+        document.removeEventListener('keydown', onKey, true);
+      };
+      const onKey = e => {
+        if (e.key === 'Escape') close({ target: document.body });
+      };
+      document.addEventListener('click', close, true);
+      document.addEventListener('keydown', onKey, true);
+    }, 0);
+  }
+};
+
+// Chip "Web" trong composer mobile phản chiếu #toggle-search của Sidebar
+(function wireComposerWebChip() {
+  const chip = document.getElementById('btn-toggle-web-chip');
+  const state = document.getElementById('web-search-state');
+  const toggle = document.getElementById('toggle-search');
+  if (!chip || !toggle) return;
+  const sync = () => {
+    const on = !!toggle.checked;
+    chip.setAttribute('aria-pressed', String(on));
+    if (state) state.textContent = on ? 'BẬT' : 'TẮT';
+  };
+  window.__syncWebChip = sync;
+  chip.addEventListener('click', () => {
+    toggle.checked = !toggle.checked;
+    toggle.dispatchEvent(new Event('change', { bubbles: true }));
+    sync();
+  });
+  toggle.addEventListener('change', sync);
+  sync();
+})();
 
 // --- CẢNH BÁO NGẮN RAG (compact inline warning) ---
 // Hiện 1 dòng nhỏ (⚠️ + văn bản) khi nạp Trí nhớ RAG thất bại do hành động của người dùng.
@@ -1143,8 +1236,144 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented) return;
   if (typeof window.closeActiveModal === 'function' && window.closeActiveModal()) {
     e.preventDefault();
+    return;
+  }
+  // Fallback: đóng bất kỳ role="dialog" nào còn hiển thị (file library, camera,
+  // bulk edit… chưa có hàm close riêng trong closeActiveModal).
+  const dlg = window.__jarvisFindOpenDialog && window.__jarvisFindOpenDialog();
+  if (dlg) {
+    e.preventDefault();
+    dlg.style.display = 'none';
+    const ov = $('modal-overlay');
+    if (ov) ov.style.display = 'none';
+    if (window.__jarvisRefreshDialogTrap) window.__jarvisRefreshDialogTrap();
   }
 });
+
+// ==========================================================================
+// FOCUS TRAP cho modal role="dialog" (Phase 7 slice 2)
+// - Tab / Shift+Tab luân chuyển trong modal đang mở.
+// - Escape: xử lý ở handler phía trên (closeActiveModal + fallback).
+// - Khi modal đóng: trả focus về phần tử đã focus trước khi mở.
+// ==========================================================================
+(function setupDialogFocusTrap() {
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  let activeDialog = null;
+  let previouslyFocused = null;
+  let scheduled = false;
+
+  function isVisible(el) {
+    if (!el || el.hasAttribute('hidden')) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  }
+
+  function findOpenDialog() {
+    // Chỉ trap các modal hệ thống (.modal-box role="dialog"). Các overlay do Svelte
+    // quản lý (Command palette .cp-overlay, ConfirmModal .cm-overlay, Model picker
+    // popover) tự xử lý focus/Escape của chúng.
+    const dialogs = document.querySelectorAll('.modal-box[role="dialog"]');
+    for (let i = dialogs.length - 1; i >= 0; i--) {
+      if (isVisible(dialogs[i])) return dialogs[i];
+    }
+    return null;
+  }
+
+  function focusables(dlg) {
+    return Array.from(dlg.querySelectorAll(FOCUSABLE))
+      .filter(isVisible)
+      .filter(
+        el =>
+          !el.hasAttribute('data-focus-skip') &&
+          !el.classList.contains('cp-backdrop') &&
+          !el.classList.contains('cm-backdrop')
+      );
+  }
+
+  function refresh() {
+    scheduled = false;
+    const dlg = findOpenDialog();
+    if (dlg === activeDialog) return;
+    if (!dlg) {
+      // modal đã đóng -> trả focus
+      const prev = previouslyFocused;
+      activeDialog = null;
+      previouslyFocused = null;
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        try {
+          prev.focus();
+        } catch (_) {
+          /* noop */
+        }
+      }
+      return;
+    }
+    if (!activeDialog) previouslyFocused = document.activeElement;
+    activeDialog = dlg;
+    if (!dlg.contains(document.activeElement)) {
+      const list = focusables(dlg);
+      if (list.length) {
+        try {
+          list[0].focus();
+        } catch (_) {
+          /* noop */
+        }
+      } else {
+        try {
+          dlg.setAttribute('tabindex', '-1');
+          dlg.focus();
+        } catch (_) {
+          /* noop */
+        }
+      }
+    }
+  }
+
+  function scheduleRefresh() {
+    if (scheduled) return;
+    scheduled = true;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(refresh);
+    else setTimeout(refresh, 16);
+  }
+
+  window.__jarvisFindOpenDialog = findOpenDialog;
+  window.__jarvisRefreshDialogTrap = scheduleRefresh;
+
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key !== 'Tab' || !activeDialog) return;
+      const list = focusables(activeDialog);
+      if (!list.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = list[0];
+      const last = list[list.length - 1];
+      const active = document.activeElement;
+      const inside = activeDialog.contains(active);
+      if (e.shiftKey) {
+        if (!inside || active === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (!inside || active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    },
+    true
+  );
+
+  const mo = new MutationObserver(scheduleRefresh);
+  mo.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['style', 'class', 'hidden'],
+  });
+})();
 
 // [Storage Manager: js/storage-manager.js tự khởi tạo]
 

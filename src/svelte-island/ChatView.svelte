@@ -2,35 +2,27 @@
   // ChatView island (Phase 2, strangler): giữ NGUYÊN markup/ID của bản vanilla
   // (index.html cũ) để toàn bộ module JS khác không phải đổi. Island chỉ sở hữu DOM.
   // Message list rendering (js/chat-render.js) vẫn vanilla, ghi vào #chat-container.
+  //
+  // Wave 1 (Phase 7 slice 2): bỏ inline `style="…"`, dùng class CSS + token; icon SVG
+  // (sprite Lucide-style) thay emoji; nhãn phiên bản đọc động từ meta thật.
+
+  let appVersion = $state('…');
+
+  $effect(() => {
+    const meta = document.querySelector('meta[name="jarvis-app-version"]');
+    if (meta) appVersion = meta.getAttribute('content') || '…';
+  });
 </script>
 
         <header class="main-header">
           <div class="header-left">
             <button id="toggle-sidebar-btn" class="icon-btn mobile-only" aria-label="Mở Sidebar" title="Mở Sidebar">
-              <svg class="icon" viewBox="0 0 24 24">
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+              <svg class="icon" viewBox="0 0 24 24"><use href="#i-menu" /></svg>
             </button>
-            <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap">
-              <span style="font-size: 1.05rem; font-weight: 700; color: var(--primary); white-space: nowrap"
-                >Jarvis AI</span
-              >
+            <div class="header-brand">
+              <span class="header-brand-name">Jarvis AI</span>
               <span class="pulse-dot" title="Hệ thống trực tuyến"></span>
-              <span
-                class="mobile-hidden"
-                style="
-                  font-size: 0.68rem;
-                  background: linear-gradient(135deg, #0284c7, #2563eb);
-                  color: white;
-                  padding: 2px 7px;
-                  border-radius: 10px;
-                  font-weight: 700;
-                  letter-spacing: 0.02em;
-                "
-                >v3.3 Mobile</span
-              >
+              <span class="version-badge mobile-hidden" title="Phiên bản ứng dụng">v{appVersion}</span>
             </div>
           </div>
 
@@ -44,11 +36,9 @@
               title="Đồng bộ Cloud Đa thiết bị (Gist)"
               aria-label="Đồng bộ Cloud (Gist)"
             >
-              ☁️ <span id="header-sync-label">Đồng bộ</span>
-              <span
-                id="header-sync-time"
-                style="font-size: 0.68rem; opacity: 0.88; font-weight: 400; margin-left: 2px"
-              ></span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud" /></svg>
+              <span id="header-sync-label">Đồng bộ</span>
+              <span id="header-sync-time" class="header-sync-time"></span>
             </button>
 
             <!-- LIVE CALL OPEN BUTTON (CIRCULAR COMPACT ON MOBILE) - KEEP PROMINENT -->
@@ -59,11 +49,7 @@
               title="Gọi Live AI"
               aria-label="Gọi Live AI"
             >
-              <svg class="icon icon-sm" viewBox="0 0 24 24">
-                <path
-                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                />
-              </svg>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-phone" /></svg>
               <span class="mobile-hidden">Gọi Live AI</span>
             </button>
 
@@ -75,47 +61,37 @@
               title="Bộ Não Jarvis & Bản Đồ Tri Thức (Second Brain)"
               aria-label="Trí nhớ & Bản đồ tri thức"
             >
-              🧠 <span class="mobile-hidden">Trí nhớ</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
+              <span class="mobile-hidden">Trí nhớ</span>
             </button>
 
             <!-- THEME BUTTON -->
             <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
-              🌙 <span class="mobile-hidden">Tự động</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon" /></svg>
+              <span class="mobile-hidden">Tự động</span>
             </button>
 
             <!-- QUICK COMMAND PALETTE BUTTON -->
             <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh">
-              <svg class="icon icon-sm" viewBox="0 0 24 24">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap" /></svg>
               <span class="mobile-hidden">Lệnh</span>
-              <kbd
-                class="mobile-hidden"
-                style="
-                  font-family: monospace;
-                  background: var(--input-bg);
-                  padding: 1px 4px;
-                  border-radius: 3px;
-                  border: 1px solid var(--border);
-                  font-size: 0.7rem;
-                "
-                >Ctrl+K</kbd
-              >
+              <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd>
             </button>
 
             <!-- MENU "..." CHỨA CÁC NÚT ÍT DÙNG (hiện ra khi bấm) -->
-            <div class="header-more-wrap" style="position: relative; display: inline-flex; align-items: center">
+            <div class="header-more-wrap">
               <button
                 id="btn-header-more"
                 class="btn header-pill"
                 onclick={() => window.toggleHeaderMore?.()}
                 title="Thêm nút khác"
                 aria-label="Thêm thao tác"
-                style="padding: 5px 8px"
+                aria-expanded="false"
+                aria-controls="header-more-panel"
               >
-                <span style="font-size: 1.1rem; line-height: 1">…</span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-more" /></svg>
               </button>
-              <div id="header-more-panel" class="header-more-panel" style="display: none">
+              <div id="header-more-panel" class="header-more-panel">
                 <!-- LIVE TRANSLATE DUAL SCREEN BUTTON -->
                 <button
                   id="btn-open-live-translate"
@@ -124,7 +100,8 @@
                   title="Thông dịch viên Đối thoại 2 chiều (Gemini 3.5 Live Translate)"
                   aria-label="Thông dịch Live 2 chiều"
                 >
-                  🌐 <span class="mobile-hidden">Dịch Live</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe" /></svg>
+                  <span class="mobile-hidden">Dịch Live</span>
                 </button>
 
                 <!-- DAILY BRIEFING & MORNING ASSISTANT -->
@@ -135,7 +112,8 @@
                   title="Bản tin Ngày mới · Jarvis Briefing (Thời tiết, Tin nóng AI/Tech, Kế hoạch)"
                   aria-label="Bản tin ngày mới"
                 >
-                  🌅 <span class="mobile-hidden">Bản tin</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise" /></svg>
+                  <span class="mobile-hidden">Bản tin</span>
                 </button>
 
                 <!-- TTS STUDIO BUTTON -->
@@ -146,7 +124,8 @@
                   title="Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)"
                   aria-label="Studio TTS"
                 >
-                  🎙️ <span class="mobile-hidden">Studio TTS</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg>
+                  <span class="mobile-hidden">Studio TTS</span>
                 </button>
 
                 <!-- KEY QUOTA INDICATOR (DISTRIBUTED G-COUNTER) -->
@@ -156,11 +135,8 @@
                   title="Hạn ngạch Google AI Studio (20 RPD cho 3.6/3.8 Flash) • Bấm hoặc gõ /quota để xem chi tiết 10 Key"
                   aria-label="Hạn ngạch Key Google AI Studio"
                 >
-                  <span
-                    id="key-quota-dot"
-                    style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block"
-                  ></span>
-                  <span id="key-quota-label" style="color: var(--text-main)">🔑 Key 1: 0/20</span>
+                  <span id="key-quota-dot" class="quota-dot"></span>
+                  <span id="key-quota-label" class="quota-label">Key 1: 0/20</span>
                 </button>
 
                 <!-- MULTI-PANE TOGGLE (DESKTOP) — panel ghi chú nhanh bên phải -->
@@ -170,23 +146,20 @@
                   title="Mở/đóng panel Ghi chú nhanh (multi-pane)"
                   aria-label="Mở/đóng panel Ghi chú nhanh"
                 >
-                  📝 <span class="mobile-hidden">Panel</span>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-note" /></svg>
+                  <span class="mobile-hidden">Panel</span>
                 </button>
 
                 <!-- GLOBAL SEARCH BUTTON -->
-                <div class="header-search-bar header-more-search" style="margin-top: 6px">
+                <div class="header-search-bar header-more-search">
                   <input type="text" id="search-chat-input" placeholder="Tìm kiếm phiên..." />
                   <button
                     id="btn-global-search"
-                    class="icon-btn"
-                    style="width: 32px; height: 32px"
+                    class="icon-btn icon-btn-sm"
                     aria-label="Tìm kiếm"
                     title="Tìm kiếm"
                   >
-                    <svg class="icon icon-sm" viewBox="0 0 24 24">
-                      <circle cx="11" cy="11" r="8" />
-                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-search" /></svg>
                   </button>
                 </div>
               </div>
@@ -202,19 +175,23 @@
 
         <!-- ATTACHMENT PREVIEW DRAWER -->
         <div id="image-preview-container">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
-            <strong style="font-size: 0.82rem; color: var(--primary)">📎 Tài liệu đính kèm:</strong>
-            <button id="clear-all-images" class="btn danger" style="padding: 3px 10px; font-size: 0.75rem">
-              Xóa hết
-            </button>
+          <div class="preview-head">
+            <strong class="preview-title">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-paperclip" /></svg>
+              Tài liệu đính kèm:
+            </strong>
+            <button id="clear-all-images" class="btn danger btn-xs">Xóa hết</button>
           </div>
           <div id="image-preview-grid"></div>
-          <div id="text-files-list" style="font-size: 0.82rem; margin-top: 6px; color: var(--primary)"></div>
+          <div id="text-files-list" class="text-files-list"></div>
         </div>
 
         <!-- LATENCY & TOKEN COUNTER BAR WITH PROGRESS BAR -->
         <div class="token-counter-bar" style="display: none">
-          <span>⏱️ Độ trễ: <strong id="latency-val">0</strong>ms</span>
+          <span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-clock" /></svg>
+            Độ trễ: <strong id="latency-val">0</strong>ms
+          </span>
           <span>
             ~ <strong id="token-count">0</strong> tokens
             <div class="token-bar-track"><div id="token-bar-fill" class="token-bar-fill"></div></div>
@@ -225,114 +202,110 @@
         <div class="bottom-input-panel">
           <!-- CẢNH BÁO NGẮN RAG (compact inline warning) — hiện khi nạp Trí nhớ RAG thất bại -->
           <div id="rag-error-warning" class="rag-error-warning" style="display: none">
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 6px 10px;
-                border-radius: var(--radius-full);
-                background: rgba(234, 179, 8, 0.12);
-                border: 1px solid rgba(234, 179, 8, 0.45);
-                color: var(--text-main);
-                font-size: 0.78rem;
-                line-height: 1.35;
-              "
-            >
-              <span style="font-size: 1rem">⚠️</span>
-              <span id="rag-error-warning-text" style="flex: 1">Không nạp được Trí nhớ RAG</span>
-              <button
-                id="rag-error-warning-retry"
-                type="button"
-                style="
-                  background: var(--primary);
-                  color: #fff;
-                  border: none;
-                  border-radius: 6px;
-                  padding: 2px 8px;
-                  font-size: 0.72rem;
-                  font-weight: 600;
-                  cursor: pointer;
-                  margin-left: 6px;
-                "
-                title="Thử lại"
-              >
+            <div class="rag-error-warning-row">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-alert" /></svg>
+              <span id="rag-error-warning-text" class="rag-error-warning-text">Không nạp được Trí nhớ RAG</span>
+              <button id="rag-error-warning-retry" type="button" class="btn-xs btn-primary-solid" title="Thử lại">
                 Thử lại
               </button>
             </div>
-            <div
-              id="rag-error-warning-details"
-              style="
-                display: none;
-                margin-top: 6px;
-                padding: 6px 10px;
-                border-radius: var(--radius-md);
-                background: var(--bg-card);
-                border: 1px solid var(--border);
-                color: var(--text-secondary);
-                font-size: 0.72rem;
-                line-height: 1.4;
-                max-width: 340px;
-              "
-            ></div>
+            <div id="rag-error-warning-details" class="rag-error-warning-details" style="display: none"></div>
           </div>
           <div class="input-tools-scroll">
             <label
-              class="tool-chip"
+              class="tool-chip tool-chip-attach"
               for="file-upload"
-              style="cursor: pointer"
               title="Đính kèm ảnh, video, PDF, txt, code"
             >
-              <svg class="icon icon-sm" viewBox="0 0 24 24">
-                <path
-                  d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
-                />
-              </svg>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-paperclip" /></svg>
               Đính kèm (<span id="file-count">0</span>)
             </label>
             <input
               type="file"
               id="file-upload"
+              class="file-upload-input"
               accept="image/*,.txt,.md,.csv,.json,.pdf,video/mp4,audio/*"
               multiple
-              style="display: none"
             />
 
             <button
-              id="btn-toggle-session-memory"
-              class="tool-chip"
-              title="Bật/Tắt Bộ nhớ ngữ cảnh (lịch sử trò chuyện của phiên này)"
-              style="border-color: #3b82f6; color: #3b82f6; font-weight: 600"
+              id="btn-toggle-web-chip"
+              class="tool-chip tool-chip-web mobile-only-chip"
+              title="Bật/Tắt Tìm kiếm Web cho lượt gửi tiếp theo"
+              aria-pressed="false"
             >
-              💬 Ngữ cảnh: <strong id="session-memory-state" style="color: var(--success)">BẬT</strong>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe" /></svg>
+              Web: <strong id="web-search-state">TẮT</strong>
+            </button>
+
+            <button
+              id="btn-toggle-session-memory"
+              class="tool-chip tool-chip-context"
+              title="Bật/Tắt Bộ nhớ ngữ cảnh (lịch sử trò chuyện của phiên này)"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message" /></svg>
+              Ngữ cảnh: <strong id="session-memory-state" class="state-on">BẬT</strong>
             </button>
 
             <button
               id="btn-toggle-rag-memory"
-              class="tool-chip"
+              class="tool-chip tool-chip-rag"
               title="Bật/Tắt Trí nhớ vĩnh cửu & RAG (Gemini Embedding 2) cho phiên này"
-              style="border-color: #10b981; color: #10b981; font-weight: 600"
             >
-              🧠 Trí nhớ RAG: <strong id="rag-memory-state" style="color: var(--success)">BẬT</strong>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
+              Trí nhớ RAG: <strong id="rag-memory-state" class="state-on">BẬT</strong>
             </button>
 
             <button
               id="btn-open-knowledge-chip"
-              class="tool-chip"
+              class="tool-chip chip-secondary"
               onclick={() => window.openKnowledgeModal?.()}
               title="Mở Kho Tri Thức Cá Nhân & RAG Studio"
             >
-              📚 Kho tri thức
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book" /></svg>
+              Kho tri thức
             </button>
 
             <button
               id="btn-open-tts-studio"
-              class="tool-chip"
+              class="tool-chip chip-secondary tool-chip-tts"
               onclick={() => window.openTTSStudioModal?.()}
-              style="border-color: #8b5cf6; color: #8b5cf6; font-weight: 600"
               title="Mở Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)"
             >
-              🎙️ Studio TTS
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg>
+              Studio TTS
+            </button>
+
+            <button
+              id="btn-composer-more"
+              class="tool-chip composer-more-btn"
+              onclick={() => window.toggleComposerMore?.()}
+              title="Thêm công cụ"
+              aria-label="Thêm công cụ soạn tin"
+              aria-expanded="false"
+              aria-controls="composer-more-sheet"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+              <span class="composer-more-label">Thêm</span>
+            </button>
+          </div>
+
+          <!-- ACTION SHEET mobile: các chip phụ (chỉ hiện trên điện thoại) -->
+          <div id="composer-more-sheet" class="composer-more-sheet" role="menu" aria-label="Công cụ soạn tin khác">
+            <button id="btn-more-knowledge" class="tool-chip" role="menuitem" onclick={() => window.openKnowledgeModal?.()}>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book" /></svg> Kho tri thức
+            </button>
+            <button id="btn-more-tts" class="tool-chip" role="menuitem" onclick={() => window.openTTSStudioModal?.()}>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg> Studio TTS
+            </button>
+            <button id="btn-more-briefing" class="tool-chip" role="menuitem" onclick={() => window.openDailyBriefing?.()}>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise" /></svg> Bản tin
+            </button>
+            <button id="btn-more-translate" class="tool-chip" role="menuitem" onclick={() => window.openLiveTranslateModal?.()}>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe" /></svg> Dịch Live
+            </button>
+            <button id="btn-more-sync" class="tool-chip" role="menuitem" onclick={() => window.openCloudSyncModal?.()}>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud" /></svg> Đồng bộ
             </button>
           </div>
 
@@ -346,32 +319,18 @@
               <span id="hf-transcript-preview" class="hf-transcript"></span>
               <button
                 id="btn-send-hands-free"
-                class="btn primary"
+                class="btn primary btn-xs-hf"
                 type="button"
-                style="
-                  padding: 3px 9px;
-                  font-size: 0.72rem;
-                  border-radius: var(--radius-full);
-                  display: none;
-                  background: var(--primary);
-                  color: #fff;
-                "
+                style="display: none"
                 title="Gửi ngay câu vừa nói mà không cần chờ khoảng lặng"
               >
-                Gửi ngay ⚡
+                Gửi ngay
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-send" /></svg>
               </button>
               <button
                 id="btn-stop-hands-free"
-                class="btn"
+                class="btn btn-xs-hf btn-hf-stop"
                 type="button"
-                style="
-                  padding: 3px 9px;
-                  font-size: 0.72rem;
-                  background: rgba(239, 68, 68, 0.2);
-                  color: #ef4444;
-                  border: 1px solid rgba(239, 68, 68, 0.3);
-                  border-radius: var(--radius-full);
-                "
                 title="Tắt chế độ rảnh tay"
               >
                 Dừng
@@ -395,9 +354,8 @@
               aria-label="Trò chuyện rảnh tay"
               title="Trò chuyện rảnh tay 2 chiều liên tục (Hands-Free Voice Flow)"
             >
-              🎙️
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg>
             </button>
             <!-- #send-button nay do Composer island render (Phase 2) -->
           </div>
         </div>
-

@@ -2,41 +2,23 @@
   <div class="modal-header">
     <h3>
       <svg class="icon" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="3" />
+        <circle cx="12" cy="12" r="3"></circle>
         <path
           d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
-        />
+        ></path>
       </svg>
       Cài đặt Hệ thống
     </h3>
-    <button class="close-btn icon-btn" aria-label="Đóng" title="Đóng">&times;</button>
+    <button class="close-btn icon-btn" aria-label="Đóng" title="Đóng">×</button>
   </div>
   <div class="modal-scroll-body">
     <!-- DEDICATED CLOUD SYNC SECTION IN SETTINGS -->
-    <fieldset
-      class="settings-group"
-      style="border: 2px solid #0284c7; background: rgba(2, 132, 199, 0.05); margin-bottom: 6px"
-    >
-      <legend style="color: #0284c7; font-weight: 700">☁️ Đồng bộ Cloud Đa thiết bị (GitHub Gist)</legend>
-      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4">
+    <fieldset class="settings-group u-21510fbe">
+      <legend class="u-f1e95c9b">☁️ Đồng bộ Cloud Đa thiết bị (GitHub Gist)</legend>
+      <div class="u-6644ca22">
         Đồng bộ toàn bộ lịch sử trò chuyện, API Keys và Prompt giữa PC và Điện thoại hoàn toàn miễn phí.
       </div>
-      <button
-        id="btn-open-cloud-from-settings"
-        class="btn"
-        style="
-          width: 100%;
-          padding: 10px;
-          background: linear-gradient(135deg, #0284c7, #2563eb);
-          color: white;
-          font-weight: 600;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          border-radius: var(--radius-md);
-        "
-      >
+      <button id="btn-open-cloud-from-settings" class="btn u-8f7d071d" style="display: flex">
         ☁️ Mở bảng Điều khiển Đồng bộ Cloud (Gist)
       </button>
     </fieldset>
@@ -44,58 +26,41 @@
     <!-- FONT SIZE -->
     <fieldset class="settings-group collapsible-section">
       <legend>🔤 Kích thước chữ tin nhắn</legend>
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px">
-        <div style="display: flex; align-items: center; gap: 8px">
-          <button id="btn-font-dec" class="btn" style="padding: 6px 12px; font-weight: 700">➖ A-</button>
-          <span
-            id="font-size-label"
-            style="font-weight: 700; font-size: 0.95rem; min-width: 48px; text-align: center; color: var(--primary)"
-            >16px</span
-          >
-          <button id="btn-font-inc" class="btn" style="padding: 6px 12px; font-weight: 700">➕ A+</button>
+      <div style="display: flex" class="u-f9616742">
+        <div style="display: flex" class="u-5f9774bd">
+          <button id="btn-font-dec" class="btn u-15afd67d">➖ A-</button>
+          <span id="font-size-label" class="u-37181f53">16px</span>
+          <button id="btn-font-inc" class="btn u-15afd67d">➕ A+</button>
         </div>
-        <button id="btn-font-reset" class="btn" style="padding: 6px 12px">🔄 Mặc định (16px)</button>
+        <button id="btn-font-reset" class="btn u-e9ee8e31">🔄 Mặc định (16px)</button>
       </div>
     </fieldset>
 
     <!-- LIVE CALL SETTINGS -->
     <fieldset class="settings-group collapsible-section">
       <legend>📞 Cấu hình Cuộc gọi Live AI</legend>
-      <div
-        style="
-          font-size: 0.75rem;
-          color: var(--text-muted);
-          background: var(--bg-card);
-          padding: 10px;
-          border-radius: var(--radius-sm);
-          margin-bottom: 10px;
-          border: 1px solid var(--border);
-        "
-      >
+      <div class="u-d0e1026d">
         💡 <b>Live 3.8 + Tavily:</b> Tự động gọi Tavily Search để tra cứu thông tin Internet ngay trong khi nói chuyện.
       </div>
       <div class="slider-row">
         <label>Sáng tạo thoại (Temp: <strong id="live-temp-val">0.7</strong>):</label>
         <input type="range" id="live-temperature" min="0" max="2" step="0.1" value="0.7" />
       </div>
-      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px">
-        <label
-          style="cursor: pointer; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-        >
-          <input type="checkbox" id="live-toggle-search" checked /> 🌐 Tự động tra cứu Tavily & Đọc Link trong cuộc gọi
+      <div style="display: flex" class="u-e90bb98e">
+        <label style="display: flex" class="u-c3ac8668">
+          <input type="checkbox" id="live-toggle-search" checked="" /> 🌐 Tự động tra cứu Tavily &amp; Đọc Link trong
+          cuộc gọi
         </label>
-        <label
-          style="cursor: pointer; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-        >
-          <input type="checkbox" id="live-toggle-context" checked /> 🧠 Kế thừa 10 tin nhắn gần nhất
+        <label style="display: flex" class="u-c3ac8668">
+          <input type="checkbox" id="live-toggle-context" checked="" /> 🧠 Kế thừa 10 tin nhắn gần nhất
         </label>
       </div>
     </fieldset>
 
     <!-- SYSTEM INSTRUCTIONS -->
     <fieldset class="settings-group collapsible-section">
-      <legend>⚙️ Ngữ cảnh Phiên Chat & Live (System Prompt)</legend>
-      <div style="display: flex; flex-direction: column; gap: 10px">
+      <legend>⚙️ Ngữ cảnh Phiên Chat &amp; Live (System Prompt)</legend>
+      <div style="display: flex" class="u-19bf5e30">
         <div>
           <label class="field-label">System Instruction riêng phiên:</label>
           <textarea
@@ -119,8 +84,8 @@
 
     <!-- PERSONA & RULES (Tính cách của Jarvis) -->
     <fieldset class="settings-group collapsible-section">
-      <legend>🎭 Tính cách & Quy tắc của Jarvis</legend>
-      <div style="display: flex; flex-direction: column; gap: 10px">
+      <legend>🎭 Tính cách &amp; Quy tắc của Jarvis</legend>
+      <div style="display: flex" class="u-19bf5e30">
         <div>
           <label class="field-label" for="persona-identity-input"
             >Danh tính mặc định (dùng khi phiên không có System Instruction):</label
@@ -133,7 +98,7 @@
           ></textarea>
         </div>
         <div>
-          <label class="field-label" for="persona-tone-input">Phong cách & cách xưng hô:</label>
+          <label class="field-label" for="persona-tone-input">Phong cách &amp; cách xưng hô:</label>
           <textarea
             id="persona-tone-input"
             rows="2"
@@ -141,48 +106,35 @@
             placeholder="Ví dụ: Xưng 'tôi' - gọi 'anh', trả lời ngắn gọn, đi thẳng vào ý chính, hạn chế lan man."
           ></textarea>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 8px">
-          <label
-            style="cursor: pointer; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-          >
-            <input type="checkbox" id="persona-rule-time" checked /> ⏱️ Luôn nhắc mốc thời gian thực tế (tránh tính sai
-            tuổi/năm)
+        <div style="display: flex" class="u-c0340b43">
+          <label style="display: flex" class="u-c3ac8668">
+            <input type="checkbox" id="persona-rule-time" checked="" /> ⏱️ Luôn nhắc mốc thời gian thực tế (tránh tính
+            sai tuổi/năm)
           </label>
-          <label
-            style="cursor: pointer; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-          >
-            <input type="checkbox" id="persona-rule-privacy" checked /> 🔒 Không tự nhắc chuyện gia đình / đời tư khi
+          <label style="display: flex" class="u-c3ac8668">
+            <input type="checkbox" id="persona-rule-privacy" checked="" /> 🔒 Không tự nhắc chuyện gia đình / đời tư khi
             không được hỏi
           </label>
-          <label
-            style="cursor: pointer; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-          >
-            <input type="checkbox" id="persona-rule-thinking" checked /> 🧠 Buộc viết câu trả lời hoàn chỉnh sau khi suy
-            luận
+          <label style="display: flex" class="u-c3ac8668">
+            <input type="checkbox" id="persona-rule-thinking" checked="" /> 🧠 Buộc viết câu trả lời hoàn chỉnh sau khi
+            suy luận
           </label>
-          <label
-            style="cursor: pointer; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-          >
-            <input type="checkbox" id="persona-card-inject" checked /> 💉 Tự chèn thẻ tính cách ngắn vào đầu mỗi lượt
+          <label style="display: flex" class="u-c3ac8668">
+            <input type="checkbox" id="persona-card-inject" checked="" /> 💉 Tự chèn thẻ tính cách ngắn vào đầu mỗi lượt
             chat (kể cả model local)
           </label>
         </div>
-        <div style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.4">
+        <div class="u-9f2997a4">
           Cấu hình này lưu vào backup JSON và đồng bộ Gist, không còn viết cứng trong source code.
         </div>
-        <button id="btn-persona-reset" class="btn" style="width: 100%; padding: 8px; font-size: 0.8rem">
-          🔄 Khôi phục mặc định
-        </button>
+        <button id="btn-persona-reset" class="btn u-ad5b1cfb">🔄 Khôi phục mặc định</button>
       </div>
     </fieldset>
 
     <!-- LONG CONTEXT COMPACTION (NÉN NGỮ CẢNH) -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border: 2px solid #8b5cf6; background: rgba(139, 92, 246, 0.04)"
-    >
-      <legend style="color: #8b5cf6; font-weight: 700">🗜️ Nén ngữ cảnh dài hạn (Compact)</legend>
-      <div style="display: flex; flex-direction: column; gap: 10px">
+    <fieldset class="settings-group collapsible-section u-ed0fa2d7">
+      <legend class="u-ac6b6ac9">🗜️ Nén ngữ cảnh dài hạn (Compact)</legend>
+      <div style="display: flex" class="u-19bf5e30">
         <div>
           <label class="field-label" for="compact-message-threshold">🧬 Số tin nhắn trong phiên để tự động nén:</label>
           <input
@@ -194,122 +146,59 @@
             step="1"
             value="16"
           />
-          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4">
+          <div class="u-5430f8c7">
             Khi phiên vượt quá số tin nhắn này (và đang bật “Nén trí nhớ dài hạn”), app tự cô đọng các tin cũ thành bộ
             nhớ tóm tắt. Tối thiểu 6, tối đa 200.
           </div>
         </div>
-        <button
-          id="btn-manual-compact"
-          class="btn"
-          style="
-            width: 100%;
-            padding: 10px;
-            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-            color: white;
-            font-weight: 600;
-          "
-        >
-          🗜️ Nén ngữ cảnh ngay (Manual Compact)
-        </button>
+        <button id="btn-manual-compact" class="btn u-6236447a">🗜️ Nén ngữ cảnh ngay (Manual Compact)</button>
         <div>
-          <div style="font-size: 0.78rem; font-weight: 600; margin-bottom: 4px">
-            🧠 Bộ nhớ tóm tắt hiện tại của phiên:
-          </div>
-          <div
-            id="compact-summary-preview"
-            style="
-              max-height: 160px;
-              overflow: auto;
-              white-space: pre-wrap;
-              font-size: 0.78rem;
-              line-height: 1.45;
-              background: var(--bg-card);
-              border: 1px solid var(--border);
-              border-radius: var(--radius-sm);
-              padding: 10px;
-              color: var(--text-main);
-              font-style: italic;
-              opacity: 0.7;
-            "
-          >
-            Chưa có bộ nhớ tóm tắt cho phiên này.
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
-            <button id="btn-resummarize-compact" class="btn" style="flex: 1; padding: 8px; font-size: 0.8rem">
-              🔄 Tóm tắt lại
-            </button>
-            <button id="btn-clear-compact" class="btn danger" style="flex: 1; padding: 8px; font-size: 0.8rem">
-              🗑️ Xoá bộ nhớ tóm tắt
-            </button>
+          <div class="u-4ee12c1b">🧠 Bộ nhớ tóm tắt hiện tại của phiên:</div>
+          <div id="compact-summary-preview" class="u-d870ab4b">Chưa có bộ nhớ tóm tắt cho phiên này.</div>
+          <div style="display: flex" class="u-da39f193">
+            <button id="btn-resummarize-compact" class="btn u-758b6663">🔄 Tóm tắt lại</button>
+            <button id="btn-clear-compact" class="btn danger u-758b6663">🗑️ Xoá bộ nhớ tóm tắt</button>
           </div>
         </div>
-        <div
-          id="compact-status-msg"
-          style="font-size: 0.75rem; color: var(--text-muted)"
-          role="status"
-          aria-live="polite"
-        ></div>
+        <div id="compact-status-msg" role="status" aria-live="polite" class="u-ca49777d"></div>
       </div>
     </fieldset>
 
     <!-- EXTERNAL SEARCH ENGINES -->
     <fieldset class="settings-group collapsible-section">
-      <legend>🌐 Công cụ Tìm kiếm & Đọc Link Web</legend>
-      <div style="display: flex; flex-direction: column; gap: 10px">
+      <legend>🌐 Công cụ Tìm kiếm &amp; Đọc Link Web</legend>
+      <div style="display: flex" class="u-19bf5e30">
         <div>
           <label class="field-label">Công cụ mặc định cho Tự Động (Auto-Search):</label>
           <select id="auto-search-engine-input" class="modern-select">
-            <option value="tavily" selected>⚡ Tavily AI Search (Tối ưu cho LLM)</option>
+            <option value="tavily" selected="">⚡ Tavily AI Search (Tối ưu cho LLM)</option>
             <option value="serper">🔎 Serper.dev Google (Chuẩn Google)</option>
           </select>
         </div>
         <div>
-          <label class="field-label">Tavily API Key (Dùng cho Web Search & Trích xuất):</label>
+          <label class="field-label">Tavily API Key (Dùng cho Web Search &amp; Trích xuất):</label>
           <input type="password" id="tavily-key-input" placeholder="tvly-..." class="modern-input" />
         </div>
         <div>
           <label class="field-label">Serper API Key (Dùng cho Google Search):</label>
           <input type="password" id="serper-key-input" placeholder="Nhập Serper key..." class="modern-input" />
         </div>
-        <div
-          style="
-            margin-top: 6px;
-            padding: 8px 12px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-          "
-        >
-          <label
-            style="
-              cursor: pointer;
-              font-size: 0.82rem;
-              font-weight: 600;
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              margin: 0;
-            "
-          >
-            <input type="checkbox" id="hide-deepseek-thinking-checkbox" /> 🙈 Ẩn hoàn toàn khối suy luận (DeepSeek &
+        <div class="u-812f45fb">
+          <label style="display: flex" class="u-0e901d4b">
+            <input type="checkbox" id="hide-deepseek-thinking-checkbox" /> 🙈 Ẩn hoàn toàn khối suy luận (DeepSeek &amp;
             Gemini - chỉ hiện kết quả)
           </label>
-          <div
-            style="font-size: 0.73rem; color: var(--text-muted); margin-top: 4px; margin-left: 24px; line-height: 1.4"
-          >
-            Mặc định: Phần suy luận được thu gọn thành thanh bấm mở rộng (có đếm từ & ký tự). Đánh dấu nếu muốn ẩn vĩnh
-            viễn khỏi màn hình.
+          <div class="u-dc708f9d">
+            Mặc định: Phần suy luận được thu gọn thành thanh bấm mở rộng (có đếm từ &amp; ký tự). Đánh dấu nếu muốn ẩn
+            vĩnh viễn khỏi màn hình.
           </div>
         </div>
-        <div style="margin-top: 8px">
-          <label style="display: flex; align-items: center; gap: 8px; margin: 0">
+        <div class="u-b3d3cd3d">
+          <label style="display: flex" class="u-4802071e">
             <input type="checkbox" id="hide-thinking-checkbox" /> 🙈 Ẩn khối suy luận cho TẤT CẢ model (Gemini, NVIDIA,
             OpenRouter, dynamic...)
           </label>
-          <div
-            style="font-size: 0.73rem; color: var(--text-muted); margin-top: 4px; margin-left: 24px; line-height: 1.4"
-          >
+          <div class="u-dc708f9d">
             Khi bật: chỉ hiện kết quả cuối cùng, không hiện thanh suy luận (có bộ đếm token) hay khối thinking.
           </div>
         </div>
@@ -317,32 +206,19 @@
     </fieldset>
 
     <!-- DYNAMIC PROVIDER / MODEL MANAGEMENT -->
-    <div class="settings-group dp-section" style="border: 2px solid #6366f1; background: rgba(99, 102, 241, 0.04)">
-      <div
-        class="dp-section-header"
-        style="display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer"
-        onclick="toggleDpSection()"
-      >
+    <div class="settings-group dp-section u-d1249007">
+      <div class="dp-section-header u-2bf4e75a" style="display: flex" onclick="toggleDpSection()">
         <div>
-          <div class="dp-section-title">⚙️ Quản lý Provider & Model động (không cần sửa code)</div>
+          <div class="dp-section-title">⚙️ Quản lý Provider &amp; Model động (không cần sửa code)</div>
           <div class="dp-section-desc">
             Thêm/sửa/xoá provider (NVIDIA, OpenRouter, Cohere, ...) và model tương ứng. Dữ liệu lưu localStorage, đồng
             bộ qua Gist/backup. Google và Experiential Labs là built-in, không được xoá.
           </div>
         </div>
-        <span
-          id="dp-toggle-icon"
-          class="dp-toggle-icon"
-          style="font-size: 1.2rem; color: var(--text-muted); transition: transform 0.2s ease; flex-shrink: 0"
-          >▼</span
-        >
+        <span id="dp-toggle-icon" class="dp-toggle-icon u-75e42141">▼</span>
       </div>
 
-      <div
-        id="dp-collapsible-content"
-        class="dp-collapsible-content"
-        style="overflow: hidden; transition: max-height 0.3s ease-out; max-height: none; opacity: 1"
-      >
+      <div id="dp-collapsible-content" class="dp-collapsible-content u-9d4c7be6">
         <div id="dp-status-msg" class="dp-status" role="status" aria-live="polite"></div>
 
         <!-- ============ PROVIDER FORM ============ -->
@@ -452,72 +328,36 @@
       </div>
     </div>
     <!-- STORAGE & MEMORY MANAGEMENT -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border: 2px solid #10b981; background: rgba(16, 185, 129, 0.04)"
-    >
-      <legend style="color: #10b981; font-weight: 700">💾 Bộ nhớ & Trạng thái Lưu trữ (IndexedDB)</legend>
-      <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4">
+    <fieldset class="settings-group collapsible-section u-368d59b9">
+      <legend class="u-9355a46c">💾 Bộ nhớ &amp; Trạng thái Lưu trữ (IndexedDB)</legend>
+      <div class="u-f6672dbf">
         Toàn bộ lịch sử trò chuyện và tài liệu được lưu trong IndexedDB dung lượng lớn trên thiết bị của bạn.
       </div>
 
-      <div style="margin-bottom: 12px">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.82rem;
-            font-weight: 600;
-            margin-bottom: 4px;
-          "
-        >
+      <div class="u-524e4004">
+        <div style="display: flex" class="u-995a7e52">
           <span>Dung lượng đã dùng: <strong id="storage-used-txt">Đang tính...</strong></span>
           <span id="storage-quota-txt">Khả dụng: ...</span>
         </div>
-        <div style="height: 8px; background: var(--border); border-radius: var(--radius-full); overflow: hidden">
-          <div
-            id="storage-bar-progress"
-            style="
-              height: 100%;
-              width: 0%;
-              background: linear-gradient(90deg, #10b981, #059669);
-              transition: width 0.4s ease;
-            "
-          ></div>
+        <div class="u-484fd58e">
+          <div id="storage-bar-progress" class="u-0f32d35c"></div>
         </div>
       </div>
 
-      <div
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          background: var(--bg-card);
-          padding: 8px 12px;
-          border-radius: var(--radius-sm);
-          border: 1px solid var(--border);
-          margin-bottom: 10px;
-          font-size: 0.82rem;
-        "
-      >
+      <div style="display: flex" class="u-9b6e5a1c">
         <div>
-          <span style="font-weight: 600">Bảo vệ vĩnh viễn (Persistent):</span>
-          <span id="storage-persist-status" style="margin-left: 6px; font-weight: 700; color: var(--success)"
-            >Kiểm tra...</span
-          >
+          <span class="u-1c3c9d1d">Bảo vệ vĩnh viễn (Persistent):</span>
+          <span id="storage-persist-status" class="u-543246b8">Kiểm tra...</span>
         </div>
-        <button id="btn-request-persist" class="btn" style="padding: 3px 8px; font-size: 0.75rem">🛡️ Kích hoạt</button>
+        <button id="btn-request-persist" class="btn u-e20d058d">🛡️ Kích hoạt</button>
       </div>
 
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button id="btn-refresh-storage" class="btn" style="padding: 6px 12px; font-size: 0.8rem">
-          🔄 Kiểm tra lại
-        </button>
+      <div style="display: flex" class="u-b5852128">
+        <button id="btn-refresh-storage" class="btn u-ed979277">🔄 Kiểm tra lại</button>
         <button
           id="btn-clear-temp-cache"
-          class="btn"
-          style="padding: 6px 12px; font-size: 0.8rem"
-          title="Xóa cache tìm kiếm web & dữ liệu tạm, giữ nguyên lịch sử chat"
+          class="btn u-ed979277"
+          title="Xóa cache tìm kiếm web &amp; dữ liệu tạm, giữ nguyên lịch sử chat"
         >
           🧹 Dọn Cache Tạm
         </button>
@@ -525,43 +365,34 @@
     </fieldset>
 
     <!-- PERFORMANCE & AUTO MAINTENANCE -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border: 2px solid #8b5cf6; background: rgba(139, 92, 246, 0.04)"
-    >
-      <legend style="color: #8b5cf6; font-weight: 700">⚡ Hiệu năng & Tự bảo trì</legend>
-      <div style="display: flex; flex-direction: column; gap: 10px">
+    <fieldset class="settings-group collapsible-section u-ed0fa2d7">
+      <legend class="u-ac6b6ac9">⚡ Hiệu năng &amp; Tự bảo trì</legend>
+      <div style="display: flex" class="u-19bf5e30">
         <div>
           <label class="field-label" for="stall-timeout-input">⏱️ Watchdog chờ phản hồi đầu tiên (giây, 10–180):</label>
           <input type="number" id="stall-timeout-input" class="modern-input" min="10" max="180" step="5" value="45" />
-          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4">
+          <div class="u-5430f8c7">
             Nếu Google không trả về chữ nào trong khoảng này, app tự hạ cấu hình suy luận rồi thử lại thay vì treo.
           </div>
         </div>
         <div>
-          <label
-            style="cursor: pointer; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-          >
-            <input type="checkbox" id="lite-fallback-enabled" checked /> ⚡ Tự chuyển sang Gemini 3.5 Flash Lite khi chờ
-            quá lâu
+          <label style="display: flex" class="u-cee52dd6">
+            <input type="checkbox" id="lite-fallback-enabled" checked="" /> ⚡ Tự chuyển sang Gemini 3.5 Flash Lite khi
+            chờ quá lâu
           </label>
-          <label class="field-label" for="lite-fallback-input" style="margin-top: 6px; display: block"
+          <label class="field-label u-b3351c73" for="lite-fallback-input" style="display: block"
             >⏳ Ngưỡng chờ phản hồi đầu tiên trước khi đổi model (giây, 3–60):</label
           >
           <input type="number" id="lite-fallback-input" class="modern-input" min="3" max="60" step="1" value="8" />
-          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4">
+          <div class="u-5430f8c7">
             Đo thực tế Gemini 3.6/3.8 có lúc giữ 23–33 giây mới nhả byte đầu. Quá ngưỡng này mà chưa có chữ, app huỷ
             lượt đang chờ, chạy lại bằng Flash Lite và báo trên bong bóng tin nhắn.
           </div>
         </div>
-        <label
-          style="cursor: pointer; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-        >
-          <input type="checkbox" id="toggle-auto-cleanup" checked /> 🧹 Tự dọn phiên trống (0 tin nhắn) khi mở app
+        <label style="display: flex" class="u-cee52dd6">
+          <input type="checkbox" id="toggle-auto-cleanup" checked="" /> 🧹 Tự dọn phiên trống (0 tin nhắn) khi mở app
         </label>
-        <label
-          style="cursor: pointer; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 8px"
-        >
+        <label style="display: flex" class="u-cee52dd6">
           <input
             type="checkbox"
             id="toggle-auto-cleanup-old"
@@ -572,29 +403,23 @@
         <input
           type="number"
           id="auto-cleanup-old-days"
-          class="modern-input"
+          class="modern-input u-f5b798ed"
           min="1"
           max="365"
           step="1"
           value="30"
-          style="width: 80px; display: none"
+          style="display: none"
           placeholder="ngày"
         />
-        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <div style="display: flex" class="u-67306efe">
           <button
             id="btn-restore-session-backup"
-            class="btn"
-            style="padding: 6px 12px; font-size: 0.8rem"
+            class="btn u-ed979277"
             title="Khôi phục hội thoại từ bản sao lưu IndexedDB"
           >
             ♻️ Phục hồi từ bản sao lưu
           </button>
-          <span
-            id="session-backup-status"
-            style="font-size: 0.78rem; color: var(--text-muted)"
-            role="status"
-            aria-live="polite"
-          ></span>
+          <span id="session-backup-status" role="status" aria-live="polite" class="u-99d030e8"></span>
         </div>
       </div>
     </fieldset>
@@ -602,30 +427,20 @@
     <!-- SQLITE MIGRATION (Phase 1.3) -->
     <fieldset class="settings-group collapsible-section">
       <legend>🗄️ SQLite / OPFS (thử nghiệm)</legend>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <div style="display: flex" class="u-7ecd4568">
         <button id="btn-migrate-sqlite" class="btn primary">🗄️ Migrate IDB → SQLite</button>
         <button id="btn-sqlite-status" class="btn">📊 Trạng thái SQLite</button>
-        <span
-          id="sqlite-migration-status"
-          style="font-size: 0.78rem; font-weight: 600"
-          role="status"
-          aria-live="polite"
-        ></span>
+        <span id="sqlite-migration-status" role="status" aria-live="polite" class="u-6ca1df54"></span>
       </div>
-      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px">
+      <p class="u-85baa836">
         One-shot, idempotent. Dữ liệu IndexedDB vẫn giữ nguyên (shim). OPFS chỉ khả dụng trên trình duyệt hỗ trợ.
       </p>
-      <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer">
+      <label style="display: flex" class="u-4c9d9324">
         <input type="checkbox" id="toggle-use-sqlite" />
-        <span style="font-size: 0.85rem">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span>
+        <span class="u-e32c846f">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span>
       </label>
       <!-- Trạng thái feature flag (thay cho thanh nổi "Svelte / SQLite off" ở góc màn hình) -->
-      <p
-        id="sqlite-flag-status"
-        style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px"
-        role="status"
-        aria-live="polite"
-      >
+      <p id="sqlite-flag-status" role="status" aria-live="polite" class="u-e028e81d">
         SQLite: đang tắt — phiên chat đọc/ghi bằng IndexedDB (feature flag
         <code>jarvis_use_sqlite</code>).
       </p>
@@ -633,8 +448,8 @@
 
     <!-- DATA EXPORT & BACKUP -->
     <fieldset class="settings-group collapsible-section">
-      <legend>💾 Dữ liệu & Xuất tệp</legend>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <legend>💾 Dữ liệu &amp; Xuất tệp</legend>
+      <div style="display: flex" class="u-684c1cbe">
         <button class="btn" onclick="exportCleanArticle()">📝 Bài sạch (MD)</button>
         <button class="btn" onclick="exportChatPDF()">📄 Xuất PDF</button>
         <button class="btn" onclick="exportChatDoc()">📄 Xuất Word</button>
@@ -650,20 +465,19 @@
     <!-- ENCRYPTED KEY STORAGE (Phase 1.1) -->
     <fieldset class="settings-group collapsible-section">
       <legend>🔐 Mã hoá Key At-Rest (tuỳ chọn)</legend>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <div style="display: flex" class="u-7ecd4568">
         <input
           type="password"
           id="keystore-passphrase-input"
           placeholder="Passphrase (để trống = không mã hoá)"
-          class="modern-input"
-          style="flex: 1; min-width: 200px"
+          class="modern-input u-9d7f4ef7"
         />
         <button id="btn-set-passphrase" class="btn primary">🔐 Đặt Passphrase</button>
         <button id="btn-migrate-encrypted" class="btn">🔄 Migrate Plain→Encrypted</button>
         <button id="btn-clear-passphrase" class="btn danger">🗑️ Tắt Mã Hoá</button>
-        <span id="keystore-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+        <span id="keystore-status-msg" class="u-6ca1df54"></span>
       </div>
-      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px">
+      <p class="u-85baa836">
         Khi đặt passphrase, key sẽ được mã hoá AES-GCM (JVKS_) trong localStorage. Cần cùng passphrase trên mọi thiết bị
         để giải mã. Mất passphrase = mất key.
       </p>
@@ -672,69 +486,63 @@
     <!-- 10 GOOGLE API KEYS -->
     <fieldset class="settings-group collapsible-section">
       <legend>🔑 10 Google API Keys</legend>
-      <div class="api-keys-grid" id="api-keys-container" style="margin-bottom: 10px"></div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <div class="api-keys-grid u-31a7911a" id="api-keys-container"></div>
+      <div style="display: flex" class="u-67306efe">
         <button id="btn-save-keys" class="btn primary">💾 Lưu Cấu Hình</button>
         <button id="btn-check-keys" class="btn">🔍 Kiểm tra Keys</button>
         <button id="btn-check-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="key-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+        <span id="key-status-msg" class="u-6ca1df54"></span>
       </div>
     </fieldset>
 
     <!-- 5 OPENROUTER API KEYS -->
-    <fieldset class="settings-group" style="border-color: #f59e0b; background: rgba(245, 158, 11, 0.04)">
-      <legend style="color: #f59e0b; font-weight: 700">🛰️ 5 OpenRouter API Keys</legend>
+    <fieldset class="settings-group u-aef89ede">
+      <legend class="u-c915b082">🛰️ 5 OpenRouter API Keys</legend>
       <div class="settings-inline-row">
         <span class="field-label">🔑 OpenRouter API Key (xoay tua):</span>
         <select id="openrouter-key-select-settings" class="modern-select">
           <option value="auto">🔄 Tự động xoay tua</option>
         </select>
       </div>
-      <div class="api-keys-grid" id="openrouter-keys-container" style="margin-bottom: 10px"></div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <div class="api-keys-grid u-31a7911a" id="openrouter-keys-container"></div>
+      <div style="display: flex" class="u-67306efe">
         <button id="btn-check-openrouter-keys" class="btn">🔍 Kiểm tra OpenRouter</button>
         <button id="btn-check-openrouter-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="openrouter-key-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+        <span id="openrouter-key-status-msg" class="u-6ca1df54"></span>
       </div>
     </fieldset>
 
     <!-- 5 EXPERIENTIAL LABS API KEYS -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border-color: #0ea5e9; background: rgba(14, 165, 233, 0.04)"
-    >
-      <legend style="color: #0ea5e9; font-weight: 700">⚡ 5 Experiential Labs API Keys</legend>
+    <fieldset class="settings-group collapsible-section u-88bcbc38">
+      <legend class="u-0cb600cc">⚡ 5 Experiential Labs API Keys</legend>
       <div class="settings-inline-row">
         <span class="field-label">⚡ Experiential Labs Key (xoay tua):</span>
         <select id="explabs-key-select-settings" class="modern-select">
           <option value="auto">🔄 Tự động xoay tua</option>
         </select>
       </div>
-      <div class="api-keys-grid" id="explabs-keys-container" style="margin-bottom: 10px"></div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <div class="api-keys-grid u-31a7911a" id="explabs-keys-container"></div>
+      <div style="display: flex" class="u-67306efe">
         <button id="btn-check-explabs-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="explabs-key-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+        <span id="explabs-key-status-msg" class="u-6ca1df54"></span>
       </div>
-      <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4">
+      <div class="u-390a1d8a">
         Dùng chung cho gpt-6-luna, gpt-6.2-astra:free, deepseek-v4.1-flash, qwen4-max:free và clef. Mỗi request tự
         chuyển sang key kế tiếp và ghi bộ đếm riêng cho từng ô.
       </div>
     </fieldset>
 
     <!-- 3 NVIDIA API KEYS -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border-color: #76b900; background: rgba(118, 185, 0, 0.04)"
-    >
-      <legend style="color: #76b900; font-weight: 700">🟢 3 NVIDIA API Keys</legend>
+    <fieldset class="settings-group collapsible-section u-e2ab3ad2">
+      <legend class="u-13ef9e83">🟢 3 NVIDIA API Keys</legend>
       <div class="settings-inline-row">
         <span class="field-label">🟢 NVIDIA API Key (xoay tua):</span>
         <select id="nvidia-key-select-settings" class="modern-select">
           <option value="auto">🔄 Tự động xoay tua</option>
         </select>
       </div>
-      <div class="api-keys-grid" id="nvidia-keys-container" style="margin-bottom: 10px"></div>
-      <div style="margin-bottom: 8px">
+      <div class="api-keys-grid u-31a7911a" id="nvidia-keys-container"></div>
+      <div class="u-3fe10881">
         <span class="field-label">🔀 NVIDIA Proxy URL (bắt buộc khi chạy trên trình duyệt):</span>
         <input
           type="text"
@@ -744,12 +552,12 @@
           title="Để trống sẽ dùng proxy mặc định https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1; nhập URL khác để ghi đè"
         />
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <div style="display: flex" class="u-67306efe">
         <button id="btn-check-nvidia-duplicates" class="btn">👯 Kiểm tra Trùng</button>
         <button id="btn-test-nvidia" class="btn">🔌 Kiểm tra kết nối</button>
-        <span id="nvidia-key-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+        <span id="nvidia-key-status-msg" class="u-6ca1df54"></span>
       </div>
-      <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4">
+      <div class="u-390a1d8a">
         Base URL: https://integrate.api.nvidia.com/v1 — dùng cho nvidia/nemotron-3.5-lightning-30b-a3b,
         nvidia/nemotron-3.5-bolt-e4b, nvidia/nemotron-3.5-super-vl-120b-a12b, nvidia/nemotron-3-ultra-550b-a55b và
         nvidia/nemotron-3-nano-omni-30b-a3b-reasoning. NVIDIA không trả header CORS cho trình duyệt nên app đi qua proxy
@@ -760,23 +568,20 @@
     </fieldset>
 
     <!-- 3 COHERE API KEYS -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border-color: #6366f1; background: rgba(99, 102, 241, 0.04)"
-    >
-      <legend style="color: #6366f1; font-weight: 700">🤝 3 Cohere API Keys</legend>
+    <fieldset class="settings-group collapsible-section u-c3772798">
+      <legend class="u-36e32c05">🤝 3 Cohere API Keys</legend>
       <div class="settings-inline-row">
         <span class="field-label">🤝 Cohere API Key (xoay tua):</span>
         <select id="cohere-key-select-settings" class="modern-select">
           <option value="auto">🔄 Tự động xoay tua</option>
         </select>
       </div>
-      <div class="api-keys-grid" id="cohere-keys-container" style="margin-bottom: 10px"></div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+      <div class="api-keys-grid u-31a7911a" id="cohere-keys-container"></div>
+      <div style="display: flex" class="u-67306efe">
         <button id="btn-check-cohere-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="cohere-key-status-msg" style="font-size: 0.78rem; font-weight: 600"></span>
+        <span id="cohere-key-status-msg" class="u-6ca1df54"></span>
       </div>
-      <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4">
+      <div class="u-390a1d8a">
         Base URL: https://api.cohere.ai/compatibility/v1 — dùng cho command-a-plus-05-2026 và
         command-a-reasoning-08-2025. Model Cohere native API. Mỗi request tự chuyển sang key kế tiếp và ghi bộ đếm riêng
         cho từng ô.
@@ -784,158 +589,40 @@
     </fieldset>
 
     <!-- PHIÊN BẢN & CHẨN ĐOÁN (hiển thị trên điện thoại, không cần máy tính) -->
-    <fieldset
-      class="settings-group collapsible-section"
-      style="border: 2px solid #64748b; background: rgba(100, 116, 139, 0.04)"
-    >
-      <legend style="color: #64748b; font-weight: 700">📋 Phiên bản & Chẩn đoán Trí nhớ</legend>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px">
-        <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-main)" id="diag-app-version"
-          >Phiên bản: …</span
-        >
-        <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-main)" id="diag-ci-build">CI: …</span>
+    <fieldset class="settings-group collapsible-section u-160ac168">
+      <legend class="u-b8f68fb8">📋 Phiên bản &amp; Chẩn đoán Trí nhớ</legend>
+      <div style="display: flex" class="u-22f8e8c6">
+        <span id="diag-app-version" class="u-5abe871b">Phiên bản: …</span>
+        <span id="diag-ci-build" class="u-5abe871b">CI: …</span>
       </div>
-      <div style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4">
+      <div class="u-abce9a55">
         Trạng thái nạp Trí nhớ RAG, lỗi chi tiết (nếu có), sự tồn tại của window.JarvisRAG, phần tử #knowledge-modal
         trong DOM và tên cache Service Worker đang hoạt động.
       </div>
-      <div
-        style="
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-          font-size: 0.72rem;
-          color: var(--text-secondary);
-        "
-      >
-        <div
-          style="
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
-          "
-        >
-          <div
-            style="
-              color: var(--text-muted);
-              font-size: 0.68rem;
-              text-transform: uppercase;
-              letter-spacing: 0.04em;
-              margin-bottom: 4px;
-            "
-          >
-            Trạng thái RAG
-          </div>
-          <div id="diag-rag-state" style="font-weight: 600">…</div>
+      <div style="display: grid" class="u-21f2dbc4">
+        <div class="u-e1a3cdf5">
+          <div class="u-46c49372">Trạng thái RAG</div>
+          <div id="diag-rag-state" class="u-1c3c9d1d">…</div>
         </div>
-        <div
-          style="
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
-          "
-        >
-          <div
-            style="
-              color: var(--text-muted);
-              font-size: 0.68rem;
-              text-transform: uppercase;
-              letter-spacing: 0.04em;
-              margin-bottom: 4px;
-            "
-          >
-            Lỗi tải file
-          </div>
-          <div id="diag-rag-error" style="font-weight: 600; color: var(--text-main)">—</div>
+        <div class="u-e1a3cdf5">
+          <div class="u-46c49372">Lỗi tải file</div>
+          <div id="diag-rag-error" class="u-05f9ac94">—</div>
         </div>
-        <div
-          style="
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
-          "
-        >
-          <div
-            style="
-              color: var(--text-muted);
-              font-size: 0.68rem;
-              text-transform: uppercase;
-              letter-spacing: 0.04em;
-              margin-bottom: 4px;
-            "
-          >
-            window.JarvisRAG
-          </div>
-          <div id="diag-jarvis-rag" style="font-weight: 600">…</div>
+        <div class="u-e1a3cdf5">
+          <div class="u-46c49372">window.JarvisRAG</div>
+          <div id="diag-jarvis-rag" class="u-1c3c9d1d">…</div>
         </div>
-        <div
-          style="
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
-          "
-        >
-          <div
-            style="
-              color: var(--text-muted);
-              font-size: 0.68rem;
-              text-transform: uppercase;
-              letter-spacing: 0.04em;
-              margin-bottom: 4px;
-            "
-          >
-            #knowledge-modal trong DOM
-          </div>
-          <div id="diag-knowledge-modal" style="font-weight: 600">…</div>
+        <div class="u-e1a3cdf5">
+          <div class="u-46c49372">#knowledge-modal trong DOM</div>
+          <div id="diag-knowledge-modal" class="u-1c3c9d1d">…</div>
         </div>
-        <div
-          style="
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
-          "
-        >
-          <div
-            style="
-              color: var(--text-muted);
-              font-size: 0.68rem;
-              text-transform: uppercase;
-              letter-spacing: 0.04em;
-              margin-bottom: 4px;
-            "
-          >
-            Cache SW đang hoạt động
-          </div>
-          <div id="diag-sw-cache" style="font-weight: 600">…</div>
+        <div class="u-e1a3cdf5">
+          <div class="u-46c49372">Cache SW đang hoạt động</div>
+          <div id="diag-sw-cache" class="u-1c3c9d1d">…</div>
         </div>
-        <div
-          style="
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 6px 8px;
-            grid-column: 1 / -1;
-          "
-        >
-          <div
-            style="
-              color: var(--text-muted);
-              font-size: 0.68rem;
-              text-transform: uppercase;
-              letter-spacing: 0.04em;
-              margin-bottom: 4px;
-            "
-          >
-            Nút kiểm tra
-          </div>
-          <button id="btn-diag-refresh" class="btn" style="padding: 4px 8px; font-size: 0.7rem">
-            🔄 Làm mới chẩn đoán
-          </button>
+        <div class="u-45ee4595">
+          <div class="u-46c49372">Nút kiểm tra</div>
+          <button id="btn-diag-refresh" class="btn u-9352b613">🔄 Làm mới chẩn đoán</button>
         </div>
       </div>
     </fieldset>

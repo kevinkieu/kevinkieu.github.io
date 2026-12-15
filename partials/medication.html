@@ -21,7 +21,7 @@
           <div class="max-med-subtitle" id="max-mascot-speech">Gâu Gâu! Max cùng bạn chăm sóc sức khỏe mỗi ngày!</div>
         </div>
       </div>
-      <button id="btn-close-max-med" class="max-med-close-btn" title="Đóng" aria-label="Đóng">&times;</button>
+      <button id="btn-close-max-med" class="max-med-close-btn" title="Đóng" aria-label="Đóng">×</button>
     </div>
 
     <!-- TODAY SUMMARY BAR -->
@@ -31,7 +31,7 @@
         <span class="max-progress-percent" id="max-progress-percent">0%</span>
       </div>
       <div class="max-progress-bar-bg">
-        <div class="max-progress-bar-fill" id="max-progress-bar-fill" style="width: 0%"></div>
+        <div class="max-progress-bar-fill u-1f162046" id="max-progress-bar-fill"></div>
       </div>
     </div>
 
@@ -87,13 +87,13 @@
   <div class="max-form-box">
     <div class="max-form-header">
       <h3 id="max-form-title">➕ Thêm thuốc vào Tủ</h3>
-      <button id="btn-close-max-form" class="max-med-close-btn" aria-label="Đóng">&times;</button>
+      <button id="btn-close-max-form" class="max-med-close-btn" aria-label="Đóng">×</button>
     </div>
 
     <div class="max-form-body">
       <!-- TÊN THUỐC -->
       <div class="max-field">
-        <label>Tên thuốc / Thực phẩm chức năng <span style="color: #ef4444">*</span></label>
+        <label>Tên thuốc / Thực phẩm chức năng <span class="u-9841d46c">*</span></label>
         <input
           type="text"
           id="max-input-name"
@@ -172,19 +172,12 @@
           <button type="button" class="max-time-chip" data-time="20:30">🌙 Tối (20:30)</button>
         </div>
         <div class="max-selected-times-wrap">
-          <span style="font-size: 0.78rem; color: var(--text-muted)">Các giờ đã chọn:</span>
+          <span class="u-99d030e8">Các giờ đã chọn:</span>
           <div id="max-selected-times-list" class="max-selected-times-list"></div>
         </div>
-        <div style="display: flex; gap: 6px; margin-top: 6px">
-          <input type="time" id="max-custom-time-picker" class="modern-input" style="flex: 1" />
-          <button
-            type="button"
-            id="btn-add-custom-time"
-            class="btn secondary"
-            style="font-size: 0.8rem; padding: 6px 12px"
-          >
-            + Thêm giờ
-          </button>
+        <div style="display: flex" class="u-8c7572aa">
+          <input type="time" id="max-custom-time-picker" class="modern-input u-40160d1b" />
+          <button type="button" id="btn-add-custom-time" class="btn secondary u-1787c269">+ Thêm giờ</button>
         </div>
       </div>
 
@@ -192,7 +185,7 @@
       <div class="max-field">
         <label>Thời điểm uống</label>
         <select id="max-select-meal" class="modern-select">
-          <option value="Sau bữa ăn (30 phút) 🍽️" selected>🍽️ Sau bữa ăn (30 phút)</option>
+          <option value="Sau bữa ăn (30 phút) 🍽️" selected="">🍽️ Sau bữa ăn (30 phút)</option>
           <option value="Trước bữa ăn (30 phút) ⏰">⏰ Trước bữa ăn (30 phút)</option>
           <option value="Trong bữa ăn 🥗">🥗 Trong bữa ăn</option>
           <option value="Khi bụng đói ⚡">⚡ Khi bụng đói</option>

@@ -1,5 +1,22 @@
 # Project Rules & Context
 
+## Read these context files first (mandatory for every new session/model)
+
+Before doing any work in this repository, read these files to understand the project, its current
+state and the roadmap. Do not rely on memory from other sessions:
+
+1. `AGENTS.md` — this file: project rules and mandatory conventions.
+2. `summary.md` — project overview, architecture, current version and status.
+3. `TODO.md` — current checklist and the modernization roadmap (waves 1-4).
+4. `MODERNIZATION-PLAN.md` — modernization plan, phase history and roadmap detail.
+5. `CHANGELOG.md` — newest entries on top; what changed recently and why.
+6. `boicanhduan.json` — machine-readable project map (file tree and module roles).
+7. `README.md` — user-facing overview and setup.
+
+After finishing work, update the relevant context files (CHANGELOG.md newest on top, TODO.md /
+MODERNIZATION-PLAN.md roadmap ticks, boicanhduan.json if files were added or removed) so the next
+session starts from accurate state.
+
 ## Tech Stack
 
 - Frontend: HTML/CSS/Vanilla JS

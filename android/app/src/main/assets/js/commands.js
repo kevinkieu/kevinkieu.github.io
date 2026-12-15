@@ -502,6 +502,9 @@
 
     window.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        // Svelte CommandPalette (Phase 2.1) đã là bản chính khi island sẵn sàng.
+        // Trước đây cả hai cùng mở → palette vanilla giành focus của .cp-input.
+        if (window.__jarvisIslandReady) return;
         e.preventDefault();
         const cmdModal = $('command-palette-modal');
         if (cmdModal && cmdModal.style.display === 'flex') closeCommandPalette();

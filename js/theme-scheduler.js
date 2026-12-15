@@ -10,7 +10,13 @@
   const $ = window.$;
   const ls = window.ls;
 
-  const THEME_ICONS = { auto: '🤖', light: '☀️', dark: '🌙', sepia: '📖', amoled: '⬛' };
+  const THEME_ICONS = {
+    auto: '<svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-bot"></use></svg>',
+    light: '<svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sun"></use></svg>',
+    dark: '<svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon"></use></svg>',
+    sepia: '<svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg>',
+    amoled: '<svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-circle"></use></svg>',
+  };
 
   // Theme modes
   const THEME_MODES = {

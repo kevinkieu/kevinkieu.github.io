@@ -529,6 +529,7 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
       DOM.thinking.value = DOM.thinking.options[0]?.value || 'minimal';
     if (DOM.toggleGlob) DOM.toggleGlob.checked = s.useGlob !== false;
     if (DOM.toggleSearch) DOM.toggleSearch.checked = s.sch || false;
+    if (typeof window.__syncWebChip === 'function') window.__syncWebChip();
     if (DOM.searchEngineBox) DOM.searchEngineBox.style.display = s.sch ? 'block' : 'none';
     if (DOM.searchEngineSel) DOM.searchEngineSel.value = s.schEngine || 'tavily';
     const isMem = s.mem !== false;

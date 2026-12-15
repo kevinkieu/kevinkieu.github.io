@@ -2,18 +2,17 @@
 <!-- MODAL CLOUD SYNC (GITHUB GIST) -->
 <div
   id="cloud-sync-modal"
-  class="modal-box"
+  class="modal-box u-782c92d5"
   role="dialog"
   aria-modal="true"
   aria-label="Đồng bộ Cloud qua GitHub Gist"
-  style="max-width: 580px"
 >
   <div class="modal-header">
-    <h3 style="display: flex; align-items: center; gap: 8px">☁️ Đồng bộ Cloud qua GitHub Gist</h3>
-    <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
+    <h3 style="display: flex" class="u-5f9774bd">☁️ Đồng bộ Cloud qua GitHub Gist</h3>
+    <button class="close-btn icon-btn" aria-label="Đóng">×</button>
   </div>
   <div class="modal-scroll-body">
-    <div style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.5">
+    <div class="u-9e75a73f">
       Đồng bộ toàn bộ lịch sử trò chuyện, cài đặt API Keys và kho Prompt mẫu giữa Máy tính và Điện thoại hoàn toàn miễn
       phí qua <strong>Secret Gist</strong> cá nhân của bạn.
     </div>
@@ -21,159 +20,94 @@
     <div class="settings-group">
       <legend>🔑 Thông tin xác thực GitHub</legend>
       <label class="field-label">GitHub Personal Access Token (PAT):</label>
-      <div style="display: flex; gap: 6px">
+      <div style="display: flex" class="u-1c1a2431">
         <input
           type="password"
           id="gist-pat-input"
           placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-          class="modern-input"
-          style="flex: 1"
+          class="modern-input u-40160d1b"
         />
         <button id="btn-toggle-pat-eye" class="btn" title="Hiện/Ẩn Token" aria-label="Hiện hoặc ẩn token">👁️</button>
       </div>
-      <small style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block">
+      <small style="display: block" class="u-a88c0e40">
         Token chỉ cần cấp quyền duy nhất: <code>gist</code>.
         <a
-          href="https://github.com/settings/tokens/new?scopes=gist&description=JarvisAI_Sync"
+          href="https://github.com/settings/tokens/new?scopes=gist&amp;description=JarvisAI_Sync"
           target="_blank"
           rel="noopener"
-          style="color: var(--primary); text-decoration: underline; font-weight: 600"
+          class="u-b6f5a40c"
           >Bấm vào đây để tạo nhanh trên GitHub ↗</a
         >
       </small>
 
-      <label class="field-label" style="margin-top: 12px">Gist ID (Để trống nếu lần đầu đẩy lên):</label>
-      <div style="display: flex; gap: 6px">
+      <label class="field-label u-77b5a338">Gist ID (Để trống nếu lần đầu đẩy lên):</label>
+      <div style="display: flex" class="u-1c1a2431">
         <input
           type="text"
           id="gist-id-input"
           placeholder="Tự sinh sau lần sao lưu đầu tiên..."
-          class="modern-input"
-          style="flex: 1"
+          class="modern-input u-40160d1b"
         />
         <button id="btn-copy-gist-id" class="btn" title="Sao chép Gist ID">📋 Chép</button>
       </div>
     </div>
 
-    <div
-      id="gist-status-card"
-      style="
-        padding: 10px 14px;
-        border-radius: var(--radius-md);
-        background: var(--input-bg);
-        border: 1px solid var(--border);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      "
-    >
+    <div id="gist-status-card" style="display: flex" class="u-ca3cfd2a">
       <div>
-        <div style="font-size: 0.75rem; color: var(--text-muted)">Trạng thái đồng bộ:</div>
-        <strong id="gist-status-text" style="font-size: 0.85rem; color: var(--primary)">Chưa kết nối</strong>
+        <div class="u-ca49777d">Trạng thái đồng bộ:</div>
+        <strong id="gist-status-text" class="u-3b652a99">Chưa kết nối</strong>
       </div>
-      <span id="gist-last-time" style="font-size: 0.75rem; color: var(--text-muted)">--:--</span>
+      <span id="gist-last-time" class="u-ca49777d">--:--</span>
     </div>
 
     <!-- AUTO SYNC TOGGLE -->
-    <div
-      style="
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        background: var(--input-bg);
-        border-radius: var(--radius-md);
-        border: 1px solid var(--border);
-      "
-    >
+    <div style="display: flex" class="u-a52d6ddc">
       <div>
-        <label for="gist-auto-sync-toggle" style="font-weight: 600; font-size: 0.85rem; cursor: pointer; display: block"
+        <label for="gist-auto-sync-toggle" style="display: block" class="u-741a70f0"
           >⚡ Tự động đồng bộ ngầm 2 chiều (Auto Sync)</label
         >
-        <span style="font-size: 0.72rem; color: var(--text-muted)"
-          >Tự động gộp dữ liệu khi mở app và khi AI học trí nhớ mới trên mọi thiết bị</span
-        >
+        <span class="u-31fa05d2">Tự động gộp dữ liệu khi mở app và khi AI học trí nhớ mới trên mọi thiết bị</span>
       </div>
-      <input
-        type="checkbox"
-        id="gist-auto-sync-toggle"
-        style="cursor: pointer; width: 18px; height: 18px; accent-color: var(--primary)"
-      />
+      <input type="checkbox" id="gist-auto-sync-toggle" class="u-02328882" />
     </div>
 
     <!-- PRIMARY BUTTON: 2-WAY SMART SYNC & MERGE -->
-    <button
-      id="btn-gist-sync"
-      class="btn primary"
-      style="
-        padding: 12px;
-        font-weight: 700;
-        font-size: 0.95rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        background: linear-gradient(135deg, #10b981, #059669);
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-        border: none;
-        color: #fff;
-        border-radius: var(--radius-md);
-        cursor: pointer;
-      "
-    >
-      🔄 Đồng bộ 2 chiều (Smart Sync & Merge)
+    <button id="btn-gist-sync" class="btn primary u-4d141ba6" style="display: flex">
+      🔄 Đồng bộ 2 chiều (Smart Sync &amp; Merge)
     </button>
 
     <!-- SECONDARY BUTTONS FOR MANUAL OVERWRITE -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+    <div style="display: grid" class="u-12fb0b60">
       <button
         id="btn-gist-push"
-        class="btn"
-        style="
-          padding: 8px 12px;
-          font-size: 0.8rem;
-          border: 1px solid var(--border);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-        "
+        class="btn u-f7c1a0fb"
+        style="display: flex"
         title="Ghi đè Cloud bằng toàn bộ dữ liệu máy hiện tại"
       >
         ☁️ Ghi đè Cloud (Backup)
       </button>
       <button
         id="btn-gist-pull"
-        class="btn"
-        style="
-          padding: 8px 12px;
-          font-size: 0.8rem;
-          border: 1px solid var(--border);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-        "
+        class="btn u-f7c1a0fb"
+        style="display: flex"
         title="Ghi đè máy hiện tại bằng toàn bộ dữ liệu Cloud"
       >
         📥 Ghi đè Máy (Restore)
       </button>
     </div>
 
-    <details style="font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; cursor: pointer">
-      <summary style="font-weight: 600; color: var(--primary)">
-        📖 Hướng dẫn sử dụng đa thiết bị (PC + Điện thoại)
-      </summary>
-      <ol style="margin-left: 18px; margin-top: 8px; line-height: 1.6">
+    <details class="u-7cc1852c">
+      <summary class="u-b342bb13">📖 Hướng dẫn sử dụng đa thiết bị (PC + Điện thoại)</summary>
+      <ol class="u-bd0163d7">
         <li>
           <strong>Bước 1 (Lấy Token):</strong> Bấm link trên, tích chọn ô <code>gist</code>, bấm
           <strong>Generate token</strong> rồi dán vào ô PAT.
         </li>
         <li>
           <strong>Bước 2 (Kết nối 2 thiết bị):</strong> <br />• Trên máy thứ nhất (ví dụ PC): Nhập PAT, bấm
-          <strong>"🔄 Đồng bộ 2 chiều (Smart Sync & Merge)"</strong>. Hệ thống sẽ tự tạo Gist riêng tư và điền Gist ID.
-          Bấm nút <strong>📋 Chép</strong> để sao chép Gist ID. <br />• Trên máy thứ hai (ví dụ Điện thoại): Dán cùng
-          PAT và Gist ID đó vào, bấm <strong>"🔄 Đồng bộ 2 chiều"</strong>.
+          <strong>"🔄 Đồng bộ 2 chiều (Smart Sync &amp; Merge)"</strong>. Hệ thống sẽ tự tạo Gist riêng tư và điền Gist
+          ID. Bấm nút <strong>📋 Chép</strong> để sao chép Gist ID. <br />• Trên máy thứ hai (ví dụ Điện thoại): Dán
+          cùng PAT và Gist ID đó vào, bấm <strong>"🔄 Đồng bộ 2 chiều"</strong>.
         </li>
         <li>
           <strong>Bước 3 (Thảnh thơi sử dụng):</strong> Hãy bật

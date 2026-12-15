@@ -31,13 +31,23 @@ test('composer island renders textarea + send button and persists draft', async 
   await expect(input).toHaveValue('từ bridge');
 });
 
+// Từ v1.1.169 nút panel nằm trong menu "…" (#header-more-panel, mặc định ẩn).
+// Mở menu trước rồi mới thao tác, đúng như người dùng thật.
+async function openSidePanelFromHeader(page) {
+  const toggle = page.locator('#btn-toggle-side-panel');
+  if (!(await toggle.isVisible())) {
+    await page.click('#btn-header-more');
+    await expect(page.locator('#header-more-panel')).toBeVisible();
+  }
+  await toggle.click();
+}
+
 test('side panel toggles from header button and persists notes', async ({ page }) => {
   await page.goto('/');
   const toggle = page.locator('#btn-toggle-side-panel');
-  await expect(toggle).toBeVisible();
   await expect(page.locator('#side-panel-root')).not.toHaveClass(/panel-open/);
 
-  await toggle.click();
+  await openSidePanelFromHeader(page);
   await expect(page.locator('#side-panel-root')).toHaveClass(/panel-open/);
   await expect(page.locator('.side-panel')).toBeVisible();
 
@@ -63,7 +73,7 @@ test('side panel toggles from header button and persists notes', async ({ page }
 
 test('agent tab lists tools and runs calculate tool', async ({ page }) => {
   await page.goto('/');
-  await page.click('#btn-toggle-side-panel');
+  await openSidePanelFromHeader(page);
   await page.click('.panel-tab:has-text("Agent")');
   await expect(page.locator('.agent-tools')).toContainText('calculate');
   await expect(page.locator('.agent-tools')).toContainText('get_current_time');

@@ -1,3 +1,51 @@
+## 2026-12-15 — Wave 1: vá E2E, Phase 7 slice 2 (inline style/focus trap/CSP), icon SVG, composer mobile, Model Picker (v1.1.170)
+
+- **Vá 5 test E2E đỏ**: các nút `#btn-toggle-side-panel`, `#btn-open-live-translate`,
+  `#btn-tts-studio-header`, `#btn-open-briefing` đã dời vào `#header-more-panel` (mặc định ẩn).
+  `e2e/composer-panel.spec.js` + `e2e/sw.spec.js` nay mở menu "…" trước khi bấm, **giữ nguyên
+  assertion**. Selector modal đổi sang `#id` chính xác (bỏ `[id*=…]` từng khớp nhầm nút header);
+  riêng `btn-live-call-open` trong trình duyệt chưa có key thì Live **cố ý không mở modal** mà báo
+  "Cần ít nhất 1 Google API Key" → test kiểm đúng toast đó. Bổ sung CSS dropdown cho
+  `.header-more-panel` (trước chưa có nên nút rơi ngoài viewport), neo `position: fixed` để không bị
+  `.header-right` (overflow-x) cắt, và `toggleHeaderMore()` dùng class `.open`, đóng khi bấm ra
+  ngoài/Escape/chọn hành động. Visual regression ghim `theme=sepia` để không flaky theo giờ; cập
+  nhật baseline `composer-mobile` do UI đổi có chủ đích. `playwright.config.mjs` đặt `workers: 2` để
+  hết flaky do tranh tài nguyên khi lazy-load modal.
+- **Sửa lỗi thật: `window.JarvisAgent` bị ghi đè**: `js/agent/agent-loop.js` gán đè vô điều kiện,
+  nên khi `app.js`/`send-pipeline` nạp lại module (module graph riêng) thì `listTools`/`runTool`/
+  `mcpServers` do island cung cấp biến mất → tab Agent báo "Chưa tải được registry". Nay merge không
+  phá API giàu hơn.
+- **Phase 7 slice 2 — inline style → class token**: `ChatView.svelte` + `Sidebar.svelte` chuyển toàn
+  bộ style tĩnh sang class CSS dùng token (`css/style.css`); `partials/*.html` chuyển 192 nhóm khai
+  báo sang class `.u-*` trong **`css/inline-migrated.css`** (giữ `display:` inline vì JS đọc/ghi
+  `el.style.display` để mở/đóng modal). Không thêm thư viện ngoài.
+- **Focus trap 13 modal `role="dialog"`**: `js/app.js` thêm bộ quản lý (MutationObserver theo dõi
+  dialog đang hiển thị) — `Tab`/`Shift+Tab` luân chuyển **trong** modal, `Escape` đóng (bổ sung
+  fallback cho file-library/camera/bulk-edit), **trả focus** về phần tử đã focus trước khi mở.
+- **CSP**: vẫn giữ `style-src 'unsafe-inline'` và `script-src 'unsafe-inline'`, ghi rõ lý do ngay
+  trong comment CSP của `index.html`: (a) 111 thuộc tính `style="display:…"` còn lại là trạng thái
+  JS đọc/ghi trực tiếp, (b) ~240 `style="…"` sinh động trong `js/*.js`, (c) 4 khối `<script>` inline
+  - inline handler `onclick`/`onerror` (index.html) và chuỗi `onclick` sinh trong `js/rag.js`.
+- **Icon SVG đồng nhất**: sprite inline `<symbol>` (Lucide-style, stroke **1.75px**) trong
+  `index.html`; thay emoji ở header (đồng bộ, Live, trí nhớ, theme, lệnh, "…", dịch, bản tin, TTS,
+  quota, panel), sidebar (toggle, phiên, cloud, thuốc, cài đặt, model/engine/thinking/key), composer
+  (đính kèm, web, ngữ cảnh, RAG, kho tri thức, TTS, mic). **Giữ nguyên id, aria-label, onclick.**
+- **Nhãn phiên bản**: bỏ "v3.3 Mobile"; ChatView đọc `meta[name="jarvis-app-version"]` → hiện động
+  `v1.1.170`. `bump-version.js` nay đồng bộ luôn meta + `package.json` để nhãn không lệch.
+- **Composer mobile gọn**: nút **"+"** mở action sheet chứa chip phụ (Kho tri thức, Studio TTS, Bản
+  tin, Dịch Live, Đồng bộ); chỉ lộ **Đính kèm / Web / Ngữ cảnh / RAG**. Chip "Web" phản chiếu
+  `#toggle-search` của Sidebar. Desktop giữ nguyên hàng chip.
+- **Model Picker popover** thay `<select>` trần ở Sidebar: lọc nhanh, nhóm theo provider, badge
+  **Vision/Reasoning/Fast**, số key Google. `<select id="model-select">` **vẫn tồn tại (ẩn)** làm
+  nguồn state/persistence/event — chọn model chỉ đổi `selectedIndex` rồi phát `change`, nên mọi
+  module cũ (api-keys, session-manager, quota, dynamic-providers) chạy y hệt.
+- **Test**: `vitest` 292/33; **Playwright 26/26** (gồm 5 test đã vá + visual); `node --check` các JS
+  chạm; `build:web`, `sync-assets`, `check-assets`, `check-map` đều xanh. Android assets 165 file.
+- **Còn để ngỏ**: gỡ `unsafe-inline` cần refactor toàn bộ `style.display` + nonce/hash cho
+  `<script>` inline (đã ghi lý do cụ thể trong CSP).
+- **Phiên bản/cache**: bump 169→170 (versionCode 170 / versionName 1.1.170, `?v=170`, SW cache
+  `jarvis-ai-pwa-v170`), rebuild island + sync Android assets.
+
 ## 2026-12-15 — Phase 7 Hardening (slice 1): CSP, accessibility, visual regression (v1.1.169)
 
 - **CSP siết chặt (`index.html`)**: `default-src 'self'` (bỏ `https: data: blob:` toàn cục);

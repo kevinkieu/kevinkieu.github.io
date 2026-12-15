@@ -13,6 +13,15 @@ import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 }, colorScheme: 'light' });
 
 async function boot(page) {
+  // Theme mặc định là 'auto' theo giờ (light 6-18, sepia 18-22, dark 22-6) nên
+  // ảnh chụp sẽ đổi màu tuỳ giờ chạy test. Ghim theme 'sepia' để baseline ổn định.
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('theme', 'sepia');
+    } catch {
+      /* storage disabled */
+    }
+  });
   await page.goto('/');
   // Island mount xong: composer + chat container đã có trong DOM.
   await expect(page.locator('#user-input')).toBeVisible({ timeout: 15000 });

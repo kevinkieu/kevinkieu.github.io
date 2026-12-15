@@ -192,13 +192,20 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 ### Đợt 1 — Nhanh, thấy rõ ngay
 
-- [ ] Vá 5 test E2E đỏ (composer-panel, sw.spec: nút đã dời vào #header-more-panel).
-- [ ] Phase 7 slice 2: chuyển inline style sang class CSS tokens, focus trap 13 modal, gỡ dần
-      unsafe-inline khỏi CSP.
-- [ ] Icon SVG đồng nhất (nét 1.75px kiểu Lucide, inline sprite) thay emoji header/sidebar/composer.
-- [ ] Bỏ nhãn v3.3 Mobile cũ trong ChatView (hoặc đồng bộ động theo version thật).
-- [ ] Gom gọn composer mobile: chip phụ vào nút + (action sheet), chỉ lộ Đính kèm/Web/RAG.
-- [ ] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
+- [x] Vá 5 test E2E đỏ (composer-panel, sw.spec: nút đã dời vào #header-more-panel). ✅ 2026-12-15,
+      v1.1.170 (mở menu "…" trước khi bấm, giữ assertion; thêm CSS dropdown; sửa
+      `window.JarvisAgent` bị ghi đè; Playwright 26/26).
+- [x] Phase 7 slice 2: chuyển inline style sang class CSS tokens, focus trap 13 modal, gỡ dần
+      unsafe-inline khỏi CSP. ✅ 2026-12-15, v1.1.170 (ChatView/Sidebar → class token; partials →
+      192 class `.u-*`; focus trap Tab/Escape/restore; `unsafe-inline` giữ lại kèm lý do chi tiết).
+- [x] Icon SVG đồng nhất (nét 1.75px kiểu Lucide, inline sprite) thay emoji header/sidebar/composer.
+      ✅ 2026-12-15, v1.1.170.
+- [x] Bỏ nhãn v3.3 Mobile cũ trong ChatView (hoặc đồng bộ động theo version thật). ✅ 2026-12-15
+      (đọc meta `jarvis-app-version`, bump-version đồng bộ meta + package.json).
+- [x] Gom gọn composer mobile: chip phụ vào nút + (action sheet), chỉ lộ Đính kèm/Web/RAG. ✅
+      2026-12-15 (desktop giữ nguyên).
+- [x] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
+      ✅ 2026-12-15 (`<select id="model-select">` vẫn là nguồn state/persistence/event).
 
 ### Đợt 2 — Trải nghiệm lõi
 
@@ -509,15 +516,18 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 ### Phase 7 — Hardening & polish (2–3 tuần)
 
 - [x] CSP tightening slice 1 (2026-12-15, v1.1.169): `default-src 'self'`, `script-src` chỉ CDN
-      `https://esm.sh`, `style-src` bỏ `https:`, thêm `font-src`/`form-action`/`frame-src`. Còn nợ:
-      gỡ `unsafe-inline` (cần chuyển hết inline handler/style + nonce).
+      `https://esm.sh`, `style-src` bỏ `https:`, thêm `font-src`/`form-action`/`frame-src`. Slice 2
+      (2026-12-15, v1.1.170): chuyển inline style tĩnh sang class token; `unsafe-inline` vẫn giữ vì
+      `style="display:…"` do JS đọc/ghi, ~240 style sinh động trong `js/*.js`, và 4 `<script>`
+      inline + handler inline (đã ghi lý do trong `index.html`).
 - [ ] At-rest encryption full.
 - [ ] Observability dashboard.
 - [x] Visual regression nhẹ (`e2e/visual-regression.spec.js`, 3 ảnh mobile 390×844, Playwright sẵn
       có) + E2E mở rộng dần.
 - [x] Accessibility audit slice 1 (2026-12-15): aria-label nút icon-only + dialog, chip màu thành
-      button (bàn phím), Escape đóng modal, tăng tương phản `--text-muted` đạt WCAG AA. Còn nợ:
-      focus trap đầy đủ, WCAG 2.2 AA toàn diện.
+      button (bàn phím), Escape đóng modal, tăng tương phản `--text-muted` đạt WCAG AA. Slice 2
+      (v1.1.170): **focus trap** 13 modal `role="dialog"` (Tab/Shift+Tab luân chuyển, Escape đóng,
+      trả focus khi đóng). Còn nợ: WCAG 2.2 AA toàn diện.
 - [ ] Documentation (Storybook, ADRs).
 
 **Tổng thời lượng ước tính**: ~26–33 tuần (6–8 tháng) nếu làm bán thời gian. Có thể cắt Phase 4/6

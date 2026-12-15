@@ -1,6 +1,18 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-12-14. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-15. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-15) — Wave 1 (Đợt 1) — v1.1.170
+
+- [x] Vá 5 test E2E đỏ (composer-panel, sw.spec) — mở menu "…" trước khi bấm; thêm CSS dropdown; sửa
+      `window.JarvisAgent` bị ghi đè bởi agent-loop. Playwright 26/26.
+- [x] Phase 7 slice 2: inline style → class token (ChatView/Sidebar + 192 class `.u-*` cho
+      partials), focus trap 13 modal `role="dialog"` (Tab/Escape/restore), CSP giữ `unsafe-inline`
+      kèm lý do cụ thể.
+- [x] Icon SVG inline sprite (Lucide, 1.75px) thay emoji header/sidebar/composer.
+- [x] Bỏ "v3.3 Mobile", nhãn phiên bản đọc động từ meta thật.
+- [x] Composer mobile gọn: chip phụ vào action sheet "+" (desktop giữ nguyên).
+- [x] Model Picker popover (lọc, nhóm provider, badge Vision/Reasoning/Fast, key status).
 
 ## Vừa hoàn thành (2026-12-15) — Phase 7 Hardening (slice 1): CSP + accessibility + visual regression
 
@@ -90,8 +102,9 @@
 - [ ] Phase 5 (Sync/backend) chưa bắt đầu. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) NGỪNG
       HẲN 2026-12-15, không phải nợ.
 - [x] Phase 7 (Hardening) — slice 1 xong 2026-12-15 (v1.1.169): CSP siết chặt, accessibility
-      (aria-label/contrast/Escape/chip bàn phím), visual regression mobile. Còn: focus trap, gỡ
-      `unsafe-inline`, at-rest encryption full, observability, E2E mở rộng.
+      (aria-label/contrast/Escape/chip bàn phím), visual regression mobile. Slice 2 xong 2026-12-15
+      (v1.1.170): inline style → class token, focus trap 13 modal, giữ `unsafe-inline` kèm lý do.
+      Còn: at-rest encryption full, observability, E2E mở rộng.
 
 Thứ tự khuyến nghị tiếp theo:
 
@@ -104,13 +117,22 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 ### Đợt 1 — Nhanh, thấy rõ ngay
 
-- [ ] Vá 5 test E2E đỏ (composer-panel, sw.spec: nút đã dời vào #header-more-panel).
-- [ ] Phase 7 slice 2: chuyển inline style sang class CSS tokens, focus trap 13 modal, gỡ dần
-      unsafe-inline khỏi CSP.
-- [ ] Icon SVG đồng nhất (nét 1.75px kiểu Lucide, inline sprite) thay emoji header/sidebar/composer.
-- [ ] Bỏ nhãn v3.3 Mobile cũ trong ChatView (hoặc đồng bộ động theo version thật).
-- [ ] Gom gọn composer mobile: chip phụ vào nút + (action sheet), chỉ lộ Đính kèm/Web/RAG.
-- [ ] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
+- [x] Vá 5 test E2E đỏ (composer-panel, sw.spec: nút đã dời vào #header-more-panel). ✅ 2026-12-15,
+      v1.1.170: mở menu "…" trước khi bấm, giữ assertion; thêm CSS dropdown + sửa
+      `window.JarvisAgent` bị ghi đè; Playwright 26/26.
+- [x] Phase 7 slice 2: chuyển inline style sang class CSS tokens, focus trap 13 modal, gỡ dần
+      unsafe-inline khỏi CSP. ✅ 2026-12-15, v1.1.170: ChatView/Sidebar → class token; partials →
+      192 class `.u-*` (`css/inline-migrated.css`); focus trap (Tab/Escape/restore) trong
+      `js/app.js`; `unsafe-inline` giữ lại kèm lý do chi tiết trong comment CSP.
+- [x] Icon SVG đồng nhất (nét 1.75px kiểu Lucide, inline sprite) thay emoji header/sidebar/composer.
+      ✅ 2026-12-15, v1.1.170.
+- [x] Bỏ nhãn v3.3 Mobile cũ trong ChatView (hoặc đồng bộ động theo version thật). ✅ 2026-12-15:
+      đọc `meta[name=jarvis-app-version]`, `bump-version.js` đồng bộ meta + package.json.
+- [x] Gom gọn composer mobile: chip phụ vào nút + (action sheet), chỉ lộ Đính kèm/Web/RAG. ✅
+      2026-12-15: nút "+" action sheet (Kho tri thức, TTS, Bản tin, Dịch, Đồng bộ); desktop giữ
+      nguyên.
+- [x] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
+      ✅ 2026-12-15: `<select id="model-select">` vẫn là nguồn state/persistence/event.
 
 ### Đợt 2 — Trải nghiệm lõi
 

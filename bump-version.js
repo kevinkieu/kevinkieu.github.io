@@ -22,8 +22,22 @@ if (fs.existsSync(gradlePath)) {
     if (fs.existsSync(indexPath)) {
       let indexHtml = fs.readFileSync(indexPath, 'utf8');
       indexHtml = indexHtml.replace(/(\.css|\.js)\?v=\d+/g, `$1?v=${newCode}`);
+      // Đồng bộ meta phiên bản hiển thị (ChatView island đọc meta này để hiện nhãn vX.Y.Z)
+      indexHtml = indexHtml.replace(
+        /(<meta\s+name=["']jarvis-app-version["']\s+content=["'])[^"']*(["'])/,
+        `$1${newVersionName}$2`
+      );
       fs.writeFileSync(indexPath, indexHtml, 'utf8');
       console.log(`[ĐỒNG BỘ CACHE] Đã cập nhật version query ?v=${newCode} trong index.html`);
+    }
+
+    // Đồng bộ package.json
+    const pkgPath = path.join(__dirname, 'package.json');
+    if (fs.existsSync(pkgPath)) {
+      let pkg = fs.readFileSync(pkgPath, 'utf8');
+      pkg = pkg.replace(/("version"\s*:\s*")[^"]*(")/, `$1${newVersionName}$2`);
+      fs.writeFileSync(pkgPath, pkg, 'utf8');
+      console.log(`[ĐỒNG BỘ PACKAGE] version: ${newVersionName}`);
     }
 
     // Đồng bộ CACHE_NAME trong sw.js

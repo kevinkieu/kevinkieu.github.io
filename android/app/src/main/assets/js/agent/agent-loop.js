@@ -157,10 +157,15 @@ export async function runAgent(opts = {}) {
 }
 
 if (typeof window !== 'undefined') {
+  // Không ghi đè API giàu hơn do Svelte island (src/svelte-island/main.ts) đã cung cấp
+  // (`listTools`, `runTool`, `mcpServers`…). agent-loop.js cũng được nạp lần hai như một
+  // module graph riêng (qua agent-chat.js/send-pipeline) — nếu gán đè vô điều kiện thì
+  // `window.JarvisAgent.listTools` biến mất (tab Agent báo "Chưa tải được registry").
   window.JarvisAgent = {
     buildSystemPrompt,
     extractJsonAction,
     runAgent,
+    ...(window.JarvisAgent || {}),
   };
 }
 
