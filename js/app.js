@@ -607,15 +607,18 @@ const getSessionApiKey = (cs, forceRotate = false) => {
 };
 
 let sHideTO;
-DOM.chat.addEventListener('scroll', () => {
-  if (DOM.chat.scrollTop > 250) {
-    DOM.scrollTopBtn.classList.add('visible');
-    clearTimeout(sHideTO);
-    sHideTO = setTimeout(() => DOM.scrollTopBtn.classList.remove('visible'), 2500);
-  } else {
-    DOM.scrollTopBtn.classList.remove('visible');
-  }
-});
+if (DOM.chat)
+  DOM.chat.addEventListener('scroll', () => {
+    if (DOM.chat.scrollTop > 250) {
+      if (DOM.scrollTopBtn) DOM.scrollTopBtn.classList.add('visible');
+      clearTimeout(sHideTO);
+      sHideTO = setTimeout(() => {
+        if (DOM.scrollTopBtn) DOM.scrollTopBtn.classList.remove('visible');
+      }, 2500);
+    } else {
+      if (DOM.scrollTopBtn) DOM.scrollTopBtn.classList.remove('visible');
+    }
+  });
 if (DOM.scrollTopBtn) {
   DOM.scrollTopBtn.onclick = () => DOM.chat.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1570,23 +1573,24 @@ $('btn-global-search').onclick = e => {
   }
 };
 
-DOM.searchInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    const currentVal = DOM.searchInput.value.trim();
-    if (typeof window.openSearchModalWithQuery === 'function') {
-      window.openSearchModalWithQuery(currentVal);
-    } else {
-      $('search-modal').style.display = 'flex';
-      oLay.style.display = 'block';
-      $('global-search-input').value = currentVal;
-      $('global-search-input').dispatchEvent(new Event('input'));
+if (DOM.searchInput)
+  DOM.searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const currentVal = DOM.searchInput.value.trim();
+      if (typeof window.openSearchModalWithQuery === 'function') {
+        window.openSearchModalWithQuery(currentVal);
+      } else {
+        $('search-modal').style.display = 'flex';
+        oLay.style.display = 'block';
+        $('global-search-input').value = currentVal;
+        $('global-search-input').dispatchEvent(new Event('input'));
+      }
+    } else if (e.key === 'Escape') {
+      sBar.classList.remove('active');
+      DOM.searchInput.blur();
     }
-  } else if (e.key === 'Escape') {
-    sBar.classList.remove('active');
-    DOM.searchInput.blur();
-  }
-});
+  });
 
 const sideSearchInput = $('sidebar-search-input');
 const sideSearchBtn = $('sidebar-search-btn');
@@ -1644,26 +1648,27 @@ document.addEventListener('click', e => {
   if (!sBar.contains(/** @type {any} */ (e.target))) sBar.classList.remove('active');
 });
 
-DOM.model.addEventListener('change', () => {
-  const s = sessions.find(x => x.id === activeId);
-  const nextMod = DOM.model.value;
-  // Mỗi model có bộ mức Think Depth khác nhau (effort / bật-tắt / ngân sách token)
-  // -> nhớ mức của model vừa rời đi để quay lại không bị mất cấu hình.
-  if (s && s.mod && s.mod !== nextMod) {
-    s.thkMap = Object.assign({}, s.thkMap || {}, { [s.mod]: s.thk || DOM.thinking.value });
-  }
-  updateThinkingVisibility();
-  // Qwen4 Max mặc định Think Depth = Low khi chọn model này
-  if (nextMod === 'qwen4-max:free' && DOM.thinking) DOM.thinking.value = 'low';
-  // Khôi phục mức đã lưu cho model này nếu model đó có lưu và mức còn hợp lệ
-  const savedThk = s && s.thkMap ? s.thkMap[nextMod] : null;
-  if (savedThk && Array.from(DOM.thinking.options).some(o => o.value === savedThk)) {
-    DOM.thinking.value = savedThk;
-  }
-  appUpdateConfig();
-  updateKeyQuotaUI();
-});
-DOM.engineSel.addEventListener('change', appUpdateConfig);
+if (DOM.model)
+  DOM.model.addEventListener('change', () => {
+    const s = sessions.find(x => x.id === activeId);
+    const nextMod = DOM.model.value;
+    // Mỗi model có bộ mức Think Depth khác nhau (effort / bật-tắt / ngân sách token)
+    // -> nhớ mức của model vừa rời đi để quay lại không bị mất cấu hình.
+    if (s && s.mod && s.mod !== nextMod) {
+      s.thkMap = Object.assign({}, s.thkMap || {}, { [s.mod]: s.thk || DOM.thinking.value });
+    }
+    updateThinkingVisibility();
+    // Qwen4 Max mặc định Think Depth = Low khi chọn model này
+    if (nextMod === 'qwen4-max:free' && DOM.thinking) DOM.thinking.value = 'low';
+    // Khôi phục mức đã lưu cho model này nếu model đó có lưu và mức còn hợp lệ
+    const savedThk = s && s.thkMap ? s.thkMap[nextMod] : null;
+    if (savedThk && Array.from(DOM.thinking.options).some(o => o.value === savedThk)) {
+      DOM.thinking.value = savedThk;
+    }
+    appUpdateConfig();
+    updateKeyQuotaUI();
+  });
+if (DOM.engineSel) DOM.engineSel.addEventListener('change', appUpdateConfig);
 [DOM.sysInst, DOM.toggleGlob, DOM.toggleSearch, DOM.searchEngineSel, DOM.thinking].forEach(el =>
   el?.addEventListener?.('change', appUpdateConfig)
 );

@@ -1,3 +1,22 @@
+## 2026-12-15 — Hotfix: splash kẹt trên Android WebView (v1.1.166)
+
+- **Nguyên nhân**: Svelte island bundle (`assets/vendor/jarvis-svelte.js`) dùng `queueMicrotask` và
+  `String.prototype.replaceAll`, không có trên WebView cũ (Chrome < 71/85). Bundle ném lỗi khi nạp,
+  island không mount, `js/app.js` sau đó ném lỗi khi truy cập DOM thiếu (`#chat-container`,
+  `#model-select`, `#engine-select`, `#search-chat-input`) → splash "Jarvis AI" + spinner không bao
+  giờ ẩn, kể cả sau cache clear.
+- **Bằng chứng**: chạy bundle trong Chromium sau khi xoá `queueMicrotask` → "queueMicrotask is not
+  defined"; sau khi polyfill queueMicrotask → "e.replaceAll is not a function"; polyfill cả hai →
+  bundle nạp OK.
+- **Fix**:
+  - Thêm polyfill inline trong `index.html` (CSP-compatible, chạy trước island bundle):
+    `globalThis`, `queueMicrotask`, `String.prototype.replaceAll`.
+  - Guard các lời gọi `addEventListener` trong `js/app.js` để không throw khi phần tử thiếu.
+  - Thêm failsafe inline ẩn splash sau 15s và hiển thị thông báo + nút "Tải lại" nếu boot thất bại,
+    không phụ thuộc `app.js`.
+- **Phiên bản/cache**: bump 165→166, sync Android assets. Dữ liệu người dùng (IndexedDB, prefs,
+  Gist) không bị ảnh hưởng; chỉ cần cài APK mới.
+
 ## 2026-12-15 — Migrate ChatView sang Svelte island (strangler, final Phase 2)
 
 - **ChatView island**: tạo `src/svelte-island/ChatView.svelte` chứa nguyên markup/ID của
