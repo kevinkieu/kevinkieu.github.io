@@ -54,6 +54,8 @@ test('preview tab dán HTML/CSS/JS chạy trong iframe sandbox allow-scripts', a
 test('tin nhắn có code block HTML có nút Xem trước mở artifact trong panel', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#user-input')).toBeVisible();
+  // Chờ boot xong (loadSess/newSess chạy idle) để không bị reset lịch sử khi appendMsg.
+  await expect(page.locator('#chat-empty-state')).toBeVisible({ timeout: 5000 });
 
   const md =
     'Trang minh hoạ:\n```html\n<h1 id="artifact-title">Xin chào artifact</h1>\n<script>document.getElementById("artifact-title").dataset.ran = "1";</script>\n```';

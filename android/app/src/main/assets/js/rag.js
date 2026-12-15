@@ -2606,38 +2606,36 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
     return ent;
   }
 
-  async function extractMemoriesFromSession(sessionId) {
+  // Wave 2B: tách pipeline trích xuất thành 2 bước — xem trước (không lưu) và lưu sau khi duyệt.
+  async function extractPreviewFromSession(sessionId, opts = {}) {
+    const silent = !!(opts && opts.silent);
+    const fail = (msg, type) => {
+      if (!silent && typeof window.showToast === 'function')
+        window.showToast(msg, type || 'warning');
+      return null;
+    };
     if (!mtEnabled()) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Trí nhớ dài hạn đang tắt. Bật lại để trích xuất.', 'warning');
-      return { episodes: 0, facts: 0, entities: 0 };
+      return fail('Trí nhớ dài hạn đang tắt. Bật lại để trích xuất.', 'warning');
     }
     const sessions = window.sessions || [];
     const cs =
       sessions.find(s => s.id === sessionId) || sessions.find(s => s.id === window.activeId);
     const sid = sessionId || (cs && cs.id) || window.activeId;
-    if (!sid) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Không tìm thấy phiên để trích xuất.', 'warning');
-      return { episodes: 0, facts: 0, entities: 0 };
-    }
+    if (!sid) return fail('Không tìm thấy phiên để trích xuất.', 'warning');
     const session = sessions.find(s => s.id === sid) || cs;
     const history = session && Array.isArray(session.his) ? session.his : [];
     // last 40 messages, cap ~12k chars
     const recent = history.slice(-40);
     let text = '';
     for (const m of recent) {
+      if (!m) continue;
       const role = m.role === 'user' ? 'Người dùng' : 'Jarvis';
       const t = (m.text || m.content || '').toString();
-      text += role + ': ' + t + '\\n';
+      text += role + ': ' + t + '\n';
       if (text.length > 12000) break;
     }
     text = text.slice(0, 12000);
-    if (!text.trim()) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Phiên chưa có nội dung để trích xuất.', 'warning');
-      return { episodes: 0, facts: 0, entities: 0 };
-    }
+    if (!text.trim()) return fail('Phiên chưa có nội dung để trích xuất.', 'warning');
 
     if (typeof window.ensureGoogleGenAI === 'function') {
       try {
@@ -2645,23 +2643,15 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
       } catch (_) {}
     }
     const GoogleGenAI = window.GoogleGenAI;
-    if (!GoogleGenAI) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Chưa tải được Google GenAI.', 'danger');
-      return { episodes: 0, facts: 0, entities: 0 };
-    }
+    if (!GoogleGenAI) return fail('Chưa tải được Google GenAI.', 'danger');
     const key = typeof getActiveApiKey === 'function' ? getActiveApiKey() : '';
-    if (!key) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Chưa có API key Gemini.', 'warning');
-      return { episodes: 0, facts: 0, entities: 0 };
-    }
+    if (!key) return fail('Chưa có API key Gemini.', 'warning');
 
     const prompt =
-      'Trích xuất trí nhớ từ hội thoại sau. Chỉ trả về JSON hợp lệ, không markdown, không giải thích.\\n' +
-      'Schema: {"summary":"tóm tắt ngắn bằng tiếng Việt","topics":["chủ đề 1"],"facts":[{"subject":"thực thể","relation":"quan hệ tiếng Việt","object":"thực thể","fact":"câu sự kiện","confidence":0.8}]}\\n' +
-      'Quy tắc: bỏ qua thông tin nhạy cảm (API key, mật khẩu, token, email đăng nhập). Nếu không có sự kiện durable, facts=[]. summary <= 400 ký tự. topics <= 6. confidence 0.5-1.\\n' +
-      'Hội thoại:\\n' +
+      'Trích xuất trí nhớ từ hội thoại sau. Chỉ trả về JSON hợp lệ, không markdown, không giải thích.\n' +
+      'Schema: {"summary":"tóm tắt ngắn bằng tiếng Việt","topics":["chủ đề 1"],"facts":[{"subject":"thực thể","relation":"quan hệ tiếng Việt","object":"thực thể","fact":"câu sự kiện","confidence":0.8}]}\n' +
+      'Quy tắc: bỏ qua thông tin nhạy cảm (API key, mật khẩu, token, email đăng nhập). Nếu không có sự kiện durable, facts=[]. summary <= 400 ký tự. topics <= 6. confidence 0.5-1.\n' +
+      'Hội thoại:\n' +
       text;
 
     let raw = '';
@@ -2685,28 +2675,62 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
         }
       }
     } catch (e) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Lỗi gọi Gemini: ' + (e && e.message ? e.message : e), 'danger');
-      return { episodes: 0, facts: 0, entities: 0 };
+      return fail('Lỗi gọi Gemini: ' + (e && e.message ? e.message : e), 'danger');
     }
 
     const parsed = MG().parseExtractionJSON ? MG().parseExtractionJSON(raw) : null;
-    if (!parsed) {
-      if (typeof window.showToast === 'function')
-        window.showToast('Không parse được kết quả trích xuất.', 'warning');
-      return { episodes: 0, facts: 0, entities: 0 };
-    }
+    if (!parsed) return fail('Không parse được kết quả trích xuất.', 'warning');
 
-    const now = Date.now();
-    const epId = 'ep_' + now + '_' + Math.random().toString(36).slice(2, 8);
     const title =
-      session && session.name ? String(session.name).trim() : 'Phiên ' + sid.slice(0, 8);
-    const episode = {
-      id: epId,
+      session && session.name ? String(session.name).trim() : 'Phiên ' + String(sid).slice(0, 8);
+    return {
       sessionId: sid,
       title,
       summary: parsed.summary || '',
       topics: parsed.topics || [],
+      facts: parsed.facts || [],
+      extractedAt: Date.now(),
+    };
+  }
+
+  async function saveExtractionPlan(plan, opts = {}) {
+    const fail = (msg, type) => {
+      if (typeof window.showToast === 'function') window.showToast(msg, type || 'warning');
+      return { episodes: 0, facts: 0, entities: 0 };
+    };
+    if (!mtEnabled()) {
+      return fail('Trí nhớ dài hạn đang tắt. Bật lại để trích xuất.', 'warning');
+    }
+    if (!plan || typeof plan !== 'object') {
+      return fail('Không có dữ liệu trích xuất để lưu.', 'warning');
+    }
+    const approved = Array.isArray(opts && opts.selectedFactIndexes)
+      ? new Set(opts.selectedFactIndexes.map(Number))
+      : null;
+    const rawFacts = Array.isArray(plan.facts) ? plan.facts : [];
+    const factsToSave = rawFacts.filter((f, idx) => !approved || approved.has(idx));
+    // Re-validate trước khi ghi để giữ nguyên lọc secret + ngưỡng confidence >= 0.5.
+    const validated = MG().parseExtractionJSON
+      ? MG().parseExtractionJSON(
+          JSON.stringify({
+            summary: plan.summary || '',
+            topics: plan.topics || [],
+            facts: factsToSave,
+          })
+        )
+      : { summary: plan.summary || '', topics: plan.topics || [], facts: factsToSave };
+    if (!validated) return fail('Không parse được kết quả trích xuất.', 'warning');
+
+    const sid = plan.sessionId || window.activeId || '';
+    const now = Date.now();
+    const epId = 'ep_' + now + '_' + Math.random().toString(36).slice(2, 8);
+    const title = plan.title || (sid ? 'Phiên ' + String(sid).slice(0, 8) : 'Phiên trích xuất');
+    const episode = {
+      id: epId,
+      sessionId: sid,
+      title,
+      summary: validated.summary || '',
+      topics: validated.topics || [],
       createdAt: now,
       updatedAt: now,
     };
@@ -2714,7 +2738,7 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
 
     let factCount = 0;
     const entityNames = new Set();
-    for (const f of parsed.facts || []) {
+    for (const f of validated.facts || []) {
       const subj = await mtUpsertEntity(f.subject, epId);
       const obj = await mtUpsertEntity(f.object, epId);
       entityNames.add(subj.id);
@@ -2751,7 +2775,13 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
       );
     }
     await renderMemoryTiers();
-    return { episodes: 1, facts: factCount, entities: entityNames.size };
+    return { episodes: 1, facts: factCount, entities: entityNames.size, episodeId: epId };
+  }
+
+  async function extractMemoriesFromSession(sessionId) {
+    const plan = await extractPreviewFromSession(sessionId);
+    if (!plan) return { episodes: 0, facts: 0, entities: 0 };
+    return await saveExtractionPlan(plan);
   }
 
   async function retrieveMemoryContext(userMsg) {
@@ -2903,6 +2933,8 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
     retrieveContext: retrieveContextForPrompt,
     retrieveMemoryContext: retrieveMemoryContext,
     extractMemoriesFromSession: extractMemoriesFromSession,
+    extractPreviewFromSession: extractPreviewFromSession,
+    saveExtractionPlan: saveExtractionPlan,
     renderMemoryTiers: renderMemoryTiers,
     memoryTiersEnabled: mtEnabled,
     toggleMemoryTiers: mtToggle,

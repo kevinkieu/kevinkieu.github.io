@@ -2,6 +2,21 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Wave 2B (Đợt 2B) — v1.1.172
+
+- [x] **Chip trích dẫn RAG/Web [1][2]**: `js/citations.js` chuẩn hoá nguồn thực tế đã truy xuất
+      (URL/Web/RAG), `send-pipeline.js` tiêm danh sách nguồn + chỉ dẫn và lưu `msg.citations` /
+      `citationsAt`; `chat-render.js` đổi marker thành chip `.citation-chip` (fallback dải Nguồn),
+      bấm mở đoạn gốc/liên kết trong SidePanel tab "Xem trước" (modal fallback trên mobile);
+      IndexedDB/fast-boot/backup mang theo, `SyncMerge` gộp theo `citationsAt`; tin không nguồn/tin
+      cũ giữ nguyên. Test `test/citations.test.js` + `e2e/citations-extraction.spec.js`.
+- [x] **Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài**: `js/rag/extraction-ui.js`
+      (lazy, khai báo `module-loader.js` + `LAZY` build-web) hiện thẻ gợi ý khi phiên >=12 tin
+      (không gọi LLM/không tự lưu); `rag.js` tách `extractPreviewFromSession` / `saveExtractionPlan`
+      dùng lại pipeline thủ công, modal duyệt facts/entities có checkbox, chỉ ghi IndexedDB v10 khi
+      bấm Lưu; tôn trọng `jarvis_memory_tiers_enabled`, giữ lọc secret + confidence >=0.5. Test
+      `test/extraction-suggestion.test.js` + E2E.
+
 ## Vừa hoàn thành (2026-12-16) — Wave 2A (Đợt 2A) — v1.1.171
 
 - [x] **Live Artifacts tab trong SidePanel** (`SidePanel.svelte`): thêm tab "👁️ Xem trước" cạnh Ghi
@@ -156,8 +171,14 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 ### Đợt 2B — Trải nghiệm lõi (phần sau, chạm luồng trả lời/trí nhớ)
 
-- [ ] Chip trích dẫn RAG/Web [1][2], bấm mở đoạn gốc trong SidePanel.
-- [ ] Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài, duyệt preview trước khi lưu.
+- [x] Chip trích dẫn RAG/Web [1][2], bấm mở đoạn gốc trong SidePanel. ✅ 2026-12-16, v1.1.172:
+      `js/citations.js` + `send-pipeline.js` lưu `msg.citations`, `chat-render.js` render chip,
+      SidePanel tab Xem trước hiện đoạn gốc/link (modal mobile fallback), sync merge theo
+      `citationsAt`.
+- [x] Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài, duyệt preview trước khi lưu. ✅
+      2026-12-16, v1.1.172: `js/rag/extraction-ui.js` (lazy) + `rag.js` tách preview/save, modal
+      duyệt facts/entities, chỉ lưu khi bấm duyệt, tôn trọng flag + secret filter +
+      confidence >=0.5.
 
 ### Đợt 3 — Thông minh và vận hành
 

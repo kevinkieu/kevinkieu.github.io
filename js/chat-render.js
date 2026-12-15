@@ -508,6 +508,12 @@
     if (sd !== 'user' && chatHistory()[i]?.factCheck) {
       renderFactCheckPanel(c, chatHistory()[i].factCheck);
     }
+    if (sd !== 'user' && chatHistory()[i]?.citations) {
+      const C = window.JarvisCitations;
+      if (C && typeof C.applyCitationChips === 'function') {
+        C.applyCitationChips(contentEl, chatHistory()[i].citations);
+      }
+    }
   }
 
   // --- VIRTUAL SCROLL IMPLEMENTATION ---
@@ -611,7 +617,15 @@
         contentEl.innerHTML = escapeHtml(msg.text || '').replace(/\n/g, '<br>');
       } else {
         // Defer heavy rendering
-        setTimeout(() => renderMsgContent(contentEl, msg.text || ''), 0);
+        setTimeout(async () => {
+          await renderMsgContent(contentEl, msg.text || '');
+          if (msg.citations) {
+            const C = window.JarvisCitations;
+            if (C && typeof C.applyCitationChips === 'function') {
+              C.applyCitationChips(contentEl, msg.citations);
+            }
+          }
+        }, 0);
       }
     }
 

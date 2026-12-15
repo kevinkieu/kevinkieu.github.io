@@ -3855,3 +3855,257 @@ think {
   color: var(--text-muted);
   text-align: center;
 }
+
+/* ==========================================================================
+   WAVE 2B — Citation chips + Knowledge Graph extraction suggestion
+   ========================================================================== */
+.citation-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.citation-chip:hover,
+.citation-chip:focus-visible {
+  background: rgba(59, 130, 246, 0.28);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.citation-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.citation-sources-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.citation-chip-named {
+  min-width: 0;
+  height: auto;
+  padding: 3px 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+}
+
+.citation-source-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow-y: auto;
+}
+.citation-source-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.citation-source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.citation-source-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  word-break: break-word;
+}
+.citation-source-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.citation-source-passage {
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+.citation-source-url {
+  font-size: 0.75rem;
+  color: var(--primary);
+  word-break: break-all;
+}
+.citation-mobile-backdrop,
+.kg-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#citation-mobile-modal,
+#kg-extract-preview-modal {
+  display: flex;
+  z-index: var(--z-modal);
+}
+#citation-mobile-modal {
+  max-width: 560px;
+}
+.citation-source-modal .citation-source-body {
+  padding: 0;
+}
+.citation-source-link {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.kg-extract-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px auto;
+  max-width: 860px;
+  width: calc(100% - 16px);
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  box-shadow: var(--glass-highlight);
+}
+.kg-suggestion-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.kg-suggestion-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.kg-suggestion-actions .btn {
+  font-size: 0.75rem;
+  padding: 6px 10px;
+}
+
+#kg-extract-preview-modal {
+  max-width: 680px;
+  width: 92%;
+}
+.kg-preview-body {
+  gap: 14px;
+}
+.kg-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kg-preview-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+.kg-preview-summary {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+.kg-preview-topics,
+.kg-preview-entities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kg-preview-topic,
+.kg-preview-entity {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(139, 92, 246, 0.14);
+  color: #8b5cf6;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+.kg-preview-entity {
+  background: rgba(14, 165, 233, 0.14);
+  color: var(--accent);
+  border-color: rgba(14, 165, 233, 0.3);
+}
+.kg-preview-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kg-preview-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  cursor: pointer;
+}
+.kg-preview-fact input[type='checkbox'] {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.kg-preview-fact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.kg-preview-fact-text {
+  font-size: 0.82rem;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+.kg-preview-fact-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.kg-preview-muted {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.kg-preview-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border-glass);
+  flex-shrink: 0;
+}

@@ -270,6 +270,16 @@ Other important files:
 
 ## Recent Updates (from CHANGELOG)
 
+### 2026-12-16 (Wave 2B — v1.1.172)
+
+- Citation chips RAG/Web: `js/citations.js` + `msg.citations` persist/sync merge; `[1][2]` thành
+  chip bấm mở đoạn gốc/link trong SidePanel tab Xem trước (modal fallback mobile); tin không nguồn
+  giữ nguyên. E2E `e2e/citations-extraction.spec.js`.
+- Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài: `js/rag/extraction-ui.js` (lazy) +
+  `rag.js` tách preview/save, modal duyệt facts/entities, chỉ lưu khi bấm duyệt, tôn trọng
+  `jarvis_memory_tiers_enabled` + secret filter + confidence >=0.5.
+- Tests 320 / 37 file; Playwright 31/31.
+
 ### 2026-12-16 (Wave 2A — v1.1.171)
 
 - Live Artifacts preview tab "Xem trước" trong SidePanel: iframe `sandbox="allow-scripts"` +

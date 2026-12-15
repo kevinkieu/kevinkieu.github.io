@@ -72,6 +72,37 @@
     return factCheckTime(b) > factCheckTime(a) ? withFactCheck(base, b) : base;
   }
 
+  // Wave 2B: citation chips persistence — giữ msg.citations khi sync giữa các máy.
+  function citationsOf(m) {
+    return m && Array.isArray(m.citations) && m.citations.length ? m.citations : null;
+  }
+
+  function citationsTime(m) {
+    const n = Number(m && m.citationsAt);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function withCitations(msg, citations, at) {
+    if (!citations || !msg) return msg;
+    if (msg.citations === citations) return msg;
+    const out = Object.assign({}, msg, { citations });
+    const t = Number(at);
+    if (Number.isFinite(t) && t > 0) out.citationsAt = t;
+    return out;
+  }
+
+  function mergeMessageCitations(base, other) {
+    const a = citationsOf(base);
+    const b = citationsOf(other);
+    if (!a && !b) return base;
+    if (a && !b) return base;
+    if (!a && b) return withCitations(base, b, citationsTime(other));
+    const tb = citationsTime(other);
+    const ta = citationsTime(base);
+    if (tb > ta) return withCitations(base, b, tb);
+    return base;
+  }
+
   /**
    * Hợp nhất tin nhắn của một phiên: giữ thứ tự local, nối thêm tin chỉ có ở
    * remote. Nếu cùng khóa mà nội dung khác (tin bị sửa) thì lấy bản có
@@ -103,7 +134,9 @@
         const at = index.get(k);
         const localMsg = out[at];
         const winner = pickNewer(localMsg, m, x => x.editedAt || x.updatedAt || x.timestamp);
-        const combined = mergeMessageFactCheck(winner, winner === localMsg ? m : localMsg);
+        const otherMsg = winner === localMsg ? m : localMsg;
+        let combined = mergeMessageFactCheck(winner, otherMsg);
+        combined = mergeMessageCitations(combined, otherMsg);
         if (combined !== localMsg) {
           out[at] = combined;
           changed = true;
@@ -111,6 +144,9 @@
         const lfc = factCheckOf(localMsg);
         const rfc = factCheckOf(m);
         if (lfc && (!rfc || factCheckTime(lfc) > factCheckTime(rfc))) localAhead = true;
+        const lcit = citationsOf(localMsg);
+        const rcit = citationsOf(m);
+        if (lcit && (!rcit || citationsTime(localMsg) > citationsTime(m))) localAhead = true;
         return;
       }
       index.set(k, out.length);

@@ -1,3 +1,41 @@
+## 2026-12-16 — Wave 2B: chip trích dẫn RAG/Web + gợi ý trích xuất Knowledge Graph (v1.1.172)
+
+- **Chip trích dẫn RAG/Web** (`js/citations.js` mới, `js/send-pipeline.js`, `js/chat-render.js`,
+  `src/svelte-island/SidePanel.svelte`, `js/sync-merge.js`): gom đúng các nguồn đã truy xuất thực tế
+  cho lượt trả lời (URL bóc tách/YouTube, kết quả Tavily/Serper đã parse, RAG matches) →
+  `JarvisCitations.normalizeCitations` (chỉ http(s), tối đa 20, đánh số lại) → tiêm
+  `[DANH SÁCH NGUỒN TRÍCH DẪN]` + chỉ dẫn chỉ cite `[1] [2]` trong danh sách, không bịa nguồn.
+  `msg.citations` + `msg.citationsAt` được lưu cùng tin nhắn (IndexedDB/SQLite + fast-boot snapshot,
+  backup/export mang theo); `SyncMerge.mergeMessages` gộp citations theo `citationsAt` mới hơn thắng
+  và báo `localAhead`. Renderer đổi marker `[n]` hợp lệ thành chip bấm được (bỏ qua
+  code/pre/a/button; marker ngoài phạm vi giữ nguyên), câu có nguồn mà model không chèn số thì có
+  dải "Nguồn:" fallback; tin không nguồn/tin cũ render y nguyên. Bấm chip phát
+  `jarvis:citation-open` → SidePanel mở tab "Xem trước" hiện tiêu đề, nhãn nguồn, đoạn gốc và nút mở
+  liên kết (trên mobile SidePanel bị ẩn nên có modal nguồn thay thế). Chip cũng được gắn vào bong
+  bóng live sau khi lưu lượt.
+- **Gợi ý trích xuất Knowledge Graph bán tự động** (`js/rag/extraction-ui.js` mới, `js/rag.js`,
+  `js/send-pipeline.js`, `js/module-loader.js`, `scripts/build-web.mjs`): tách pipeline thủ công
+  thành `extractPreviewFromSession` (gọi Gemini Flash Lite, parse JSON + lọc secret + confidence
+  > =0.5, **không lưu**) và `saveExtractionPlan` (lọc lại theo facts được duyệt rồi mới ghi episode/
+  > entities/edges vào IndexedDB v10); `extractMemoriesFromSession` dùng lại đúng 2 bước này. Cuối
+  > lượt chat nếu phiên dài (>=12 tin, >=4 câu trả lời) và `jarvis_memory_tiers_enabled` không tắt,
+  > hiện thẻ gợi ý (chỉ gợi ý, không gọi LLM, không tự lưu/chạy nền); bấm "Xem trước & lưu" mới chạy
+  > bước preview, mở modal liệt kê tóm tắt/chủ đề/thực thể/facts có checkbox; bấm "Lưu vào Trí nhớ"
+  > mới ghi. Huỷ/đóng không ghi gì; state `jarvis_kg_suggest_state` chống làm phiền lặp lại; tôn
+  > trọng flag khi hiện, khi preview và khi lưu. File lazy khai báo trong `MODULES.rag.files` +
+  > `LAZY` của build-web.
+- **Test**: thêm `test/citations.test.js` (9 test: chuẩn hoá nguồn, parse Tavily/Serper, RAG
+  matches, render chip/bỏ qua code/chip ngoài phạm vi/fallback, click event, chat-render restore +
+  tin cũ, roundtrip IndexedDB + fast-boot, SyncMerge citations),
+  `test/extraction-suggestion.test.js` (6 test: ngưỡng phiên dài, flag, thẻ gợi ý không gọi LLM,
+  preview → chọn fact → lưu, huỷ không lưu, gộp entity), `e2e/citations-extraction.spec.js` (3 test
+  Playwright: chip mở nguồn SidePanel + câu không nguồn giữ nguyên, gợi ý preview/duyệt/lưu
+  IndexedDB, tắt flag không hiện). **Vitest 320/37 file**, **Playwright 31/31**, `node --check`,
+  `build:web`, `sync-assets`, `check-assets`, `check-map` xanh.
+- **Phiên bản/cache**: bump 171→172 (versionCode 172 / versionName 1.1.172, `?v=172`, SW cache
+  `jarvis-ai-pwa-v172`), rebuild island + đồng bộ Android assets; `citations.js` vào classic bundle,
+  `rag/extraction-ui.js?v=1` + `rag.js?v=82` trong `module-loader.js`.
+
 ## 2026-12-16 — Wave 2A: Live Artifacts preview tab + lưu fact-check (v1.1.171)
 
 - **Live Artifacts preview trong SidePanel** (`src/svelte-island/SidePanel.svelte`,

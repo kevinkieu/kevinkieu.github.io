@@ -169,6 +169,14 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
     `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync đã tích hợp (b3e7fe3:
     payload memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty
     device không wipe, legacy accepted). Tests 268/31.
+- **2026-12-16 Wave 2B ✅ (v1.1.172)**: chip trích dẫn RAG/Web `[1][2]` (nguồn thực tế đã truy xuất,
+  `msg.citations` persist + SyncMerge, click mở đoạn gốc/link trong SidePanel tab Xem trước, modal
+  fallback mobile); gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài (`extraction-ui.js`
+  lazy, preview `extractPreviewFromSession` → modal duyệt facts/entities → chỉ lưu khi bấm
+  `saveExtractionPlan`, tôn trọng flag + secret filter + confidence >=0.5). Tests 320/37, Playwright
+  31/31.
+- **2026-12-16 Wave 2A ✅ (v1.1.171)**: Live Artifacts preview tab trong SidePanel (iframe
+  sandbox) + lưu fact-check cùng tin nhắn (`msg.factCheck`, sync merge theo `checkedAt`).
 
 ### Việc tiếp theo (ưu tiên)
 

@@ -20,6 +20,7 @@
   let artifactCode = $state('');
   let artifactPreview = $state('');
   let artifactTitle = $state('');
+  let citationSource = $state<any>(null);
 
   const tab = $derived(uiStore.state.panelTab);
   const trace = $derived(uiStore.state.agentTrace);
@@ -118,6 +119,7 @@
             ? detail.html || detail.code || ''
             : '';
       if (typeof raw !== 'string' || !raw.trim()) return;
+      citationSource = null;
       artifactCode = raw;
       artifactPreview = raw;
       artifactTitle =
@@ -133,6 +135,30 @@
     window.addEventListener('jarvis:artifact-open', onArtifactOpen as EventListener);
     return () => window.removeEventListener('jarvis:artifact-open', onArtifactOpen as EventListener);
   });
+
+  // Wave 2B: bấm chip trích dẫn [n] → hiện đoạn gốc/liên kết nguồn trong tab Xem trước.
+  $effect(() => {
+    const onCitationOpen = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (!detail || typeof detail !== 'object') return;
+      citationSource = {
+        index: Number(detail.index) || 1,
+        kind: detail.kind === 'web' ? 'web' : 'rag',
+        title: String(detail.title || 'Nguồn'),
+        url: String(detail.url || ''),
+        passage: String(detail.passage || ''),
+        source: String(detail.source || ''),
+      };
+      uiStore.setPanelTab('preview');
+      uiStore.setRightPanelOpen(true);
+    };
+    window.addEventListener('jarvis:citation-open', onCitationOpen as EventListener);
+    return () => window.removeEventListener('jarvis:citation-open', onCitationOpen as EventListener);
+  });
+
+  function clearCitation() {
+    citationSource = null;
+  }
 
   function onArtifactInput(e: Event) {
     artifactCode = (e.currentTarget as HTMLTextAreaElement).value;
@@ -282,54 +308,97 @@
       </div>
     </div>
   {:else if tab === 'preview'}
-    <div class="artifact-body">
-      <div class="artifact-toolbar">
-        <span class="artifact-label">HTML/CSS/SVG/biểu đồ</span>
-        <div class="panel-actions">
-          <button
-            class="btn primary artifact-apply"
-            onclick={applyArtifact}
-            title="Vẽ lại iframe từ nội dung bên dưới (Ctrl+Enter)"
-          >▶ Xem trước</button>
-          <button
-            class="btn danger"
-            onclick={clearArtifact}
-            title="Xoá nội dung xem trước"
-            aria-label="Xoá nội dung xem trước">🗑️</button>
+    {#if citationSource}
+      <div class="citation-source-body">
+        <div class="citation-source-toolbar">
+          <span class="artifact-label">🔗 Nguồn [{citationSource.index}]</span>
+          <div class="panel-actions">
+            {#if citationSource.url}
+              <a
+                class="btn primary"
+                href={citationSource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Mở liên kết gốc trong tab mới">🌐 Mở liên kết</a
+              >
+            {/if}
+            <button
+              class="btn"
+              onclick={clearCitation}
+              title="Quay lại Xem trước artifact">← Quay lại</button
+            >
+          </div>
+        </div>
+        <div class="citation-source-card">
+          <div class="citation-source-title">{citationSource.title}</div>
+          {#if citationSource.source}
+            <div class="citation-source-meta">{citationSource.source}</div>
+          {/if}
+          {#if citationSource.passage}
+            <pre class="citation-source-passage">{citationSource.passage}</pre>
+          {:else if !citationSource.url}
+            <div class="citation-source-meta">Không có nội dung đoạn gốc.</div>
+          {/if}
+          {#if citationSource.url}
+            <a
+              class="citation-source-url"
+              href={citationSource.url}
+              target="_blank"
+              rel="noopener noreferrer">{citationSource.url}</a
+            >
+          {/if}
         </div>
       </div>
-      <textarea
-        class="artifact-editor"
-        placeholder="Dán HTML/CSS/SVG hoặc code biểu đồ tương tác vào đây, rồi bấm Xem trước…"
-        aria-label="Nội dung artifact HTML/CSS/SVG"
-        spellcheck="false"
-        value={artifactCode}
-        oninput={onArtifactInput}
-        onkeydown={e => {
-          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
-            applyArtifact();
-          }
-        }}
-      ></textarea>
-      {#if artifactPreview}
-        <div class="artifact-frame-wrap">
-          <iframe
-            class="artifact-frame"
-            title={artifactTitle || 'Xem trước artifact'}
-            sandbox="allow-scripts"
-            referrerpolicy="no-referrer"
-            srcdoc={artifactDoc}
-          ></iframe>
+    {:else}
+      <div class="artifact-body">
+        <div class="artifact-toolbar">
+          <span class="artifact-label">HTML/CSS/SVG/biểu đồ</span>
+          <div class="panel-actions">
+            <button
+              class="btn primary artifact-apply"
+              onclick={applyArtifact}
+              title="Vẽ lại iframe từ nội dung bên dưới (Ctrl+Enter)"
+            >▶ Xem trước</button>
+            <button
+              class="btn danger"
+              onclick={clearArtifact}
+              title="Xoá nội dung xem trước"
+              aria-label="Xoá nội dung xem trước">🗑️</button>
+          </div>
         </div>
-      {:else}
-        <div class="artifact-hint">
-          Dán code HTML/CSS/SVG (kể cả &lt;script&gt; và biểu đồ tương tác) rồi bấm
-          <strong>▶ Xem trước</strong> — hoặc bấm <strong>👁️ Xem trước</strong> trên tin nhắn có khối code
-          HTML/SVG. Nội dung chạy trong iframe sandbox, không truy cập được dữ liệu ứng dụng.
-        </div>
-      {/if}
-    </div>
+        <textarea
+          class="artifact-editor"
+          placeholder="Dán HTML/CSS/SVG hoặc code biểu đồ tương tác vào đây, rồi bấm Xem trước…"
+          aria-label="Nội dung artifact HTML/CSS/SVG"
+          spellcheck="false"
+          value={artifactCode}
+          oninput={onArtifactInput}
+          onkeydown={e => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              applyArtifact();
+            }
+          }}
+        ></textarea>
+        {#if artifactPreview}
+          <div class="artifact-frame-wrap">
+            <iframe
+              class="artifact-frame"
+              title={artifactTitle || 'Xem trước artifact'}
+              sandbox="allow-scripts"
+              referrerpolicy="no-referrer"
+              srcdoc={artifactDoc}
+            ></iframe>
+          </div>
+        {:else}
+          <div class="artifact-hint">
+            Dán code HTML/CSS/SVG (kể cả &lt;script&gt; và biểu đồ tương tác) rồi bấm
+            <strong>▶ Xem trước</strong> — hoặc bấm <strong>👁️ Xem trước</strong> trên tin nhắn có khối
+            code HTML/SVG. Nội dung chạy trong iframe sandbox, không truy cập được dữ liệu ứng dụng.
+          </div>
+        {/if}
+      </div>
+    {/if}
   {:else}
     <div class="agent-body">
       <div class="agent-section">

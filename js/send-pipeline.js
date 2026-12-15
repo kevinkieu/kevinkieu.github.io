@@ -450,6 +450,9 @@ const __initSendPipeline = () => {
     let pS = false,
       lastErr = null;
     let ragMatches = [];
+    // Wave 2B: nguồn trích dẫn thực tế đã truy xuất cho lượt này (URL/Web/RAG)
+    let citationSources = [];
+    let turnCitations = null;
     const startTime = performance.now();
 
     // --- FAILOVER MODEL DỰ PHÒNG ---------------------------------------------
@@ -608,18 +611,20 @@ const __initSendPipeline = () => {
 
     const saveTurn = async (suffix = '') => {
       if (!finalResp.trim()) return bD?.remove();
-      chatHistory.push(
-        { role: 'user', text: fP },
-        {
-          role: 'model',
-          text: finalResp,
-          time: botTime,
-          interactionId: recordedIxId,
-          keyIndex: keyIndexNum,
-          model: effectiveModel,
-          pinnedKey: keyIndexNum,
-        }
-      );
+      const modelMsg = {
+        role: 'model',
+        text: finalResp,
+        time: botTime,
+        interactionId: recordedIxId,
+        keyIndex: keyIndexNum,
+        model: effectiveModel,
+        pinnedKey: keyIndexNum,
+      };
+      if (turnCitations && turnCitations.length) {
+        modelMsg.citations = turnCitations;
+        modelMsg.citationsAt = Date.now();
+      }
+      chatHistory.push({ role: 'user', text: fP }, modelMsg);
 
       if (cs) {
         cs.his = chatHistory;
@@ -631,6 +636,15 @@ const __initSendPipeline = () => {
 
       if (bD?.querySelector('.bot-message')) {
         bD.querySelector('.bot-message').setAttribute('data-raw', finalResp);
+        if (
+          turnCitations &&
+          turnCitations.length &&
+          window.JarvisCitations &&
+          typeof window.JarvisCitations.applyCitationChips === 'function'
+        ) {
+          const liveContent = bD.querySelector('.msg-content');
+          if (liveContent) window.JarvisCitations.applyCitationChips(liveContent, turnCitations);
+        }
         const ixBadge = recordedIxId
           ? `<span class="interaction-id-badge" title="ID: ${recordedIxId}">⚡ ID: ${recordedIxId.slice(0, 8)}... [🔒 Key ${keyIndexNum}]</span>`
           : '';
@@ -724,6 +738,35 @@ const __initSendPipeline = () => {
             })
           : setTimeout(() => window.JarvisRAG.extractAndLearnMemory(fP, auxGoogleKey), 400);
       }
+
+      // Wave 2B: gợi ý trích xuất trí nhớ/KG khi phiên đã dài — CHỈ hiện gợi ý,
+      // KHÔNG tự gọi LLM/ghi dữ liệu; người dùng phải bấm Xem trước rồi Duyệt lưu.
+      try {
+        if (cs && ls.getItem('jarvis_memory_tiers_enabled') !== 'false') {
+          const sid = cs.id;
+          const triggerSuggestion = async () => {
+            try {
+              if (typeof window.ensureModule === 'function' && !window.JarvisExtractionSuggestion) {
+                await window.ensureModule('rag');
+              }
+              window.JarvisExtractionSuggestion?.maybeSuggest?.({
+                sessionId: sid,
+                history: chatHistory,
+              });
+            } catch (_) {}
+          };
+          if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(
+              () => {
+                triggerSuggestion();
+              },
+              { timeout: 2500 }
+            );
+          } else {
+            setTimeout(triggerSuggestion, 600);
+          }
+        }
+      } catch (_) {}
 
       // TỰ ĐỘNG ĐỒNG BỘ NGẦM LÊN CLOUD SAU KHI CHAT XONG (DEBOUNCE 10 GIÂY)
       if (typeof scheduleAutoSync === 'function') {
@@ -903,12 +946,26 @@ const __initSendPipeline = () => {
             if (urlBadge) {
               urlBadge.innerHTML = `📺 Video: <em>"${escapeHtml(yt.title.substring(0, 26))}..."</em>`;
             }
+            citationSources.push({
+              kind: 'web',
+              title: yt.title || uMatch,
+              url: uMatch,
+              passage: yt.content || '',
+              source: 'YouTube',
+            });
             fnP = `[THÔNG TIN VIDEO YOUTUBE ĐÃ BÓC TÁCH]:\n- Tiêu đề video: "${yt.title}"\n- Kênh sản xuất: ${yt.author}\n- Link gốc: ${uMatch}\n${yt.content ? yt.content + '\n' : ''}\n[YÊU CẦU CỦA NGƯỜI DÙNG ĐỐI VỚI VIDEO NÀY]:\n${fnP}\n\n(CHỈ DẪN QUAN TRỌNG: Bạn ĐÃ CÓ thông tin tiêu đề, kênh phát hành và ngữ cảnh video YouTube ở trên. Hãy giải thích, tóm tắt và phân tích nội dung, ý nghĩa của video một cách chi tiết, chuyên nghiệp, thông minh và thân thiện theo phong cách Jarvis AI. Tuyệt đối KHÔNG từ chối hoặc trả lời là "hệ thống không thể xem/mở video YouTube")`;
           } else {
             const ext = await extractWebPageContent(uMatch);
             if (urlBadge) {
               urlBadge.innerHTML = `🌐 Nguồn: <em>${escapeHtml(ext.source)}</em>`;
             }
+            citationSources.push({
+              kind: 'web',
+              title: uMatch,
+              url: uMatch,
+              passage: ext.content || '',
+              source: ext.source || 'Web',
+            });
             fnP = `[NỘI DUNG TỪ ${uMatch} QUA ${ext.source}]:\n${ext.content}\n\n[YÊU CẦU]:\n${fnP}`;
           }
         } catch (e) {
@@ -1007,6 +1064,12 @@ const __initSendPipeline = () => {
               if (searchBadge) searchBadge.remove();
             }, 5000);
           }
+          try {
+            const C = window.JarvisCitations;
+            if (C && typeof C.parseWebSearchSources === 'function') {
+              C.parseWebSearchSources(sText).forEach(src => citationSources.push(src));
+            }
+          } catch (_) {}
           fnP = `[DỮ LIỆU TÌM ĐƯỢC TỪ INTERNET CHO TỪ KHÓA "${searchKw}"]:\n${sText}\n\n[HÃY TỔNG HỢP THÔNG TIN TÌM ĐƯỢC Ở TRÊN ĐỂ TRẢ LỜI CÂU HỎI SAU]:\n${fnP}`;
         } else if (searchBadge) {
           searchBadge.style.background = 'rgba(239,68,68,0.15)';
@@ -1049,6 +1112,18 @@ const __initSendPipeline = () => {
           console.warn('[RAG] Lỗi truy vấn ngữ cảnh:', rErr);
         }
       }
+      if (
+        ragMatches &&
+        ragMatches.length &&
+        window.JarvisCitations &&
+        typeof window.JarvisCitations.citationsFromRagMatches === 'function'
+      ) {
+        try {
+          window.JarvisCitations.citationsFromRagMatches(ragMatches).forEach(src => {
+            citationSources.push(src);
+          });
+        } catch (_) {}
+      }
 
       // Phase 3: Memory tiers / knowledge graph context (best-effort, never break chat)
       try {
@@ -1074,6 +1149,26 @@ const __initSendPipeline = () => {
             msgHdr.appendChild(liveBadge);
           }
         }
+      }
+
+      // Wave 2B: chuẩn hoá nguồn trích dẫn đã truy xuất thực tế cho lượt này.
+      // Chỉ các nguồn này mới được phép chuyển thành chip [1] [2] (không bịa nguồn).
+      try {
+        const C = window.JarvisCitations;
+        if (citationSources.length && C && typeof C.normalizeCitations === 'function') {
+          turnCitations = C.normalizeCitations(citationSources);
+          if (turnCitations && turnCitations.length) {
+            const sourceLines = turnCitations
+              .map(c => `[${c.index}] ${c.title}${c.url ? ' — ' + c.url : ''}`)
+              .join('\n');
+            fnP =
+              `[DANH SÁCH NGUỒN TRÍCH DẪN]:\n${sourceLines}\n` +
+              `[CHỈ DẪN TRÍCH DẪN]: Khi câu trả lời dùng thông tin từ nguồn nào ở danh sách trên, ghi kèm chỉ số dạng [1], [2] ngay sau thông tin đó. Chỉ được trích dẫn các nguồn có trong danh sách; KHÔNG bịa thêm nguồn hoặc số không tồn tại.\n\n${fnP}`;
+          }
+        }
+      } catch (e) {
+        console.warn('[Citation] Lỗi chuẩn hoá nguồn:', e);
+        turnCitations = null;
       }
 
       const base64Files = [];
