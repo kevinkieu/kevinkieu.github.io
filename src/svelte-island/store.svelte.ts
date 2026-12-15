@@ -11,7 +11,7 @@ import {
   clearAgentTraces as clearPersistedAgentTraces,
 } from '../../js/agent/agent-trace-store.js';
 
-export type PanelTab = 'notes' | 'agent';
+export type PanelTab = 'notes' | 'agent' | 'preview';
 
 export interface UISnapshot {
   rightPanelOpen: boolean;

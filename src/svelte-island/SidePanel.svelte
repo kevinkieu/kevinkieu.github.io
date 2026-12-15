@@ -4,8 +4,11 @@
   // Multi-pane (Phase 2): panel phụ cạnh chat trên desktop, kéo lề để resize.
   // Tab "Ghi chú": auto-save localStorage + đưa vào composer.
   // Tab "Agent" (Phase 3): xem tool registry, chạy thử tool, xem trace.
+  // Tab "Xem trước" (Wave 2A): Live Artifacts HTML/CSS/SVG/chart trong iframe
+  // sandbox="allow-scripts" srcdoc (origin opaque, không chạm DOM/storage/key app).
 
   const NOTES_KEY = 'jarvis_side_notes';
+  const ARTIFACT_KEY = 'jarvis_artifact_preview';
   let notes = $state('');
   let dragging = $state(false);
   let panel = $state<HTMLDivElement | null>(null);
@@ -14,9 +17,29 @@
   let mcpCount = $state(0);
   let lastResult = $state('');
   let agentOn = $state(false);
+  let artifactCode = $state('');
+  let artifactPreview = $state('');
+  let artifactTitle = $state('');
 
   const tab = $derived(uiStore.state.panelTab);
   const trace = $derived(uiStore.state.agentTrace);
+  const artifactDoc = $derived(buildArtifactDocument(artifactPreview));
+
+  // Bọc fragment HTML/CSS/SVG thành tài liệu đầy đủ; giữ nguyên tài liệu HTML hoàn chỉnh.
+  function buildArtifactDocument(raw: string): string {
+    const code = String(raw || '').trim();
+    if (!code) return '';
+    if (/^<!doctype\s+html/i.test(code) || /^<html[\s>]/i.test(code)) return code;
+    const cleaned = code.replace(/^\s*<\?xml[^>]*\?>\s*/i, '');
+    return (
+      '<!doctype html><html><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<style>html,body{margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}</style>' +
+      '</head><body>' +
+      cleaned +
+      '</body></html>'
+    );
+  }
 
   // Agent mode (Phase 3): khi bật, mọi tin nhắn chat chạy qua agent loop thật.
   $effect(() => {
@@ -67,6 +90,76 @@
     notes = '';
     try {
       localStorage.removeItem(NOTES_KEY);
+    } catch {
+      /* noop */
+    }
+  }
+
+  // --- PREVIEW TAB (Wave 2A: Live Artifacts) ---
+  $effect(() => {
+    try {
+      const saved = localStorage.getItem(ARTIFACT_KEY) || '';
+      if (saved) {
+        artifactCode = saved;
+        artifactPreview = saved;
+      }
+    } catch {
+      /* storage disabled */
+    }
+  });
+
+  $effect(() => {
+    const onArtifactOpen = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      const raw =
+        typeof detail === 'string'
+          ? detail
+          : detail && typeof detail === 'object'
+            ? detail.html || detail.code || ''
+            : '';
+      if (typeof raw !== 'string' || !raw.trim()) return;
+      artifactCode = raw;
+      artifactPreview = raw;
+      artifactTitle =
+        typeof detail === 'object' && detail && detail.title ? String(detail.title) : '';
+      try {
+        localStorage.setItem(ARTIFACT_KEY, raw);
+      } catch {
+        /* storage disabled */
+      }
+      uiStore.setPanelTab('preview');
+      uiStore.setRightPanelOpen(true);
+    };
+    window.addEventListener('jarvis:artifact-open', onArtifactOpen as EventListener);
+    return () => window.removeEventListener('jarvis:artifact-open', onArtifactOpen as EventListener);
+  });
+
+  function onArtifactInput(e: Event) {
+    artifactCode = (e.currentTarget as HTMLTextAreaElement).value;
+    try {
+      if (artifactCode) localStorage.setItem(ARTIFACT_KEY, artifactCode);
+      else localStorage.removeItem(ARTIFACT_KEY);
+    } catch {
+      /* storage disabled */
+    }
+  }
+
+  function applyArtifact() {
+    artifactPreview = artifactCode.trim();
+    try {
+      if (artifactPreview) localStorage.setItem(ARTIFACT_KEY, artifactPreview);
+      else localStorage.removeItem(ARTIFACT_KEY);
+    } catch {
+      /* storage disabled */
+    }
+  }
+
+  function clearArtifact() {
+    artifactCode = '';
+    artifactPreview = '';
+    artifactTitle = '';
+    try {
+      localStorage.removeItem(ARTIFACT_KEY);
     } catch {
       /* noop */
     }
@@ -162,6 +255,13 @@
         aria-selected={tab === 'agent'}
         onclick={() => uiStore.setPanelTab('agent')}>🤖 Agent</button
       >
+      <button
+        class="panel-tab"
+        class:active={tab === 'preview'}
+        role="tab"
+        aria-selected={tab === 'preview'}
+        onclick={() => uiStore.setPanelTab('preview')}>👁️ Xem trước</button
+      >
     </div>
     <button class="icon-btn panel-close" title="Đóng panel" aria-label="Đóng panel" onclick={() => uiStore.setRightPanelOpen(false)}>×</button>
   </div>
@@ -180,6 +280,55 @@
         <button class="btn" onclick={sendToComposer} title="Đưa nội dung vào ô nhập chat">↗️ Vào chat</button>
         <button class="btn danger" onclick={clearNotes} title="Xoá ghi chú" aria-label="Xoá ghi chú">🗑️</button>
       </div>
+    </div>
+  {:else if tab === 'preview'}
+    <div class="artifact-body">
+      <div class="artifact-toolbar">
+        <span class="artifact-label">HTML/CSS/SVG/biểu đồ</span>
+        <div class="panel-actions">
+          <button
+            class="btn primary artifact-apply"
+            onclick={applyArtifact}
+            title="Vẽ lại iframe từ nội dung bên dưới (Ctrl+Enter)"
+          >▶ Xem trước</button>
+          <button
+            class="btn danger"
+            onclick={clearArtifact}
+            title="Xoá nội dung xem trước"
+            aria-label="Xoá nội dung xem trước">🗑️</button>
+        </div>
+      </div>
+      <textarea
+        class="artifact-editor"
+        placeholder="Dán HTML/CSS/SVG hoặc code biểu đồ tương tác vào đây, rồi bấm Xem trước…"
+        aria-label="Nội dung artifact HTML/CSS/SVG"
+        spellcheck="false"
+        value={artifactCode}
+        oninput={onArtifactInput}
+        onkeydown={e => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            applyArtifact();
+          }
+        }}
+      ></textarea>
+      {#if artifactPreview}
+        <div class="artifact-frame-wrap">
+          <iframe
+            class="artifact-frame"
+            title={artifactTitle || 'Xem trước artifact'}
+            sandbox="allow-scripts"
+            referrerpolicy="no-referrer"
+            srcdoc={artifactDoc}
+          ></iframe>
+        </div>
+      {:else}
+        <div class="artifact-hint">
+          Dán code HTML/CSS/SVG (kể cả &lt;script&gt; và biểu đồ tương tác) rồi bấm
+          <strong>▶ Xem trước</strong> — hoặc bấm <strong>👁️ Xem trước</strong> trên tin nhắn có khối code
+          HTML/SVG. Nội dung chạy trong iframe sandbox, không truy cập được dữ liệu ứng dụng.
+        </div>
+      {/if}
     </div>
   {:else}
     <div class="agent-body">

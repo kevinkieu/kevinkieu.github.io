@@ -168,6 +168,52 @@ export function aggregateVerdicts(verdicts) {
   return { supported, contradicted, unverified, total, badge };
 }
 
+/**
+ * Chuẩn hoá dữ liệu fact-check trước khi lưu/sync/khôi phục.
+ * Tin nhắn cũ không có factCheck -> null (không đổi gì). Dữ liệu hỏng/sai
+ * shape cũng trả null để không vẽ badge rác; nguồn chỉ nhận link http(s).
+ */
+export function normalizeFactCheck(fc) {
+  if (!fc || typeof fc !== 'object') return null;
+  const rawVerdicts = Array.isArray(fc.verdicts) ? fc.verdicts : [];
+  const verdicts = [];
+  for (const v of rawVerdicts) {
+    if (!v || typeof v !== 'object') continue;
+    const claim = String(v.claim || '').trim();
+    if (!claim) continue;
+    const rawVerdict = String(v.verdict || '')
+      .toLowerCase()
+      .trim();
+    const verdict = VERDICTS.indexOf(rawVerdict) >= 0 ? rawVerdict : 'unverified';
+    const sources = [];
+    const srcArr = Array.isArray(v.sources) ? v.sources : [];
+    for (const s of srcArr) {
+      const url = String(
+        typeof s === 'string' ? s : s && typeof s === 'object' ? s.url || s.link || '' : ''
+      ).trim();
+      if (!url || !/^https?:\/\//i.test(url)) continue;
+      const title = s && typeof s === 'object' ? String(s.title || s.name || '') : '';
+      sources.push({ title, url });
+      if (sources.length >= 8) break;
+    }
+    verdicts.push({ claim: claim.slice(0, 1000), verdict, sources });
+    if (verdicts.length >= 20) break;
+  }
+  if (!verdicts.length) return null;
+  const claims = Array.isArray(fc.claims)
+    ? fc.claims
+        .filter(c => typeof c === 'string' && c.trim())
+        .map(c => c.trim().slice(0, 1000))
+        .slice(0, 20)
+    : verdicts.map(v => v.claim);
+  return {
+    claims: claims.length ? claims : verdicts.map(v => v.claim),
+    verdicts,
+    agg: aggregateVerdicts(verdicts),
+    checkedAt: Number(fc.checkedAt) || 0,
+  };
+}
+
 // ---------- ORCHESTRATION (browser only) ----------
 
 function getActiveApiKey() {
@@ -266,7 +312,9 @@ function verdictLabel(v) {
 
 function renderPanel(panel, fc) {
   if (!panel) return;
-  const { verdicts, agg } = fc;
+  const normalized = normalizeFactCheck(fc);
+  if (!normalized) return;
+  const { verdicts, agg } = normalized;
   const summary =
     `✅ Kiểm chứng: ${agg.supported}/${agg.total} hỗ trợ` +
     (agg.contradicted ? ` · ⚠️ ${agg.contradicted} mâu thuẫn` : '') +
@@ -297,12 +345,54 @@ function renderPanel(panel, fc) {
     .join('');
   panel.innerHTML = `
     <div style="margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);">
-      <button type="button" onclick="var d=this.nextElementSibling; d.style.display=d.style.display==='none'?'block':'none';" style="background:none;border:none;cursor:pointer;font-size:0.8rem;font-weight:600;color:var(--primary);padding:0;">${_escapeHtml(summary)} (bấm để xem chi tiết)</button>
-      <div style="display:none;margin-top:6px;">
+      <button type="button" class="fact-check-toggle" aria-expanded="false" style="background:none;border:none;cursor:pointer;font-size:0.8rem;font-weight:600;color:var(--primary);padding:0;text-align:left;">${_escapeHtml(summary)} (bấm để xem chi tiết)</button>
+      <div class="fact-check-details" style="display:none;margin-top:6px;">
         <ul style="margin:0;padding-left:16px;">${details}</ul>
       </div>
     </div>
   `;
+  const btn = panel.querySelector('.fact-check-toggle');
+  const det = panel.querySelector('.fact-check-details');
+  if (btn && det) {
+    btn.addEventListener('click', () => {
+      const open = det.style.display === 'none';
+      det.style.display = open ? 'block' : 'none';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+}
+
+/**
+ * Gắn kết quả fact-check vào tin nhắn và lưu phiên xuống storage hiện có
+ * (session JSON trong IndexedDB + SQLite song song + fast-boot snapshot).
+ * Không đổi schema; tin nhắn cũ không có factCheck giữ nguyên.
+ */
+export async function saveFactCheckResult(index, msg, record) {
+  if (!msg) return false;
+  const normalized = normalizeFactCheck(record);
+  if (!normalized) return false;
+  msg.factCheck = normalized;
+  if (typeof window === 'undefined') return false;
+  const sessions = Array.isArray(window.sessions) ? window.sessions : [];
+  const activeId = window.activeId;
+  const session =
+    sessions.find(s => s && s.id === activeId) ||
+    sessions.find(s => s && Array.isArray(s.his) && s.his[index] === msg);
+  if (!session) return false;
+  if (!Array.isArray(session.his)) session.his = [];
+  if (session.his[index] && session.his[index] !== msg) {
+    session.his[index].factCheck = normalized;
+  } else {
+    session.his[index] = msg;
+  }
+  if (typeof window.saveToDB !== 'function') return false;
+  try {
+    await window.saveToDB(session);
+  } catch (e) {
+    console.warn('[FactCheck] Không lưu được kết quả kiểm chứng:', e);
+    return false;
+  }
+  return true;
 }
 
 export async function factCheckMsg(index) {
@@ -376,9 +466,17 @@ export async function factCheckMsg(index) {
       return { claim: c, verdict: 'unverified', sources: [] };
     });
     const agg = aggregateVerdicts(aligned);
-    msg.factCheck = { claims, verdicts: aligned, agg, checkedAt: Date.now() };
+    const saved = await saveFactCheckResult(index, msg, {
+      claims,
+      verdicts: aligned,
+      agg,
+      checkedAt: Date.now(),
+    });
 
     if (panel) renderPanel(panel, msg.factCheck);
+    if (!saved && typeof window.showToast === 'function') {
+      window.showToast('Đã kiểm chứng nhưng chưa lưu được vào lịch sử phiên.', 'warning');
+    }
     const toastMsg =
       agg.contradicted > 0
         ? `Kiểm chứng: ${agg.supported}/${agg.total} hỗ trợ, ${agg.contradicted} mâu thuẫn.`
@@ -399,6 +497,8 @@ const api = {
   buildVerdictPrompt,
   parseVerdictsJSON,
   aggregateVerdicts,
+  normalizeFactCheck,
+  saveFactCheckResult,
   factCheckMsg,
 };
 

@@ -45,7 +45,7 @@
     },
     sync: { files: ['./js/sync.js?v=158'], modal: 'sync', label: 'Đồng bộ Gist' },
     factcheck: {
-      files: ['./js/fact-check.js?v=1'],
+      files: ['./js/fact-check.js?v=2'],
       label: 'Kiểm chứng',
     },
     medication: {

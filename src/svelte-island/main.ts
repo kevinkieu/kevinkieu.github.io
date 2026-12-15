@@ -65,7 +65,7 @@ if (typeof window !== 'undefined') {
     toggleRightPanel: () => uiStore.toggleRightPanel(),
     setRightPanelOpen: (open: boolean) => uiStore.setRightPanelOpen(open),
     setRightPanelWidth: (w: number) => uiStore.setRightPanelWidth(w),
-    setPanelTab: (tab: 'notes' | 'agent') => uiStore.setPanelTab(tab),
+    setPanelTab: (tab: 'notes' | 'agent' | 'preview') => uiStore.setPanelTab(tab),
     setComposerSending: (sending: boolean) => uiStore.setComposerSending(sending),
     pushAgentTrace: (entry: {
       step: string;

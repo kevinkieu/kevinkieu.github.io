@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.169 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
+**Version**: 1.1.171 (android versionCode 171 / versionName 1.1.171; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
@@ -269,6 +269,16 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-16 (Wave 2A — v1.1.171)
+
+- Live Artifacts preview tab "Xem trước" trong SidePanel: iframe `sandbox="allow-scripts"` +
+  `srcdoc` (không `allow-same-origin`), editor HTML/CSS/SVG tự lưu, nút Xem trước trên tin nhắn/khối
+  code HTML/SVG; CSP Phase 7 giữ nguyên. E2E `e2e/artifact-preview.spec.js`.
+- Fact-check persist: `msg.factCheck` chuẩn hoá + `saveFactCheckResult` lưu cùng session qua
+  `saveToDB` (IndexedDB + SQLite song song + fast-boot snapshot), khôi phục badge khi render lịch
+  sử; backup/export + Gist sync mang theo, merge theo `checkedAt`; tin cũ load y nguyên.
+- Tests 305 / 35 file; Playwright 28/28.
 
 ### 2026-12-14 (Boot optimization round 1+2 + Memory Tiers/Knowledge Graph)
 

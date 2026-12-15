@@ -1,6 +1,17 @@
 # TODO — Jarvis AI
 
-> Cập nhật 2026-12-15. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+> Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
+
+## Vừa hoàn thành (2026-12-16) — Wave 2A (Đợt 2A) — v1.1.171
+
+- [x] **Live Artifacts tab trong SidePanel** (`SidePanel.svelte`): thêm tab "👁️ Xem trước" cạnh Ghi
+      chú/Agent; iframe `sandbox="allow-scripts"` + `srcdoc` (không `allow-same-origin`), textarea
+      tự lưu + nút ▶ Xem trước, nút 👁️ Xem trước trên tin nhắn/khối code HTML/SVG; CSP giữ nguyên.
+      Test unit `test/artifact-preview.test.js` + E2E `e2e/artifact-preview.spec.js`.
+- [x] **Lưu fact-check cùng tin nhắn**: `msg.factCheck` chuẩn hoá, lưu qua `saveToDB` (IndexedDB +
+      SQLite song song + fast-boot snapshot, không đổi schema), khôi phục badge khi render lịch sử,
+      tin cũ không có factCheck load y nguyên; backup/export + Gist sync mang theo và merge theo
+      `checkedAt` (không mất dữ liệu). Test `test/fact-check-persistence.test.js` + `sync-merge`.
 
 ## Vừa hoàn thành (2026-12-15) — Wave 1 (Đợt 1) — v1.1.170
 
@@ -136,8 +147,12 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 ### Đợt 2A — Trải nghiệm lõi (phần đầu)
 
-- [ ] Live Artifacts tab trong SidePanel: iframe sandbox xem HTML/CSS/SVG/biểu đồ AI tạo.
-- [ ] Lưu fact-check xuống IndexedDB/SQLite cùng tin nhắn (hiện chỉ ở RAM).
+- [x] Live Artifacts tab trong SidePanel: iframe sandbox xem HTML/CSS/SVG/biểu đồ AI tạo. ✅
+      2026-12-16, v1.1.171: tab "Xem trước" + `sandbox="allow-scripts"` `srcdoc`, nút Xem trước trên
+      tin nhắn/khối code HTML/SVG; CSP không đổi.
+- [x] Lưu fact-check xuống IndexedDB/SQLite cùng tin nhắn (hiện chỉ ở RAM). ✅ 2026-12-16, v1.1.171:
+      `msg.factCheck` + `saveFactCheckResult` → `saveToDB`, khôi phục badge khi load,
+      backup/export + Gist sync merge theo `checkedAt`; tin cũ load y nguyên.
 
 ### Đợt 2B — Trải nghiệm lõi (phần sau, chạm luồng trả lời/trí nhớ)
 
@@ -417,7 +432,8 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 - [ ] Phân cấp trí nhớ: session summary → topic cluster → knowledge graph (hiện chỉ có summary +
       vector).
 - [x] Fact-check câu trả lời (claim extraction → search → badge) — 2026-12-15, v1.1.162, tests
-      292/33; verdict giữ trong bộ nhớ, chưa persist.
+      292/33; ✅ 2026-12-16 Wave 2A đã persist xuống IndexedDB/SQLite cùng tin nhắn + khôi phục
+      badge.
 - [ ] RAG nâng cao: chunk theo ngữ nghĩa, BM25 + cosine + recency, re-ranker, trích dẫn nội tuyến.
 
 ## Kỹ thuật / nợ dọn dẹp

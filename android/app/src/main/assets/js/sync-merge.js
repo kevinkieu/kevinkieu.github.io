@@ -43,6 +43,35 @@
     return (timeOf(b) || 0) > (timeOf(a) || 0) ? b : a;
   }
 
+  function factCheckOf(m) {
+    return m && m.factCheck && typeof m.factCheck === 'object' ? m.factCheck : null;
+  }
+
+  function factCheckTime(fc) {
+    const n = Number(fc && fc.checkedAt);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function withFactCheck(msg, fc) {
+    if (!fc || !msg) return msg;
+    if (factCheckOf(msg) === fc) return msg;
+    return Object.assign({}, msg, { factCheck: fc });
+  }
+
+  /**
+   * Gộp factCheck giữa hai bản cùng một tin nhắn (local/remote): bên có
+   * checkedAt mới hơn thắng; bên thiếu thì nhận của bên kia để không mất badge
+   * đã kiểm chứng. Không xoá factCheck của bên còn lại.
+   */
+  function mergeMessageFactCheck(base, other) {
+    const a = factCheckOf(base);
+    const b = factCheckOf(other);
+    if (!a && !b) return base;
+    if (a && !b) return base;
+    if (!a && b) return withFactCheck(base, b);
+    return factCheckTime(b) > factCheckTime(a) ? withFactCheck(base, b) : base;
+  }
+
   /**
    * Hợp nhất tin nhắn của một phiên: giữ thứ tự local, nối thêm tin chỉ có ở
    * remote. Nếu cùng khóa mà nội dung khác (tin bị sửa) thì lấy bản có
@@ -56,6 +85,7 @@
     const out = [];
     const index = new Map();
     let changed = false;
+    let localAhead = false;
 
     local.forEach(m => {
       if (!m) return;
@@ -71,11 +101,16 @@
       const k = msgKey(m);
       if (index.has(k)) {
         const at = index.get(k);
-        const winner = pickNewer(out[at], m, x => x.editedAt || x.updatedAt || x.timestamp);
-        if (winner !== out[at]) {
-          out[at] = winner;
+        const localMsg = out[at];
+        const winner = pickNewer(localMsg, m, x => x.editedAt || x.updatedAt || x.timestamp);
+        const combined = mergeMessageFactCheck(winner, winner === localMsg ? m : localMsg);
+        if (combined !== localMsg) {
+          out[at] = combined;
           changed = true;
         }
+        const lfc = factCheckOf(localMsg);
+        const rfc = factCheckOf(m);
+        if (lfc && (!rfc || factCheckTime(lfc) > factCheckTime(rfc))) localAhead = true;
         return;
       }
       index.set(k, out.length);
@@ -86,7 +121,6 @@
     const remoteKeys = new Set(
       (Array.isArray(remoteHis) ? remoteHis : []).filter(Boolean).map(msgKey)
     );
-    let localAhead = false;
     for (const k of localKeys) {
       if (!remoteKeys.has(k)) {
         localAhead = true;

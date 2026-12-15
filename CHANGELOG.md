@@ -1,3 +1,40 @@
+## 2026-12-16 — Wave 2A: Live Artifacts preview tab + lưu fact-check (v1.1.171)
+
+- **Live Artifacts preview trong SidePanel** (`src/svelte-island/SidePanel.svelte`,
+  `store.svelte.ts`, `main.ts`): thêm tab **"👁️ Xem trước"** (state
+  `panelTab: 'notes' | 'agent' | 'preview'`). Nội dung HTML/CSS/SVG/biểu đồ tương tác được dán/sửa
+  trong textarea (tự lưu `localStorage['jarvis_artifact_preview']`) rồi bấm **▶ Xem trước** (hoặc
+  Ctrl+Enter) để vẽ trong `<iframe class="artifact-frame" sandbox="allow-scripts" srcdoc="...">` —
+  **không** có `allow-same-origin`, nên origin opaque: script trong artifact không đọc được
+  DOM/storage/API key của app. Fragment được bọc tài liệu HTML tối giản; tài liệu
+  `<!doctype html>`/`<html>` giữ nguyên. **CSP giữ nguyên** như Phase 7 (không nới
+  `frame-src`/`script-src`; `srcdoc` chạy bằng sandbox). Tin nhắn Jarvis có khối code HTML/SVG nhận
+  nút **👁️ Xem trước** trong hàng hành động (và cạnh nút Copy Code của khối code); bấm sẽ mở panel +
+  tab Xem trước và nạp code qua event `jarvis:artifact-open`
+  (`window.openArtifactPreview`/`window.previewMsg` trong `chat-render.js`). Tab Ghi chú/Agent giữ
+  nguyên.
+- **Lưu fact-check xuống storage** (`js/fact-check.js`, `js/chat-render.js`, `js/sync-merge.js`):
+  kết quả kiểm chứng (`claims/verdicts/agg/checkedAt`) được chuẩn hoá bằng `normalizeFactCheck` (bỏ
+  nguồn không phải http(s), verdict lạ → `unverified`, dữ liệu hỏng → bỏ qua), gắn vào
+  `msg.factCheck` và lưu cùng message bằng `saveFactCheckResult` → `saveToDB(session)` (session JSON
+  trong IndexedDB + ghi song song SQLite/OPFS hiện có + fast-boot snapshot; **không đổi schema,
+  không migration**). Khi render lại lịch sử (`appendMsg` + `loadMoreMessages`),
+  `renderFactCheckPanel` khôi phục badge `✅ Kiểm chứng: x/y hỗ trợ…` + chi tiết mở rộng được; tin
+  cũ không có `factCheck` load y hệt trước. Backup/export và Gist sync mang theo `factCheck` vì nằm
+  trong message JSON; `SyncMerge.mergeMessages` gộp factCheck theo `checkedAt` mới hơn thắng, bên
+  thiếu nhận của bên kia và báo `localAhead` khi local có kết quả mới hơn để đẩy lên Cloud (không
+  làm mất dữ liệu cũ). Nút fact-check dùng class `.fact-check-toggle` + listener thay vì inline
+  `onclick`.
+- **Test**: thêm `test/fact-check-persistence.test.js` (5 test: lưu session/DB, dữ liệu hỏng, badge
+  restore + tin cũ), `test/artifact-preview.test.js` (4 test: trích code HTML/SVG, mở preview),
+  `test/sync-merge.test.js` (+4 test factCheck) và `e2e/artifact-preview.spec.js` (2 test
+  Playwright: iframe sandbox chặn DOM/storage + nút Xem trước trên tin nhắn). **Vitest 305/35
+  file**, **Playwright 28/28**, `node --check` các JS chạm, `build:web`, `sync-assets`,
+  `check-assets`, `check-map` xanh.
+- **Phiên bản/cache**: bump 170→171 (versionCode 171 / versionName 1.1.171, `?v=171`, SW cache
+  `jarvis-ai-pwa-v171`), rebuild island + đồng bộ Android assets; `fact-check.js?v=2` trong
+  `module-loader.js`.
+
 ## 2026-12-15 — Wave 1: vá E2E, Phase 7 slice 2 (inline style/focus trap/CSP), icon SVG, composer mobile, Model Picker (v1.1.170)
 
 - **Vá 5 test E2E đỏ**: các nút `#btn-toggle-side-panel`, `#btn-open-live-translate`,

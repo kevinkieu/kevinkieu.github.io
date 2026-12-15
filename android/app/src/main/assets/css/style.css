@@ -1347,6 +1347,7 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
   background: #252526;
   padding: 8px 12px;
   font-size: 0.75rem;
@@ -1354,6 +1355,10 @@ textarea:focus-visible {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--font-mono);
   box-sizing: border-box;
+}
+.code-block-header > span {
+  flex: 1;
+  min-width: 0;
 }
 .code-copy-btn {
   background: rgba(255, 255, 255, 0.1);
@@ -1371,6 +1376,12 @@ textarea:focus-visible {
 .code-copy-btn:hover {
   background: rgba(255, 255, 255, 0.25);
   color: #fff;
+}
+.code-preview-btn {
+  background: rgba(37, 99, 235, 0.35);
+}
+.code-preview-btn:hover {
+  background: rgba(37, 99, 235, 0.55);
 }
 .bot-message pre {
   margin: 0 !important;
@@ -3212,6 +3223,70 @@ think {
   font-family: inherit;
   font-size: 0.9rem;
   line-height: 1.6;
+}
+
+/* Preview tab (Wave 2A: Live Artifacts) */
+.artifact-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.artifact-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.artifact-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.artifact-editor {
+  flex: 0 0 36%;
+  min-height: 110px;
+  max-height: 55%;
+  resize: vertical;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  background: var(--bg-main);
+  color: var(--text-main);
+  padding: 10px 12px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+.artifact-editor:focus {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.artifact-frame-wrap {
+  flex: 1;
+  min-height: 0;
+  background: #fff;
+}
+.artifact-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  background: #fff;
+}
+.artifact-hint {
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted, var(--text-main));
+  opacity: 0.85;
 }
 
 .panel-foot {

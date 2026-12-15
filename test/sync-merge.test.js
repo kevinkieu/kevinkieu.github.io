@@ -59,6 +59,45 @@ describe('SyncMerge.mergeSessions', () => {
   });
 });
 
+describe('SyncMerge.mergeMessages factCheck persistence', () => {
+  const fc = (verdict, checkedAt) => ({
+    claims: ['c'],
+    verdicts: [{ claim: 'c', verdict, sources: [] }],
+    agg: { total: 1 },
+    checkedAt,
+  });
+
+  it('local có factCheck, Cloud chưa có -> giữ factCheck và báo localAhead để đẩy lên', () => {
+    const local = [{ ...msg('m1', 'trả lời', 'model'), factCheck: fc('supported', 200) }];
+    const remote = [msg('m1', 'trả lời', 'model')];
+    const r = window.SyncMerge.mergeMessages(local, remote);
+    expect(r.his[0].factCheck.verdicts[0].verdict).toBe('supported');
+    expect(r.localAhead).toBe(true);
+  });
+
+  it('Cloud có factCheck, local chưa có -> khôi phục vào bản merge', () => {
+    const local = [msg('m1', 'trả lời', 'model')];
+    const remote = [{ ...msg('m1', 'trả lời', 'model'), factCheck: fc('contradicted', 100) }];
+    const r = window.SyncMerge.mergeMessages(local, remote);
+    expect(r.his[0].factCheck.verdicts[0].verdict).toBe('contradicted');
+    expect(r.changed).toBe(true);
+  });
+
+  it('cùng tin, checkedAt mới hơn thắng factCheck', () => {
+    const local = [{ ...msg('m1', 'trả lời', 'model'), factCheck: fc('supported', 100) }];
+    const remote = [{ ...msg('m1', 'trả lời', 'model'), factCheck: fc('contradicted', 300) }];
+    const r = window.SyncMerge.mergeMessages(local, remote);
+    expect(r.his[0].factCheck.verdicts[0].verdict).toBe('contradicted');
+    expect(r.changed).toBe(true);
+  });
+
+  it('tin cũ không có factCheck vẫn merge bình thường (không thêm trường)', () => {
+    const r = window.SyncMerge.mergeMessages([msg('a', '1')], [msg('a', '1')]);
+    expect(r.his[0]).not.toHaveProperty('factCheck');
+    expect(r.changed).toBe(false);
+  });
+});
+
 describe('SyncMerge.mergeMedications', () => {
   it('bản updatedAt mới hơn thắng, không xóa thuốc chỉ vì thiếu ở bản kia', () => {
     const local = [

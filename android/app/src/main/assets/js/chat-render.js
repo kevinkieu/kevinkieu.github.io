@@ -37,6 +37,183 @@
     return escapeHtml(html);
   };
 
+  // --- LIVE ARTIFACTS PREVIEW (Wave 2A) ---
+  const PREVIEW_LANGS = new Set(['html', 'htm', 'svg', 'xml', 'xhtml']);
+  function looksLikeMarkup(code) {
+    return /^\s*(?:<\?xml[^>]*>\s*)?(?:<!doctype\s+html[^>]*>\s*)?<[a-z][\w:-]*[\s>]/i.test(
+      String(code || '')
+    );
+  }
+  function isPreviewableArtifact(lang, code) {
+    const l = String(lang || '')
+      .trim()
+      .toLowerCase()
+      .replace(/^language-/, '');
+    if (PREVIEW_LANGS.has(l)) return true;
+    return looksLikeMarkup(code);
+  }
+  function extractArtifactFromMarkdown(text) {
+    const src = String(text || '');
+    const fenceRe = /(?:```|~~~)([a-zA-Z0-9_+-]*)[ \t]*\r?\n([\s\S]*?)(?:```|~~~)/g;
+    let m;
+    while ((m = fenceRe.exec(src))) {
+      const lang = (m[1] || '').trim();
+      const code = String(m[2] || '').trim();
+      if (code && isPreviewableArtifact(lang, code))
+        return { html: code, lang: lang.toLowerCase() };
+    }
+    return null;
+  }
+
+  // --- FACT-CHECK PERSISTENCE UI (Wave 2A) ---
+  const FACT_VERDICTS = new Set(['supported', 'contradicted', 'unverified']);
+
+  function normalizeFactCheck(fc) {
+    if (!fc || typeof fc !== 'object') return null;
+    const rawVerdicts = Array.isArray(fc.verdicts) ? fc.verdicts : [];
+    const verdicts = [];
+    for (const v of rawVerdicts) {
+      if (!v || typeof v !== 'object') continue;
+      const claim = String(v.claim || '').trim();
+      if (!claim) continue;
+      const rawVerdict = String(v.verdict || '')
+        .toLowerCase()
+        .trim();
+      const verdict = FACT_VERDICTS.has(rawVerdict) ? rawVerdict : 'unverified';
+      const sources = [];
+      const srcArr = Array.isArray(v.sources) ? v.sources : [];
+      for (const s of srcArr) {
+        const url = String(
+          typeof s === 'string' ? s : s && typeof s === 'object' ? s.url || s.link || '' : ''
+        ).trim();
+        if (!url || !/^https?:\/\//i.test(url)) continue;
+        const title = s && typeof s === 'object' ? String(s.title || s.name || '') : '';
+        sources.push({ title, url });
+        if (sources.length >= 8) break;
+      }
+      verdicts.push({ claim: claim.slice(0, 1000), verdict, sources });
+      if (verdicts.length >= 20) break;
+    }
+    if (!verdicts.length) return null;
+    const claims = Array.isArray(fc.claims)
+      ? fc.claims
+          .filter(c => typeof c === 'string' && c.trim())
+          .map(c => c.trim().slice(0, 1000))
+          .slice(0, 20)
+      : verdicts.map(v => v.claim);
+    let supported = 0;
+    let contradicted = 0;
+    let unverified = 0;
+    for (const v of verdicts) {
+      if (v.verdict === 'supported') supported++;
+      else if (v.verdict === 'contradicted') contradicted++;
+      else unverified++;
+    }
+    const total = verdicts.length;
+    let badge = 'none';
+    if (total > 0) {
+      if (contradicted > 0) badge = 'warning';
+      else if (supported === total) badge = 'ok';
+      else badge = 'mixed';
+    }
+    return {
+      claims: claims.length ? claims : verdicts.map(v => v.claim),
+      verdicts,
+      agg: { supported, contradicted, unverified, total, badge },
+      checkedAt: Number(fc.checkedAt) || 0,
+    };
+  }
+
+  function factCheckVerdictLabel(v) {
+    if (v === 'supported') return '✅ Hỗ trợ';
+    if (v === 'contradicted') return '⚠️ Mâu thuẫn';
+    return '❓ Chưa xác minh';
+  }
+
+  function renderFactCheckPanel(container, rawFc) {
+    if (!container) return null;
+    const fc = normalizeFactCheck(rawFc);
+    if (!fc) return null;
+    let panel = container.querySelector ? container.querySelector('.fact-check-panel') : null;
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'fact-check-panel';
+      container.appendChild(panel);
+    }
+    const { verdicts, agg } = fc;
+    const summary =
+      `✅ Kiểm chứng: ${agg.supported}/${agg.total} hỗ trợ` +
+      (agg.contradicted ? ` · ⚠️ ${agg.contradicted} mâu thuẫn` : '') +
+      (agg.unverified ? ` · ❓ ${agg.unverified} chưa xác minh` : '');
+    const details = (verdicts || [])
+      .map(v => {
+        const color =
+          v.verdict === 'supported'
+            ? '#10b981'
+            : v.verdict === 'contradicted'
+              ? '#ef4444'
+              : '#9ca3af';
+        const srcs = (v.sources || [])
+          .map(s => {
+            if (!s || !s.url) return '';
+            const url = escapeHtml(s.url);
+            const title = escapeHtml(s.title || s.url || '');
+            return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">${title}</a>`;
+          })
+          .filter(Boolean)
+          .join(' · ');
+        return `<li style="margin:6px 0;">
+        <div style="font-weight:600;font-size:0.78rem;color:${color};">${factCheckVerdictLabel(v.verdict)}</div>
+        <div style="font-size:0.8rem;margin:2px 0;">${escapeHtml(v.claim)}</div>
+        ${srcs ? `<div style="font-size:0.72rem;color:var(--text-muted);">${srcs}</div>` : ''}
+      </li>`;
+      })
+      .join('');
+    panel.innerHTML = `
+      <div style="margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);">
+        <button type="button" class="fact-check-toggle" aria-expanded="false" style="background:none;border:none;cursor:pointer;font-size:0.8rem;font-weight:600;color:var(--primary);padding:0;text-align:left;">${escapeHtml(summary)} (bấm để xem chi tiết)</button>
+        <div class="fact-check-details" style="display:none;margin-top:6px;">
+          <ul style="margin:0;padding-left:16px;">${details}</ul>
+        </div>
+      </div>
+    `;
+    const btn = panel.querySelector('.fact-check-toggle');
+    const det = panel.querySelector('.fact-check-details');
+    if (btn && det) {
+      btn.addEventListener('click', () => {
+        const open = det.style.display === 'none';
+        det.style.display = open ? 'block' : 'none';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    return panel;
+  }
+
+  function attachCodePreviewButtons(el) {
+    if (!el || typeof el.querySelectorAll !== 'function') return;
+    el.querySelectorAll('.code-block-wrapper').forEach(wrapper => {
+      const header = wrapper.querySelector('.code-block-header');
+      const pre = wrapper.querySelector('pre');
+      if (!header || !pre || header.querySelector('.code-preview-btn')) return;
+      const span = header.querySelector('span');
+      const lang = (span && span.textContent ? span.textContent : '').trim().toLowerCase();
+      const code = pre.innerText || pre.textContent || '';
+      if (!isPreviewableArtifact(lang, code)) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn code-preview-btn';
+      btn.textContent = '👁️ Xem trước';
+      btn.title = 'Mở trong tab Xem trước (panel bên phải)';
+      btn.addEventListener('click', () => {
+        if (typeof window.openArtifactPreview === 'function')
+          window.openArtifactPreview(code, { title: lang || 'artifact' });
+      });
+      const copyBtn = header.querySelector('.code-copy-btn');
+      if (copyBtn && copyBtn.parentNode === header) header.insertBefore(btn, copyBtn);
+      else header.appendChild(btn);
+    });
+  }
+
   // --- VIRTUAL SCROLL STATE ---
   let virtualScrollEnabled = true;
   let renderBatchSize = 20;
@@ -260,6 +437,7 @@
       ],
       throwOnError: false,
     });
+    attachCodePreviewButtons(el);
   }
 
   // --- APPEND SINGLE MESSAGE ---
@@ -306,12 +484,14 @@
 
     const a = document.createElement('div');
     a.className = 'msg-actions';
+    const previewArtifact = sd !== 'user' ? extractArtifactFromMarkdown(t) : null;
     a.innerHTML = `
       <button class="action-btn" onclick="copy(this)" title="Sao chép toàn bộ">📋 Copy</button>
       <button class="action-btn ${isPinned ? 'pinned-active' : ''}" onclick="togglePinMsg(${i})" title="${isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn này để AI luôn nhớ'}">${isPinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
       <button class="action-btn" onclick="forkSessionAt(${i})" title="Rẽ nhánh tạo phiên mới từ điểm này">🌿 Rẽ nhánh</button>
       ${sd !== 'user' ? `<button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${i})" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" onclick="openMsgInTTSStudio(this, ${i})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
       ${sd === 'user' ? `<button class="action-btn" onclick="editMsg(${i})" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" onclick="retryMsg(${i})" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" onclick="factCheckMsg(${i})" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
+      ${previewArtifact ? `<button class="action-btn artifact-btn" onclick="previewMsg(${i})" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
       <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${i})" title="Xóa tin nhắn này">🗑️ Xóa</button>
     `;
 
@@ -324,6 +504,9 @@
       contentEl.innerHTML = escapeHtml(t).replace(/\n/g, '<br>');
     } else {
       await renderMsgContent(contentEl, t);
+    }
+    if (sd !== 'user' && chatHistory()[i]?.factCheck) {
+      renderFactCheckPanel(c, chatHistory()[i].factCheck);
     }
   }
 
@@ -407,16 +590,20 @@
 
       const a = document.createElement('div');
       a.className = 'msg-actions';
+      const previewArtifact =
+        msg.role === 'model' ? extractArtifactFromMarkdown(msg.text || '') : null;
       a.innerHTML = `
         <button class="action-btn" onclick="copy(this)" title="Sao chép toàn bộ">📋 Copy</button>
         <button class="action-btn ${msg.pinned ? 'pinned-active' : ''}" onclick="togglePinMsg(${i})" title="${msg.pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn này để AI luôn nhớ'}">${msg.pinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
         <button class="action-btn" onclick="forkSessionAt(${i})" title="Rẽ nhánh tạo phiên mới từ điểm này">🌿 Rẽ nhánh</button>
         ${msg.role === 'model' ? `<button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${i})" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" onclick="openMsgInTTSStudio(this, ${i})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
         ${msg.role === 'user' ? `<button class="action-btn" onclick="editMsg(${i})" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" onclick="retryMsg(${i})" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" onclick="factCheckMsg(${i})" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
+        ${previewArtifact ? `<button class="action-btn artifact-btn" onclick="previewMsg(${i})" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
         <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${i})" title="Xóa tin nhắn này">🗑️ Xóa</button>
       `;
 
       c.append(m, a);
+      if (msg.role === 'model' && msg.factCheck) renderFactCheckPanel(c, msg.factCheck);
       frag.appendChild(c);
 
       const contentEl = m.querySelector('.msg-content');
@@ -536,6 +723,36 @@
   window.stripThinkingForCopy = stripThinkingForCopy;
   window.copy = copy;
   window.isThinkingHidden = isThinkingHidden;
+  window.extractArtifactFromMarkdown = extractArtifactFromMarkdown;
+  window.isPreviewableArtifact = isPreviewableArtifact;
+  window.normalizeFactCheck = normalizeFactCheck;
+  window.renderFactCheckPanel = renderFactCheckPanel;
+  window.previewMsg = function (index) {
+    const msg = chatHistory()[index];
+    const artifact = extractArtifactFromMarkdown(msg && msg.text ? msg.text : '');
+    if (!artifact) {
+      return showToast('Không tìm thấy khối code HTML/SVG để xem trước.', 'warning');
+    }
+    window.openArtifactPreview?.(artifact.html, { title: artifact.lang || `Tin #${index + 1}` });
+  };
+  window.openArtifactPreview = function (html, opts) {
+    const raw = String(html == null ? '' : html);
+    if (!raw.trim()) return false;
+    try {
+      if (window.JarvisUI && typeof window.JarvisUI.setPanelTab === 'function')
+        window.JarvisUI.setPanelTab('preview');
+      if (window.JarvisUI && typeof window.JarvisUI.setRightPanelOpen === 'function')
+        window.JarvisUI.setRightPanelOpen(true);
+    } catch (_) {}
+    try {
+      window.dispatchEvent(
+        new CustomEvent('jarvis:artifact-open', {
+          detail: { html: raw, title: opts && opts.title ? String(opts.title) : '' },
+        })
+      );
+    } catch (_) {}
+    return true;
+  };
   // Virtual scroll controls
   window.initVirtualScroll = initVirtualScroll;
   window.virtualScrollEnabled = () => virtualScrollEnabled;
