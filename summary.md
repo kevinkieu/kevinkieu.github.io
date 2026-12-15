@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.160 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
+**Version**: 1.1.161 (android versionName trong build.gradle; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
@@ -210,7 +210,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (31 test files, 268 tests)
+- `npm test`: Vitest run (32 test files, 276 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
 - `npm run lint`: ESLint
 - `npm run build:web`: esbuild build to dist/ (minify, bundle)
@@ -250,7 +250,7 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (31 file, 268 test)
+- Vitest unit tests in `test/` directory (32 file, 276 test)
 - Playwright E2E smoke tests
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
@@ -291,7 +291,7 @@ Other important files:
   send-pipeline (rỗng/lỗi = không tiêm); flag `jarvis_memory_tiers_enabled`; backup JSON
   export/import bao gồm episodes/facts/entities/edges; Gist sync đã tích hợp (b3e7fe3: payload
   memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty device
-  không wipe, legacy accepted). Tests 268/31.
+  không wipe, legacy accepted). Tests 276/32.
 
 ### 2026-12-13 (Live + Phiên dịch + cầu nối native + UI glass + long-press)
 
@@ -361,5 +361,5 @@ Other important files:
 - **Gemini 4 Live** as the primary live conversation engine (dự phòng 3.8 Live)
 - **IndexedDB database**: `JavissUltimateOS_DB`
 - **PWA cache version**: `jarvis-ai-pwa-v160`
-- **Android**: versionCode 160 / versionName 1.1.160
+- **Android**: versionCode 161 / versionName 1.1.161
 - **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

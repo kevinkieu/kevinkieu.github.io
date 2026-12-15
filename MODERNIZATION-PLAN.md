@@ -147,7 +147,8 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
   `makeLLM` non-streaming + timeout/abort, `runTurn`, `formatStepsHtml`). `js/send-pipeline.js` chạy
   `runAgentChatTurn` (trace trong bong bóng chat + tab Agent, lưu history/saveToDB). UI toggle ở tab
   Agent + lệnh Command Palette. Build-web copy `js/agent/*` vào dist. 7 unit test +
-  `e2e/agent-mode.spec.js` 2 test. Còn lại: persist trace vào DB, lịch sử tool call trong tab Agent.
+  `e2e/agent-mode.spec.js` 2 test. Persist trace xuống disk đã xong 2026-12-15 (localStorage,
+  v1.1.161).
 - **2026-12-08 Kiểm tra cuối**: `vitest` 226/226, Playwright 15/15, `build:island` ~129.8 KB JS,
   typecheck/lint 0 lỗi, check-map/check-assets/check-models/check-bundle OK; Android assets 161
   file.
@@ -172,19 +173,18 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 
 ### Việc tiếp theo (ưu tiên)
 
-Trạng thái 2026-12-14 (HEAD b3e7fe3, main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ Tailwind v4
-design tokens và migrate Sidebar/ChatView sang island; Phase 3 ✅ trừ Pyodide code runner và
-fact-check pipeline (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice local),
-Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
+Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ trừ Tailwind v4 design tokens và
+migrate Sidebar/ChatView sang island; Phase 3 ✅ trừ Pyodide code runner và fact-check pipeline
+(memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice local), Phase 5 (Sync/backend),
+Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Persist trace agent vào disk (lịch sử tool call trong tab Agent) — hiện trace chỉ giữ trong RAM.
-2. Fact-check pipeline.
-3. Pyodide code runner (sandbox).
-4. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
-5. Phase 7 (Hardening & polish).
-6. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+1. Fact-check pipeline.
+2. Pyodide code runner (sandbox).
+3. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+4. Phase 7 (Hardening & polish).
+5. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 Ghi chú:
 
@@ -194,7 +194,8 @@ Ghi chú:
    xong 2026-12-14, b3e7fe3.)
 3. ~~Nối `window.JarvisAgent.runAgent` vào luồng chat thật~~ ✅ 2026-12-08 (`agent-chat.js`,
    `/agent`, Agent mode, trace trong chat).
-4. Persist trace agent + hiển thị lịch sử tool call trong tab Agent (hiện trace chỉ giữ trong RAM).
+4. ~~Persist trace agent xuống disk~~ ✅ 2026-12-15 (`js/agent/agent-trace-store.js`, localStorage,
+   giới hạn 100 entry/30 ngày, redact secret, tests 276/32).
 
 ## 2. Mục tiêu hiện đại hóa
 

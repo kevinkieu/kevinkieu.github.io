@@ -75,12 +75,11 @@
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Persist trace agent vào disk (lịch sử tool call trong tab Agent).
-2. Fact-check pipeline.
-3. Pyodide code runner (sandbox).
-4. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
-5. Phase 7 (Hardening & polish).
-6. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+1. Fact-check pipeline.
+2. Pyodide code runner (sandbox).
+3. Tailwind v4 design tokens + migrate Sidebar/ChatView sang island.
+4. Phase 7 (Hardening & polish).
+5. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
@@ -166,7 +165,8 @@ Thứ tự khuyến nghị tiếp theo:
 - [x] **Nối `window.JarvisAgent.runAgent` vào luồng chat thật**: `/agent <mục tiêu>` + Agent mode
       (`js/agent/agent-chat.js`), trace từng bước trong bong bóng chat + tab Agent, lưu history như
       lượt chat thường; 7 unit test + 2 E2E `e2e/agent-mode.spec.js`. (2026-12-08)
-- [ ] Persist trace agent vào DB + lịch sử tool call trong tab Agent (đang giữ trace trong RAM).
+- [x] Persist trace agent xuống disk (localStorage, `js/agent/agent-trace-store.js`, giới hạn 100
+      entry/30 ngày, redact secret) — 2026-12-15, v1.1.161, tests 276/32.
 
 ## Vừa hoàn thành (2026-12-07) — Phase 1.1 hiện đại hóa (keystore + vector index)
 

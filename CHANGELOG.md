@@ -1,3 +1,14 @@
+## 2026-12-15 — Persist agent traces (survive reload/restart)
+
+- **Module mới** `js/agent/agent-trace-store.js` (+ shim cùng tên ở `js/agent/*` và `js/*`):
+  load/save/push/clear trace agent trên localStorage, redact/omit secret, giới hạn 100 entry và 30
+  ngày, dữ liệu hỏng/sai format → `[]`.
+- **UI** `src/svelte-island/store.svelte.ts`: khởi tạo `agentTrace` từ store đã persist, push/clear
+  ghi lại storage.
+- **Tests**: `test/agent-trace-store.test.js` (8 test: save/restore, retention cap, corrupt
+  fallback, secret redaction).
+- Bump version/cache: 160→161; đồng bộ Android assets.
+
 ## 2026-12-14 — Gist sync cho Memory Tiers + Knowledge Graph
 
 - **Gist sync** (`js/sync.js`): episodes/facts/entities/edges được gom vào payload ở cả Smart Sync

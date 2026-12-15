@@ -5,6 +5,12 @@
    Pattern strangler: vanilla vẫn sở hữu DOM; island chỉ đồng bộ state nhẹ.
    ========================================================================== */
 
+import {
+  loadAgentTraces as loadPersistedAgentTraces,
+  saveAgentTraces as savePersistedAgentTraces,
+  clearAgentTraces as clearPersistedAgentTraces,
+} from '../../js/agent/agent-trace-store.js';
+
 export type PanelTab = 'notes' | 'agent';
 
 export interface UISnapshot {
@@ -56,7 +62,7 @@ function createStore() {
     rightPanelWidth: readNumber(WIDTH_KEY, PANEL_DEFAULT, PANEL_MIN, PANEL_MAX),
     panelTab: 'notes',
     composerSending: false,
-    agentTrace: [],
+    agentTrace: loadPersistedAgentTraces() as AgentTraceEntry[],
   });
 
   const emit = () => {
@@ -109,10 +115,20 @@ function createStore() {
     },
     pushAgentTrace(entry: AgentTraceEntry) {
       state.agentTrace.push(entry);
+      try {
+        savePersistedAgentTraces(state.agentTrace as any);
+      } catch {
+        /* storage disabled */
+      }
       emit();
     },
     clearAgentTrace() {
       state.agentTrace = [];
+      try {
+        clearPersistedAgentTraces();
+      } catch {
+        /* storage disabled */
+      }
       emit();
     },
   };

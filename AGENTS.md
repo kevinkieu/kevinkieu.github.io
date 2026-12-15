@@ -142,4 +142,4 @@ having to ask again.
   episodes/facts/entities/edges; **Gist sync đã tích hợp** (b3e7fe3): payload
   `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, hợp nhất union theo id (bản có timestamp
   mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận.
-- Tests: 268 / 31 file.
+- Tests: 276 / 32 file.
