@@ -134,10 +134,13 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 - [x] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
       ✅ 2026-12-15: `<select id="model-select">` vẫn là nguồn state/persistence/event.
 
-### Đợt 2 — Trải nghiệm lõi
+### Đợt 2A — Trải nghiệm lõi (phần đầu)
 
 - [ ] Live Artifacts tab trong SidePanel: iframe sandbox xem HTML/CSS/SVG/biểu đồ AI tạo.
 - [ ] Lưu fact-check xuống IndexedDB/SQLite cùng tin nhắn (hiện chỉ ở RAM).
+
+### Đợt 2B — Trải nghiệm lõi (phần sau, chạm luồng trả lời/trí nhớ)
+
 - [ ] Chip trích dẫn RAG/Web [1][2], bấm mở đoạn gốc trong SidePanel.
 - [ ] Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài, duyệt preview trước khi lưu.
 
