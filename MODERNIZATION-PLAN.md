@@ -176,14 +176,35 @@ Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ đóng 20
 Sidebar v1.1.164, ChatView v1.1.165, hotfix boot WebView cũ v1.1.168 (thứ tự nạp island,
 tabs/sidebar) đã xác nhận ổn trên điện thoại 2026-12-15); Phase 3 ✅ đóng 2026-12-15 (fact-check
 xong v1.1.162, Pyodide bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã
-xong); Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri) chưa bắt đầu; Phase
-7 (Hardening) slice 1 xong 2026-12-15 v1.1.169 (CSP, accessibility, visual regression; commit
-2152a89). CI release chỉ còn một file JarvisAI.apk (0840602).
+xong); Phase 5 (Sync/backend) chưa bắt đầu; Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) NGỪNG
+HẲN 2026-12-15, không phải nợ; Phase 7 (Hardening) slice 1 xong 2026-12-15 v1.1.169 (CSP,
+accessibility, visual regression; commit 2152a89). CI release chỉ còn một file JarvisAI.apk
+(0840602).
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Phase 7 (Hardening & polish) — slice tiếp theo: focus trap modal, gỡ dần unsafe-inline.
-2. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
+Xem mục Lộ trình tiếp theo bên dưới (đợt 1–4, ưu tiên dùng cá nhân).
+
+## Lộ trình tiếp theo (cập nhật 2026-12-15, theo đề xuất Gemini + ưu tiên dùng cá nhân)
+
+Jarvis là trợ lý cá nhân, không phải coding agent: ưu tiên giao diện, trải nghiệm xem nội dung, trí
+nhớ và sync; agent/tool-calling xếp sau.
+
+- [ ] Đợt 1 (nhanh, thấy rõ): vá 5 test E2E đỏ; bỏ inline style + focus trap modal (Phase 7 slice 2,
+      gỡ dần unsafe-inline); icon SVG đồng nhất thay emoji; gom gọn composer mobile vào nút +; Model
+      Picker popover có lọc/badge/quota; bỏ nhãn v3.3 Mobile cũ.
+- [ ] Đợt 2 (trải nghiệm): Live Artifacts tab trong SidePanel (iframe sandbox xem HTML/SVG/ biểu đồ
+      AI tạo); lưu fact-check xuống DB; chip trích dẫn RAG/Web [1][2]; gợi ý trích xuất Knowledge
+      Graph bán tự động cuối phiên dài.
+- [ ] Đợt 3 (thông minh/vận hành): Smart Model Router /auto theo ý định + quota; Observability
+      Dashboard (cold start, TTFT, lỗi 429/503, dung lượng DB); Accent Color Picker, Message
+      Grouping, View Transitions; TypeScript strict cho src/svelte-island.
+- [ ] Đợt 4 (hạ tầng): Phase 5 Sync Cloudflare Workers + D1, delta sync, mã hoá E2E thay Gist;
+      BiometricPrompt mở khoá keystore; Android Share Intent.
+- [ ] Để sau cùng (rủi ro cao/ít dùng): chuyển danh sách tin nhắn sang Svelte reactive (chạm
+      fast-boot/lịch sử chat); agent native tool calling + MCP Streamable HTTP.
+- Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): NGỪNG HẲN theo quyết định của sếp 2026-12-15,
+  không phải nợ kỹ thuật, không đưa vào kế hoạch nữa.
 
 Ghi chú:
 
