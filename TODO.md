@@ -97,26 +97,53 @@ Thứ tự khuyến nghị tiếp theo:
 
 Xem mục Lộ trình tiếp theo bên dưới.
 
-## Lộ trình tiếp theo (cập nhật 2026-12-15, theo đề xuất Gemini + ưu tiên dùng cá nhân)
+## Lộ trình tiếp theo (cập nhật 2026-12-15, theo đề xuất Gemini, đã bỏ tool-calling)
 
-Jarvis là trợ lý cá nhân, không phải coding agent: ưu tiên giao diện, trải nghiệm xem nội dung, trí
-nhớ và sync; agent/tool-calling xếp sau.
+Jarvis là trợ lý cá nhân, không phải coding agent. Sếp quyết định bỏ hẳn vụ nâng cấp agent native
+tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
-- [ ] Đợt 1 (nhanh, thấy rõ): vá 5 test E2E đỏ; bỏ inline style + focus trap modal (Phase 7 slice 2,
-      gỡ dần unsafe-inline); icon SVG đồng nhất thay emoji; gom gọn composer mobile vào nút +; Model
-      Picker popover có lọc/badge/quota; bỏ nhãn v3.3 Mobile cũ.
-- [ ] Đợt 2 (trải nghiệm): Live Artifacts tab trong SidePanel (iframe sandbox xem HTML/SVG/ biểu đồ
-      AI tạo); lưu fact-check xuống DB; chip trích dẫn RAG/Web [1][2]; gợi ý trích xuất Knowledge
-      Graph bán tự động cuối phiên dài.
-- [ ] Đợt 3 (thông minh/vận hành): Smart Model Router /auto theo ý định + quota; Observability
-      Dashboard (cold start, TTFT, lỗi 429/503, dung lượng DB); Accent Color Picker, Message
-      Grouping, View Transitions; TypeScript strict cho src/svelte-island.
-- [ ] Đợt 4 (hạ tầng): Phase 5 Sync Cloudflare Workers + D1, delta sync, mã hoá E2E thay Gist;
-      BiometricPrompt mở khoá keystore; Android Share Intent.
-- [ ] Để sau cùng (rủi ro cao/ít dùng): chuyển danh sách tin nhắn sang Svelte reactive (chạm
-      fast-boot/lịch sử chat); agent native tool calling + MCP Streamable HTTP.
-- Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): NGỪNG HẲN theo quyết định của sếp 2026-12-15,
-  không phải nợ kỹ thuật, không đưa vào kế hoạch nữa.
+### Đợt 1 — Nhanh, thấy rõ ngay
+
+- [ ] Vá 5 test E2E đỏ (composer-panel, sw.spec: nút đã dời vào #header-more-panel).
+- [ ] Phase 7 slice 2: chuyển inline style sang class CSS tokens, focus trap 13 modal, gỡ dần
+      unsafe-inline khỏi CSP.
+- [ ] Icon SVG đồng nhất (nét 1.75px kiểu Lucide, inline sprite) thay emoji header/sidebar/composer.
+- [ ] Bỏ nhãn v3.3 Mobile cũ trong ChatView (hoặc đồng bộ động theo version thật).
+- [ ] Gom gọn composer mobile: chip phụ vào nút + (action sheet), chỉ lộ Đính kèm/Web/RAG.
+- [ ] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
+
+### Đợt 2 — Trải nghiệm lõi
+
+- [ ] Live Artifacts tab trong SidePanel: iframe sandbox xem HTML/CSS/SVG/biểu đồ AI tạo.
+- [ ] Lưu fact-check xuống IndexedDB/SQLite cùng tin nhắn (hiện chỉ ở RAM).
+- [ ] Chip trích dẫn RAG/Web [1][2], bấm mở đoạn gốc trong SidePanel.
+- [ ] Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài, duyệt preview trước khi lưu.
+
+### Đợt 3 — Thông minh và vận hành
+
+- [ ] Smart Model Router /auto theo ý định + quota (hỏi nhanh Flash Lite, khó Pro/Reasoning, ảnh/tài
+      liệu dài model Vision context lớn).
+- [ ] Observability Dashboard: cold start, TTFT theo provider/model, lỗi 429/503/failover, dung
+      lượng SQLite/IndexedDB/HNSW.
+- [ ] Accent Color Picker, Message Grouping, View Transitions khi đổi theme/mở panel.
+- [ ] TypeScript strict riêng cho src/svelte-island (tsconfig.app.json).
+
+### Đợt 4 — Hạ tầng dài hạn
+
+- [ ] Phase 5: Sync Cloudflare Workers + D1, delta sync, push real-time, mã hoá E2E thay Gist
+      (JVENC_ chỉ là obfuscation); backup .jarvis ZIP + checksum, đọc tương thích backup cũ.
+- [ ] BiometricPrompt mở khoá passphrase keystore; Android Share Intent nhận ảnh/PDF/link.
+- [ ] Lớp LiveProvider tách logic audio/UI khỏi giao thức Gemini.
+
+### Để sau cùng — rủi ro cao
+
+- [ ] Chuyển danh sách phiên/tin nhắn sang Svelte reactive thật (/), xoá shim globals.js; chỉ khi đó
+      mới nâng fast-boot bỏ double render. Chạm lịch sử chat, test kỹ.
+
+### Ngừng hẳn — không phải nợ
+
+- Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): ngừng hẳn theo quyết định của sếp 2026-12-15.
+- Agent native tool calling / MCP Streamable HTTP: bỏ hẳn, Jarvis không dùng để code.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
