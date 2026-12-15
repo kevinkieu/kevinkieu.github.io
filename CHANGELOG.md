@@ -1,3 +1,21 @@
+## 2026-12-15 — Migrate Sidebar sang Svelte island (strangler, ChatView chưa migrate)
+
+- **Sidebar island**: tạo `src/svelte-island/Sidebar.svelte` chứa nguyên markup/ID của
+  `<aside class="sidebar">` cũ (search phiên, session-select, color tag, toggles,
+  model/engine/thinking/key pool, session actions...). Mount tại `#sidebar-root` trong `index.html`
+  qua `mountJarvisSidebar()` trong `src/svelte-island/main.ts`. Inline `onclick="..."` được chuyển
+  thành biểu thức Svelte (`onclick={() => ...}`) để build được.
+- **Thứ tự nạp**: island bundle (`jarvis-svelte.js`) được nạp TRƯỚC `js/app.js` để DOM sidebar sẵn
+  sàng khi app.js đọc tham chiếu (giữ hành vi, không cần lazy getter cho sidebar).
+- **ChatView**: chưa migrate (giữ nguyên). Strangler: không xóa bản cũ cho đến khi island path được
+  kiểm chứng.
+- **Fallback**: confirm-modal vanilla vẫn fallback; sidebar không có module vanilla riêng, island là
+  nguồn DOM.
+- **Build/sync**: bump version/cache 163→164, `npm run build:web`, `npm run sync-assets`; tests
+  292/33 xanh.
+- **Kiểm tra trên điện thoại**: sidebar mở/đóng, lọc phiên, chọn phiên, toggles, model/key pool, nút
+  Knowledge/Sync/Settings, glassmorphism và long-press menu tin nhắn không đổi.
+
 ## 2026-12-15 — Design tokens layer (Tailwind v4 Phase 2 remaining)
 
 - **Tách token**: tạo `css/tokens.css` chứa toàn bộ CSS custom properties (biến theme
