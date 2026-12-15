@@ -174,13 +174,15 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 
 Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ đóng 2026-12-15 (tokens v1.1.163,
 Sidebar v1.1.164, ChatView v1.1.165, hotfix boot WebView cũ v1.1.168 (thứ tự nạp island,
-tabs/sidebar) chờ xác nhận trên máy); Phase 3 ✅ đóng 2026-12-15 (fact-check xong v1.1.162, Pyodide
-bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã xong); Phase 4 (Voice
-local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri), Phase 7 (Hardening) chưa bắt đầu.
+tabs/sidebar) đã xác nhận ổn trên điện thoại 2026-12-15); Phase 3 ✅ đóng 2026-12-15 (fact-check
+xong v1.1.162, Pyodide bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã
+xong); Phase 4 (Voice local), Phase 5 (Sync/backend), Phase 6 (Capacitor/Tauri) chưa bắt đầu; Phase
+7 (Hardening) slice 1 xong 2026-12-15 v1.1.169 (CSP, accessibility, visual regression; commit
+2152a89). CI release chỉ còn một file JarvisAI.apk (0840602).
 
 Thứ tự khuyến nghị tiếp theo:
 
-1. Phase 7 (Hardening & polish).
+1. Phase 7 (Hardening & polish) — slice tiếp theo: focus trap modal, gỡ dần unsafe-inline.
 2. Phase 5 (Sync & backend). Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) hoãn.
 
 Ghi chú:
