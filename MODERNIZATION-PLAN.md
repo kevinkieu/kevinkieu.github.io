@@ -185,60 +185,10 @@ Thứ tự khuyến nghị tiếp theo:
 
 Xem mục Lộ trình tiếp theo bên dưới (đợt 1–4, ưu tiên dùng cá nhân).
 
-## Lộ trình tiếp theo (cập nhật 2026-12-15, theo đề xuất Gemini, đã bỏ tool-calling)
+## Lộ trình tiếp theo
 
-Jarvis là trợ lý cá nhân, không phải coding agent. Sếp quyết định bỏ hẳn vụ nâng cấp agent native
-tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
-
-### Đợt 1 — Nhanh, thấy rõ ngay
-
-- [x] Vá 5 test E2E đỏ (composer-panel, sw.spec: nút đã dời vào #header-more-panel). ✅ 2026-12-15,
-      v1.1.170 (mở menu "…" trước khi bấm, giữ assertion; thêm CSS dropdown; sửa
-      `window.JarvisAgent` bị ghi đè; Playwright 26/26).
-- [x] Phase 7 slice 2: chuyển inline style sang class CSS tokens, focus trap 13 modal, gỡ dần
-      unsafe-inline khỏi CSP. ✅ 2026-12-15, v1.1.170 (ChatView/Sidebar → class token; partials →
-      192 class `.u-*`; focus trap Tab/Escape/restore; `unsafe-inline` giữ lại kèm lý do chi tiết).
-- [x] Icon SVG đồng nhất (nét 1.75px kiểu Lucide, inline sprite) thay emoji header/sidebar/composer.
-      ✅ 2026-12-15, v1.1.170.
-- [x] Bỏ nhãn v3.3 Mobile cũ trong ChatView (hoặc đồng bộ động theo version thật). ✅ 2026-12-15
-      (đọc meta `jarvis-app-version`, bump-version đồng bộ meta + package.json).
-- [x] Gom gọn composer mobile: chip phụ vào nút + (action sheet), chỉ lộ Đính kèm/Web/RAG. ✅
-      2026-12-15 (desktop giữ nguyên).
-- [x] Model Picker popover: lọc nhanh, nhóm provider, badge Vision/Reasoning/Fast, quota/key pool.
-      ✅ 2026-12-15 (`<select id="model-select">` vẫn là nguồn state/persistence/event).
-
-### Đợt 2 — Trải nghiệm lõi
-
-- [ ] Live Artifacts tab trong SidePanel: iframe sandbox xem HTML/CSS/SVG/biểu đồ AI tạo.
-- [ ] Lưu fact-check xuống IndexedDB/SQLite cùng tin nhắn (hiện chỉ ở RAM).
-- [ ] Chip trích dẫn RAG/Web [1][2], bấm mở đoạn gốc trong SidePanel.
-- [ ] Gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài, duyệt preview trước khi lưu.
-
-### Đợt 3 — Thông minh và vận hành
-
-- [ ] Smart Model Router /auto theo ý định + quota (hỏi nhanh Flash Lite, khó Pro/Reasoning, ảnh/tài
-      liệu dài model Vision context lớn).
-- [ ] Observability Dashboard: cold start, TTFT theo provider/model, lỗi 429/503/failover, dung
-      lượng SQLite/IndexedDB/HNSW.
-- [ ] Accent Color Picker, Message Grouping, View Transitions khi đổi theme/mở panel.
-- [ ] TypeScript strict riêng cho src/svelte-island (tsconfig.app.json).
-
-### Đợt 4 — Hạ tầng dài hạn
-
-- [ ] Phase 5: Sync Cloudflare Workers + D1, delta sync, push real-time, mã hoá E2E thay Gist
-      (JVENC_ chỉ là obfuscation); backup .jarvis ZIP + checksum, đọc tương thích backup cũ.
-- [ ] BiometricPrompt mở khoá passphrase keystore; Android Share Intent nhận ảnh/PDF/link.
-- [ ] Lớp LiveProvider tách logic audio/UI khỏi giao thức Gemini.
-
-### Để sau cùng — rủi ro cao
-
-- [ ] Chuyển danh sách phiên/tin nhắn sang Svelte reactive thật (/), xoá shim globals.js; chỉ khi đó
-      mới nâng fast-boot bỏ double render. Chạm lịch sử chat, test kỹ.
-
-### Ngừng hẳn — không phải nợ
-
-- Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): ngừng hẳn theo quyết định của sếp 2026-12-15.
-- Agent native tool calling / MCP Streamable HTTP: bỏ hẳn, Jarvis không dùng để code.
+Roadmap đợt 1–4 chỉ ghi một nơi duy nhất trong `TODO.md` (mục "Lộ trình tiếp theo") để tránh trùng
+lặp và lệch trạng thái. File này giữ kế hoạch hiện đại hóa và lịch sử các phase.
 
 ## 2. Mục tiêu hiện đại hóa
 
