@@ -352,6 +352,17 @@ async function main() {
     );
     // Bust cache tự động: mọi asset local dùng build hash thay cho ?v= thủ công
     out = out.replace(/\?v=\d+/g, '?v=' + BUILD_HASH);
+    // Đảm bảo island bundle nạp TRƯỚC app bundle (app.js cần DOM sidebar/chat do island render).
+    const islandRe =
+      /[ \t]*<script type="module" src="\.\/assets\/vendor\/jarvis-svelte\.js(?:\?v=[^"]*)?"><\/script>\n?/;
+    const islandMatch = out.match(islandRe);
+    if (islandMatch) {
+      out = out.replace(islandRe, '');
+      out = out.replace(
+        /(<script type="module" src="\.\/js\/app\.bundle\.min\.js(?:\?v=[^"]*)?"><\/script>)/,
+        islandMatch[0].trim() + '\n    $1'
+      );
+    }
     // Phase A: preload bundle để parse/chạy sớm hơn (sau bust để không bị nhân đôi hash)
     out = out.replace(
       '</head>',

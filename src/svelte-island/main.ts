@@ -51,6 +51,7 @@ export function mountJarvisSidePanel(target?: HTMLElement | null) {
 }
 
 if (typeof window !== 'undefined') {
+  window.__jarvisIslandReady = false;
   // Strangler: island override vanilla confirm-modal.js (loaded earlier, acts as fallback)
   window.appConfirm = (message?: string) =>
     enqueueConfirm('confirm', String(message ?? '')).then(v => v === true);
@@ -128,6 +129,10 @@ if (typeof window !== 'undefined') {
         console.error('[SvelteIsland] mount failed:', name, e);
       }
     }
+    try {
+      window.__jarvisIslandReady = true;
+      window.dispatchEvent(new Event('jarvis:island-ready'));
+    } catch (_) {}
   };
 
   // Nút toggle trong header header_index.html (giữ nguyên markup vanilla; event bắn ra)

@@ -5,7 +5,7 @@
     "language": "JavaScript (ES modules, không bundler, không framework)",
     "purpose": "Multimodal AI assistant: chat đa model (Google Gemini + gateway OpenAI-compatible), live voice/video call, phiên dịch trực tiếp 2 màn hình, TTS studio, knowledge base + RAG, tìm kiếm web, tủ thuốc/nhắc uống thuốc và đồng bộ GitHub Gist 2 chiều.",
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
-    "versioning": "Android versionCode 167 / versionName 1.1.167 (android/app/build.gradle); CI tự tăng GitHub release tag (v1.1.246+ tính đến 2026-12-13); cache buster ?v= trong index.html (tất cả file js/css ?v=167), sw cache jarvis-ai-pwa-v167"
+    "versioning": "Android versionCode 168 / versionName 1.1.168 (android/app/build.gradle); CI tự tăng GitHub release tag (v1.1.246+ tính đến 2026-12-13); cache buster ?v= trong index.html (tất cả file js/css ?v=168), sw cache jarvis-ai-pwa-v168"
   },
   "runtime_entry": {
     "web": "index.html",

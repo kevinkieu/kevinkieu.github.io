@@ -149,64 +149,126 @@ const appUpdateConfig = window.updateConfig;
 const appScheduleAutoSync = window.scheduleAutoSync;
 
 // --- DOM REFERENCES ---
+// Đảm bảo Svelte island đã mount trước khi đọc DOM (WebView cũ có thể chạy app.js sớm).
+async function __ensureJarvisIslandMounted() {
+  // Chờ island bundle (dist có thể nạp app bundle trước island) sẵn sàng.
+  if (!window.__jarvisIslandReady) {
+    await new Promise(resolve => {
+      const handler = () => {
+        window.removeEventListener('jarvis:island-ready', handler);
+        resolve();
+      };
+      window.addEventListener('jarvis:island-ready', handler);
+      setTimeout(() => {
+        window.removeEventListener('jarvis:island-ready', handler);
+        resolve();
+      }, 2000);
+    });
+  }
+  const t0 = Date.now();
+  while (typeof window.mountJarvisSidebar !== 'function' && Date.now() - t0 < 1000) {
+    await new Promise(r => setTimeout(r, 16));
+  }
+  const tryMount = (rootId, checkId, fnName) => {
+    try {
+      const root = document.getElementById(rootId);
+      const already = checkId ? document.getElementById(checkId) : null;
+      if (root && !already && typeof window[fnName] === 'function') window[fnName]();
+    } catch (_) {}
+  };
+  tryMount('sidebar-root', 'session-select', 'mountJarvisSidebar');
+  tryMount('chat-view-root', 'chat-container', 'mountJarvisChatView');
+  tryMount('composer-root', 'user-input', 'mountJarvisComposer');
+  tryMount('side-panel-root', 'btn-toggle-side-panel', 'mountJarvisSidePanel');
+  tryMount('svelte-root', 'toggle-sidebar-btn', 'mountJarvisIsland');
+  const t1 = Date.now();
+  while (!document.getElementById('session-select') && Date.now() - t1 < 1000) {
+    await new Promise(r => setTimeout(r, 16));
+  }
+}
+__ensureJarvisIslandMounted();
+
 // Phase 2: #user-input/#send-button nay do island Svelte (Composer.svelte) sở
 // hữu, mount SAU script này -> dùng getter lazy, không bắt giữ element cũ.
-DOM = {
-  chat: $('chat-container'),
-  get input() {
-    return $('user-input');
-  },
-  get sendBtn() {
-    return $('send-button');
-  },
-  fileUpload: $('file-upload'),
-  previewBox: $('image-preview-container'),
-  previewGrid: $('image-preview-grid'),
-  textFileList: $('text-files-list'),
-  clearFilesBtn: $('clear-all-images'),
-  fileCount: $('file-count'),
-  toast: $('toast'),
-  folderSelect: null,
-  btnNewFolder: null,
-  btnDeleteFolder: null,
-  selSession: $('session-select'),
-  sysInst: $('system-instruction-input'),
-  globContext: $('global-context-input'),
-  model: $('model-select'),
-  engineSel: $('engine-select'),
-  apiKeySel: null, // Deprecated: use getGoogleKeySlot()/setGoogleKeySlot()
-  toggleGlob: $('toggle-global-context'),
-  toggleSearch: $('toggle-search'),
-  searchEngineBox: $('search-engine-box'),
-  searchEngineSel: $('search-engine-select'),
-  toggleMemory: $('toggle-memory'),
-  contextMsgCount: $('context-message-count'),
-  toggleAutoSummary: $('toggle-auto-summary'),
-  compactThreshold: $('compact-message-threshold'),
-  btnManualCompact: $('btn-manual-compact'),
-  compactStatusMsg: $('compact-status-msg'),
-  compactSummaryPreview: $('compact-summary-preview'),
-  btnResummarizeCompact: $('btn-resummarize-compact'),
-  btnClearCompact: $('btn-clear-compact'),
-  toggleRagEmbedding: $('toggle-rag-embedding'),
-  btnToggleSessionMem: $('btn-toggle-session-memory'),
-  sessionMemState: $('session-memory-state'),
-  btnToggleRag: $('btn-toggle-rag-memory'),
-  ragMemoryState: $('rag-memory-state'),
-  thinking: $('thinking-level'),
-  searchInput: $('search-chat-input'),
-  scrollTopBtn: $('scroll-to-top'),
-  snippetsContainer: $('snippets-container') || { style: {}, innerHTML: '' },
-  btnToggleSnippets: $('btn-toggle-snippets') || { addEventListener: () => {}, onclick: null },
-  btnFileLibrary: $('btn-file-library') || {
-    addEventListener: () => {},
-    click: () => {},
-    onclick: null,
-  },
-  btnAddUrl: $('btn-add-url') || { addEventListener: () => {}, click: () => {}, onclick: null },
-  btnTheme: $('btn-theme'),
-  tabsContainer: $('tabs-container'),
+const DOM_ID_MAP = {
+  chat: 'chat-container',
+  fileUpload: 'file-upload',
+  previewBox: 'image-preview-container',
+  previewGrid: 'image-preview-grid',
+  textFileList: 'text-files-list',
+  clearFilesBtn: 'clear-all-images',
+  fileCount: 'file-count',
+  toast: 'toast',
+  selSession: 'session-select',
+  sysInst: 'system-instruction-input',
+  globContext: 'global-context-input',
+  model: 'model-select',
+  engineSel: 'engine-select',
+  toggleGlob: 'toggle-global-context',
+  toggleSearch: 'toggle-search',
+  searchEngineBox: 'search-engine-box',
+  searchEngineSel: 'search-engine-select',
+  toggleMemory: 'toggle-memory',
+  contextMsgCount: 'context-message-count',
+  toggleAutoSummary: 'toggle-auto-summary',
+  compactThreshold: 'compact-message-threshold',
+  btnManualCompact: 'btn-manual-compact',
+  compactStatusMsg: 'compact-status-msg',
+  compactSummaryPreview: 'compact-summary-preview',
+  btnResummarizeCompact: 'btn-resummarize-compact',
+  btnClearCompact: 'btn-clear-compact',
+  toggleRagEmbedding: 'toggle-rag-embedding',
+  btnToggleSessionMem: 'btn-toggle-session-memory',
+  sessionMemState: 'session-memory-state',
+  btnToggleRag: 'btn-toggle-rag-memory',
+  ragMemoryState: 'rag-memory-state',
+  thinking: 'thinking-level',
+  searchInput: 'search-chat-input',
+  scrollTopBtn: 'scroll-to-top',
+  snippetsContainer: 'snippets-container',
+  btnToggleSnippets: 'btn-toggle-snippets',
+  btnFileLibrary: 'btn-file-library',
+  btnAddUrl: 'btn-add-url',
+  btnTheme: 'btn-theme',
+  tabsContainer: 'tabs-container',
+  input: 'user-input',
+  sendBtn: 'send-button',
 };
+const DOM_OVERRIDES = {};
+const DOM_FALLBACKS = {
+  snippetsContainer: { style: {}, innerHTML: '' },
+  btnToggleSnippets: { addEventListener: () => {}, onclick: null },
+  btnFileLibrary: { addEventListener: () => {}, click: () => {}, onclick: null },
+  btnAddUrl: { addEventListener: () => {}, click: () => {}, onclick: null },
+};
+const DOM = new Proxy(DOM_OVERRIDES, {
+  get(target, prop) {
+    if (typeof prop === 'symbol') return target[prop];
+    if (Object.prototype.hasOwnProperty.call(target, prop)) return target[prop];
+    if (
+      prop === 'folderSelect' ||
+      prop === 'btnNewFolder' ||
+      prop === 'btnDeleteFolder' ||
+      prop === 'apiKeySel'
+    )
+      return null;
+    const id = DOM_ID_MAP[prop];
+    if (id) {
+      const el = document.getElementById(id);
+      if (el) return el;
+      if (DOM_FALLBACKS[prop]) return DOM_FALLBACKS[prop];
+      return null;
+    }
+    return undefined;
+  },
+  set(target, prop, value) {
+    target[prop] = value;
+    return true;
+  },
+  has(target, prop) {
+    return true;
+  },
+});
 
 // --- NGƯỠNG TIN NHẮN TỰ ĐỘNG NÉN NGỮ CẢNH (lưu vào localStorage) ---
 let autoSummaryThreshold = parseInt(ls.getItem('jarvis_auto_summary_threshold') || '16', 10);
@@ -770,16 +832,42 @@ if ($('btn-enhance-prompt'))
     }
   };
 
-if ($('toggle-sidebar-btn'))
-  $('toggle-sidebar-btn').onclick = () => {
-    $('sidebar').classList.add('active');
-    $('sidebar-overlay').classList.add('active');
-  };
-if ($('close-sidebar-btn'))
-  $('close-sidebar-btn').onclick = $('sidebar-overlay').onclick = () => {
-    $('sidebar').classList.remove('active');
-    $('sidebar-overlay').classList.remove('active');
-  };
+const __openSidebar = () => {
+  const sb = document.getElementById('sidebar') || $('sidebar');
+  const ov = document.getElementById('sidebar-overlay') || $('sidebar-overlay');
+  if (sb) sb.classList.add('active');
+  if (ov) ov.classList.add('active');
+};
+const __closeSidebar = () => {
+  const sb = document.getElementById('sidebar') || $('sidebar');
+  const ov = document.getElementById('sidebar-overlay') || $('sidebar-overlay');
+  if (sb) sb.classList.remove('active');
+  if (ov) ov.classList.remove('active');
+};
+if ($('toggle-sidebar-btn')) $('toggle-sidebar-btn').onclick = __openSidebar;
+if ($('close-sidebar-btn')) $('close-sidebar-btn').onclick = __closeSidebar;
+const __overlayEl = $('sidebar-overlay');
+if (__overlayEl) __overlayEl.onclick = __closeSidebar;
+// Delegation: hoạt động kể cả khi nút được render sau (island mount trễ trên WebView cũ).
+if (!window.__jarvisSidebarDelegated) {
+  window.__jarvisSidebarDelegated = true;
+  document.addEventListener('click', e => {
+    try {
+      const tgt = e.target;
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest('#toggle-sidebar-btn')) {
+        __openSidebar();
+        return;
+      }
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest('#close-sidebar-btn')) {
+        __closeSidebar();
+        return;
+      }
+      if (tgt === document.getElementById('sidebar-overlay')) {
+        __closeSidebar();
+      }
+    } catch (_) {}
+  });
+}
 window.openSettingsModal = async scrollTargetId => {
   if (window.ModalLoader) await window.ModalLoader.ensure('settings');
   const modal = $('settings-modal');

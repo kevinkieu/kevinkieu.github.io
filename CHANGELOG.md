@@ -1,3 +1,21 @@
+## 2026-12-15 — Hotfix round 3: tabs + sidebar trên WebView cũ (v1.1.168)
+
+- **Lỗi mới**: APK (dist) nạp `app.bundle.min.js` TRƯỚC `jarvis-svelte.js`, nên `js/app.js` đọc DOM
+  (`#tabs-container`, `#toggle-sidebar-btn`, `#session-select`...) khi island chưa mount; các guard
+  round 2 âm thầm bỏ qua wiring → tabs không render, sidebar không mở được; người dùng không biết dữ
+  liệu phiên/cuộc trò chuyện còn hay không.
+- **Fix**:
+  - `js/app.js`: chờ island sẵn sàng + mount trước khi đọc DOM; chuyển `DOM` sang Proxy lazy (đọc
+    element khi dùng, hỗ trợ gán), delegation cho nút mở/đóng sidebar.
+  - `src/svelte-island/main.ts`: phát sự kiện `jarvis:island-ready` sau `mountAll`.
+  - `scripts/build-web.mjs`: đảm bảo `jarvis-svelte.js` nạp trước `app.bundle.min.js` trong dist.
+  - Polyfill thêm `requestIdleCallback` và `Promise.allSettled` trong `index.html`.
+  - Giữ nguyên dữ liệu: không xoá/làm mới IndexedDB/localStorage; chỉ sửa timing/polyfill.
+- **Test**: `e2e/session-tabs-oldwebview.spec.js` (old WebView + dữ liệu phiên có sẵn) assert tabs
+  hiện tên phiên, sidebar mở qua toggle, danh sách phiên có dữ liệu, tin nhắn lịch sử hiển thị,
+  không pageerror; fail trước fix, pass sau fix.
+- **Phiên bản/cache**: bump 167→168, sync Android assets, rebuild island + web.
+
 ## 2026-12-15 — Hotfix round 2: boot WebView cũ (v1.1.167)
 
 - **Lỗi mới**: polyfill round 1 chỉ thêm 3 API; trên WebView cũ bundle Svelte vẫn có thể fail
