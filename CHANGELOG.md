@@ -1,3 +1,23 @@
+## 2026-12-15 — Hotfix round 2: boot WebView cũ (v1.1.167)
+
+- **Lỗi mới**: polyfill round 1 chỉ thêm 3 API; trên WebView cũ bundle Svelte vẫn có thể fail
+  (syntax/runtime) và `js/app.js` gán `.onclick` lên phần tử null (do island chưa mount) → "Cannot
+  set properties of null (setting 'onclick')", splash không ẩn.
+- **Fix**:
+  - Nâng polyfill `index.html`: thêm `ResizeObserver`, `IntersectionObserver`, `AbortController`
+    (no-op an toàn) bên cạnh `globalThis`/`queueMicrotask`/`replaceAll`.
+  - Hạ Vite/esbuild target island bundle xuống `es2018` (bỏ optional chaining/nullish) —
+    `vite.island.config.ts`.
+  - `mountAll` trong `src/svelte-island/main.ts` bọc try/catch từng component, log component nào
+    fail.
+  - Guard tất cả gán `.onclick` chưa guard trong `js/app.js` (toggle-sidebar-btn, close-sidebar-btn,
+    btn-open-settings, btn-new/rename/delete-session, btn-move-up/down, btn-bulk-edit,
+    btn-select-all/delete-selected-bulk, btn-global-search, DOM.btnTheme, DOM.clearFilesBtn,
+    DOM.btnFileLibrary, DOM.btnAddUrl).
+- **Test**: `e2e/boot-failsafe.spec.js` mô phỏng WebView cũ (xoá API) và assert sidebar+chatview
+  mount, splash ẩn, không pageerror; fail trước fix, pass sau fix.
+- **Phiên bản/cache**: bump 166→167, sync Android assets, rebuild island.
+
 ## 2026-12-15 — Hotfix: splash kẹt trên Android WebView (v1.1.166)
 
 - **Nguyên nhân**: Svelte island bundle (`assets/vendor/jarvis-svelte.js`) dùng `queueMicrotask` và

@@ -637,7 +637,7 @@ const updateTokenCount = () => {
 };
 
 // Theme scheduler owns initialization; app only wires the toggle button
-DOM.btnTheme.onclick = () => window.ThemeScheduler?.cycleMode?.();
+if (DOM.btnTheme) DOM.btnTheme.onclick = () => window.ThemeScheduler?.cycleMode?.();
 
 // Header "..." more-menu toggle (mobile quick win: group rarely used pills)
 window.toggleHeaderMore = () => {
@@ -770,14 +770,16 @@ if ($('btn-enhance-prompt'))
     }
   };
 
-$('toggle-sidebar-btn').onclick = () => {
-  $('sidebar').classList.add('active');
-  $('sidebar-overlay').classList.add('active');
-};
-$('close-sidebar-btn').onclick = $('sidebar-overlay').onclick = () => {
-  $('sidebar').classList.remove('active');
-  $('sidebar-overlay').classList.remove('active');
-};
+if ($('toggle-sidebar-btn'))
+  $('toggle-sidebar-btn').onclick = () => {
+    $('sidebar').classList.add('active');
+    $('sidebar-overlay').classList.add('active');
+  };
+if ($('close-sidebar-btn'))
+  $('close-sidebar-btn').onclick = $('sidebar-overlay').onclick = () => {
+    $('sidebar').classList.remove('active');
+    $('sidebar-overlay').classList.remove('active');
+  };
 window.openSettingsModal = async scrollTargetId => {
   if (window.ModalLoader) await window.ModalLoader.ensure('settings');
   const modal = $('settings-modal');
@@ -831,7 +833,7 @@ function refreshDiagnostics() {
     });
   }
 }
-$('btn-open-settings').onclick = () => window.openSettingsModal();
+if ($('btn-open-settings')) $('btn-open-settings').onclick = () => window.openSettingsModal();
 
 const getDynamicSI = (ragSnippet = '') => {
   const cs = sessions.find(x => x.id === activeId);
@@ -938,65 +940,67 @@ if (DOM.btnToggleSnippets?.onclick)
     (DOM.snippetsContainer.style.display =
       DOM.snippetsContainer.style.display === 'flex' ? 'none' : 'flex');
 
-DOM.fileUpload.onchange = async e => {
-  await processUploadFiles(Array.from(e.target.files));
-  DOM.fileUpload.value = '';
-};
+if (DOM.fileUpload)
+  DOM.fileUpload.onchange = async e => {
+    await processUploadFiles(Array.from(e.target.files));
+    DOM.fileUpload.value = '';
+  };
 
-DOM.btnAddUrl.onclick = async () => {
-  const u = await window.appPrompt('Nhập link URL website hoặc YouTube:');
-  if (!u?.match(/https?:\/\//)) return;
-  DOM.btnAddUrl.innerHTML = '⏳...';
-  try {
-    if (u.includes('youtube.com') || u.includes('youtu.be')) {
-      const yt = await window.extractYouTubeContent(u);
-      const k = getSessionApiKey(sessions.find(x => x.id === activeId));
-      let summary = '';
-      if (k) {
-        try {
-          const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];
-          let res = null;
-          for (const m of modelsToTry) {
-            try {
-              res = await new GoogleGenAI({ apiKey: k }).models.generateContent({
-                model: m,
-                contents: `Phân tích và tóm tắt chi tiết video YouTube sau:\n- Tiêu đề: ${yt.title}\n- Kênh: ${yt.author}\n- Link: ${u}\n${yt.content ? yt.content : ''}\nHãy nêu rõ chủ đề chính, các luận điểm nổi bật và ý nghĩa của video. Tuyệt đối KHÔNG từ chối là không xem được video.`,
-                config: {
-                  safetySettings: SAFETY,
-                  maxOutputTokens: 700,
-                  ...(!/^gemini-3\.[15]-flash-lite/.test(m)
-                    ? { thinkingConfig: { thinkingLevel: 'minimal' } }
-                    : {}),
-                },
-              });
-              if (res && res.text) break;
-            } catch (e) {
-              console.warn('YouTube summary failed on', m, e?.message || e);
+if (DOM.btnAddUrl)
+  DOM.btnAddUrl.onclick = async () => {
+    const u = await window.appPrompt('Nhập link URL website hoặc YouTube:');
+    if (!u?.match(/https?:\/\//)) return;
+    DOM.btnAddUrl.innerHTML = '⏳...';
+    try {
+      if (u.includes('youtube.com') || u.includes('youtu.be')) {
+        const yt = await window.extractYouTubeContent(u);
+        const k = getSessionApiKey(sessions.find(x => x.id === activeId));
+        let summary = '';
+        if (k) {
+          try {
+            const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];
+            let res = null;
+            for (const m of modelsToTry) {
+              try {
+                res = await new GoogleGenAI({ apiKey: k }).models.generateContent({
+                  model: m,
+                  contents: `Phân tích và tóm tắt chi tiết video YouTube sau:\n- Tiêu đề: ${yt.title}\n- Kênh: ${yt.author}\n- Link: ${u}\n${yt.content ? yt.content : ''}\nHãy nêu rõ chủ đề chính, các luận điểm nổi bật và ý nghĩa của video. Tuyệt đối KHÔNG từ chối là không xem được video.`,
+                  config: {
+                    safetySettings: SAFETY,
+                    maxOutputTokens: 700,
+                    ...(!/^gemini-3\.[15]-flash-lite/.test(m)
+                      ? { thinkingConfig: { thinkingLevel: 'minimal' } }
+                      : {}),
+                  },
+                });
+                if (res && res.text) break;
+              } catch (e) {
+                console.warn('YouTube summary failed on', m, e?.message || e);
+              }
             }
+            if (res && res.text) summary = res.text;
+          } catch (e) {
+            summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
           }
-          if (res && res.text) summary = res.text;
-        } catch (e) {
+        } else {
           summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
         }
+        txtContent += `\n[YouTube: ${yt.title} - ${yt.author} (${u})]:\n${summary}\n`;
+        DOM.textFileList.innerHTML += `📺 YouTube: ${escapeHtml(yt.title.substring(0, 24))}...<br>`;
       } else {
-        summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
+        const ext = await window.extractWebPageContent(u);
+        txtContent += `\n[Nội dung ${u} qua ${ext.source}]:\n${ext.content}\n`;
+        DOM.textFileList.innerHTML += `🌐 ${ext.source}<br>`;
       }
-      txtContent += `\n[YouTube: ${yt.title} - ${yt.author} (${u})]:\n${summary}\n`;
-      DOM.textFileList.innerHTML += `📺 YouTube: ${escapeHtml(yt.title.substring(0, 24))}...<br>`;
-    } else {
-      const ext = await window.extractWebPageContent(u);
-      txtContent += `\n[Nội dung ${u} qua ${ext.source}]:\n${ext.content}\n`;
-      DOM.textFileList.innerHTML += `🌐 ${ext.source}<br>`;
+      DOM.previewBox.style.display = 'block';
+      DOM.fileCount.innerText = filesData.length + (txtContent ? 1 : 0);
+      updateTokenCount();
+      showToast('Đã bóc tách nội dung link!');
+    } catch (e) {
+      showToast(`Lỗi: ${e.message}`, 'danger');
     }
-    DOM.previewBox.style.display = 'block';
-    DOM.fileCount.innerText = filesData.length + (txtContent ? 1 : 0);
-    updateTokenCount();
-    showToast('Đã bóc tách nội dung link!');
-  } catch (e) {
-    showToast(`Lỗi: ${e.message}`, 'danger');
-  }
-  DOM.btnAddUrl.innerHTML = `<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Đọc Link/YT`;
-};
+    DOM.btnAddUrl.innerHTML = `<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Đọc Link/YT`;
+  };
 
 if ($('btn-paste-clipboard'))
   $('btn-paste-clipboard').onclick = async () => {
@@ -1114,11 +1118,12 @@ if (btnTakePhoto) {
   };
 }
 
-DOM.btnFileLibrary.onclick = () => {
-  $('file-library-modal').style.display = 'flex';
-  oLay.style.display = 'block';
-  renderLibrary();
-};
+if (DOM.btnFileLibrary)
+  DOM.btnFileLibrary.onclick = () => {
+    $('file-library-modal').style.display = 'flex';
+    oLay.style.display = 'block';
+    renderLibrary();
+  };
 
 const libraryUploadInput = $('library-upload-input');
 if (libraryUploadInput) {
@@ -1172,21 +1177,22 @@ window.addFileFromLib = async id => {
 
 // --- SESSIONS & TABS CONTROLLER ---
 
-$('btn-new-session').onclick = () => appNewSess();
+if ($('btn-new-session')) $('btn-new-session').onclick = () => appNewSess();
 
-$('btn-rename-session').onclick = async () => {
-  const s = sessions.find(x => x.id === activeId);
-  if (!s) return;
-  const n = await window.appPrompt('Nhập tên mới cho phiên:', s.name);
-  if (n && n.trim()) {
-    s.name = n.trim();
-    s.isCustomNamed = true;
-    await saveToDB(s);
-    appRenderSel();
-    appRenderTabs();
-    showToast('✏️ Đã đổi tên phiên!');
-  }
-};
+if ($('btn-rename-session'))
+  $('btn-rename-session').onclick = async () => {
+    const s = sessions.find(x => x.id === activeId);
+    if (!s) return;
+    const n = await window.appPrompt('Nhập tên mới cho phiên:', s.name);
+    if (n && n.trim()) {
+      s.name = n.trim();
+      s.isCustomNamed = true;
+      await saveToDB(s);
+      appRenderSel();
+      appRenderTabs();
+      showToast('✏️ Đã đổi tên phiên!');
+    }
+  };
 
 window.continueMsg = () => {
   if (isProcessing) return;
@@ -1196,70 +1202,74 @@ window.continueMsg = () => {
   window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
 };
 
-$('btn-delete-session').onclick = async () => {
-  if (sessions.length <= 1) return showToast('Cần giữ lại ít nhất 1 phiên!', 'warning');
-  const s = sessions.find(x => x.id === activeId);
-  if (await window.appConfirm(`Bạn có chắc muốn xóa phiên "${s?.name || ''}"?`)) {
-    try {
-      if (navigator.vibrate) navigator.vibrate(40);
-    } catch (_) {}
-    // Ghi tombstone phiên đã xóa để Cloud không tải lại phiên này
-    try {
-      const ids = JSON.parse(ls.getItem('jarvis_deleted_session_ids') || '[]');
-      if (!ids.includes(activeId)) ids.push(activeId);
-      const str = JSON.stringify(ids.slice(-500));
-      ls.setItem('jarvis_deleted_session_ids', str);
-      if (window.saveToNativeBridge) window.saveToNativeBridge('jarvis_deleted_session_ids', str);
-    } catch (_) {}
-    await deleteFromDB(activeId);
-    sessions = sessions.filter(x => x.id !== activeId);
-    openTabs = openTabs.filter(x => x !== activeId);
-    await appSwitchSess(sessions[0].id);
-    showToast('🗑️ Đã xóa phiên!');
-  }
-};
-
-$('btn-move-up').onclick = async () => {
-  const idx = sessions.findIndex(x => x.id === activeId);
-  if (idx > 0) {
-    const temp = sessions[idx];
-    sessions[idx] = sessions[idx - 1];
-    sessions[idx - 1] = temp;
-    for (let i = 0; i < sessions.length; i++) {
-      sessions[i].orderIndex = i;
-      await saveToDB(sessions[i]);
+if ($('btn-delete-session'))
+  $('btn-delete-session').onclick = async () => {
+    if (sessions.length <= 1) return showToast('Cần giữ lại ít nhất 1 phiên!', 'warning');
+    const s = sessions.find(x => x.id === activeId);
+    if (await window.appConfirm(`Bạn có chắc muốn xóa phiên "${s?.name || ''}"?`)) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(40);
+      } catch (_) {}
+      // Ghi tombstone phiên đã xóa để Cloud không tải lại phiên này
+      try {
+        const ids = JSON.parse(ls.getItem('jarvis_deleted_session_ids') || '[]');
+        if (!ids.includes(activeId)) ids.push(activeId);
+        const str = JSON.stringify(ids.slice(-500));
+        ls.setItem('jarvis_deleted_session_ids', str);
+        if (window.saveToNativeBridge) window.saveToNativeBridge('jarvis_deleted_session_ids', str);
+      } catch (_) {}
+      await deleteFromDB(activeId);
+      sessions = sessions.filter(x => x.id !== activeId);
+      openTabs = openTabs.filter(x => x !== activeId);
+      await appSwitchSess(sessions[0].id);
+      showToast('🗑️ Đã xóa phiên!');
     }
-    appRenderSel();
-    showToast('⬆️ Đã di chuyển phiên lên!');
-  } else {
-    showToast('Phiên đã ở vị trí trên cùng!', 'info');
-  }
-};
+  };
 
-$('btn-move-down').onclick = async () => {
-  const idx = sessions.findIndex(x => x.id === activeId);
-  if (idx >= 0 && idx < sessions.length - 1) {
-    const temp = sessions[idx];
-    sessions[idx] = sessions[idx + 1];
-    sessions[idx + 1] = temp;
-    for (let i = 0; i < sessions.length; i++) {
-      sessions[i].orderIndex = i;
-      await saveToDB(sessions[i]);
+if ($('btn-move-up'))
+  $('btn-move-up').onclick = async () => {
+    const idx = sessions.findIndex(x => x.id === activeId);
+    if (idx > 0) {
+      const temp = sessions[idx];
+      sessions[idx] = sessions[idx - 1];
+      sessions[idx - 1] = temp;
+      for (let i = 0; i < sessions.length; i++) {
+        sessions[i].orderIndex = i;
+        await saveToDB(sessions[i]);
+      }
+      appRenderSel();
+      showToast('⬆️ Đã di chuyển phiên lên!');
+    } else {
+      showToast('Phiên đã ở vị trí trên cùng!', 'info');
     }
-    appRenderSel();
-    showToast('⬇️ Đã di chuyển phiên xuống!');
-  } else {
-    showToast('Phiên đã ở vị trí dưới cùng!', 'info');
-  }
-};
+  };
 
-$('btn-bulk-edit').onclick = () => {
-  const modal = $('bulk-edit-modal'),
-    list = $('bulk-edit-list');
-  if (!chatHistory.length) return showToast('Phiên này chưa có tin nhắn nào!', 'warning');
-  list.innerHTML = chatHistory
-    .map(
-      (m, i) => `
+if ($('btn-move-down'))
+  $('btn-move-down').onclick = async () => {
+    const idx = sessions.findIndex(x => x.id === activeId);
+    if (idx >= 0 && idx < sessions.length - 1) {
+      const temp = sessions[idx];
+      sessions[idx] = sessions[idx + 1];
+      sessions[idx + 1] = temp;
+      for (let i = 0; i < sessions.length; i++) {
+        sessions[i].orderIndex = i;
+        await saveToDB(sessions[i]);
+      }
+      appRenderSel();
+      showToast('⬇️ Đã di chuyển phiên xuống!');
+    } else {
+      showToast('Phiên đã ở vị trí dưới cùng!', 'info');
+    }
+  };
+
+if ($('btn-bulk-edit'))
+  $('btn-bulk-edit').onclick = () => {
+    const modal = $('bulk-edit-modal'),
+      list = $('bulk-edit-list');
+    if (!chatHistory.length) return showToast('Phiên này chưa có tin nhắn nào!', 'warning');
+    list.innerHTML = chatHistory
+      .map(
+        (m, i) => `
         <label style="display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:var(--radius-sm);background:var(--input-bg);border:1px solid var(--border);cursor:pointer;">
           <input type="checkbox" class="bulk-check" value="${i}" style="margin-top:3px;">
           <div style="flex:1;overflow:hidden;">
@@ -1268,36 +1278,38 @@ $('btn-bulk-edit').onclick = () => {
           </div>
         </label>
       `
-    )
-    .join('');
-  modal.style.display = 'flex';
-  oLay.style.display = 'block';
-};
+      )
+      .join('');
+    modal.style.display = 'flex';
+    oLay.style.display = 'block';
+  };
 
 let allChecked = false;
-$('btn-select-all-bulk').onclick = () => {
-  allChecked = !allChecked;
-  document.querySelectorAll('.bulk-check').forEach(ck => (ck.checked = allChecked));
-  $('btn-select-all-bulk').innerText = allChecked ? '✖️ Bỏ chọn hết' : '☑️ Chọn tất cả';
-};
+if ($('btn-select-all-bulk'))
+  $('btn-select-all-bulk').onclick = () => {
+    allChecked = !allChecked;
+    document.querySelectorAll('.bulk-check').forEach(ck => (ck.checked = allChecked));
+    $('btn-select-all-bulk').innerText = allChecked ? '✖️ Bỏ chọn hết' : '☑️ Chọn tất cả';
+  };
 
-$('btn-delete-selected-bulk').onclick = async () => {
-  const selected = Array.from(document.querySelectorAll('.bulk-check:checked'))
-    .map(ck => parseInt(ck.value))
-    .sort((a, b) => b - a);
-  if (!selected.length) return showToast('Chưa chọn tin nhắn nào!', 'warning');
-  if (await window.appConfirm(`Bạn có chắc muốn xóa ${selected.length} tin nhắn đã chọn?`)) {
-    selected.forEach(idx => chatHistory.splice(idx, 1));
-    const s = sessions.find(x => x.id === activeId);
-    if (s) {
-      s.lastInteractionId = null;
-      await saveToDB(s);
+if ($('btn-delete-selected-bulk'))
+  $('btn-delete-selected-bulk').onclick = async () => {
+    const selected = Array.from(document.querySelectorAll('.bulk-check:checked'))
+      .map(ck => parseInt(ck.value))
+      .sort((a, b) => b - a);
+    if (!selected.length) return showToast('Chưa chọn tin nhắn nào!', 'warning');
+    if (await window.appConfirm(`Bạn có chắc muốn xóa ${selected.length} tin nhắn đã chọn?`)) {
+      selected.forEach(idx => chatHistory.splice(idx, 1));
+      const s = sessions.find(x => x.id === activeId);
+      if (s) {
+        s.lastInteractionId = null;
+        await saveToDB(s);
+      }
+      await reRenderHistory();
+      closeModals();
+      showToast(`🗑️ Đã xóa ${selected.length} tin nhắn!`);
     }
-    await reRenderHistory();
-    closeModals();
-    showToast(`🗑️ Đã xóa ${selected.length} tin nhắn!`);
-  }
-};
+  };
 
 DOM.toggleMemory?.addEventListener('change', () => {
   const next = DOM.toggleMemory.checked;
@@ -1511,13 +1523,14 @@ document.addEventListener('jarvis:partial-injected', e => {
   if (e.detail?.name === 'settings') hydrateSettingsModalDOM();
 });
 
-DOM.clearFilesBtn.onclick = () => {
-  filesData = [];
-  txtContent = '';
-  DOM.textFileList.innerHTML = '';
-  renderFiles();
-  updateTokenCount();
-};
+if (DOM.clearFilesBtn)
+  DOM.clearFilesBtn.onclick = () => {
+    filesData = [];
+    txtContent = '';
+    DOM.textFileList.innerHTML = '';
+    renderFiles();
+    updateTokenCount();
+  };
 
 const fileToBase64 = f =>
   new Promise(r => {
@@ -1536,42 +1549,43 @@ const fileToInteractionPart = fileToBase64;
 
 // --- SEARCH BAR POPUP & TRIGGER (FIXED ENTER & MOBILE & SEMANTIC) ---
 const sBar = document.querySelector('.header-search-bar');
-$('btn-global-search').onclick = e => {
-  e.stopPropagation();
-  const currentVal = DOM.searchInput?.value.trim() || '';
+if ($('btn-global-search'))
+  $('btn-global-search').onclick = e => {
+    e.stopPropagation();
+    const currentVal = DOM.searchInput?.value.trim() || '';
 
-  // Trên mobile hoặc nếu đã có query hoặc đang active:
-  if (window.innerWidth <= 768) {
-    if (typeof window.openSearchModalWithQuery === 'function') {
-      window.openSearchModalWithQuery(currentVal);
-    } else {
-      $('search-modal').style.display = 'flex';
-      oLay.style.display = 'block';
+    // Trên mobile hoặc nếu đã có query hoặc đang active:
+    if (window.innerWidth <= 768) {
+      if (typeof window.openSearchModalWithQuery === 'function') {
+        window.openSearchModalWithQuery(currentVal);
+      } else {
+        $('search-modal').style.display = 'flex';
+        oLay.style.display = 'block';
+      }
+      return;
     }
-    return;
-  }
 
-  if (!sBar.classList.contains('active')) {
-    sBar.classList.add('active');
-    DOM.searchInput.focus();
-  } else if (currentVal) {
-    if (typeof window.openSearchModalWithQuery === 'function') {
-      window.openSearchModalWithQuery(currentVal);
+    if (!sBar.classList.contains('active')) {
+      sBar.classList.add('active');
+      DOM.searchInput.focus();
+    } else if (currentVal) {
+      if (typeof window.openSearchModalWithQuery === 'function') {
+        window.openSearchModalWithQuery(currentVal);
+      } else {
+        $('search-modal').style.display = 'flex';
+        oLay.style.display = 'block';
+        $('global-search-input').value = currentVal;
+        $('global-search-input').dispatchEvent(new Event('input'));
+      }
     } else {
-      $('search-modal').style.display = 'flex';
-      oLay.style.display = 'block';
-      $('global-search-input').value = currentVal;
-      $('global-search-input').dispatchEvent(new Event('input'));
+      if (typeof window.openSearchModalWithQuery === 'function') {
+        window.openSearchModalWithQuery('');
+      } else {
+        $('search-modal').style.display = 'flex';
+        oLay.style.display = 'block';
+      }
     }
-  } else {
-    if (typeof window.openSearchModalWithQuery === 'function') {
-      window.openSearchModalWithQuery('');
-    } else {
-      $('search-modal').style.display = 'flex';
-      oLay.style.display = 'block';
-    }
-  }
-};
+  };
 
 if (DOM.searchInput)
   DOM.searchInput.addEventListener('keydown', e => {

@@ -13,7 +13,7 @@ export default defineConfig({
     outDir: 'assets/vendor',
     emptyOutDir: false,
     minify: 'esbuild',
-    target: 'es2020',
+    target: 'es2018',
     rollupOptions: {
       output: {
         assetFileNames: 'jarvis-svelte.[ext]',

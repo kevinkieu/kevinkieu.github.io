@@ -513,25 +513,27 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     // Khôi phục model theo cả provider: model id có thể trùng giữa nhiều provider
     // (vd particle-ai/particle-1:free ở OpenRouter và Kilo), chỉ gán .value sẽ chọn
     // nhầm option đầu tiên.
-    if (!window.DynamicProviders?.selectModelOption?.(s.mod, s.modProvider)) {
+    if (DOM.model && !window.DynamicProviders?.selectModelOption?.(s.mod, s.modProvider)) {
       DOM.model.value = s.mod || 'gemini-4-hydrogen';
     }
-    DOM.engineSel.value = s.engine || 'stream';
+    if (DOM.engineSel) DOM.engineSel.value = s.engine || 'stream';
     setGoogleKeySlot(s.keySel || 'auto');
     // Menu key dùng chung phải theo model của phiên vừa mở (không có sự kiện change)
     if (typeof window.renderKeyPoolMenu === 'function') window.renderKeyPoolMenu();
     updateThinkingVisibility();
     // s.thk luôn tương ứng với s.mod; thkMap chỉ dùng khi chuyển model trong cùng phiên
-    DOM.thinking.value = s.thk || (s.thkMap && s.mod ? s.thkMap[s.mod] : '') || 'minimal';
+    if (DOM.thinking)
+      DOM.thinking.value = s.thk || (s.thkMap && s.mod ? s.thkMap[s.mod] : '') || 'minimal';
     // Nếu phiên cũ lưu mức thinking không còn tồn tại (vd 'none' của Flash Lite), rơi về mức hợp lệ đầu tiên
-    if (!DOM.thinking.value) DOM.thinking.value = DOM.thinking.options[0]?.value || 'minimal';
-    DOM.toggleGlob.checked = s.useGlob !== false;
-    DOM.toggleSearch.checked = s.sch || false;
-    DOM.searchEngineBox.style.display = s.sch ? 'block' : 'none';
-    DOM.searchEngineSel.value = s.schEngine || 'tavily';
+    if (DOM.thinking && !DOM.thinking.value)
+      DOM.thinking.value = DOM.thinking.options[0]?.value || 'minimal';
+    if (DOM.toggleGlob) DOM.toggleGlob.checked = s.useGlob !== false;
+    if (DOM.toggleSearch) DOM.toggleSearch.checked = s.sch || false;
+    if (DOM.searchEngineBox) DOM.searchEngineBox.style.display = s.sch ? 'block' : 'none';
+    if (DOM.searchEngineSel) DOM.searchEngineSel.value = s.schEngine || 'tavily';
     const isMem = s.mem !== false;
     const isRag = s.rag !== false;
-    DOM.toggleMemory.checked = isMem;
+    if (DOM.toggleMemory) DOM.toggleMemory.checked = isMem;
     if (DOM.sessionMemState) {
       DOM.sessionMemState.innerText = isMem ? 'BẬT' : 'TẮT';
       DOM.sessionMemState.style.color = isMem ? 'var(--success)' : 'var(--text-muted)';
@@ -547,7 +549,7 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     updateColorPickerUI();
   }
 
-  DOM.chat.innerHTML = '';
+  if (DOM.chat) DOM.chat.innerHTML = '';
   // Phase 1 (A3 + A4): chunked hydration + windowed render (cap ~60 tin DOM).
   // Chỉ render cửa sổ cuối VIRT_WINDOW tin; tin cũ hơn tải theo nhu cầu qua nút
   // "Tải thêm tin nhắn cũ" để giảm DOM node trên phiên dài.

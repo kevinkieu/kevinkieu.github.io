@@ -1947,7 +1947,7 @@
   // Inline onclick (và stub của module-loader) cần hàm này ở phạm vi window
   window.openCloudSyncModal = openCloudSyncModal;
 
-  $('btn-open-cloud-sync').onclick = openCloudSyncModal;
+  if ($('btn-open-cloud-sync')) $('btn-open-cloud-sync').onclick = openCloudSyncModal;
   if ($('btn-cloud-sync-header')) $('btn-cloud-sync-header').onclick = openCloudSyncModal;
   if ($('btn-cloud-sync-chip')) $('btn-cloud-sync-chip').onclick = openCloudSyncModal;
   const wireCloudFromSettings = () => {
@@ -1965,16 +1965,18 @@
     if (e.detail?.name === 'settings') wireCloudFromSettings();
   });
 
-  $('btn-toggle-pat-eye').onclick = () => {
-    gistPatInput.type = gistPatInput.type === 'password' ? 'text' : 'password';
-  };
+  if ($('btn-toggle-pat-eye'))
+    $('btn-toggle-pat-eye').onclick = () => {
+      gistPatInput.type = gistPatInput.type === 'password' ? 'text' : 'password';
+    };
 
-  $('btn-copy-gist-id').onclick = () => {
-    const id = gistIdInput.value.trim();
-    if (!id) return showToast('Chưa có Gist ID!', 'warning');
-    navigator.clipboard.writeText(id);
-    showToast('Đã sao chép Gist ID!');
-  };
+  if ($('btn-copy-gist-id'))
+    $('btn-copy-gist-id').onclick = () => {
+      const id = gistIdInput.value.trim();
+      if (!id) return showToast('Chưa có Gist ID!', 'warning');
+      navigator.clipboard.writeText(id);
+      showToast('Đã sao chép Gist ID!');
+    };
 
   // NÚT CHÍNH: ĐỒNG BỘ 2 CHIỀU (SMART SYNC & MERGE)
   if ($('btn-gist-sync')) {
@@ -1984,397 +1986,406 @@
   }
 
   // PUSH TO GIST (GHI ĐÈ CLOUD - BACKUP THỦ CÔNG)
-  $('btn-gist-push').onclick = async () => {
-    const pat = gistPatInput.value.trim();
-    if (!pat) return showToast('Vui lòng nhập GitHub Personal Access Token (PAT)!', 'warning');
-    let gistId = gistIdInput.value.trim();
+  if ($('btn-gist-push'))
+    $('btn-gist-push').onclick = async () => {
+      const pat = gistPatInput.value.trim();
+      if (!pat) return showToast('Vui lòng nhập GitHub Personal Access Token (PAT)!', 'warning');
+      let gistId = gistIdInput.value.trim();
 
-    const btn = $('btn-gist-push');
-    btn.innerHTML = `<span>Đang đẩy lên...</span> ⏳`;
-    btn.disabled = true;
+      const btn = $('btn-gist-push');
+      btn.innerHTML = `<span>Đang đẩy lên...</span> ⏳`;
+      btn.disabled = true;
 
-    try {
-      const allSessions = await getAllFromDB();
-      const cleanSessions = allSessions.map(sanitizeSessionForBackup);
-
-      let allKnowledge = [];
-      if (window.JarvisRAG && typeof window.JarvisRAG.getAllKnowledge === 'function') {
-        try {
-          allKnowledge = await window.JarvisRAG.getAllKnowledge();
-        } catch (kErr) {
-          console.warn('Lỗi trích xuất Kho tri thức:', kErr);
-        }
-      }
-
-      let allMemoryEpisodes = [];
-      let allMemoryFacts = [];
-      let allKgEntities = [];
-      let allKgEdges = [];
       try {
-        if (typeof window.getAllMemoryEpisodes === 'function')
-          allMemoryEpisodes = await window.getAllMemoryEpisodes();
-        if (typeof window.getAllMemoryFacts === 'function')
-          allMemoryFacts = await window.getAllMemoryFacts();
-        if (typeof window.getAllKgEntities === 'function')
-          allKgEntities = await window.getAllKgEntities();
-        if (typeof window.getAllKgEdges === 'function') allKgEdges = await window.getAllKgEdges();
-      } catch (mErr) {
-        console.warn('Lỗi trích xuất Memory/KG:', mErr);
-      }
+        const allSessions = await getAllFromDB();
+        const cleanSessions = allSessions.map(sanitizeSessionForBackup);
 
-      const _settingsTs2 = bumpSettingsTimestamps();
-      const _keyTs2 = bumpKeyTimestamps();
-      const backupData = {
-        version: 2,
-        app: 'Jarvis AI',
-        timestamp: new Date().toISOString(),
-        timeReadable: new Date().toLocaleString('vi-VN'),
-        device: 'ontouchstart' in window ? 'Mobile' : 'Desktop',
-        sessions: cleanSessions,
-        activeId: window.activeId,
-        customPrompts: JSON.parse(ls.getItem('jarvis_custom_prompts') || '[]'),
-        folders: JSON.parse(ls.getItem('jarvis_folders') || '["Mặc định"]'),
-        knowledgeBase: allKnowledge,
-        deletedVectorIds: Array.from(readDeletedVectorIds()),
-        memoryEpisodes: allMemoryEpisodes,
-        memoryFacts: allMemoryFacts,
-        kgEntities: allKgEntities,
-        kgEdges: allKgEdges,
-        medications: JSON.parse(ls.getItem('jarvis_medications') || '[]'),
-        medHistory: JSON.parse(ls.getItem('jarvis_med_history') || '[]'),
-        keyUsageFlash:
-          typeof window.loadKeyUsageData === 'function' ? window.loadKeyUsageData() : null,
-        keyUsageOpenRouter:
-          typeof window.loadOpenRouterUsageData === 'function'
-            ? window.loadOpenRouterUsageData()
-            : null,
-        keyUsageExplabs:
-          typeof window.loadExplabsUsageData === 'function' ? window.loadExplabsUsageData() : null,
-        keyUsageNvidia:
-          typeof window.loadNvidiaUsageData === 'function' ? window.loadNvidiaUsageData() : null,
-        keyUsageCohere:
-          typeof window.loadCohereUsageData === 'function' ? window.loadCohereUsageData() : null,
-        settings: {
-          keys: getGoogleKeysList(true),
-          keyNames: getGoogleKeyNamesList(),
-          openRouterKeys: getOpenRouterKeysList(true),
-          openRouterKeyNames: getOpenRouterKeyNamesList(),
-          explabsKeys: getExplabsKeysList(true),
-          explabsKeyNames: getExplabsKeyNamesList(),
-          nvidiaKeys: getNvidiaKeysList(true),
-          nvidiaKeyNames: getNvidiaKeyNamesList(),
-          cohereKeys: getCohereKeysList(true),
-          cohereKeyNames: getCohereKeyNamesList(),
-          externalConfigs: getExternalConfigsObj(true),
-          dynamicProviders: window.DynamicProviders?.exportConfig(true),
-          dynamicProvidersUpdatedAt:
-            typeof window.DynamicProviders?.getUpdatedAt === 'function'
-              ? window.DynamicProviders.getUpdatedAt()
-              : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0,
-          personaConfig: ls.getItem('jarvis_persona_config') || '',
-          model: getDOM().model?.value || 'gemini-3.6-flash',
-          // Provider đã chọn (model id có thể trùng giữa nhiều provider)
-          modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
-          searchEngine: getDOM().searchEngineSel?.value || 'tavily',
-          globalContext: getDOM().globContext?.value || '',
-          systemInstruction: getDOM().sysInst?.value || '',
-          theme: ls.getItem('jarvis_theme') || 'auto',
-          autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
-          ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
-          autoSyncCloud: ls.getItem('jarvis_auto_sync_cloud') || 'true',
-          settingsUpdatedAt: _settingsTs2,
-          keyUpdatedAt: _keyTs2,
-        },
-      };
-
-      gistId = await pushGistData(pat, gistId, backupData);
-      gistIdInput.value = gistId;
-
-      const timeStr = new Date().toLocaleString('vi-VN');
-      ls.setItem('jarvis_gist_pat', pat);
-      ls.setItem('jarvis_gist_id', gistId);
-      ls.setItem('jarvis_gist_last_sync', timeStr);
-      ls.setItem('jarvis_gist_last_sync_timestamp', String(Date.now()));
-
-      const kCount = allKnowledge.length ? `, ${allKnowledge.length} tri thức` : '';
-      gistStatusText.innerText = `Đã sao lưu (${allSessions.length} phiên${kCount})`;
-      gistStatusText.style.color = '#10b981';
-      gistLastTime.innerText = `Lần cuối: ${timeStr}`;
-
-      showToast(`Đã ghi đè Cloud thành công! Gist ID: ${gistId}`, 'success');
-    } catch (err) {
-      let msg = err.message;
-      if (
-        err.name === 'TimeoutError' ||
-        err.name === 'AbortError' ||
-        msg?.includes('timeout') ||
-        msg?.includes('aborted')
-      ) {
-        msg = 'Kết nối GitHub Gist bị timeout (15s). Kiểm tra mạng hoặc thử lại sau.';
-      }
-      showToast(`Lỗi đẩy lên Cloud: ${msg}`, 'danger');
-    } finally {
-      btn.innerHTML = `☁️ Ghi đè Cloud (Backup)`;
-      btn.disabled = false;
-    }
-  };
-
-  // PULL FROM GIST (GHI ĐÈ MÁY - RESTORE THỦ CÔNG)
-  $('btn-gist-pull').onclick = async () => {
-    const pat = gistPatInput.value.trim();
-    const gistId = gistIdInput.value.trim();
-    if (!pat) return showToast('Vui lòng nhập GitHub PAT!', 'warning');
-    if (!gistId) return showToast('Vui lòng nhập Gist ID cần tải về!', 'warning');
-
-    if (
-      !(await window.appConfirm(
-        "Thao tác này sẽ GHI ĐÈ toàn bộ lịch sử và cài đặt máy này bằng dữ liệu trên Cloud. Bạn có muốn tiếp tục? (Để gộp cả hai bên mà không mất dữ liệu, hãy dùng nút 'Đồng bộ 2 chiều')"
-      ))
-    )
-      return;
-
-    const btn = $('btn-gist-pull');
-    btn.innerHTML = `<span>Đang tải về...</span> ⏳`;
-    btn.disabled = true;
-
-    try {
-      const parsed = await fetchGistData(pat, gistId);
-      if (!parsed.sessions || !Array.isArray(parsed.sessions))
-        throw new Error('Cấu trúc dữ liệu không hợp lệ!');
-
-      if (parsed.sessions && parsed.sessions.length > 0) {
-        await clearAllDB();
-        for (const s of parsed.sessions) {
-          await saveToDB(s);
-        }
-      }
-
-      window.sessions = (await getAllFromDB()).sort(
-        (a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)
-      );
-      if (parsed.activeId && window.sessions.some(s => s.id === parsed.activeId)) {
-        window.activeId = parsed.activeId;
-      } else if (window.sessions.length > 0) {
-        window.activeId = window.sessions[0]?.id || null;
-      }
-      ls.setItem('jarvis_active_id', window.activeId);
-
-      if (parsed.folders && Array.isArray(parsed.folders)) {
-        folders = parsed.folders;
-        ls.setItem('jarvis_folders', JSON.stringify(folders));
-      }
-
-      if (parsed.customPrompts && Array.isArray(parsed.customPrompts)) {
-        ls.setItem('jarvis_custom_prompts', JSON.stringify(parsed.customPrompts));
-      }
-
-      if (parsed.medications && Array.isArray(parsed.medications)) {
-        ls.setItem('jarvis_medications', JSON.stringify(parsed.medications));
-        if (window.saveToNativeBridge)
-          window.saveToNativeBridge('jarvis_medications', JSON.stringify(parsed.medications));
-      }
-      if (parsed.medHistory && Array.isArray(parsed.medHistory)) {
-        ls.setItem('jarvis_med_history', JSON.stringify(parsed.medHistory));
-        if (window.saveToNativeBridge)
-          window.saveToNativeBridge('jarvis_med_history', JSON.stringify(parsed.medHistory));
-      }
-      if (parsed.deletedVectorIds && Array.isArray(parsed.deletedVectorIds)) {
-        const cur = new Set(JSON.parse(ls.getItem('jarvis_deleted_vector_ids') || '[]'));
-        parsed.deletedVectorIds.forEach(id => {
-          if (id) cur.add(id);
-        });
-        ls.setItem('jarvis_deleted_vector_ids', JSON.stringify(Array.from(cur).slice(-500)));
-      }
-      if (typeof window.reloadMaxMedicationsFromStorage === 'function') {
-        window.reloadMaxMedicationsFromStorage();
-      }
-
-      if (parsed.settings) {
-        if (parsed.settings.keys) setGoogleKeysList(parsed.settings.keys);
-        if (parsed.settings.keyNames) setGoogleKeyNamesList(parsed.settings.keyNames);
-        if (parsed.settings.openRouterKeys) setOpenRouterKeysList(parsed.settings.openRouterKeys);
-        if (parsed.settings.openRouterKeyNames)
-          setOpenRouterKeyNamesList(parsed.settings.openRouterKeyNames);
-        if (parsed.settings.explabsKeys) setExplabsKeysList(parsed.settings.explabsKeys);
-        if (parsed.settings.explabsKeyNames)
-          setExplabsKeyNamesList(parsed.settings.explabsKeyNames);
-        if (parsed.settings.nvidiaKeys) setNvidiaKeysList(parsed.settings.nvidiaKeys);
-        if (parsed.settings.nvidiaKeyNames) setNvidiaKeyNamesList(parsed.settings.nvidiaKeyNames);
-        if (parsed.settings.cohereKeys) setCohereKeysList(parsed.settings.cohereKeys);
-        if (parsed.settings.cohereKeyNames) setCohereKeyNamesList(parsed.settings.cohereKeyNames);
-        if (parsed.settings.externalConfigs) setExternalConfigsObj(parsed.settings.externalConfigs);
-        if (
-          parsed.settings.dynamicProviders &&
-          typeof window.DynamicProviders?.importConfig === 'function'
-        ) {
-          window.DynamicProviders.importConfig(parsed.settings.dynamicProviders, { merge: false });
-        }
-        if (parsed.settings.personaConfig) {
-          ls.setItem('jarvis_persona_config', parsed.settings.personaConfig);
-          if (window.PersonaConfig && typeof window.PersonaConfig.refreshUI === 'function') {
-            window.PersonaConfig.refreshUI();
+        let allKnowledge = [];
+        if (window.JarvisRAG && typeof window.JarvisRAG.getAllKnowledge === 'function') {
+          try {
+            allKnowledge = await window.JarvisRAG.getAllKnowledge();
+          } catch (kErr) {
+            console.warn('Lỗi trích xuất Kho tri thức:', kErr);
           }
         }
-        if (parsed.settings.personaProfile) {
-          ls.setItem('jarvis_persona_profile', parsed.settings.personaProfile);
+
+        let allMemoryEpisodes = [];
+        let allMemoryFacts = [];
+        let allKgEntities = [];
+        let allKgEdges = [];
+        try {
+          if (typeof window.getAllMemoryEpisodes === 'function')
+            allMemoryEpisodes = await window.getAllMemoryEpisodes();
+          if (typeof window.getAllMemoryFacts === 'function')
+            allMemoryFacts = await window.getAllMemoryFacts();
+          if (typeof window.getAllKgEntities === 'function')
+            allKgEntities = await window.getAllKgEntities();
+          if (typeof window.getAllKgEdges === 'function') allKgEdges = await window.getAllKgEdges();
+        } catch (mErr) {
+          console.warn('Lỗi trích xuất Memory/KG:', mErr);
         }
-        if (parsed.settings.factsStore) {
-          ls.setItem('jarvis_facts', parsed.settings.factsStore);
-        }
-        if (parsed.settings.uiDensity) {
-          ls.setItem('jarvis_ui_density', parsed.settings.uiDensity);
-          if (window.Personalization && typeof window.Personalization.setDensity === 'function')
-            window.Personalization.setDensity(parsed.settings.uiDensity);
-        }
-        if (parsed.settings.model && getDOM().model) {
-          // Khôi phục theo cả provider để không chọn nhầm option trùng model id
-          const applied = window.DynamicProviders?.selectModelOption?.(
-            parsed.settings.model,
-            parsed.settings.modelProvider
-          );
-          if (!applied) getDOM().model.value = parsed.settings.model;
-        }
-        if (parsed.settings.searchEngine && getDOM().searchEngineSel)
-          getDOM().searchEngineSel.value = parsed.settings.searchEngine;
-        if (parsed.settings.globalContext && getDOM().globContext) {
-          getDOM().globContext.value = parsed.settings.globalContext;
-          ls.setItem('jarvis_global_context', parsed.settings.globalContext);
-          ls.setItem('huanmu_global_context', parsed.settings.globalContext);
-        }
-        if (parsed.settings.systemInstruction && getDOM().sysInst)
-          getDOM().sysInst.value = parsed.settings.systemInstruction;
-        if (parsed.settings.theme) {
-          ls.setItem('jarvis_theme', parsed.settings.theme);
-          ls.setItem('theme', parsed.settings.theme);
-          if (window.ThemeScheduler && typeof window.ThemeScheduler.setMode === 'function')
-            window.ThemeScheduler.setMode(parsed.settings.theme);
-        }
-        if (parsed.settings.autoLearnMemory)
-          ls.setItem('jarvis_auto_learn_memory', parsed.settings.autoLearnMemory);
-        if (parsed.settings.ragEnabled)
-          ls.setItem('jarvis_rag_enabled', parsed.settings.ragEnabled);
+
+        const _settingsTs2 = bumpSettingsTimestamps();
+        const _keyTs2 = bumpKeyTimestamps();
+        const backupData = {
+          version: 2,
+          app: 'Jarvis AI',
+          timestamp: new Date().toISOString(),
+          timeReadable: new Date().toLocaleString('vi-VN'),
+          device: 'ontouchstart' in window ? 'Mobile' : 'Desktop',
+          sessions: cleanSessions,
+          activeId: window.activeId,
+          customPrompts: JSON.parse(ls.getItem('jarvis_custom_prompts') || '[]'),
+          folders: JSON.parse(ls.getItem('jarvis_folders') || '["Mặc định"]'),
+          knowledgeBase: allKnowledge,
+          deletedVectorIds: Array.from(readDeletedVectorIds()),
+          memoryEpisodes: allMemoryEpisodes,
+          memoryFacts: allMemoryFacts,
+          kgEntities: allKgEntities,
+          kgEdges: allKgEdges,
+          medications: JSON.parse(ls.getItem('jarvis_medications') || '[]'),
+          medHistory: JSON.parse(ls.getItem('jarvis_med_history') || '[]'),
+          keyUsageFlash:
+            typeof window.loadKeyUsageData === 'function' ? window.loadKeyUsageData() : null,
+          keyUsageOpenRouter:
+            typeof window.loadOpenRouterUsageData === 'function'
+              ? window.loadOpenRouterUsageData()
+              : null,
+          keyUsageExplabs:
+            typeof window.loadExplabsUsageData === 'function'
+              ? window.loadExplabsUsageData()
+              : null,
+          keyUsageNvidia:
+            typeof window.loadNvidiaUsageData === 'function' ? window.loadNvidiaUsageData() : null,
+          keyUsageCohere:
+            typeof window.loadCohereUsageData === 'function' ? window.loadCohereUsageData() : null,
+          settings: {
+            keys: getGoogleKeysList(true),
+            keyNames: getGoogleKeyNamesList(),
+            openRouterKeys: getOpenRouterKeysList(true),
+            openRouterKeyNames: getOpenRouterKeyNamesList(),
+            explabsKeys: getExplabsKeysList(true),
+            explabsKeyNames: getExplabsKeyNamesList(),
+            nvidiaKeys: getNvidiaKeysList(true),
+            nvidiaKeyNames: getNvidiaKeyNamesList(),
+            cohereKeys: getCohereKeysList(true),
+            cohereKeyNames: getCohereKeyNamesList(),
+            externalConfigs: getExternalConfigsObj(true),
+            dynamicProviders: window.DynamicProviders?.exportConfig(true),
+            dynamicProvidersUpdatedAt:
+              typeof window.DynamicProviders?.getUpdatedAt === 'function'
+                ? window.DynamicProviders.getUpdatedAt()
+                : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0,
+            personaConfig: ls.getItem('jarvis_persona_config') || '',
+            model: getDOM().model?.value || 'gemini-3.6-flash',
+            // Provider đã chọn (model id có thể trùng giữa nhiều provider)
+            modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
+            searchEngine: getDOM().searchEngineSel?.value || 'tavily',
+            globalContext: getDOM().globContext?.value || '',
+            systemInstruction: getDOM().sysInst?.value || '',
+            theme: ls.getItem('jarvis_theme') || 'auto',
+            autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
+            ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
+            autoSyncCloud: ls.getItem('jarvis_auto_sync_cloud') || 'true',
+            settingsUpdatedAt: _settingsTs2,
+            keyUpdatedAt: _keyTs2,
+          },
+        };
+
+        gistId = await pushGistData(pat, gistId, backupData);
+        gistIdInput.value = gistId;
+
+        const timeStr = new Date().toLocaleString('vi-VN');
+        ls.setItem('jarvis_gist_pat', pat);
+        ls.setItem('jarvis_gist_id', gistId);
+        ls.setItem('jarvis_gist_last_sync', timeStr);
+        ls.setItem('jarvis_gist_last_sync_timestamp', String(Date.now()));
+
+        const kCount = allKnowledge.length ? `, ${allKnowledge.length} tri thức` : '';
+        gistStatusText.innerText = `Đã sao lưu (${allSessions.length} phiên${kCount})`;
+        gistStatusText.style.color = '#10b981';
+        gistLastTime.innerText = `Lần cuối: ${timeStr}`;
+
+        showToast(`Đã ghi đè Cloud thành công! Gist ID: ${gistId}`, 'success');
+      } catch (err) {
+        let msg = err.message;
         if (
-          parsed.settings.settingsUpdatedAt &&
-          typeof parsed.settings.settingsUpdatedAt === 'object'
-        )
-          writeSyncMap('jarvis_settings_updated_at', parsed.settings.settingsUpdatedAt);
-        if (parsed.settings.keyUpdatedAt && typeof parsed.settings.keyUpdatedAt === 'object')
-          writeSyncMap('jarvis_key_updated_at', parsed.settings.keyUpdatedAt);
-        // Làm mới snapshot để không bị coi là thay đổi local sau khi restore
-        try {
-          writeSyncMap('jarvis_settings_snapshot', collectSettingsSnapshot());
-        } catch (_) {}
-        try {
-          writeSyncMap('jarvis_key_snapshot', collectKeySnapshot());
-        } catch (_) {}
-      }
-
-      if (parsed.keyUsageFlash && typeof window.setKeyUsageData === 'function') {
-        window.setKeyUsageData(parsed.keyUsageFlash);
-      }
-      if (parsed.keyUsageOpenRouter && typeof window.setOpenRouterUsageData === 'function') {
-        window.setOpenRouterUsageData(parsed.keyUsageOpenRouter);
-      }
-      if (parsed.keyUsageExplabs && typeof window.setExplabsUsageData === 'function') {
-        window.setExplabsUsageData(parsed.keyUsageExplabs);
-      }
-      if (parsed.keyUsageNvidia && typeof window.setNvidiaUsageData === 'function') {
-        window.setNvidiaUsageData(parsed.keyUsageNvidia);
-      }
-      window.updateKeyQuotaUI?.();
-      window.updateOpenRouterQuotaUI?.();
-      window.updateExplabsQuotaUI?.();
-      if (parsed.keyUsageCohere && typeof window.setCohereUsageData === 'function') {
-        window.setCohereUsageData(parsed.keyUsageCohere);
-      }
-      window.updateNvidiaQuotaUI?.();
-      window.updateCohereQuotaUI?.();
-
-      let importedKCount = 0;
-      if (
-        parsed.knowledgeBase &&
-        Array.isArray(parsed.knowledgeBase) &&
-        window.JarvisRAG &&
-        typeof window.JarvisRAG.importKnowledge === 'function'
-      ) {
-        try {
-          importedKCount = await window.JarvisRAG.importKnowledge(parsed.knowledgeBase, true);
-        } catch (kErr) {
-          console.warn('Lỗi khôi phục Kho Tri Thức từ Gist:', kErr);
+          err.name === 'TimeoutError' ||
+          err.name === 'AbortError' ||
+          msg?.includes('timeout') ||
+          msg?.includes('aborted')
+        ) {
+          msg = 'Kết nối GitHub Gist bị timeout (15s). Kiểm tra mạng hoặc thử lại sau.';
         }
+        showToast(`Lỗi đẩy lên Cloud: ${msg}`, 'danger');
+      } finally {
+        btn.innerHTML = `☁️ Ghi đè Cloud (Backup)`;
+        btn.disabled = false;
       }
+    };
 
-      // Khôi phục Memory tiers + Knowledge graph (ghi đè máy)
+  // PULL FROM GIST (GHI ĐÈ MÁY - RESTORE THỦ CÔNG)
+  if ($('btn-gist-pull'))
+    $('btn-gist-pull').onclick = async () => {
+      const pat = gistPatInput.value.trim();
+      const gistId = gistIdInput.value.trim();
+      if (!pat) return showToast('Vui lòng nhập GitHub PAT!', 'warning');
+      if (!gistId) return showToast('Vui lòng nhập Gist ID cần tải về!', 'warning');
+
+      if (
+        !(await window.appConfirm(
+          "Thao tác này sẽ GHI ĐÈ toàn bộ lịch sử và cài đặt máy này bằng dữ liệu trên Cloud. Bạn có muốn tiếp tục? (Để gộp cả hai bên mà không mất dữ liệu, hãy dùng nút 'Đồng bộ 2 chiều')"
+        ))
+      )
+        return;
+
+      const btn = $('btn-gist-pull');
+      btn.innerHTML = `<span>Đang tải về...</span> ⏳`;
+      btn.disabled = true;
+
       try {
-        if (Array.isArray(parsed.memoryEpisodes)) {
-          if (typeof window.clearMemoryEpisodes === 'function') await window.clearMemoryEpisodes();
-          for (const it of parsed.memoryEpisodes)
-            if (it && it.id && typeof window.saveMemoryEpisode === 'function')
-              await window.saveMemoryEpisode(it);
+        const parsed = await fetchGistData(pat, gistId);
+        if (!parsed.sessions || !Array.isArray(parsed.sessions))
+          throw new Error('Cấu trúc dữ liệu không hợp lệ!');
+
+        if (parsed.sessions && parsed.sessions.length > 0) {
+          await clearAllDB();
+          for (const s of parsed.sessions) {
+            await saveToDB(s);
+          }
         }
-        if (Array.isArray(parsed.memoryFacts)) {
-          if (typeof window.clearMemoryFacts === 'function') await window.clearMemoryFacts();
-          for (const it of parsed.memoryFacts)
-            if (it && it.id && typeof window.saveMemoryFact === 'function')
-              await window.saveMemoryFact(it);
+
+        window.sessions = (await getAllFromDB()).sort(
+          (a, b) => (a.orderIndex || 0) - (b.orderIndex || 0)
+        );
+        if (parsed.activeId && window.sessions.some(s => s.id === parsed.activeId)) {
+          window.activeId = parsed.activeId;
+        } else if (window.sessions.length > 0) {
+          window.activeId = window.sessions[0]?.id || null;
         }
-        if (Array.isArray(parsed.kgEntities)) {
-          if (typeof window.clearKgEntities === 'function') await window.clearKgEntities();
-          for (const it of parsed.kgEntities)
-            if (it && it.id && typeof window.saveKgEntity === 'function')
-              await window.saveKgEntity(it);
+        ls.setItem('jarvis_active_id', window.activeId);
+
+        if (parsed.folders && Array.isArray(parsed.folders)) {
+          folders = parsed.folders;
+          ls.setItem('jarvis_folders', JSON.stringify(folders));
         }
-        if (Array.isArray(parsed.kgEdges)) {
-          if (typeof window.clearKgEdges === 'function') await window.clearKgEdges();
-          for (const it of parsed.kgEdges)
-            if (it && it.id && typeof window.saveKgEdge === 'function') await window.saveKgEdge(it);
+
+        if (parsed.customPrompts && Array.isArray(parsed.customPrompts)) {
+          ls.setItem('jarvis_custom_prompts', JSON.stringify(parsed.customPrompts));
         }
-      } catch (mErr) {
-        console.warn('Lỗi khôi phục Memory/KG từ Gist:', mErr);
+
+        if (parsed.medications && Array.isArray(parsed.medications)) {
+          ls.setItem('jarvis_medications', JSON.stringify(parsed.medications));
+          if (window.saveToNativeBridge)
+            window.saveToNativeBridge('jarvis_medications', JSON.stringify(parsed.medications));
+        }
+        if (parsed.medHistory && Array.isArray(parsed.medHistory)) {
+          ls.setItem('jarvis_med_history', JSON.stringify(parsed.medHistory));
+          if (window.saveToNativeBridge)
+            window.saveToNativeBridge('jarvis_med_history', JSON.stringify(parsed.medHistory));
+        }
+        if (parsed.deletedVectorIds && Array.isArray(parsed.deletedVectorIds)) {
+          const cur = new Set(JSON.parse(ls.getItem('jarvis_deleted_vector_ids') || '[]'));
+          parsed.deletedVectorIds.forEach(id => {
+            if (id) cur.add(id);
+          });
+          ls.setItem('jarvis_deleted_vector_ids', JSON.stringify(Array.from(cur).slice(-500)));
+        }
+        if (typeof window.reloadMaxMedicationsFromStorage === 'function') {
+          window.reloadMaxMedicationsFromStorage();
+        }
+
+        if (parsed.settings) {
+          if (parsed.settings.keys) setGoogleKeysList(parsed.settings.keys);
+          if (parsed.settings.keyNames) setGoogleKeyNamesList(parsed.settings.keyNames);
+          if (parsed.settings.openRouterKeys) setOpenRouterKeysList(parsed.settings.openRouterKeys);
+          if (parsed.settings.openRouterKeyNames)
+            setOpenRouterKeyNamesList(parsed.settings.openRouterKeyNames);
+          if (parsed.settings.explabsKeys) setExplabsKeysList(parsed.settings.explabsKeys);
+          if (parsed.settings.explabsKeyNames)
+            setExplabsKeyNamesList(parsed.settings.explabsKeyNames);
+          if (parsed.settings.nvidiaKeys) setNvidiaKeysList(parsed.settings.nvidiaKeys);
+          if (parsed.settings.nvidiaKeyNames) setNvidiaKeyNamesList(parsed.settings.nvidiaKeyNames);
+          if (parsed.settings.cohereKeys) setCohereKeysList(parsed.settings.cohereKeys);
+          if (parsed.settings.cohereKeyNames) setCohereKeyNamesList(parsed.settings.cohereKeyNames);
+          if (parsed.settings.externalConfigs)
+            setExternalConfigsObj(parsed.settings.externalConfigs);
+          if (
+            parsed.settings.dynamicProviders &&
+            typeof window.DynamicProviders?.importConfig === 'function'
+          ) {
+            window.DynamicProviders.importConfig(parsed.settings.dynamicProviders, {
+              merge: false,
+            });
+          }
+          if (parsed.settings.personaConfig) {
+            ls.setItem('jarvis_persona_config', parsed.settings.personaConfig);
+            if (window.PersonaConfig && typeof window.PersonaConfig.refreshUI === 'function') {
+              window.PersonaConfig.refreshUI();
+            }
+          }
+          if (parsed.settings.personaProfile) {
+            ls.setItem('jarvis_persona_profile', parsed.settings.personaProfile);
+          }
+          if (parsed.settings.factsStore) {
+            ls.setItem('jarvis_facts', parsed.settings.factsStore);
+          }
+          if (parsed.settings.uiDensity) {
+            ls.setItem('jarvis_ui_density', parsed.settings.uiDensity);
+            if (window.Personalization && typeof window.Personalization.setDensity === 'function')
+              window.Personalization.setDensity(parsed.settings.uiDensity);
+          }
+          if (parsed.settings.model && getDOM().model) {
+            // Khôi phục theo cả provider để không chọn nhầm option trùng model id
+            const applied = window.DynamicProviders?.selectModelOption?.(
+              parsed.settings.model,
+              parsed.settings.modelProvider
+            );
+            if (!applied) getDOM().model.value = parsed.settings.model;
+          }
+          if (parsed.settings.searchEngine && getDOM().searchEngineSel)
+            getDOM().searchEngineSel.value = parsed.settings.searchEngine;
+          if (parsed.settings.globalContext && getDOM().globContext) {
+            getDOM().globContext.value = parsed.settings.globalContext;
+            ls.setItem('jarvis_global_context', parsed.settings.globalContext);
+            ls.setItem('huanmu_global_context', parsed.settings.globalContext);
+          }
+          if (parsed.settings.systemInstruction && getDOM().sysInst)
+            getDOM().sysInst.value = parsed.settings.systemInstruction;
+          if (parsed.settings.theme) {
+            ls.setItem('jarvis_theme', parsed.settings.theme);
+            ls.setItem('theme', parsed.settings.theme);
+            if (window.ThemeScheduler && typeof window.ThemeScheduler.setMode === 'function')
+              window.ThemeScheduler.setMode(parsed.settings.theme);
+          }
+          if (parsed.settings.autoLearnMemory)
+            ls.setItem('jarvis_auto_learn_memory', parsed.settings.autoLearnMemory);
+          if (parsed.settings.ragEnabled)
+            ls.setItem('jarvis_rag_enabled', parsed.settings.ragEnabled);
+          if (
+            parsed.settings.settingsUpdatedAt &&
+            typeof parsed.settings.settingsUpdatedAt === 'object'
+          )
+            writeSyncMap('jarvis_settings_updated_at', parsed.settings.settingsUpdatedAt);
+          if (parsed.settings.keyUpdatedAt && typeof parsed.settings.keyUpdatedAt === 'object')
+            writeSyncMap('jarvis_key_updated_at', parsed.settings.keyUpdatedAt);
+          // Làm mới snapshot để không bị coi là thay đổi local sau khi restore
+          try {
+            writeSyncMap('jarvis_settings_snapshot', collectSettingsSnapshot());
+          } catch (_) {}
+          try {
+            writeSyncMap('jarvis_key_snapshot', collectKeySnapshot());
+          } catch (_) {}
+        }
+
+        if (parsed.keyUsageFlash && typeof window.setKeyUsageData === 'function') {
+          window.setKeyUsageData(parsed.keyUsageFlash);
+        }
+        if (parsed.keyUsageOpenRouter && typeof window.setOpenRouterUsageData === 'function') {
+          window.setOpenRouterUsageData(parsed.keyUsageOpenRouter);
+        }
+        if (parsed.keyUsageExplabs && typeof window.setExplabsUsageData === 'function') {
+          window.setExplabsUsageData(parsed.keyUsageExplabs);
+        }
+        if (parsed.keyUsageNvidia && typeof window.setNvidiaUsageData === 'function') {
+          window.setNvidiaUsageData(parsed.keyUsageNvidia);
+        }
+        window.updateKeyQuotaUI?.();
+        window.updateOpenRouterQuotaUI?.();
+        window.updateExplabsQuotaUI?.();
+        if (parsed.keyUsageCohere && typeof window.setCohereUsageData === 'function') {
+          window.setCohereUsageData(parsed.keyUsageCohere);
+        }
+        window.updateNvidiaQuotaUI?.();
+        window.updateCohereQuotaUI?.();
+
+        let importedKCount = 0;
+        if (
+          parsed.knowledgeBase &&
+          Array.isArray(parsed.knowledgeBase) &&
+          window.JarvisRAG &&
+          typeof window.JarvisRAG.importKnowledge === 'function'
+        ) {
+          try {
+            importedKCount = await window.JarvisRAG.importKnowledge(parsed.knowledgeBase, true);
+          } catch (kErr) {
+            console.warn('Lỗi khôi phục Kho Tri Thức từ Gist:', kErr);
+          }
+        }
+
+        // Khôi phục Memory tiers + Knowledge graph (ghi đè máy)
+        try {
+          if (Array.isArray(parsed.memoryEpisodes)) {
+            if (typeof window.clearMemoryEpisodes === 'function')
+              await window.clearMemoryEpisodes();
+            for (const it of parsed.memoryEpisodes)
+              if (it && it.id && typeof window.saveMemoryEpisode === 'function')
+                await window.saveMemoryEpisode(it);
+          }
+          if (Array.isArray(parsed.memoryFacts)) {
+            if (typeof window.clearMemoryFacts === 'function') await window.clearMemoryFacts();
+            for (const it of parsed.memoryFacts)
+              if (it && it.id && typeof window.saveMemoryFact === 'function')
+                await window.saveMemoryFact(it);
+          }
+          if (Array.isArray(parsed.kgEntities)) {
+            if (typeof window.clearKgEntities === 'function') await window.clearKgEntities();
+            for (const it of parsed.kgEntities)
+              if (it && it.id && typeof window.saveKgEntity === 'function')
+                await window.saveKgEntity(it);
+          }
+          if (Array.isArray(parsed.kgEdges)) {
+            if (typeof window.clearKgEdges === 'function') await window.clearKgEdges();
+            for (const it of parsed.kgEdges)
+              if (it && it.id && typeof window.saveKgEdge === 'function')
+                await window.saveKgEdge(it);
+          }
+        } catch (mErr) {
+          console.warn('Lỗi khôi phục Memory/KG từ Gist:', mErr);
+        }
+
+        const timeStr = new Date().toLocaleString('vi-VN');
+        ls.setItem('jarvis_gist_pat', pat);
+        ls.setItem('jarvis_gist_id', gistId);
+        ls.setItem('jarvis_gist_last_sync', timeStr);
+        ls.setItem('jarvis_gist_last_sync_timestamp', String(Date.now()));
+
+        if (window.JarvisNativeBridge) {
+          saveToNativeBridge('jarvis_sessions_backup', JSON.stringify(window.sessions));
+          if (typeof window.JarvisNativeBridge.commit === 'function') {
+            window.JarvisNativeBridge.commit();
+          }
+        }
+
+        const kPullStatus = importedKCount ? `, ${importedKCount} tri thức` : '';
+        gistStatusText.innerText = `Đã ghi đè (${window.sessions.length} phiên${kPullStatus})`;
+        gistStatusText.style.color = '#10b981';
+        gistLastTime.innerText = `Lần cuối: ${timeStr}`;
+
+        renderFolders();
+        renderSnippets();
+        await switchSess(window.activeId);
+
+        showToast(
+          `Đã khôi phục thành công ${window.sessions.length} phiên${importedKCount ? ' & ' + importedKCount + ' mẩu tri thức' : ''} từ Cloud!`,
+          'success'
+        );
+      } catch (err) {
+        let msg = err.message;
+        if (
+          err.name === 'TimeoutError' ||
+          err.name === 'AbortError' ||
+          msg?.includes('timeout') ||
+          msg?.includes('aborted')
+        ) {
+          msg = 'Kết nối GitHub Gist bị timeout (15s). Kiểm tra mạng hoặc thử lại sau.';
+        }
+        showToast(`Lỗi tải về từ Cloud: ${msg}`, 'danger');
+      } finally {
+        btn.innerHTML = `📥 Ghi đè Máy (Restore)`;
+        btn.disabled = false;
       }
-
-      const timeStr = new Date().toLocaleString('vi-VN');
-      ls.setItem('jarvis_gist_pat', pat);
-      ls.setItem('jarvis_gist_id', gistId);
-      ls.setItem('jarvis_gist_last_sync', timeStr);
-      ls.setItem('jarvis_gist_last_sync_timestamp', String(Date.now()));
-
-      if (window.JarvisNativeBridge) {
-        saveToNativeBridge('jarvis_sessions_backup', JSON.stringify(window.sessions));
-        if (typeof window.JarvisNativeBridge.commit === 'function') {
-          window.JarvisNativeBridge.commit();
-        }
-      }
-
-      const kPullStatus = importedKCount ? `, ${importedKCount} tri thức` : '';
-      gistStatusText.innerText = `Đã ghi đè (${window.sessions.length} phiên${kPullStatus})`;
-      gistStatusText.style.color = '#10b981';
-      gistLastTime.innerText = `Lần cuối: ${timeStr}`;
-
-      renderFolders();
-      renderSnippets();
-      await switchSess(window.activeId);
-
-      showToast(
-        `Đã khôi phục thành công ${window.sessions.length} phiên${importedKCount ? ' & ' + importedKCount + ' mẩu tri thức' : ''} từ Cloud!`,
-        'success'
-      );
-    } catch (err) {
-      let msg = err.message;
-      if (
-        err.name === 'TimeoutError' ||
-        err.name === 'AbortError' ||
-        msg?.includes('timeout') ||
-        msg?.includes('aborted')
-      ) {
-        msg = 'Kết nối GitHub Gist bị timeout (15s). Kiểm tra mạng hoặc thử lại sau.';
-      }
-      showToast(`Lỗi tải về từ Cloud: ${msg}`, 'danger');
-    } finally {
-      btn.innerHTML = `📥 Ghi đè Máy (Restore)`;
-      btn.disabled = false;
-    }
-  };
+    };
 
   // Tự động cập nhật nhãn thời gian đồng bộ trên thanh tiêu đề
   updateSyncHeaderStatus();

@@ -102,7 +102,7 @@ async function minifyJs(srcPath, outPath, { keepNames = false } = {}) {
       ? { minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false, drop: ['debugger'] }
       : { minify: true, drop: ['debugger'] }),
     format: 'esm',
-    target: 'es2020',
+    target: 'es2018',
     charset: 'utf8',
   });
   fs.writeFileSync(outPath, res.code);
@@ -137,7 +137,7 @@ async function main() {
       treeShaking: true,
       drop: ['debugger'],
       format: 'esm',
-      target: ['es2020'],
+      target: ['es2018'],
       charset: 'utf8',
       legalComments: 'none',
       outfile: path.join(OUT, 'js', 'app.bundle.min.js'),
@@ -166,7 +166,7 @@ async function main() {
         minifySyntax: true,
         minifyIdentifiers: false,
         drop: ['debugger'],
-        target: 'es2020',
+        target: 'es2018',
         charset: 'utf8',
       });
       preChunks.push(res.code.replace(/;\s*$/, ''));

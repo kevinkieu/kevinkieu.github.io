@@ -18,7 +18,10 @@ test('boot: polyfills for older WebView are present', async ({ page }) => {
     return (
       typeof window.queueMicrotask === 'function' &&
       typeof String.prototype.replaceAll === 'function' &&
-      typeof globalThis !== 'undefined'
+      typeof globalThis !== 'undefined' &&
+      typeof window.ResizeObserver === 'function' &&
+      typeof window.IntersectionObserver === 'function' &&
+      typeof window.AbortController === 'function'
     );
   });
   expect(ok).toBe(true);
@@ -27,6 +30,53 @@ test('boot: polyfills for older WebView are present', async ({ page }) => {
 test('boot: Svelte island mounts sidebar and chat view', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(2000);
+  await expect(page.locator('#session-select')).toBeVisible();
+  await expect(page.locator('#chat-container')).toBeVisible();
+  await expect(page.locator('#model-select')).toBeVisible();
+});
+
+test('boot: old WebView (deleted APIs) still mounts, no pageerror', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', e => pageErrors.push(e.message));
+  await page.addInitScript(() => {
+    try {
+      delete window.queueMicrotask;
+    } catch (e) {
+      window.queueMicrotask = undefined;
+    }
+    try {
+      delete String.prototype.replaceAll;
+    } catch (e) {
+      String.prototype.replaceAll = undefined;
+    }
+    try {
+      window.ResizeObserver = undefined;
+    } catch (e) {}
+    try {
+      window.IntersectionObserver = undefined;
+    } catch (e) {}
+    try {
+      window.AbortController = undefined;
+    } catch (e) {}
+  });
+  await page.goto('/');
+  await page.waitForTimeout(3000);
+  expect(pageErrors).toEqual([]);
+  const polyfilled = await page.evaluate(() => {
+    return (
+      typeof window.queueMicrotask === 'function' &&
+      typeof String.prototype.replaceAll === 'function' &&
+      typeof window.ResizeObserver === 'function' &&
+      typeof window.IntersectionObserver === 'function' &&
+      typeof window.AbortController === 'function'
+    );
+  });
+  expect(polyfilled).toBe(true);
+  const splashDisplay = await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    return sp ? sp.style.display : 'missing';
+  });
+  expect(splashDisplay).toBe('none');
   await expect(page.locator('#session-select')).toBeVisible();
   await expect(page.locator('#chat-container')).toBeVisible();
   await expect(page.locator('#model-select')).toBeVisible();

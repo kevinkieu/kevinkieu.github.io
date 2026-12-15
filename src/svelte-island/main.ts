@@ -113,12 +113,21 @@ if (typeof window !== 'undefined') {
   };
 
   const mountAll = () => {
-    if (document.getElementById('svelte-root')) mountJarvisIsland();
-    if (document.getElementById('sidebar-root')) mountJarvisSidebar();
-    if (document.getElementById('chat-view-root')) mountJarvisChatView();
-    if (document.getElementById('composer-root')) mountJarvisComposer();
-    if (document.getElementById('side-panel-root')) mountJarvisSidePanel();
-    wirePanelToggleButton();
+    const steps = [
+      ['Island', () => { if (document.getElementById('svelte-root')) mountJarvisIsland(); }],
+      ['Sidebar', () => { if (document.getElementById('sidebar-root')) mountJarvisSidebar(); }],
+      ['ChatView', () => { if (document.getElementById('chat-view-root')) mountJarvisChatView(); }],
+      ['Composer', () => { if (document.getElementById('composer-root')) mountJarvisComposer(); }],
+      ['SidePanel', () => { if (document.getElementById('side-panel-root')) mountJarvisSidePanel(); }],
+      ['PanelToggle', () => wirePanelToggleButton()],
+    ];
+    for (const [name, fn] of steps) {
+      try {
+        fn();
+      } catch (e) {
+        console.error('[SvelteIsland] mount failed:', name, e);
+      }
+    }
   };
 
   // Nút toggle trong header header_index.html (giữ nguyên markup vanilla; event bắn ra)
