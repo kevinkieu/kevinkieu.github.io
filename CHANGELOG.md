@@ -1,3 +1,13 @@
+## 2026-12-16 — Roadmap mới: cá nhân hóa hiện đại P1–P7 (chỉ tài liệu)
+
+- Viết lại mục 11 `MODERNIZATION-PLAN.md` theo đề xuất DeepSeek (Sandbase) trong OpenCode session
+  2026-12-16, Tony rà soát và xếp thứ tự: Cổng 0 retest thiết bị thật, P1 Theme Studio
+  - Dynamic Color, P2 bố cục & chế độ đọc, P3 Persona & Identity, P4 Voice & Motion, P5 Quick
+    Actions & chế độ phiên, P6 trang chủ Bento, P7 AI tự học gu gác lại. Phase 0–3, Phase 7 slice
+    1+2, Waves 1–3B coi như đóng; Phase 4/5/6, Wave 4, Smart Model Router, native tool calling,
+    Pyodide ngừng hẳn, không phải nợ. Cập nhật đồng bộ AGENTS.md, summary.md, TODO.md, README.md,
+    boicanhduan.json. Không đổi code, không bump version.
+
 ## 2026-12-16 — Bugfix: Kho Tri Thức edit/save khi GoogleGenAI chưa tải (v1.1.180)
 
 - **Nguyên nhân**: `js/rag.js` gọi `getEmbedding`/`getEmbeddingsBatch` kiểm tra `window.GoogleGenAI`

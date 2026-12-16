@@ -43,7 +43,10 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
   không làm; không phải nợ. **Gist sync vẫn là cơ chế đồng bộ**.
 - **Phase 4 (Voice local), Phase 6 (Capacitor/Tauri), native tool calling/MCP Streamable HTTP** tiếp
   tục ngừng hẳn.
-- **Tests**: 356 unit test / 41 file; Playwright 37 E2E.
+- **Roadmap tiếp theo (2026-12-16)**: cá nhân hóa hiện đại P1–P6 (Theme Studio + Dynamic Color, bố
+  cục & chế độ đọc, Persona & Identity, Voice & Motion, Quick Actions & chế độ phiên, trang chủ
+  Bento), P7 AI tự học gu gác lại; chi tiết ở `MODERNIZATION-PLAN.md` mục 11.
+- **Tests**: 367 unit test / 42 file; Playwright 37 E2E.
 - **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands cho một phần UI/state; không
   framework nặng toàn app; build production bằng esbuild.
 

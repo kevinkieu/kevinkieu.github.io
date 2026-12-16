@@ -280,6 +280,15 @@ Other important files:
 
 ## Recent Updates (from CHANGELOG)
 
+### 2026-12-16 (Roadmap cá nhân hóa hiện đại P1–P7 — chỉ tài liệu)
+
+- Roadmap hiện đại hoá coi như đóng (Phase 0–3, Phase 7 slice 1+2, Waves 1–3B; Phase 4/5/6, Wave 4,
+  Smart Model Router, native tool calling, Pyodide ngừng hẳn). Roadmap tiếp theo là cá nhân hóa hiện
+  đại theo đề xuất DeepSeek (Sandbase) 2026-12-16, Tony xếp thứ tự: Cổng 0 retest thiết bị thật → P1
+  Theme Studio + Dynamic Color → P2 bố cục & chế độ đọc → P3 Persona & Identity → P4 Voice & Motion
+  → P5 Quick Actions & chế độ phiên → P6 trang chủ Bento; P7 AI tự học gu gác lại. Chi tiết:
+  `MODERNIZATION-PLAN.md` mục 11, checklist ở `TODO.md`.
+
 ### 2026-12-16 (Bugfix gộp trí nhớ tiếng Việt ngắn & vector kiểu cũ — v1.1.177)
 
 - `js/rag/memory-dedup.js`: alias chính tả an toàn (`whiskey` → `whisky`, `coffee`/`cafe` → `caphe`,

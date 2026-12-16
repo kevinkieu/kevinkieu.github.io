@@ -7,8 +7,8 @@ state and the roadmap. Do not rely on memory from other sessions:
 
 1. `AGENTS.md` — this file: project rules and mandatory conventions.
 2. `summary.md` — project overview, architecture, current version and status.
-3. `TODO.md` — current checklist and the modernization roadmap (waves 1–3B done; wave 4 stopped
-   permanently).
+3. `TODO.md` — current checklist (waves 1–3B done; wave 4 stopped permanently; next roadmap is
+   personalization P1–P6 in MODERNIZATION-PLAN.md section 11, P7 parked).
 4. `MODERNIZATION-PLAN.md` — modernization plan, phase history and roadmap detail.
 5. `CHANGELOG.md` — newest entries on top; what changed recently and why.
 6. `boicanhduan.json` — machine-readable project map (file tree and module roles).

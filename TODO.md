@@ -1,5 +1,21 @@
 # TODO — Jarvis AI
 
+## Roadmap tiếp theo (2026-12-16) — Cá nhân hóa hiện đại P1–P6
+
+> Chi tiết + checklist từng mục: `MODERNIZATION-PLAN.md` mục 11. Nguồn: đề xuất DeepSeek (Sandbase)
+> 2026-12-16, Tony rà soát/xếp thứ tự. Làm Cổng 0 trước, mỗi mục P một commit riêng.
+
+- [ ] Cổng 0 — Retest thiết bị thật: gộp trùng trí nhớ + sync Gist 2 máy, Sidebar mobile, nhấn giữ
+      tin nhắn, trích xuất/recall trí nhớ, Live Artifacts, citation, KG suggestion, bấm giờ Live,
+      modal Max Care.
+- [ ] P1 — Theme Studio + Dynamic Color (preset giao diện, trích màu từ ảnh nền, live preview).
+- [ ] P2 — Bố cục & chế độ đọc (cỡ chữ, mật độ, kiểu bong bóng, Reader/Focus mode).
+- [ ] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
+- [ ] P4 — Voice & Motion (giọng TTS theo ngữ cảnh, sound pack, rung, animation level).
+- [ ] P5 — Quick Actions & chế độ phiên (ghim lệnh, session mode chips).
+- [ ] P6 — Trang chủ Bento (lưới thẻ widget ở màn hình phiên mới, nạp lười giữ fast-boot).
+- [ ] P7 — AI tự học gu trả lời: GÁC LẠI, chỉ xét sau P1–P6 + trí nhớ test dữ liệu thật.
+
 ## Vừa hoàn thành (2026-12-16) — Bugfix Kho Tri Thức edit/save khi GoogleGenAI chưa tải (v1.1.180)
 
 - [x] `js/rag.js`: thêm `ensureGenAI()` gọi lazy loader `window.ensureGoogleGenAI()` trước khi dùng
