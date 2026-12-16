@@ -23,6 +23,18 @@
   const KG_EDGES_STORE = 'kg_edges';
   let db;
 
+  // Wave 3B: session objects may be Svelte $state proxies; IndexedDB structured clone
+  // rejects proxies, so convert to plain snapshot at storage boundaries only.
+  function snapshotForStorage(value) {
+    try {
+      const bridge = window.__jarvisSessionStore;
+      if (value && typeof value === 'object' && bridge && typeof bridge.snapshot === 'function') {
+        return bridge.snapshot(value);
+      }
+    } catch (_) {}
+    return value;
+  }
+
   // --- INITIALIZE DATABASE ---
   function initDB() {
     return new Promise((res, rej) => {
@@ -189,12 +201,14 @@
         if (s && typeof s === 'object') {
           s.updatedAt = Date.now();
         }
+        const storedSession = snapshotForStorage(s);
         const t = db.transaction([STORE_NAME, BACKUP_STORE], 'readwrite');
-        t.objectStore(STORE_NAME).put(s);
-        t.objectStore(BACKUP_STORE).put(s);
+        t.objectStore(STORE_NAME).put(storedSession);
+        t.objectStore(BACKUP_STORE).put(storedSession);
         t.oncomplete = () => {
           if (window.useSqliteSessions && window.useSqliteSessions()) {
-            if (typeof window.upsertSessionToSqlite === 'function') window.upsertSessionToSqlite(s);
+            if (typeof window.upsertSessionToSqlite === 'function')
+              window.upsertSessionToSqlite(storedSession);
           }
           // Sync to native bridge if available
           if (typeof window.syncSessionsToNative === 'function') {

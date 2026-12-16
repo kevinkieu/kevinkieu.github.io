@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.173 (android versionCode 173 / versionName 1.1.173; CI tự tăng GitHub release tag,
+**Version**: 1.1.174 (android versionCode 174 / versionName 1.1.174; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
@@ -270,6 +270,17 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-16 (Wave 3B — v1.1.174, một phần)
+
+- Session/message state sang Svelte 5 `$state` store thật
+  (`src/svelte-island/session-store.svelte.ts`)
+  - bridge `window.__jarvisSessionStore` (`$state.snapshot` trước khi ghi IndexedDB/sync); xoá shim
+    `sessions`/`activeId`/`chatHistory`/`openTabs` ở `js/globals.js` + `sessionFilter` ở
+    `js/session-manager.js`; Sidebar session select + `#session-msg-count` reactive `$derived`.
+- Boundary: tabs + message DOM (`chat-render.js`/virtual scroll/long-press/action row/fact-check/
+  citation/artifact) vẫn vanilla; fast-boot double render >15 tin giữ nguyên. Test
+  `test/wave3b-session-state.test.js` + `e2e/wave3b.spec.js`; 337 test / 40 file; Playwright 36/36.
 
 ### 2026-12-16 (Wave 3A — v1.1.173)
 

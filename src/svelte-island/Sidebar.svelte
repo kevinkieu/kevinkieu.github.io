@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { sessionStore } from './session-store.svelte';
+
   // Sidebar island (Phase 2, strangler): giữ NGUYÊN markup/ID của bản vanilla
   // (index.html cũ) để toàn bộ module JS khác không phải đổi. Island chỉ sở hữu DOM.
   //
@@ -130,6 +132,60 @@
       .filter(g => g.items.length > 0);
   });
 
+  // Wave 3B: danh sách phiên + số tin nhắn reactive thật từ sessionStore ($state/$derived).
+  function matchesSessionFilter(s: any, q: string): boolean {
+    if (!s) return false;
+    if (
+      String(s.name || '')
+        .toLowerCase()
+        .includes(q)
+    )
+      return true;
+    return (s.his || []).some((m: any) => {
+      if (
+        String(m.model || '')
+          .toLowerCase()
+          .includes(q)
+      )
+        return true;
+      return String(m.text || '')
+        .toLowerCase()
+        .includes(q);
+    });
+  }
+
+  const sessionOptions = $derived.by(() => {
+    const q = (sessionStore.sessionFilter || '').trim().toLowerCase();
+    const list = sessionStore.sessions || [];
+    let visible = list;
+    if (q) {
+      const matched = list.filter((s: any) => matchesSessionFilter(s, q));
+      // Luôn giữ phiên đang mở trong danh sách để ô select không bị trống
+      const active = list.find((s: any) => s.id === sessionStore.activeId);
+      visible = active && !matched.includes(active) ? [active, ...matched] : matched;
+    }
+    return visible.map((s: any) => {
+      const dot = s.pinned ? '📌 ' : s.color ? '● ' : '';
+      return { id: String(s.id ?? ''), label: `${dot}${s.name ?? ''}` };
+    });
+  });
+
+  const sessionMsgCount = $derived.by(() => {
+    const curS = sessionStore.sessions.find((x: any) => x.id === sessionStore.activeId);
+    const keys = (window as any).apiKeys;
+    const kInfo =
+      curS?.engine === 'interactions' && curS?.assignedApiKey
+        ? ` • 🔒 Ghim Key ${(Array.isArray(keys) ? keys.indexOf(curS.assignedApiKey) : -1) + 1}`
+        : '';
+    return `${sessionStore.chatHistory.length} tin nhắn${kInfo}`;
+  });
+
+  $effect(() => {
+    const id = sessionStore.activeId;
+    const el = document.getElementById('session-select') as HTMLSelectElement | null;
+    if (el && id && el.value !== id) el.value = id;
+  });
+
   function selectModel(value: string, provider: string) {
     const sel = modelSelect;
     if (!sel) return;
@@ -253,7 +309,15 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message" /></svg>
               Phiên Hội Thoại
             </div>
-            <select id="session-select" class="modern-select"></select>
+            <select id="session-select" class="modern-select">
+              {#if sessionOptions.length === 0}
+                <option value="">(Không có phiên khớp)</option>
+              {:else}
+                {#each sessionOptions as opt (opt.id)}
+                  <option value={opt.id} selected={opt.id === sessionStore.activeId}>{opt.label}</option>
+                {/each}
+              {/if}
+            </select>
 
             <!-- COLOR TAG SELECTOR ROW -->
             <div class="color-row">
@@ -467,7 +531,7 @@
         </div>
 
         <div class="sidebar-footer">
-          <div id="session-msg-count" class="session-msg-count">0 tin nhắn</div>
+          <div id="session-msg-count" class="session-msg-count">{sessionMsgCount}</div>
           <div class="sidebar-action-row">
             <button
               id="btn-open-cloud-sync"

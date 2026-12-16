@@ -161,7 +161,7 @@ async function condenseSessionMemory(sessionObj, force = false) {
 function renderTabs() {
   // Lọc tab theo từ khóa tìm kiếm ở sidebar (nếu có) để có phản hồi trực quan ngay
   let tabsToShow = openTabs;
-  const _q = (_sessionFilter || '').trim();
+  const _q = (window.sessionFilter || '').trim().toLowerCase();
   if (_q) {
     const matched = openTabs.filter(tId => {
       const sess = sessions.find(x => x.id === tId);
@@ -691,14 +691,8 @@ async function loadOlderMessages() {
 }
 
 // Lọc phiên theo từ khoá gõ ở ô tìm kiếm sidebar (tên phiên, model đã dùng, nội dung tin nhắn)
-let _sessionFilter = '';
-Object.defineProperty(window, 'sessionFilter', {
-  get: () => _sessionFilter,
-  set: v => {
-    _sessionFilter = v;
-  },
-  configurable: true,
-});
+// Wave 3B: sessionFilter thuộc session-store.svelte.ts (window.__jarvisSessionStore);
+// bản fallback dưới đây chỉ dùng khi chạy test/không có Svelte island.
 function sessionMatchesFilter(s, q) {
   if (!s) return false;
   if (
@@ -721,7 +715,13 @@ function sessionMatchesFilter(s, q) {
 }
 
 function renderSel() {
-  const q = _sessionFilter.trim().toLowerCase();
+  // Wave 3B: khi Svelte session store đã cài, Sidebar.svelte tự render danh sách phiên
+  // và số tin nhắn reactive; không ghi đè DOM của island nữa.
+  if (window.__jarvisSessionStore) {
+    updateColorPickerUI();
+    return;
+  }
+  const q = (window.sessionFilter || '').trim().toLowerCase();
   let v = sessions;
   if (q) {
     const matched = sessions.filter(s => sessionMatchesFilter(s, q));

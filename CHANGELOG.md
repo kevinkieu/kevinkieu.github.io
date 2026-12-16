@@ -1,3 +1,32 @@
+## 2026-12-16 — Wave 3B (một phần): Trạng thái phiên/tin nhắn sang Svelte 5 reactive + bridge window (v1.1.174)
+
+- **Session/message store thật bằng Svelte 5 runes** (`src/svelte-island/session-store.svelte.ts`
+  mới): `$state` sở hữu `sessions`, `activeId`, `chatHistory`, `openTabs`, `sessionFilter`;
+  `installSessionBridge()` cài window accessors + `window.__jarvisSessionStore` (get/set/snapshot
+  bằng `$state.snapshot`) được gọi trong `main.ts` trước khi mount islands/app.js. Các module
+  vanilla cũ vẫn đọc/ghi `window.sessions` / `window.chatHistory`… như trước nhưng dữ liệu nay là
+  reactive store.
+- **Xoá shim `globals.js`** cho `sessions` / `activeId` / `chatHistory` / `openTabs` (không còn
+  `let` + `defineProperty` trong `js/globals.js`); `js/session-manager.js` bỏ shim `sessionFilter`
+  tự định nghĩa, đọc `window.sessionFilter` từ store.
+- **Sidebar session list reactive** (`src/svelte-island/Sidebar.svelte`):
+  `<select id="session-select">` options + `#session-msg-count` render bằng `$derived` từ store (giữ
+  id/class/label 📌/●/Ghim Key, `app.js` vẫn giữ `onchange`); `renderSel()` chỉ còn fallback legacy
+  khi không có store.
+- **An toàn dữ liệu IndexedDB**: `js/database.js` `saveToDB` và `js/sync.js` ghi bản sao plain qua
+  `window.__jarvisSessionStore.snapshot()` để tránh Svelte proxy làm hỏng structured clone;
+  fast-boot snapshot vẫn giữ 15 tin cuối và **double render cho phiên >15 tin vẫn được giữ nguyên**.
+- **Test**: `test/wave3b-session-state.test.js` (2 test: shim đã gỡ; `saveToDB` với proxy lưu đủ 22
+  tin vào IDB, snapshot fast-boot 15 tin cuối) + `e2e/wave3b.spec.js` (3 E2E: phiên 20 tin tải đủ
+  qua fast-boot, lưu sau fast-boot không cắt lịch sử, index hành động 18/19 đúng, `editMsg(18)` đúng
+  nội dung; phiên legacy giữ nguyên cả field lạ; Sidebar reactive khi switch/pin).
+- **Boundary**: danh sách tab `#tabs-container` và DOM danh sách tin nhắn (`js/chat-render.js`,
+  virtual scroll, markdown/KaTeX worker, long-press, action row, fact-check, citation, artifact
+  preview) vẫn vanilla — chưa gỡ double render fast-boot; các global khác (`apiKeys`, `DOM`,
+  `folders`…) vẫn ở `globals.js`.
+- **Phiên bản/cache**: 1.1.174 (versionCode 174), `?v=174`, SW cache `jarvis-ai-pwa-v174`, island
+  bundle build lại.
+
 ## 2026-12-16 — Wave 3A: Observability Dashboard cục bộ + Accent/Grouping/View Transitions + TS strict island (v1.1.173)
 
 - **Observability Dashboard cục bộ** (`js/observability.js` mới, `partials/settings.html`,

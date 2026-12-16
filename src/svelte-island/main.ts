@@ -6,6 +6,7 @@ import Sidebar from './Sidebar.svelte';
 import ChatView from './ChatView.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
+import { installSessionBridge } from './session-store.svelte';
 // Phase 3: agent framework (registry + loop + MCP bridge)
 import { createDefaultRegistry } from '../../js/agent/tool-registry.js';
 import { runAgent, buildSystemPrompt } from '../../js/agent/agent-loop.js';
@@ -69,6 +70,7 @@ export function mountJarvisSidePanel(target?: HTMLElement | null) {
 }
 
 if (typeof window !== 'undefined') {
+  installSessionBridge();
   window.__jarvisIslandReady = false;
   // Strangler: island override vanilla confirm-modal.js (loaded earlier, acts as fallback)
   window.appConfirm = (message?: string) =>

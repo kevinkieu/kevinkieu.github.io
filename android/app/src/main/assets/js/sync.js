@@ -48,6 +48,16 @@
       : console.log(`[${type}] ${msg}`);
   const getAllFromDB = () =>
     typeof window.getAllFromDB === 'function' ? window.getAllFromDB() : Promise.resolve([]);
+  // Wave 3B: strip Svelte $state proxies before IndexedDB put
+  const plainForStore = value => {
+    try {
+      const bridge = window.__jarvisSessionStore;
+      if (value && typeof value === 'object' && bridge && typeof bridge.snapshot === 'function') {
+        return bridge.snapshot(value);
+      }
+    } catch (_) {}
+    return value;
+  };
   const clearAllDB = () =>
     typeof window.clearAllDB === 'function' ? window.clearAllDB() : Promise.resolve();
   const saveToDB = s =>
@@ -1573,11 +1583,11 @@
             const tx = database.transaction(storeNames, 'readwrite');
             const store = tx.objectStore(getSTORE_NAME());
             store.clear();
-            finalSessions.forEach(s => store.put(s));
+            finalSessions.forEach(s => store.put(plainForStore(s)));
             if (storeNames.length > 1) {
               const bStore = tx.objectStore(backupName);
               bStore.clear();
-              finalSessions.forEach(s => bStore.put(s));
+              finalSessions.forEach(s => bStore.put(plainForStore(s)));
             }
             tx.oncomplete = () => res();
             tx.onerror = e => rej(e);

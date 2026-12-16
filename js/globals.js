@@ -21,9 +21,8 @@ window.ssRef = ss;
 // These are declared with let/var so they can be reassigned later by app.js
 // NOTE: Actual state lives in js/state.js (ES Module). This file mirrors it
 // to window.* for backward compatibility with classic scripts.
-let sessions = [];
-let activeId = null;
-let chatHistory = [];
+// sessions / activeId / chatHistory / openTabs now live in Svelte
+// session-store.svelte.ts (installed by main.ts). No globals.js shim here.
 let filesData = [];
 let txtContent = '';
 let isProcessing = false;
@@ -37,7 +36,6 @@ let liveRetryCount = 0;
 let folders = [];
 let activeFolder = 'All';
 let customPrompts = [];
-let openTabs = [];
 
 let oLay = null;
 let currentSelectedText = '';
@@ -64,27 +62,6 @@ let DOM = {};
 let closeModals = null;
 
 // --- EXPOSE GLOBAL STATE VIA Object.defineProperty (for reactivity) ---
-Object.defineProperty(window, 'sessions', {
-  get: () => sessions,
-  set: v => {
-    sessions = v;
-  },
-  configurable: true,
-});
-Object.defineProperty(window, 'activeId', {
-  get: () => activeId,
-  set: v => {
-    activeId = v;
-  },
-  configurable: true,
-});
-Object.defineProperty(window, 'chatHistory', {
-  get: () => chatHistory,
-  set: v => {
-    chatHistory = v;
-  },
-  configurable: true,
-});
 Object.defineProperty(window, 'filesData', {
   get: () => filesData,
   set: v => {

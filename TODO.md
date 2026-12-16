@@ -2,6 +2,25 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Wave 3B (Đợt 3B, một phần) — v1.1.174
+
+- [x] **Trạng thái phiên/tin nhắn sang Svelte 5 reactive thật**:
+      `src/svelte-island/session-store.svelte.ts` (`$state` cho
+      `sessions`/`activeId`/`chatHistory`/`openTabs`/`sessionFilter` + bridge
+      `window.__jarvisSessionStore` + `snapshotSessionValue` bằng `$state.snapshot`), gọi
+      `installSessionBridge()` trong `main.ts` trước khi mount/app.js. Xoá shim
+      `sessions`/`activeId`/ `chatHistory`/`openTabs` khỏi `js/globals.js` và shim `sessionFilter`
+      khỏi `js/session-manager.js`; `renderSel()` delegate cho Svelte. Sidebar `#session-select` +
+      `#session-msg-count` render bằng `$derived`. `database.js`/`sync.js` snapshot plain trước khi
+      `put` vào IndexedDB. Test `test/wave3b-session-state.test.js` (2) + `e2e/wave3b.spec.js` (3):
+      phiên 20 tin tải đủ qua fast-boot, lưu không cắt lịch sử, baked index
+      `editMsg(18)`/`deleteMsg(19)` đúng, phiên legacy nguyên vẹn, Sidebar reactive. **Boundary**:
+      `#tabs-container` và DOM tin nhắn (`chat-render.js` markdown/KaTeX/virtual
+      scroll/long-press/action row/fact-check/citation/artifact preview) vẫn vanilla; các global
+      khác vẫn ở `globals.js`; **fast-boot double render >15 tin vẫn giữ nguyên** (chưa nâng bỏ
+      double render).
+- Tests 337 / 40 file; Playwright 36/36.
+
 ## Vừa hoàn thành (2026-12-16) — Wave 3A (Đợt 3A) — v1.1.173
 
 - [x] **Observability Dashboard**: `js/observability.js` (classic, nạp sớm, không quét nặng lúc
@@ -226,8 +245,16 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 ### Đợt 3B — Chuyển danh sách tin nhắn (rủi ro cao, làm sau cùng)
 
-- [ ] Chuyển danh sách phiên/tin nhắn sang Svelte reactive thật (/), xoá shim globals.js; chỉ khi đó
-      mới nâng fast-boot bỏ double render. Chạm lịch sử chat, test kỹ.
+- [x] **Một phần (v1.1.174)** — chuyển trạng thái phiên/tin nhắn sang Svelte reactive thật
+      (`$state`/`$derived`): `src/svelte-island/session-store.svelte.ts` + bridge
+      `window.__jarvisSessionStore`; xoá shim `sessions`/`activeId`/`chatHistory`/`openTabs` ở
+      `js/globals.js` và `sessionFilter` ở `js/session-manager.js`; Sidebar session select + msg
+      count reactive. Test data-safety `test/wave3b-session-state.test.js` + `e2e/wave3b.spec.js`.
+      Boundary: tabs + DOM tin nhắn vẫn vanilla; các global khác giữ ở `globals.js`; fast-boot
+      double render >15 tin CHƯA bỏ.
+- [ ] Nâng fast-boot bỏ double render cho phiên >15 tin: chỉ khi chứng minh restore đủ
+      `chatHistory` + sửa baked index trước mọi thao tác save (hiện đã có test full
+      restore/save/index sau render; chưa đổi flow preview nên vẫn giữ double render cho an toàn).
 
 ### Ngừng hẳn — không phải nợ
 

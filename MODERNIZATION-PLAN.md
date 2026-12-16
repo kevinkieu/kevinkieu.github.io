@@ -430,8 +430,12 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
       `jarvis:composer-send`), ConfirmModal, Command Palette, SidePanel multi-pane. ✅
 - [x] Migrate Sidebar (v1.1.164) + ChatView shell (v1.1.165) → Svelte island, đóng Phase 2
       2026-12-15. Render tin nhắn giữ vanilla trong container island.
-- [ ] Strangler fig: `globals.js` shim gọi store; xoá khi consumer = 0. (chưa — shim hiện chạy song
-      song với island, chưa dọn consumer)
+- [x] Strangler fig (một phần, Wave 3B v1.1.174): trạng thái phiên/tin nhắn (`sessions`, `activeId`,
+      `chatHistory`, `openTabs`, `sessionFilter`) đã sang Svelte 5 `$state` store
+      (`src/svelte-island/session-store.svelte.ts`) + bridge `window.__jarvisSessionStore`; xoá shim
+      `globals.js` cho 4 biến này; Sidebar session select + message count reactive `$derived`. Còn:
+      tabs/message DOM vẫn vanilla, các global khác vẫn ở `globals.js`, fast-boot double render >15
+      tin giữ nguyên.
 - [x] Command palette (Ctrl+K / Cmd+K) — 9 lệnh. ✅
 - [x] Multi-pane layout trên desktop: `#side-panel-root` resizable (Ghi chú + Agent). ✅
 - [x] Design tokens (css/tokens.css) xong 2026-12-15 v1.1.163; Tailwind v4 thật chưa gắn (island
