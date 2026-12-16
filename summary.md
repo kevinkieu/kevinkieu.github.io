@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.178 (android versionCode 178 / versionName 1.1.178; CI tự tăng GitHub release tag,
+**Version**: 1.1.179 (android versionCode 179 / versionName 1.1.179; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler during dev; esbuild only for production) + Svelte 5

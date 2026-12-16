@@ -486,7 +486,12 @@ describe('Hồi quy dữ liệu thật: sở thích whisky ngắn tiếng Việt
     };
     expect(compareMemories(whisky, coffee).duplicate).toBe(false);
     expect(compareMemories(whisky, coffeeEn).duplicate).toBe(false);
-    expect(findDuplicateClusters([whisky, coffee, coffeeEn])).toHaveLength(0);
+    // whisky vẫn tách biệt; hai biến thể cà phê/coffee (cùng thực thể) được gộp.
+    const clusters = findDuplicateClusters([whisky, coffee, coffeeEn]);
+    expect(clusters).toHaveLength(1);
+    const mergedIds = clusters[0].map(x => x.id).sort();
+    expect(mergedIds).toEqual(['c', 'ce']);
+    expect(mergedIds).not.toContain('w');
   });
 
   it('mâu thuẫn thích vs không thích/ghét vẫn bị chặn dù cùng từ khóa và vector giống hệt', () => {
@@ -661,5 +666,79 @@ describe('Hồi quy dữ liệu thật v1.1.178: ba thẻ whisky exact', () => {
       'mem_exact_2',
       'mem_exact_3',
     ]);
+  });
+});
+
+describe('Hồi quy dữ liệu thật v1.1.179: ba thẻ bia exact (số khác thuộc tính)', () => {
+  const beer = [
+    {
+      id: 'beer_1',
+      title: 'Thói quen uống bia',
+      text: 'Người dùng đang cố gắng uống ít rượu bia hơn so với trước đây. Có thói quen uống 2. 5 lít bia tươi mỗi ngày',
+      createdAt: 1,
+    },
+    {
+      id: 'beer_2',
+      title: 'Thói quen uống bia',
+      text: 'Người dùng đã có thói quen uống bia lâu năm trong khoảng 20 năm.',
+      createdAt: 2,
+    },
+    {
+      id: 'beer_3',
+      title: 'Sở thích nhậu bia',
+      text: 'Người dùng có thói quen uống bia với mức độ khoảng 2 thùng cho 5 người.',
+      createdAt: 3,
+    },
+  ];
+
+  it('gộp đúng 3 bản ghi bia exact (không vector)', () => {
+    const clusters = findDuplicateClusters(beer.map(x => ({ ...x })));
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual(['beer_1', 'beer_2', 'beer_3']);
+    const merged = mergeMemoryRecords(clusters[0], { keeperId: 'beer_1', now: 99 });
+    for (const detail of ['cố gắng uống ít', '2. 5 lít bia tươi', '20 năm', '2 thùng', '5 người']) {
+      expect(merged.item.text.toLowerCase()).toContain(detail.toLowerCase());
+    }
+  });
+
+  it('beer không gộp với coffee', () => {
+    const coffee = {
+      id: 'beer_coffee',
+      title: 'Sở thích uống cà phê',
+      text: 'Người dùng thích uống cà phê đá ít đường.',
+    };
+    const clusters = findDuplicateClusters([...beer.map(x => ({ ...x })), coffee]);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual(['beer_1', 'beer_2', 'beer_3']);
+  });
+
+  it('beer không gộp với không thích/ghét bia', () => {
+    const dislike = {
+      id: 'beer_dislike',
+      title: 'Thói quen uống bia',
+      text: 'Người dùng không thích uống bia.',
+    };
+    const hate = {
+      id: 'beer_hate',
+      title: 'Sở thích nhậu bia',
+      text: 'Người dùng ghét uống bia.',
+    };
+    const clusters = findDuplicateClusters([...beer.map(x => ({ ...x })), dislike, hate]);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual(['beer_1', 'beer_2', 'beer_3']);
+  });
+
+  it('số cùng đơn vị (lít) vẫn bị chặn là mâu thuẫn', () => {
+    const a = { id: 'a', title: 'Thói quen uống bia', text: 'Người dùng uống 1 lít bia mỗi ngày' };
+    const b = { id: 'b', title: 'Thói quen uống bia', text: 'Người dùng uống 2 lít bia mỗi ngày' };
+    expect(compareMemories(a, b).duplicate).toBe(false);
+    expect(compareMemories(a, b).reason).toBe('conflict');
+  });
+
+  it('số cùng đơn vị (năm) vẫn bị chặn là mâu thuẫn', () => {
+    const a = { id: 'a', title: 'Thói quen uống bia', text: 'Người dùng uống bia 20 năm' };
+    const b = { id: 'b', title: 'Thói quen uống bia', text: 'Người dùng uống bia 30 năm' };
+    expect(compareMemories(a, b).duplicate).toBe(false);
+    expect(compareMemories(a, b).reason).toBe('conflict');
   });
 });

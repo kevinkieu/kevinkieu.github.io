@@ -167,6 +167,42 @@ const CONFLICT_PAIRS = [
   ['bat', 'tat'],
 ];
 
+// Đơn vị số thường gặp (kể cả từ đã là stop-word như 'nguoi', 'nam').
+// Chỉ coi hai số là mâu thuẫn khi chúng mang CÙNG đơn vị (và cùng vị trí
+// trước/sau số), ví dụ "1 lít" vs "2 lít". Số với đơn vị khác nhau
+// (2.5 lít vs 20 năm vs 2 thùng cho 5 người) là chi tiết khác thuộc tính,
+// không phải mâu thuẫn.
+const NUMBER_UNITS = new Set([
+  'nam',
+  'thang',
+  'tuan',
+  'ngay',
+  'gio',
+  'phut',
+  'giay',
+  'lit',
+  'ml',
+  'g',
+  'kg',
+  'thung',
+  'chai',
+  'lon',
+  'coc',
+  'ly',
+  'cốc',
+  'nguoi',
+  'giot',
+  'lan',
+  'buoi',
+  'tuoi',
+  'phan',
+  'phantram',
+  'km',
+  'm',
+  'cm',
+  'mm',
+]);
+
 const GENERIC_TITLES = new Set([
   'ghi nho',
   'ghi nho ca nhan',
@@ -349,6 +385,27 @@ function extractNumbers(text) {
   return found ? Array.from(new Set(found)) : [];
 }
 
+function extractNumberUnits(text) {
+  const tokens = rawTokens(text);
+  const map = new Map();
+  for (let i = 0; i < tokens.length; i++) {
+    if (!/^\d+(?:[.,]\d+)?$/.test(tokens[i])) continue;
+    const val = tokens[i];
+    let unitKey = null;
+    const prev = i > 0 ? tokens[i - 1] : null;
+    const next = i < tokens.length - 1 ? tokens[i + 1] : null;
+    if (next && NUMBER_UNITS.has(next)) {
+      unitKey = 'post:' + next;
+    } else if (prev && NUMBER_UNITS.has(prev)) {
+      unitKey = 'pre:' + prev;
+    }
+    if (!unitKey) continue;
+    if (!map.has(unitKey)) map.set(unitKey, new Set());
+    map.get(unitKey).add(val);
+  }
+  return map;
+}
+
 export function hasConflict(textA, textB) {
   const negA = negativeMarkers(textA);
   const negB = negativeMarkers(textB);
@@ -373,11 +430,16 @@ export function hasConflict(textA, textB) {
     }
   }
 
-  const numsA = extractNumbers(textA);
-  const numsB = extractNumbers(textB);
-  if (numsA.length && numsB.length) {
-    const setB = new Set(numsB);
-    if (!numsA.some(n => setB.has(n))) return true;
+  // Mâu thuẫn số: chỉ khi cùng đơn vị (và cùng vị trí trước/sau số) có giá trị
+  // khác nhau. Số với đơn vị khác nhau là chi tiết khác thuộc tính, không chặn.
+  const unitsA = extractNumberUnits(textA);
+  const unitsB = extractNumberUnits(textB);
+  for (const [key, valsA] of unitsA) {
+    const valsB = unitsB.get(key);
+    if (!valsB) continue;
+    const hasDiff =
+      Array.from(valsA).some(v => !valsB.has(v)) || Array.from(valsB).some(v => !valsA.has(v));
+    if (hasDiff) return true;
   }
   return false;
 }
@@ -533,14 +595,18 @@ export function compareMemories(a, b, opts) {
   const titleNormB = normalizeText(String((b && b.title) || ''));
   const titleKeysA = titleTokens(a);
   const titleKeysB = titleTokens(b);
+  const sharedTitleKeys = titleKeysA.filter(t => titleKeysB.indexOf(t) !== -1);
+  // Bằng chứng từ tiêu đề: hai tiêu đề cùng chủ đề (chia sẻ thực thể then chốt,
+  // ví dụ whisky/bia) và thực thể đó xuất hiện trong nội dung của cả hai.
+  // Không yêu cầu tiêu đề giống hệt nhau; chỉ cần cùng thực thể then chốt.
+  // Mâu thuẫn (thích/không thích, số cùng đơn vị) đã bị chặn ở trên.
   if (
     titleNormA &&
-    titleNormA === titleNormB &&
+    titleNormB &&
     !GENERIC_TITLES.has(titleNormA) &&
-    titleKeysA.length > 0 &&
-    titleKeysB.length > 0 &&
-    titleKeysA.some(t => contentA.includes(t)) &&
-    titleKeysB.some(t => contentB.includes(t))
+    !GENERIC_TITLES.has(titleNormB) &&
+    sharedTitleKeys.length > 0 &&
+    sharedTitleKeys.some(t => contentA.includes(t) && contentB.includes(t))
   ) {
     return { duplicate: true, reason: 'title-entity', cosine: cos, tokenOverlap: overlap };
   }

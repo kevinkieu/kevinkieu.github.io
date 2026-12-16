@@ -1,3 +1,43 @@
+## 2026-12-16 — Bugfix: Gộp trí nhớ bia (số khác thuộc tính, tiêu đề tương tự) (v1.1.179)
+
+- **Nguyên nhân còn sót**: bản v1.1.178 vẫn không gộp được 3 thẻ bia thực tế:
+  1. "Thói quen uống bia" — "Người dùng đang cố gắng uống ít rượu bia hơn so với trước đây. Có thói
+     quen uống 2. 5 lít bia tươi mỗi ngày"
+  2. "Thói quen uống bia" — "Người dùng đã có thói quen uống bia lâu năm trong khoảng 20 năm."
+  3. "Sở thích nhậu bia" — "Người dùng có thói quen uống bia với mức độ khoảng 2 thùng cho 5 người."
+  - Cặp 1-2 và 2-3 bị chặn bởi guard mâu thuẫn số: `extractNumbers` thấy {2,5} vs {20} (và {2,5} vs
+    {2,5}) không chung số → `hasConflict` trả `conflict`.
+  - Cặp 1-3 bị chặn bởi `below-threshold`: độ phủ token nội dung chỉ 0.5 (< 0.75) và không có
+    vector.
+  - Thẻ 3 không nhập cụm vì rule `title-entity` yêu cầu tiêu đề chuẩn hoá **giống hệt** nhau, nên
+    "Sở thích nhậu bia" không nhập với "Thói quen uống bia".
+- **Số liệu** (token sau chuẩn hoá + alias, stopword):
+  - contentTokens r1 = ["dang","gang","bia","hon","truoc","day","2","5","lit","tuoi"]; r2 =
+    ["da","bia","lau","nam","trong","khoang","20"]; r3 = ["bia","muc","khoang","2","thung","5"].
+  - overlap r1-r2 = 1/min(10,7)=0.143; r1-r3 = 3/min(10,6)=0.5; r2-r3 = 2/min(7,6)=0.333.
+  - title contentTokens r1/r2 = ["bia"]; r3 = ["nhau","bia"]; titleNorm khác nhau ("thoi quen uong
+    bia" vs "so thich nhau bia").
+- **Sửa** (`js/rag/memory-dedup.js`):
+  - **Guard mâu thuẫn số tổng quát hoá**: thêm `NUMBER_UNITS` và `extractNumberUnits()`; chỉ coi hai
+    số là mâu thuẫn khi chúng mang **cùng đơn vị** và **cùng vị trí** (trước/sau số): ví dụ "1 lít"
+    vs "2 lít", "20 năm" vs "30 năm" vẫn chặn; số với đơn vị khác nhau (2.5 lít vs 20 năm vs 2 thùng
+    cho 5 người) là chi tiết khác thuộc tính, không chặn. Giữ nguyên phủ định (thích/không
+    thích/ghét) và `CONFLICT_PAIRS`.
+  - **Rule tiêu đề tổng quát hoá**: `title-entity` không còn yêu cầu tiêu đề giống hệt nhau; chỉ cần
+    hai tiêu đề chia sẻ ít nhất một thực thể then chốt (content token của tiêu đề) và thực thể đó
+    xuất hiện trong nội dung của cả hai. "Thói quen uống bia" và "Sở thích nhậu bia" cùng chia sẻ
+    `bia` → gộp. Vẫn chặn whisky vs cà phê (không chia sẻ thực thể).
+  - `mergeMemoryTexts` giữ đủ chi tiết (cố gắng uống ít, 2.5 lít bia tươi, 20 năm, 2 thùng, 5
+    người).
+- **Test**: thêm describe hồi quy bia exact (5 test) vào `test/memory-dedup.test.js`: gộp 3 thẻ bia
+  exact còn 1 và giữ chi tiết; beer không gộp coffee; beer không gộp không thích/ghét; số cùng đơn
+  vị lít/năm vẫn bị chặn. Cập nhật test whisky vs coffee để phản ánh coffee variants được gộp nhưng
+  whisky vẫn tách biệt. **Vitest 365/41 file**, `node --check`, `sync-assets`, `check-assets`,
+  `check-map` xanh.
+- **Phiên bản/cache**: 1.1.179 (versionCode 179), `?v=179`, SW cache `jarvis-ai-pwa-v179`.
+- **Cần kiểm tra**: retest nút "Gộp mục trùng" với dữ liệu thật bản v1.1.179 và sync 2 thiết bị
+  Android thật.
+
 ## 2026-12-16 — Bugfix: Gộp trí nhớ whisky thực tế (tiêu đề làm bằng chứng) (v1.1.178)
 
 - **Nguyên nhân còn sót**: bản v1.1.177 vẫn báo "Không tìm thấy mục trí nhớ trùng để gộp." với 3 thẻ

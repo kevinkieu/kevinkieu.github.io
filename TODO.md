@@ -2,6 +2,21 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Bugfix gộp trí nhớ bia thực tế (v1.1.179)
+
+- [x] `js/rag/memory-dedup.js`: guard mâu thuẫn số tổng quát hoá theo đơn vị (`NUMBER_UNITS`,
+      `extractNumberUnits`): chỉ chặn khi cùng đơn vị + cùng vị trí (1 lít vs 2 lít, 20 năm vs 30
+      năm); số khác đơn vị (2.5 lít / 20 năm / 2 thùng cho 5 người) là chi tiết. Rule `title-entity`
+      tổng quát hoá: không yêu cầu tiêu đề giống hệt, chỉ cần cùng thực thể then chốt xuất hiện
+      trong nội dung của cả hai (bia gộp "Thói quen uống bia" với "Sở thích nhậu bia"). Vẫn chặn
+      whisky vs cà phê, thích vs không thích/ghét, số cùng đơn vị. `mergeMemoryTexts` giữ đủ chi
+      tiết.
+- [x] Thêm describe hồi quy bia exact (5 test) vào `test/memory-dedup.test.js`: gộp 3 thẻ bia exact
+      còn 1 + giữ chi tiết, beer không gộp coffee, beer không gộp không thích/ghét, số cùng đơn vị
+      lít/năm vẫn conflict. Cập nhật test whisky vs coffee (coffee variants gộp, whisky tách). Tests
+      365/41 file. Version 1.1.179 (versionCode 179), `?v=179`, SW cache v179.
+- [ ] Retest nút "Gộp mục trùng" với dữ liệu thật bản v1.1.179 và sync 2 thiết bị Android thật.
+
 ## Vừa hoàn thành (2026-12-16) — Bugfix gộp trí nhớ whisky thực tế (v1.1.178)
 
 - [x] `js/rag/memory-dedup.js`: `compareMemories` thêm bằng chứng tiêu đề: tiêu đề chuẩn hoá giống
