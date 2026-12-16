@@ -1,5 +1,13 @@
 # TODO — Jarvis AI
 
+## Vừa hoàn thành (2026-12-16) — Bugfix Kho Tri Thức edit/save khi GoogleGenAI chưa tải (v1.1.180)
+
+- [x] `js/rag.js`: thêm `ensureGenAI()` gọi lazy loader `window.ensureGoogleGenAI()` trước khi dùng
+      SDK; áp dụng trong `getEmbedding`, `getEmbeddingsBatch`, `extractAndLearnMemory`,
+      `extractPreviewFromSession`, `synthesizePersonaProfile`. `editMemory` đặt trạng thái nút "Đang
+      tải thư viện..." → "Đang nhúng..." và chỉ báo lỗi nếu tải SDK thất bại. Thêm
+      `test/rag-edit-memory.test.js` (2 test). Version 1.1.180. Tests 367/42 file.
+
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
 ## Vừa hoàn thành (2026-12-16) — Bugfix gộp trí nhớ bia thực tế (v1.1.179)

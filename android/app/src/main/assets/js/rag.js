@@ -18,6 +18,29 @@
   let vDb = null;
   const embeddingCache = new Map();
 
+  // --- LAZY LOAD GOOGLE GENAI SDK ---
+  // RAG/embedding paths must not assume window.GoogleGenAI was already loaded by
+  // a chat/send flow. Trigger the lazy loader (index.html) on demand, with a
+  // clear error if it genuinely fails (network/CDN).
+  async function ensureGenAI() {
+    if (window.GoogleGenAI) return window.GoogleGenAI;
+    if (typeof window.ensureGoogleGenAI === 'function') {
+      try {
+        const loaded = await window.ensureGoogleGenAI();
+        if (loaded) {
+          window.GoogleGenAI =
+            (loaded && (loaded.GoogleGenAI || loaded.default)) || loaded || window.GoogleGenAI;
+        }
+      } catch (e) {
+        // fall through to the check below
+      }
+    }
+    if (!window.GoogleGenAI) {
+      throw new Error('Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng/CDN và thử lại.');
+    }
+    return window.GoogleGenAI;
+  }
+
   // --- VECTOR DATABASE INITIALIZATION ---
   function initVectorDB() {
     return new Promise((resolve, reject) => {
@@ -332,7 +355,16 @@
     }
 
     if (!window.GoogleGenAI) {
-      throw new Error('Thư viện GoogleGenAI chưa sẵn sàng.');
+      try {
+        await ensureGenAI();
+      } catch (e) {
+        throw new Error(
+          'Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng/CDN và thử lại.'
+        );
+      }
+    }
+    if (!window.GoogleGenAI) {
+      throw new Error('Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng/CDN và thử lại.');
     }
 
     const isString = typeof input === 'string';
@@ -443,7 +475,16 @@
       throw new Error('Cần ít nhất 1 Google API Key hợp lệ trong Cài đặt để tạo Vector Embedding.');
     }
     if (!window.GoogleGenAI) {
-      throw new Error('Thư viện GoogleGenAI chưa sẵn sàng.');
+      try {
+        await ensureGenAI();
+      } catch (e) {
+        throw new Error(
+          'Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng/CDN và thử lại.'
+        );
+      }
+    }
+    if (!window.GoogleGenAI) {
+      throw new Error('Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng/CDN và thử lại.');
     }
 
     // Cache lookup
@@ -1423,6 +1464,25 @@
     }
 
     const key = apiKey || getActiveApiKey();
+    if (!key) {
+      console.warn('[Auto-Memory] Thiếu Google API Key hợp lệ.');
+      if (typeof window.showToast === 'function')
+        window.showToast('🧠 Cần Google API Key để ghi nhớ tự động.', 'warning');
+      return null;
+    }
+    if (!window.GoogleGenAI) {
+      try {
+        await ensureGenAI();
+      } catch (e) {
+        console.warn('[Auto-Memory] Thư viện GoogleGenAI chưa sẵn sàng.');
+        if (typeof window.showToast === 'function')
+          window.showToast(
+            '🧠 Thư viện GoogleGenAI chưa tải được. Kiểm tra kết nối mạng và thử lại.',
+            'warning'
+          );
+        return null;
+      }
+    }
     if (!key || !window.GoogleGenAI) {
       console.warn('[Auto-Memory] Thiếu Google API Key hợp lệ.');
       if (typeof window.showToast === 'function')
@@ -1804,9 +1864,11 @@ Nhiệm vụ:
 
       const saveBtn = document.getElementById(`btn-save-edit-${id}`);
       saveBtn.disabled = true;
-      saveBtn.innerText = 'Đang nhúng...';
+      saveBtn.innerText = 'Đang tải thư viện...';
 
       try {
+        await ensureGenAI();
+        saveBtn.innerText = 'Đang nhúng...';
         const key = getActiveApiKey();
         const newEmbedding = await getEmbedding(newText, {
           taskType: 'RETRIEVAL_DOCUMENT',
@@ -1866,6 +1928,18 @@ Nhiệm vụ:
       const key = getActiveApiKey();
       if (!key) {
         summaryText.innerHTML = `<span style="color:var(--danger)">Cần có Google API Key để tổng hợp chân dung!</span>`;
+        return;
+      }
+      if (!window.GoogleGenAI) {
+        try {
+          await ensureGenAI();
+        } catch (e) {
+          summaryText.innerHTML = `<span style="color:var(--danger)">Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng và thử lại.</span>`;
+          return;
+        }
+      }
+      if (!window.GoogleGenAI) {
+        summaryText.innerHTML = `<span style="color:var(--danger)">Thư viện GoogleGenAI chưa sẵn sàng. Kiểm tra kết nối mạng và thử lại.</span>`;
         return;
       }
 
@@ -2826,13 +2900,12 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
     text = text.slice(0, 12000);
     if (!text.trim()) return fail('Phiên chưa có nội dung để trích xuất.', 'warning');
 
-    if (typeof window.ensureGoogleGenAI === 'function') {
-      try {
-        await window.ensureGoogleGenAI();
-      } catch (_) {}
-    }
+    try {
+      await ensureGenAI();
+    } catch (_) {}
     const GoogleGenAI = window.GoogleGenAI;
-    if (!GoogleGenAI) return fail('Chưa tải được Google GenAI.', 'danger');
+    if (!GoogleGenAI)
+      return fail('Chưa tải được Google GenAI. Kiểm tra kết nối mạng và thử lại.', 'danger');
     const key = typeof getActiveApiKey === 'function' ? getActiveApiKey() : '';
     if (!key) return fail('Chưa có API key Gemini.', 'warning');
 
@@ -3097,6 +3170,7 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
   // --- EXPOSE PUBLIC API ---
   window.JarvisRAG = {
     init: initVectorDB,
+    ensureGenAI,
     getEmbedding,
     cosineSimilarity,
     renderMemoryList,

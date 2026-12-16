@@ -1,3 +1,23 @@
+## 2026-12-16 — Bugfix: Kho Tri Thức edit/save khi GoogleGenAI chưa tải (v1.1.180)
+
+- **Nguyên nhân**: `js/rag.js` gọi `getEmbedding`/`getEmbeddingsBatch` kiểm tra `window.GoogleGenAI`
+  và ném "Thư viện GoogleGenAI chưa sẵn sàng." mà **không kích hoạt** `window.ensureGoogleGenAI()`
+  (lazy loader trong `index.html`). Các đường chat/send-pipeline gọi `ensureGoogleGenAI()` trước khi
+  gửi, nhưng mở modal Kho Tri Thức trực tiếp (chưa từng gửi tin) thì SDK chưa tải → sửa thẻ trí
+  nhớ + "Lưu cập nhật" thất bại. Cùng gốc ở `addMemoryItem` (thêm mới), `mergeDuplicateMemories`
+  (gộp+ndebit), `extractAndLearnMemory` (tự học), `indexDocument` (RAG ingest tài liệu),
+  `extractPreviewFromSession` (trích xuất trí nhớ), `synthesizePersonaProfile` (phác họa chân dung).
+- **Sửa** (`js/rag.js`): thêm helper `ensureGenAI()` gọi `window.ensureGoogleGenAI()` khi
+  `window.GoogleGenAI` chưa có, rồi mới dùng SDK; áp dụng trong `getEmbedding`,
+  `getEmbeddingsBatch`, `extractAndLearnMemory`, `extractPreviewFromSession`,
+  `synthesizePersonaProfile`. `editMemory` đặt trạng thái nút "Đang tải thư viện..." rồi "Đang
+  nhúng..." và chỉ báo lỗi nếu tải SDK thực sự thất bại (mạng/CDN), với thông báo rõ nên làm gì.
+  Không tải bundle 1MB `genai.mjs` lúc boot (vẫn lazy).
+- **Test**: thêm `test/rag-edit-memory.test.js` (2 test): edit-save thành công khi SDK chưa tải
+  (ensure được gọi, toast thành công, vector cập nhật) và trường hợp lazy load thất bại (toast lỗi +
+  reset nút). Vitest 367/42 file, `node --check`, `sync-assets`, `check-assets`, `check-map` xanh.
+- **Phiên bản/cache**: 1.1.180 (versionCode 180), `?v=180`, SW cache `jarvis-ai-pwa-v180`.
+
 ## 2026-12-16 — Bugfix: Gộp trí nhớ bia (số khác thuộc tính, tiêu đề tương tự) (v1.1.179)
 
 - **Nguyên nhân còn sót**: bản v1.1.178 vẫn không gộp được 3 thẻ bia thực tế:
