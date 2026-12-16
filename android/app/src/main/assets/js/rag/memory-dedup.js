@@ -11,11 +11,15 @@
         (sinh năm 1988 khác 1990). Có mâu thuẫn => KHÔNG gộp.
      2. Trùng chính xác hoặc chứa nhau sau khi bỏ dấu câu/khoảng trắng.
      3. Trùng ngữ nghĩa có bằng chứng từ khóa: cosine >= 0.80 VÀ độ phủ
-        token nội dung >= 75% (bỏ từ nối/chủ ngữ/động từ sở thích chung).
+        token nội dung >= 75% (bỏ từ nối/chủ ngữ/động từ sở thích chung,
+        gộp biến thể chính tả như whisky/whiskey, cà phê/coffee/cafe).
      4. Cosine rất cao >= 0.92 nhưng vẫn bắt buộc có ít nhất 50% token nội
         dung chung để tránh gộp hai sở thích khác nhau cùng mẫu câu.
-     5. Không có vector (dữ liệu cũ) thì chỉ gộp khi trùng từ khóa rất mạnh
-        (độ phủ >= 90%) hoặc chứa nhau rõ ràng.
+     5. Không có vector (dữ liệu cũ) hoặc vector thuộc shape lạ thì vẫn so
+        từ khóa trước; vector đọc được từ `vector` hoặc `embedding` (mảng,
+        typed array, {values:[...]}, object khóa số) mới dùng cosine.
+     6. Không có vector thì chỉ gộp khi trùng từ khóa rất mạnh (độ phủ ở
+        mức TOKEN_STRONG_OVERLAP) hoặc chứa nhau rõ ràng.
 
    Vì sao không dùng một ngưỡng cosine đơn độc? Các câu cùng mẫu
    "Người dùng thích uống X" có cosine khá cao dù X khác nhau; còn các cách
@@ -48,6 +52,21 @@ const STOP_WORDS = new Set([
   'hay',
   'thuong',
   'xuyen',
+  'so',
+  'thoi',
+  'quen',
+  'do',
+  'ruou',
+  'khong',
+  'ko',
+  'chua',
+  'chang',
+  'ghet',
+  'dislike',
+  'hate',
+  'avoid',
+  'never',
+  'not',
   'uong',
   'an',
   'xem',
@@ -156,6 +175,17 @@ const GENERIC_TITLES = new Set([
   'personal',
 ]);
 
+// Biến thể chính tả thường gặp của cùng một thứ (không gộp hai món khác nhau).
+const TOKEN_ALIASES = new Map([
+  ['whiskey', 'whisky'],
+  ['whiskeys', 'whisky'],
+  ['whiskies', 'whisky'],
+  ['wisky', 'whisky'],
+  ['whiski', 'whisky'],
+  ['coffee', 'caphe'],
+  ['cafe', 'caphe'],
+]);
+
 // Từ nối/chủ ngữ/động từ sở thích chung - dùng khi GỘP NỘI DUNG để không làm
 // mất chi tiết như "vào buổi tối", "cùng bạn bè", "uống", "ăn"...
 const DETAIL_STOP_WORDS = new Set([
@@ -172,6 +202,7 @@ const DETAIL_STOP_WORDS = new Set([
   'rat',
   'cuc',
   'kha',
+  'ruou',
   'co',
   'la',
   'thi',
@@ -229,17 +260,36 @@ const DETAIL_STOP_WORDS = new Set([
   'that',
 ]);
 
-function detailTokens(text) {
+function canonicalTokens(tokens) {
+  const merged = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t === 'ca' && tokens[i + 1] === 'phe') {
+      merged.push('caphe');
+      i++;
+      continue;
+    }
+    merged.push(TOKEN_ALIASES.get(t) || t);
+  }
+  return merged;
+}
+
+function tokenizeWithStopWords(text, stopSet) {
+  const filtered = rawTokens(text).filter(
+    t => (t.length >= 2 || /^\d+$/.test(t)) && !stopSet.has(t)
+  );
   const seen = new Set();
   const out = [];
-  rawTokens(text).forEach(t => {
-    if (t.length < 2 && !/^\d+$/.test(t)) return;
-    if (DETAIL_STOP_WORDS.has(t)) return;
+  canonicalTokens(filtered).forEach(t => {
     if (seen.has(t)) return;
     seen.add(t);
     out.push(t);
   });
   return out;
+}
+
+function detailTokens(text) {
+  return tokenizeWithStopWords(text, DETAIL_STOP_WORDS);
 }
 
 export function normalizeText(text) {
@@ -258,16 +308,7 @@ function rawTokens(text) {
 }
 
 export function contentTokens(text) {
-  const seen = new Set();
-  const out = [];
-  rawTokens(text).forEach(t => {
-    if (t.length < 2 && !/^\d+$/.test(t)) return;
-    if (STOP_WORDS.has(t)) return;
-    if (seen.has(t)) return;
-    seen.add(t);
-    out.push(t);
-  });
-  return out;
+  return tokenizeWithStopWords(text, STOP_WORDS);
 }
 
 function sharedTokenCount(a, b) {
@@ -286,13 +327,20 @@ export function tokenContainment(aTokens, bTokens) {
   return shared / Math.min(aTokens.length, bTokens.length);
 }
 
-function hasNegative(text) {
+function negativeMarkers(text) {
+  const markers = new Set();
   const tokens = rawTokens(text);
   for (const t of tokens) {
-    if (NEGATIVE_WORDS.has(t)) return true;
+    if (NEGATIVE_WORDS.has(t)) markers.add(t);
   }
   const norm = normalizeText(text);
-  return /\b(di ung|kieng|tranh xa)\b/.test(norm);
+  const phrase = norm.match(/\b(di ung|kieng|tranh xa)\b/);
+  if (phrase) markers.add('phrase:' + phrase[1]);
+  return markers;
+}
+
+function hasNegative(text) {
+  return negativeMarkers(text).size > 0;
 }
 
 function extractNumbers(text) {
@@ -302,7 +350,16 @@ function extractNumbers(text) {
 }
 
 export function hasConflict(textA, textB) {
-  if (hasNegative(textA) !== hasNegative(textB)) return true;
+  const negA = negativeMarkers(textA);
+  const negB = negativeMarkers(textB);
+  if (negA.size > 0 !== negB.size > 0) return true;
+  if (negA.size && negB.size) {
+    let sharedNegative = false;
+    negA.forEach(m => {
+      if (negB.has(m)) sharedNegative = true;
+    });
+    if (!sharedNegative) return true;
+  }
 
   const tokensA = new Set(rawTokens(textA));
   const tokensB = new Set(rawTokens(textB));
@@ -326,14 +383,85 @@ export function hasConflict(textA, textB) {
 }
 
 function textOf(item) {
-  if (typeof item === 'string') return item;
+  if (typeof item === 'string') return item.trim();
   if (!item || typeof item !== 'object') return '';
-  return String(item.text || item.content || item.title || '').trim();
+  for (let i = 0; i < 3; i++) {
+    const key = i === 0 ? 'text' : i === 1 ? 'content' : 'title';
+    const v = item[key];
+    if (v === undefined || v === null) continue;
+    const s = String(v).trim();
+    if (s) return s;
+  }
+  return '';
+}
+
+function isVectorView(raw) {
+  return (
+    typeof ArrayBuffer !== 'undefined' &&
+    typeof ArrayBuffer.isView === 'function' &&
+    ArrayBuffer.isView(raw)
+  );
+}
+
+function coerceVector(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (trimmed.charAt(0) === '[') {
+      try {
+        return coerceVector(JSON.parse(trimmed));
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
+  if (Array.isArray(raw) || isVectorView(raw)) {
+    return raw.length ? raw : null;
+  }
+  if (typeof raw === 'object') {
+    if (raw.values !== undefined) return coerceVector(raw.values);
+    if (typeof raw.length === 'number' && raw.length > 0) return raw;
+    const keys = Object.keys(raw);
+    if (!keys.length) return null;
+    let max = -1;
+    for (let i = 0; i < keys.length; i++) {
+      if (!/^(0|[1-9]\d*)$/.test(keys[i])) return null;
+      const n = Number(keys[i]);
+      if (n > max) max = n;
+    }
+    if (max + 1 !== keys.length || max > 100000) return null;
+    const arr = new Array(keys.length);
+    for (let i = 0; i < keys.length; i++) arr[i] = Number(raw[i]) || 0;
+    return arr;
+  }
+  return null;
+}
+
+/**
+ * Lấy vector từ bản ghi trí nhớ (hỗ trợ `vector` hoặc `embedding` kiểu cũ,
+ * mảng thường, typed array, {values:[...]}, object khóa số sau JSON).
+ */
+export function extractVector(item, explicit) {
+  const direct = coerceVector(explicit);
+  if (direct) return direct;
+  if (!item || typeof item !== 'object') return null;
+  return coerceVector(item.vector) || coerceVector(item.embedding) || null;
+}
+
+export function vectorToArray(vec) {
+  const v = coerceVector(vec);
+  if (!v) return null;
+  const out = new Array(v.length);
+  for (let i = 0; i < v.length; i++) out[i] = Number(v[i]) || 0;
+  return out;
 }
 
 function cosine(vecA, vecB) {
-  if (!Array.isArray(vecA) || !Array.isArray(vecB) || vecA.length !== vecB.length) return null;
-  if (!vecA.length) return null;
+  if (!vecA || !vecB || typeof vecA.length !== 'number' || typeof vecB.length !== 'number') {
+    return null;
+  }
+  if (!vecA.length || vecA.length !== vecB.length) return null;
   let dot = 0;
   let normA = 0;
   let normB = 0;
@@ -373,9 +501,24 @@ export function compareMemories(a, b, opts) {
     return { duplicate: true, reason: 'exact', cosine: null, tokenOverlap: 1 };
   }
 
-  const tokensA = contentTokens(textA);
-  const tokensB = contentTokens(textB);
-  const overlap = tokenContainment(tokensA, tokensB);
+  const contentA = contentTokens(textA);
+  const contentB = contentTokens(textB);
+  const titleTokens = item => {
+    if (!item || typeof item !== 'object') return [];
+    const title = String(item.title || '').trim();
+    if (!title) return [];
+    const norm = normalizeText(title);
+    if (!norm || GENERIC_TITLES.has(norm)) return [];
+    return contentTokens(title);
+  };
+  const combinedA = contentA.concat(titleTokens(a).filter(t => contentA.indexOf(t) === -1));
+  const combinedB = contentB.concat(titleTokens(b).filter(t => contentB.indexOf(t) === -1));
+  const tokensA = combinedA;
+  const tokensB = combinedB;
+  const overlap = Math.max(
+    tokenContainment(contentA, contentB),
+    tokenContainment(combinedA, combinedB)
+  );
 
   // Một câu chứa trọn câu kia (cùng nội dung, bản kia thêm chi tiết).
   if (
@@ -390,8 +533,8 @@ export function compareMemories(a, b, opts) {
     return { duplicate: false, reason: 'distinct-tokens', cosine: null, tokenOverlap: overlap };
   }
 
-  const vecA = o.vectorA || (a && typeof a === 'object' ? a.vector : null);
-  const vecB = o.vectorB || (b && typeof b === 'object' ? b.vector : null);
+  const vecA = extractVector(a, o.vectorA);
+  const vecB = extractVector(b, o.vectorB);
   const cos = cosine(vecA, vecB);
 
   if (overlap >= TOKEN_STRONG_OVERLAP) {
@@ -573,7 +716,7 @@ export function mergeMemoryRecords(records, opts) {
     if (found) keeper = found;
   }
   const members = [keeper].concat(list.filter(r => r !== keeper));
-  const texts = members.map(r => String(r.text || '').trim()).filter(Boolean);
+  const texts = members.map(r => textOf(r)).filter(Boolean);
   const mergedText = mergeMemoryTexts(texts);
   const mergedTitle = o.title ? String(o.title).trim() : chooseTitle(members, keeper);
   const mergedCategory = o.category ? String(o.category) : chooseCategory(members, keeper);
@@ -581,6 +724,7 @@ export function mergeMemoryRecords(records, opts) {
   const createdAt = createdTimes.length ? Math.min(...createdTimes) : createdAtOf(keeper);
   const now = Number.isFinite(Number(o.now)) && Number(o.now) > 0 ? Number(o.now) : Date.now();
 
+  const keeperText = textOf(keeper);
   const item = Object.assign({}, keeper, {
     id: keeper.id,
     type: keeper.type || 'memory',
@@ -590,6 +734,11 @@ export function mergeMemoryRecords(records, opts) {
     createdAt,
     updatedAt: now,
   });
+  // Dữ liệu cũ có bản ghi dùng trường `content` thay vì `text`: giữ đồng bộ để
+  // không đọc lại nội dung cũ sau khi gộp.
+  if (members.some(r => r && Object.prototype.hasOwnProperty.call(r, 'content'))) {
+    item.content = mergedText;
+  }
 
   const removedIds = members
     .filter(r => r !== keeper)
@@ -601,10 +750,10 @@ export function mergeMemoryRecords(records, opts) {
     keeperId: keeper.id,
     removedIds,
     changed:
-      mergedText !== String(keeper.text || '').trim() ||
+      mergedText !== keeperText ||
       mergedTitle !== String(keeper.title || '').trim() ||
       mergedCategory !== String(keeper.category || ''),
-    textChanged: mergedText !== String(keeper.text || '').trim(),
+    textChanged: mergedText !== keeperText,
     titleChanged: mergedTitle !== String(keeper.title || '').trim(),
     categoryChanged: mergedCategory !== String(keeper.category || ''),
     members,
@@ -618,7 +767,7 @@ export function mergeMemoryRecords(records, opts) {
  */
 export function findDuplicateClusters(items, opts) {
   const list = (Array.isArray(items) ? items : [])
-    .filter(it => it && typeof it === 'object' && (it.text || it.title))
+    .filter(it => it && typeof it === 'object' && textOf(it))
     .slice()
     .sort((a, b) => {
       const ta = createdAtOf(a);
@@ -655,6 +804,8 @@ const api = {
   contentTokens,
   tokenContainment,
   hasConflict,
+  extractVector,
+  vectorToArray,
   compareMemories,
   mergeMemoryTexts,
   mergeMemoryRecords,

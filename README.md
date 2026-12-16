@@ -27,11 +27,14 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 
 ## 📌 Hiện trạng & lộ trình (cập nhật 2026-12-16)
 
-- **Phiên bản**: 1.1.175 (android versionCode 175 / versionName 1.1.175); cache
-  `jarvis-ai-pwa-v175`.
+- **Phiên bản**: 1.1.177 (android versionCode 177 / versionName 1.1.177); cache
+  `jarvis-ai-pwa-v177`.
 - **Waves 1, 2A, 2B, 3A, 3B đã xong và push** (`3A 7343102`, `3B 8f4d4ec`). Wave 3B giữ ranh giới:
   state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte, globals shim removed,
   vanilla message rendering + fast-boot double render giữ nguyên.
+- **Bugfix RAG memory gần trùng v1.1.176 + vá tiếp v1.1.177**: alias chính tả an toàn, đọc
+  `text`/`content`/`title`, đọc vector nhiều dạng (`vector`/`embedding`), chặn mâu thuẫn chặt hơn;
+  cần retest dữ liệu thật/sync Android.
 - **Bugfix Sidebar mobile v1.1.175**: drawer mobile mở/đóng tức thời, hết nhấp nháy/repaint; cần
   retest trên thiết bị Android thật.
 - **Smart Model Router `/auto` bỏ hẳn** theo quyết định chủ dự án 2026-12-16.
@@ -40,7 +43,7 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
   không làm; không phải nợ. **Gist sync vẫn là cơ chế đồng bộ**.
 - **Phase 4 (Voice local), Phase 6 (Capacitor/Tauri), native tool calling/MCP Streamable HTTP** tiếp
   tục ngừng hẳn.
-- **Tests**: 337 unit test / 40 file; Playwright 37 E2E.
+- **Tests**: 356 unit test / 41 file; Playwright 37 E2E.
 - **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands cho một phần UI/state; không
   framework nặng toàn app; build production bằng esbuild.
 
@@ -454,10 +457,13 @@ by Google (1006) and show "Android app only".
 
 ### Current State (2026-12-16)
 
-- **Version**: 1.1.175 (cache `jarvis-ai-pwa-v175`).
+- **Version**: 1.1.177 (cache `jarvis-ai-pwa-v177`).
 - **Waves 1, 2A, 2B, 3A, 3B done and pushed** (`3A 7343102`, `3B 8f4d4ec`); Wave 3B keeps its
   boundary: session/message state in a true Svelte reactive store, Sidebar session list in Svelte,
   globals shim removed, vanilla message rendering and fast-boot double render deliberately kept.
+- **RAG memory dedup bugfix v1.1.176 + follow-up v1.1.177**: safer spelling aliases,
+  `text`/`content` handling, multi-shape vector extraction, stronger contradiction guards; needs
+  real-data/Android sync retest.
 - **Sidebar mobile bugfix v1.1.175** needs real-device Android retest.
 - **Smart Model Router `/auto` dropped permanently**.
 - **Wave 4 / Batch 4** (Cloudflare Workers + D1 sync with E2E encryption replacing Gist, `.jarvis`
@@ -465,7 +471,7 @@ by Google (1006) and show "Android app only".
   confirmed by owner anh Huân on 2026-12-16 as **not done**; Gist sync remains the sync mechanism.
 - **Phase 4 (Voice local), Phase 6 (Capacitor/Tauri), native tool calling / MCP Streamable HTTP**
   remain stopped permanently.
-- **Tests**: 337 unit tests / 40 files; Playwright 37 E2E.
+- **Tests**: 356 unit tests / 41 files; Playwright 37 E2E.
 - **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands for parts of UI/state; production
   build with esbuild.
 

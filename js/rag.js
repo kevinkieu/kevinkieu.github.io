@@ -609,17 +609,41 @@
   }
 
   // --- GỘP TRÍ NHỚ TRÙNG LẶP (KHÔNG GỌI MẠNG ĐỂ SO SÁNH) ---
+  function memoryVectorOf(record) {
+    if (!record || typeof record !== 'object') return null;
+    const dedup = getMemoryDedupApi();
+    if (dedup && typeof dedup.extractVector === 'function') {
+      return dedup.extractVector(record);
+    }
+    return Array.isArray(record.vector) && record.vector.length ? record.vector : null;
+  }
+
+  function toPlainVector(vec) {
+    if (!vec) return null;
+    if (Array.isArray(vec)) return vec;
+    const dedup = getMemoryDedupApi();
+    if (dedup && typeof dedup.vectorToArray === 'function') {
+      return dedup.vectorToArray(vec);
+    }
+    try {
+      return Array.prototype.slice.call(vec).map(Number);
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function reembedMergedMemory(mergedItem, members, fallbackVector, customApiKey) {
     const candidates = (Array.isArray(members) ? members : []).filter(Boolean);
-    const reusable = candidates.find(
-      c =>
-        c &&
-        c.vector &&
-        Array.isArray(c.vector) &&
-        String(c.text || '').trim() === String(mergedItem.text || '').trim() &&
-        String(c.title || '').trim() === String(mergedItem.title || '').trim()
-    );
-    if (reusable) return reusable.vector;
+    const mergedText = String(mergedItem.text || '').trim();
+    const mergedTitle = String(mergedItem.title || '').trim();
+    for (const c of candidates) {
+      if (!c) continue;
+      const text = String(c.text || c.content || c.title || '').trim();
+      if (text !== mergedText) continue;
+      if (String(c.title || '').trim() !== mergedTitle) continue;
+      const reusable = toPlainVector(memoryVectorOf(c));
+      if (reusable) return reusable;
+    }
     try {
       return await getEmbedding(mergedItem.text, {
         taskType: 'RETRIEVAL_DOCUMENT',
@@ -628,7 +652,13 @@
       });
     } catch (e) {
       console.warn('[Memory] Không thể nhúng lại nội dung đã gộp, giữ vector cũ:', e);
-      return fallbackVector || candidates.find(c => c && Array.isArray(c.vector))?.vector || null;
+      const fromFallback = toPlainVector(fallbackVector);
+      if (fromFallback) return fromFallback;
+      for (const c of candidates) {
+        const v = toPlainVector(memoryVectorOf(c));
+        if (v) return v;
+      }
+      return null;
     }
   }
 
@@ -664,14 +694,24 @@
       });
       if (!result.item) continue;
       const merged = result.item;
-      const fallback =
-        keeper.vector || (cluster.find(c => c && Array.isArray(c.vector)) || {}).vector || null;
+      let fallback = null;
+      for (const c of cluster) {
+        const v = toPlainVector(memoryVectorOf(c));
+        if (v) {
+          fallback = v;
+          break;
+        }
+      }
       merged.vector = await reembedMergedMemory(
         merged,
         result.members,
         fallback,
         opts.apiKey || null
       );
+      if (!Array.isArray(merged.vector)) {
+        const plain = toPlainVector(merged.vector) || fallback;
+        if (plain) merged.vector = plain;
+      }
       await saveVectorItem(merged);
       mergedIds.push(merged.id);
       for (const rid of result.removedIds) {
@@ -734,7 +774,8 @@
             now: Date.now(),
           });
           const merged = mergeResult.item;
-          const fallback = cleanText === merged.text ? embedding : dup.vector || embedding;
+          const dupVector = toPlainVector(memoryVectorOf(dup));
+          const fallback = cleanText === merged.text ? embedding : dupVector || embedding;
           merged.vector = await reembedMergedMemory(
             merged,
             mergeResult.members,
@@ -761,7 +802,10 @@
             title: cleanTitle,
             text: cleanText.length >= String(dup.text || '').length ? cleanText : dup.text,
             category: category || dup.category || 'personal',
-            vector: cleanText.length >= String(dup.text || '').length ? embedding : dup.vector,
+            vector:
+              cleanText.length >= String(dup.text || '').length
+                ? embedding
+                : memoryVectorOf(dup) || embedding,
             updatedAt: Date.now(),
           });
           await saveVectorItem(merged);

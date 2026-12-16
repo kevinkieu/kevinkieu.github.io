@@ -2,6 +2,24 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Bugfix gộp trí nhớ whisky tiếng Việt ngắn (v1.1.177)
+
+- [x] Sửa `js/rag/memory-dedup.js`: tokenize chung, alias chính tả an toàn (`whiskey` → `whisky`,
+      `coffee`/`cafe` → `caphe`, bigram `cà phê`), dùng token nội dung + tiêu đề đặc thù để tính độ
+      phủ; đọc `text`/`content`/`title` ở `textOf`, `mergeMemoryRecords`, `findDuplicateClusters`;
+      thêm `coerceVector`/`extractVector`/`vectorToArray` đọc `vector`/`embedding` dạng mảng, typed
+      array, `{values}`, array-like, object khoá số, chuỗi JSON; tăng cường chặn mâu thuẫn khác tập
+      phủ định (`không`/`ghét`); giữ ngưỡng cosine 0.80/0.92 + token chung >= 50%.
+- [x] `js/rag.js`: `memoryVectorOf`/`toPlainVector` dùng chung cho so sánh, gộp và tái sử dụng
+      vector; vẫn local, không gọi mạng khi so sánh; xoá mục thừa qua `deleteVectorItem`
+      (tombstone).
+- [x] Thêm 4 regression test vào `test/memory-dedup.test.js` (19 test): 3 bản ghi whisky thực tế
+      khác ngày/tiêu đề/vector (thiếu, `embedding:{values}`, mảng thuần) gộp còn 1; whisky vs cà
+      phê/caphe không gộp; chống mâu thuẫn thích/không thích/ghét; bản ghi legacy `.content` +
+      vector hỏng/typed array/object khoá số. Tests 356/41 file; Playwright 37/37. Version 1.1.177
+      (versionCode 177), `?v=177`, SW cache v177.
+- [ ] Retest nút "Gộp mục trùng" và sync 2 thiết bị Android thật trên bản v1.1.177.
+
 ## Vừa hoàn thành (2026-12-16) — Bugfix RAG memory gần trùng (v1.1.176)
 
 - [x] Thêm `js/rag/memory-dedup.js` (pure logic, lazy trong `LAZY` + `module-loader.js`): chuẩn hoá
@@ -22,6 +40,7 @@
       embedding khi so sánh, auto-learn 1 embedding, sync không hồi sinh). Tests 352/41 file;
       Playwright 37/37. Version 1.1.176 (versionCode 176), `?v=176`, SW cache v176.
 - [ ] Retest nút "Gộp mục trùng" trên dữ liệu thật (bộ nhớ whisky) và sync 2 thiết bị Android thật.
+      (Đã retest 2026-12-16 phát hiện lỗi và sửa ở v1.1.177; xem mục v1.1.177 phía trên.)
 
 ## Vừa hoàn thành (2026-12-16) — Bugfix Sidebar mobile (v1.1.175)
 

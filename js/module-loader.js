@@ -34,9 +34,9 @@
       files: [
         './js/rag/hybrid-search.js?v=1',
         './js/rag/memory-graph.js?v=2',
-        './js/rag/memory-dedup.js?v=1',
+        './js/rag/memory-dedup.js?v=2',
         './js/rag-core.js?v=76',
-        './js/rag.js?v=83',
+        './js/rag.js?v=84',
         './js/rag/extraction-ui.js?v=1',
       ],
       css: ['./css/rag.css?v=84'],

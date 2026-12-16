@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.176 (android versionCode 176 / versionName 1.1.176; CI tự tăng GitHub release tag,
+**Version**: 1.1.177 (android versionCode 177 / versionName 1.1.177; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler during dev; esbuild only for production) + Svelte 5
@@ -218,7 +218,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (41 test files, 352 tests)
+- `npm test`: Vitest run (41 test files, 356 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js)
 - `npm run typecheck:app`: TypeScript strict cho `src/svelte-island` (`tsconfig.app.json`, 0 lỗi)
 - `npm run lint`: ESLint
@@ -259,7 +259,7 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (41 file, 352 test)
+- Vitest unit tests in `test/` directory (41 file, 356 test)
 - Playwright E2E tests (37 tests)
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
@@ -279,6 +279,21 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-16 (Bugfix gộp trí nhớ tiếng Việt ngắn & vector kiểu cũ — v1.1.177)
+
+- `js/rag/memory-dedup.js`: alias chính tả an toàn (`whiskey` → `whisky`, `coffee`/`cafe` → `caphe`,
+  bigram `cà phê`), tính token nội dung + tiêu đề đặc thù, đọc `text`/`content`/`title` ở
+  `textOf`/`mergeMemoryRecords`/`findDuplicateClusters`, thêm `coerceVector`/`extractVector`/
+  `vectorToArray` đọc vector từ `vector`/`embedding` dạng mảng, typed array, `{values}`, array-like,
+  object khoá số, chuỗi JSON; chặn mâu thuẫn khác tập phủ định (`không`/`ghét`) chặt hơn; giữ ngưỡng
+  cosine 0.80/0.92 + token chung >= 50%.
+- `js/rag.js`: `memoryVectorOf`/`toPlainVector` dùng chung cho so sánh/gộp/tái sử dụng vector; vẫn
+  local, không gọi mạng khi so sánh; xoá mục thừa qua `deleteVectorItem` (tombstone).
+- Thêm 4 regression test thực tế vào `test/memory-dedup.test.js` (19 test): 3 bản ghi whisky khác
+  ngày/tiêu đề/vector (thiếu, `embedding:{values}`, mảng thuần) gộp còn 1; whisky vs cà phê/caphe
+  không gộp; chống mâu thuẫn thích/không thích/ghét; bản ghi legacy `.content` + vector hỏng/typed
+  array/object khoá số. Vitest 356/41 file; Playwright 37/37.
 
 ### 2026-12-16 (Bugfix RAG memory gần trùng — v1.1.176)
 

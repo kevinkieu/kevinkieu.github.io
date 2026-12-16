@@ -1,3 +1,38 @@
+## 2026-12-16 — Bugfix: Gộp trí nhớ tiếng Việt ngắn & vector kiểu cũ (v1.1.177)
+
+- **Nguyên nhân**: Nút "🧹 Gộp mục trùng" báo "Không tìm thấy mục trí nhớ trùng để gộp." dù có 3 thẻ
+  whisky gần trùng vì: (1) sau khi lọc stopword, câu ngắn kiểu "Người dùng thích uống whisky" chỉ
+  còn 1 token, còn biến thể chính tả `whisky`/`whiskey` (và `whiskey`/`whiskies`...) cho token khác
+  nhau nên độ phủ token = 0; `compareMemories` trả về `distinct-tokens` **trước khi** xét cosine nên
+  vector lưu sẵn không bao giờ được dùng; (2) `compareMemories` chỉ đọc `record.vector` dạng mảng
+  thuần, bỏ qua `embedding` cũ (lỗi `editMemory` cũ từng ghi `embedding` song song `vector`), typed
+  array, `{values:[...]}` hay object khoá số sau khi lưu/khôi phục; (3) `mergeMemoryRecords` và
+  `findDuplicateClusters` chỉ đọc `.text`, bỏ qua bản ghi cũ dùng `.content`; (4) tiêu đề đặc thù
+  không được dùng làm bằng chứng token. Không có lỗi lọc category/ngày trong
+  `findDuplicateMemories`.
+- **Sửa** (`js/rag/memory-dedup.js`): chuẩn hoá/tokenize chung cho `contentTokens`/`detailTokens`,
+  bổ sung stopword phủ định/sở thích và `ruou`; alias chính tả an toàn (`whiskey/whiskies/wisky/...`
+  → `whisky`, `coffee/cafe` → `caphe`, ghép bigram `ca phe`); tính độ phủ token lấy max giữa token
+  nội dung và token nội dung + tiêu đề đặc thù;
+  `textOf`/`mergeMemoryRecords`/`findDuplicateClusters` đọc `text`/`content`/`title` và đồng bộ
+  field `content` khi bản ghi cũ có field này; thêm `coerceVector`/`extractVector`/`vectorToArray`
+  hỗ trợ `vector`/`embedding`, mảng thường, typed array, `{values}`, array-like, object khoá số,
+  chuỗi JSON (vector thiếu/hỏng trả `null` an toàn). Giữ nguyên ngưỡng cosine 0.80/0.92 + `>= 50%`
+  token chung; **tăng cường** chống mâu thuẫn: khác tập từ phủ định (`khong` vs `ghet`) cũng bị
+  chặn, cùng tập phủ định vẫn cho gộp. `js/rag.js`: helper `memoryVectorOf`/`toPlainVector` dùng
+  chung cho lưu/gộp/tái sử dụng vector, không gọi mạng khi so sánh; xoá mục thừa vẫn qua
+  `deleteVectorItem` (tombstone).
+- **Test**: thêm 4 regression test trong `test/memory-dedup.test.js` (tổng 19 test file): 3 bản ghi
+  whisky thực tế (ngày/tiêu đề khác, vector thuần + `embedding:{values}` + thiếu vector) gộp còn 1
+  với 0 embedding khi tìm và tombstone khi gộp; whisky vs cà phê/caphe cosine 0.99 không gộp; mâu
+  thuẫn thích/không thích/ghét tách khỏi nhóm thích; bản ghi legacy `.content` + vector hỏng/typed
+  array/object khoá số. **Vitest 356/41 file**, **Playwright 37/37**, `node --check`, `sync-assets`,
+  `check-assets`, `check-map` xanh.
+- **Phiên bản/cache**: 1.1.177 (versionCode 177), `?v=177`, SW cache `jarvis-ai-pwa-v177`;
+  module-loader query `memory-dedup.js?v=2`, `rag.js?v=84`.
+- **Cần kiểm tra**: retest nút "Gộp mục trùng" trên dữ liệu thật bản v1.1.177 và sync 2 thiết bị
+  Android thật.
+
 ## 2026-12-16 — Bugfix: Trí nhớ RAG gần trùng được gộp thay vì tạo nhiều thẻ (v1.1.176)
 
 - **Nguyên nhân**: `addMemoryItem` chỉ gộp khi text chuẩn hoá trùng/chứa nhau (chưa bỏ dấu tiếng

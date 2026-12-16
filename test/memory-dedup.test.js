@@ -396,3 +396,178 @@ describe('Sync safety: mục đã gộp/xóa không hồi sinh', () => {
     expect(r.localAhead).toBe(true);
   });
 });
+
+describe('Hồi quy dữ liệu thật: sở thích whisky ngắn tiếng Việt', () => {
+  it('gộp 3 thẻ whisky gần trùng với ngày khác nhau, có embedding/vector shape lạ hoặc thiếu vector', async () => {
+    await window.JarvisRAG.importKnowledge(
+      [
+        {
+          id: 'mem_whiskey_1',
+          type: 'memory',
+          title: 'Sở thích uống Whiskey',
+          text: 'Người dùng thích uống whiskey',
+          category: 'personal',
+          vector: [1, 0, 0],
+          createdAt: 1700000000000,
+        },
+        {
+          id: 'mem_whiskey_2',
+          type: 'memory',
+          title: 'Sở thích uống whisky',
+          text: 'Người dùng thích uống rượu whisky',
+          category: 'hobbies',
+          embedding: { values: [0.85, Math.sqrt(1 - 0.85 * 0.85), 0] },
+          createdAt: 1700000100000,
+        },
+        {
+          id: 'mem_whiskey_3',
+          type: 'memory',
+          title: 'Thói quen uống whisky',
+          text: 'Người dùng thích uống whisky vào buổi tối',
+          category: 'personal',
+          createdAt: 1700000200000,
+        },
+      ],
+      true
+    );
+    embedCalls = [];
+
+    const clusters = await window.JarvisRAG.findDuplicateMemories();
+    expect(embedCalls).toHaveLength(0);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual([
+      'mem_whiskey_1',
+      'mem_whiskey_2',
+      'mem_whiskey_3',
+    ]);
+
+    const res = await window.JarvisRAG.mergeDuplicateMemories({
+      skipRender: true,
+      apiKey: 'test-key',
+    });
+    expect(res.groups).toBe(1);
+    expect(res.removedCount).toBe(2);
+    expect(res.remaining).toBe(1);
+
+    const items = await window.JarvisRAG.getAllKnowledge('memory');
+    expect(items).toHaveLength(1);
+    expect(items[0].id).toBe('mem_whiskey_1');
+    expect(items[0].text).toContain('whisky');
+    expect(items[0].text).toContain('vào buổi tối');
+    expect(Array.isArray(items[0].vector)).toBe(true);
+    const tombstones = JSON.parse(localStorage.getItem('jarvis_deleted_vector_ids') || '[]');
+    expect(tombstones).toEqual(expect.arrayContaining(['mem_whiskey_2', 'mem_whiskey_3']));
+  });
+
+  it('whisky vs cà phê/coffee không gộp dù vector gần như trùng nhau', () => {
+    const whisky = {
+      id: 'w',
+      type: 'memory',
+      title: 'Sở thích uống Whiskey',
+      text: 'Người dùng thích uống whiskey',
+      vector: [1, 0, 0],
+      createdAt: 1,
+    };
+    const coffee = {
+      id: 'c',
+      type: 'memory',
+      title: 'Sở thích uống cà phê',
+      text: 'Người dùng thích uống cà phê đá ít đường',
+      vector: [0.99, 0.14, 0],
+      createdAt: 2,
+    };
+    const coffeeEn = {
+      id: 'ce',
+      type: 'memory',
+      title: 'Thói quen uống coffee',
+      text: 'User likes drinking coffee every morning',
+      vector: [0.99, 0.14, 0],
+      createdAt: 3,
+    };
+    expect(compareMemories(whisky, coffee).duplicate).toBe(false);
+    expect(compareMemories(whisky, coffeeEn).duplicate).toBe(false);
+    expect(findDuplicateClusters([whisky, coffee, coffeeEn])).toHaveLength(0);
+  });
+
+  it('mâu thuẫn thích vs không thích/ghét vẫn bị chặn dù cùng từ khóa và vector giống hệt', () => {
+    const like = {
+      id: 'like',
+      title: 'Sở thích uống Whiskey',
+      text: 'Người dùng thích uống whiskey',
+      vector: [1, 0, 0],
+      createdAt: 1,
+    };
+    const dislike = {
+      id: 'dislike',
+      title: 'Sở thích uống whisky',
+      text: 'Người dùng không thích uống whisky',
+      vector: [1, 0, 0],
+      createdAt: 2,
+    };
+    const hate = {
+      id: 'hate',
+      title: 'Sở thích uống whisky',
+      text: 'Người dùng ghét uống whisky',
+      vector: [1, 0, 0],
+      createdAt: 3,
+    };
+    expect(compareMemories(like, dislike)).toMatchObject({
+      duplicate: false,
+      reason: 'conflict',
+    });
+    expect(compareMemories(like, hate)).toMatchObject({
+      duplicate: false,
+      reason: 'conflict',
+    });
+    const like2 = {
+      id: 'like2',
+      title: 'Thói quen uống whisky',
+      text: 'Người dùng thích uống rượu whisky',
+      vector: [0.85, Math.sqrt(1 - 0.85 * 0.85), 0],
+      createdAt: 4,
+    };
+    const clusters = findDuplicateClusters([like, like2, dislike, hate]);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual(['like', 'like2']);
+  });
+
+  it('chấp nhận trường nội dung cũ (content), vector dạng typed array/object khóa số và ghi đè đúng khi gộp', () => {
+    const a = {
+      id: 'legacy_1',
+      type: 'memory',
+      title: 'Sở thích uống Whiskey',
+      content: 'Người dùng thích uống whiskey',
+      vector: 'không-phải-vector',
+      createdAt: 10,
+    };
+    const b = {
+      id: 'legacy_2',
+      type: 'memory',
+      title: 'Sở thích uống whisky',
+      content: 'Người dùng thích uống whisky',
+      embedding: [1, 0, 0],
+      createdAt: 20,
+    };
+    const clusters = findDuplicateClusters([a, b]);
+    expect(clusters).toHaveLength(1);
+    const merged = mergeMemoryRecords(clusters[0], { keeperId: 'legacy_1', now: 99 });
+    expect(merged.item.text).toMatch(/^Người dùng thích uống (whiskey|whisky)$/);
+    expect(merged.item.content).toBe(merged.item.text);
+    expect(merged.item.title).toMatch(/^Sở thích uống (Whiskey|whisky)$/);
+
+    const typedA = {
+      id: 'typed_a',
+      text: 'Người dùng thích uống whisky',
+      vector: new Float32Array([1, 0, 0]),
+    };
+    const objB = {
+      id: 'typed_b',
+      text: 'Thích uống whisky cùng bạn bè',
+      vector: { 0: 0.9, 1: Math.sqrt(1 - 0.9 * 0.9), 2: 0 },
+    };
+    const cmp = compareMemories(typedA, objB);
+    expect(cmp.duplicate).toBe(true);
+    expect(cmp.reason).toBe('lexical+semantic');
+    expect(cmp.cosine).toBeCloseTo(0.9, 5);
+  });
+});

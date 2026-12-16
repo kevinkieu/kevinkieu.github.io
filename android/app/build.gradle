@@ -37,8 +37,8 @@ android {
         applicationId "com.kevinkieu.jarvisai"
         minSdk 24
         targetSdk 35
-        versionCode 176
-        versionName "1.1.176"
+        versionCode 177
+        versionName "1.1.177"
         resConfigs "vi", "en"
     }
 
