@@ -2,6 +2,20 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Bugfix gộp trí nhớ whisky thực tế (v1.1.178)
+
+- [x] `js/rag/memory-dedup.js`: `compareMemories` thêm bằng chứng tiêu đề: tiêu đề chuẩn hoá giống
+      hệt nhau + nội dung của cả hai cùng chứa thực thể then chốt của tiêu đề (ví dụ whisky) => gộp,
+      áp dụng sau chặn mâu thuẫn. Không hạ ngưỡng cosine 0.80/0.92 + token >= 50% toàn cục. Ba thẻ
+      exact (Sở thích uống rượu Whisky/whisky, nội dung lúc rảnh rỗi / review Việt Nam Gold King /
+      Ballantines/Red Label/Teacher's) gộp còn 1; `mergeMemoryTexts` giữ đủ chi tiết. Vẫn chặn
+      whisky vs cà phê (thực thể tiêu đề khác), thích vs không thích/ghét whisky (conflict), mâu
+      thuẫn số.
+- [x] Thêm 4 regression test exact vào `test/memory-dedup.test.js` (23 test): không vector + vector
+      realistic gộp còn 1 và giữ chi tiết, không gộp coffee, không gộp không thích/ghét. Tests
+      360/41 file. Version 1.1.178 (versionCode 178), `?v=178`, SW cache v178.
+- [ ] Retest nút "Gộp mục trùng" với dữ liệu thật bản v1.1.178 và sync 2 thiết bị Android thật.
+
 ## Vừa hoàn thành (2026-12-16) — Bugfix gộp trí nhớ whisky tiếng Việt ngắn (v1.1.177)
 
 - [x] Sửa `js/rag/memory-dedup.js`: tokenize chung, alias chính tả an toàn (`whiskey` → `whisky`,

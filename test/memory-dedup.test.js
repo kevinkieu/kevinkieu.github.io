@@ -571,3 +571,95 @@ describe('Hồi quy dữ liệu thật: sở thích whisky ngắn tiếng Việt
     expect(cmp.cosine).toBeCloseTo(0.9, 5);
   });
 });
+
+describe('Hồi quy dữ liệu thật v1.1.178: ba thẻ whisky exact', () => {
+  const exact = [
+    {
+      id: 'mem_exact_1',
+      title: 'Sở thích uống rượu Whisky',
+      text: 'Người dùng có thói quen thường uống rượu Whisky lúc rảnh rỗi.',
+      createdAt: 1,
+    },
+    {
+      id: 'mem_exact_2',
+      title: 'Sở thích uống rượu whisky',
+      text: 'Người dùng có quan tâm và tìm kiếm review về rượu whisky Việt Nam Gold King.',
+      createdAt: 2,
+    },
+    {
+      id: 'mem_exact_3',
+      title: 'Sở thích uống rượu whisky',
+      text: "Người dùng quan tâm và có sở thích uống các loại rượu whisky như Ballantines, Red Label (Johnnie Walker) và Teacher's.",
+      createdAt: 3,
+    },
+  ];
+
+  it('gộp đúng 3 bản ghi exact (không vector)', () => {
+    const clusters = findDuplicateClusters(exact.map(x => ({ ...x })));
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual([
+      'mem_exact_1',
+      'mem_exact_2',
+      'mem_exact_3',
+    ]);
+    const merged = mergeMemoryRecords(clusters[0], { keeperId: 'mem_exact_1', now: 99 });
+    for (const detail of [
+      'lúc rảnh rỗi',
+      'Việt Nam Gold King',
+      'Ballantines',
+      'Red Label',
+      "Teacher's",
+    ]) {
+      expect(merged.item.text).toContain(detail);
+    }
+  });
+
+  it('gộp đúng 3 bản ghi exact (có vector realistic)', () => {
+    const withVec = exact.map((x, i) => ({
+      ...x,
+      vector: [0.9 - i * 0.05, 0.1 * i, 0.05],
+    }));
+    const clusters = findDuplicateClusters(withVec);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual([
+      'mem_exact_1',
+      'mem_exact_2',
+      'mem_exact_3',
+    ]);
+  });
+
+  it('exact whisky không gộp với coffee', () => {
+    const coffee = {
+      id: 'mem_exact_coffee',
+      title: 'Sở thích uống rượu cà phê',
+      text: 'Người dùng thích uống cà phê đá ít đường.',
+    };
+    const clusters = findDuplicateClusters([...exact.map(x => ({ ...x })), coffee]);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual([
+      'mem_exact_1',
+      'mem_exact_2',
+      'mem_exact_3',
+    ]);
+  });
+
+  it('exact whisky không gộp với không thích/ghét whisky', () => {
+    const dislike = {
+      id: 'mem_exact_dislike',
+      title: 'Sở thích uống rượu whisky',
+      text: 'Người dùng không thích uống whisky.',
+    };
+    const hate = {
+      id: 'mem_exact_hate',
+      title: 'Sở thích uống rượu whisky',
+      text: 'Người dùng ghét uống whisky.',
+    };
+    const clusters = findDuplicateClusters([...exact.map(x => ({ ...x })), dislike, hate]);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].map(x => x.id).sort()).toEqual([
+      'mem_exact_1',
+      'mem_exact_2',
+      'mem_exact_3',
+    ]);
+  });
+});

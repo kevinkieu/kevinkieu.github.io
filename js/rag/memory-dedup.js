@@ -520,22 +520,43 @@ export function compareMemories(a, b, opts) {
     tokenContainment(combinedA, combinedB)
   );
 
+  const vecA = extractVector(a, o.vectorA);
+  const vecB = extractVector(b, o.vectorB);
+  const cos = cosine(vecA, vecB);
+
+  // Bằng chứng từ tiêu đề: hai tiêu đề chuẩn hoá giống hệt nhau là bằng chứng
+  // mạnh khi nội dung của cả hai cùng chứa thực thể then chốt của tiêu đề.
+  // (Ví dụ: "Sở thích uống rượu whisky" với nội dung đều nói về whisky.)
+  // Chặn mâu thuẫn đã được kiểm tra ở trên, nên "thích" vs "không thích/ghét"
+  // vẫn bị loại trước khi tới đây.
+  const titleNormA = normalizeText(String((a && a.title) || ''));
+  const titleNormB = normalizeText(String((b && b.title) || ''));
+  const titleKeysA = titleTokens(a);
+  const titleKeysB = titleTokens(b);
+  if (
+    titleNormA &&
+    titleNormA === titleNormB &&
+    !GENERIC_TITLES.has(titleNormA) &&
+    titleKeysA.length > 0 &&
+    titleKeysB.length > 0 &&
+    titleKeysA.some(t => contentA.includes(t)) &&
+    titleKeysB.some(t => contentB.includes(t))
+  ) {
+    return { duplicate: true, reason: 'title-entity', cosine: cos, tokenOverlap: overlap };
+  }
+
   // Một câu chứa trọn câu kia (cùng nội dung, bản kia thêm chi tiết).
   if (
     Math.min(normA.length, normB.length) >= LEXICAL_CONTAINMENT_MIN_LENGTH &&
     (normA.includes(normB) || normB.includes(normA)) &&
     (overlap >= MIN_TOKEN_OVERLAP || !tokensA.length || !tokensB.length)
   ) {
-    return { duplicate: true, reason: 'containment', cosine: null, tokenOverlap: overlap };
+    return { duplicate: true, reason: 'containment', cosine: cos, tokenOverlap: overlap };
   }
 
   if (!tokensA.length || !tokensB.length || overlap < MIN_TOKEN_OVERLAP) {
-    return { duplicate: false, reason: 'distinct-tokens', cosine: null, tokenOverlap: overlap };
+    return { duplicate: false, reason: 'distinct-tokens', cosine: cos, tokenOverlap: overlap };
   }
-
-  const vecA = extractVector(a, o.vectorA);
-  const vecB = extractVector(b, o.vectorB);
-  const cos = cosine(vecA, vecB);
 
   if (overlap >= TOKEN_STRONG_OVERLAP) {
     if (cos === null) {

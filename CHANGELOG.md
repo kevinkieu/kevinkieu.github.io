@@ -1,3 +1,33 @@
+## 2026-12-16 — Bugfix: Gộp trí nhớ whisky thực tế (tiêu đề làm bằng chứng) (v1.1.178)
+
+- **Nguyên nhân còn sót**: bản v1.1.177 vẫn báo "Không tìm thấy mục trí nhớ trùng để gộp." với 3 thẻ
+  whisky thực tế vì nội dung có nhiều chi tiết (review, Việt Nam Gold King, Ballantines, Red Label,
+  Teacher's, lúc rảnh rỗi). Độ phủ token nội dung chỉ r1-r2 = 0.5, r1-r3 = 0.5, r2-r3 = 0.273 (<
+  0.5), nên `compareMemories` trả `distinct-tokens`/`below-threshold` trước khi dùng vector; cosine
+  (nếu có) cũng không được xét vì guard token chặn trước. Tiêu đề cả 3 thẻ đều chuẩn hoá thành "so
+  thich uong ruou whisky" nhưng chưa được dùng làm bằng chứng.
+- **Số liệu** (token sau chuẩn hoá + alias, stopword):
+  - r1 contentTokens = ["whisky","ranh"]; r2 = ["quan","tam","tim","kiem","review","ve","whisky",
+    "viet","nam","gold","king"]; r3 = ["quan","tam","loai","whisky","nhu","ballantines","red",
+    "label","johnnie","walker","teacher"].
+  - overlap r1-r2 = 1/min(2,11)=0.5; r1-r3 = 0.5; r2-r3 = 3/11=0.273.
+  - title contentTokens cả 3 = ["whisky"]; titles chuẩn hoá giống hệt.
+- **Sửa** (`js/rag/memory-dedup.js`): trong `compareMemories`, sau chặn mâu thuẫn và exact, thêm
+  **bằng chứng tiêu đề**: nếu `normalizeText(titleA) === normalizeText(titleB)`, tiêu đề không
+  generic và cả hai nội dung đều chứa ít nhất một thực thể then chốt của tiêu đề
+  (contentTokens(title)) thì gộp (`reason: 'title-entity'`). Áp dụng trước guard `distinct-tokens`,
+  không hạ ngưỡng cosine 0.80/0.92 hay token >= 50% toàn cục. Ba thẻ exact gộp còn 1;
+  `mergeMemoryTexts` giữ đủ chi tiết (lúc rảnh rỗi, Việt Nam Gold King, Ballantines, Red Label,
+  Teacher's). Vẫn chặn: whisky vs cà phê (tiêu đề/thực thể khác), thích vs không thích/ghét whisky
+  (conflict phủ định), mâu thuẫn số.
+- **Test**: thêm 4 regression test exact vào `test/memory-dedup.test.js` (23 test): gộp 3 thẻ exact
+  không vector + có vector realistic còn 1 và giữ chi tiết; không gộp coffee; không gộp không
+  thích/ghét whisky. **Vitest 360/41 file**, `node --check`, `sync-assets`, `check-assets`,
+  `check-map` xanh.
+- **Phiên bản/cache**: 1.1.178 (versionCode 178), `?v=178`, SW cache `jarvis-ai-pwa-v178`.
+- **Cần kiểm tra**: retest nút "Gộp mục trùng" với dữ liệu thật bản v1.1.178 và sync 2 thiết bị
+  Android thật.
+
 ## 2026-12-16 — Bugfix: Gộp trí nhớ tiếng Việt ngắn & vector kiểu cũ (v1.1.177)
 
 - **Nguyên nhân**: Nút "🧹 Gộp mục trùng" báo "Không tìm thấy mục trí nhớ trùng để gộp." dù có 3 thẻ
