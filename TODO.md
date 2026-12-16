@@ -2,6 +2,27 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Bugfix RAG memory gần trùng (v1.1.176)
+
+- [x] Thêm `js/rag/memory-dedup.js` (pure logic, lazy trong `LAZY` + `module-loader.js`): chuẩn hoá
+      bỏ dấu, chặn mâu thuẫn phủ định/đối lập/số khác nhau, gộp exact/containment hoặc cosine >=
+      0.80 + token nội dung chung >= 50% (>= 75% mạnh), cosine >= 0.92 vẫn cần >= 50% token chung;
+      gộp text giữ chi tiết mới, merge records giữ bản cũ nhất/tiêu đề đặc thù/category.
+- [x] `addMemoryItem` gộp lúc lưu (không gọi mạng để so sánh), cập nhật timestamp, chỉ nhúng lại khi
+      nội dung đổi; bỏ pre-check trùng ở `extractAndLearnMemory` (chỉ 1 embedding/lần lưu);
+      `editMemory` dùng `saveVectorItem`; nút **"🧹 Gộp mục trùng"** trong `partials/rag.html` gộp
+      các mục đã có (xác nhận, báo kết quả, xoá mục thừa qua `deleteVectorItem` ghi tombstone);
+      export API `findDuplicates`/`mergeDuplicates`.
+- [x] Sync an toàn: `SyncMerge.mergeKnowledge` lọc `deletedVectorIds` hai phía, so
+      `max(updatedAt, createdAt, timestamp)`, cùng timestamp khác nội dung giữ local + `localAhead`,
+      Cloud còn mục tombstone => `prunedRemote`; `sync.js` dùng helper; backup JSON mang
+      `deletedVectorIds`, import backup gộp tombstone trước `importKnowledge`.
+- [x] Thêm `test/memory-dedup.test.js` (15 test: lưu whisky gần trùng còn 1 mục, whisky vs cà phê
+      tách riêng, chống phủ định/năm sinh, giữ chi tiết, gộp mục trùng hiện có + tombstone, 0
+      embedding khi so sánh, auto-learn 1 embedding, sync không hồi sinh). Tests 352/41 file;
+      Playwright 37/37. Version 1.1.176 (versionCode 176), `?v=176`, SW cache v176.
+- [ ] Retest nút "Gộp mục trùng" trên dữ liệu thật (bộ nhớ whisky) và sync 2 thiết bị Android thật.
+
 ## Vừa hoàn thành (2026-12-16) — Bugfix Sidebar mobile (v1.1.175)
 
 - [x] Hết nhấp nháy/repaint khi mở/đóng Sidebar trên Android WebView: bỏ transition `transform` (chỉ

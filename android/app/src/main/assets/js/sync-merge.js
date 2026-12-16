@@ -393,6 +393,108 @@
     return result;
   }
 
+  function knowledgeTime(k) {
+    if (!k || typeof k !== 'object') return 0;
+    const vals = [k.updatedAt, k.createdAt, k.timestamp].map(v => Number(v));
+    const finite = vals.filter(v => Number.isFinite(v));
+    return finite.length ? Math.max.apply(null, finite) : 0;
+  }
+
+  function knowledgeSig(k) {
+    if (!k || typeof k !== 'object') return '';
+    return JSON.stringify([
+      k.type || '',
+      k.title || '',
+      k.text || '',
+      k.category || '',
+      k.docName || '',
+      k.chunkIndex == null ? '' : k.chunkIndex,
+    ]);
+  }
+
+  /**
+   * Hợp nhất kho tri thức/trí nhớ vector (knowledge_vectors) giữa local & Cloud:
+   *  - Tombstone deletedVectorIds thắng cả hai phía (không hồi sinh mục đã gộp/xóa).
+   *  - Union theo id; cùng id lấy bản updatedAt/createdAt mới hơn.
+   *  - Cùng thời điểm nhưng nội dung khác => giữ bản local và báo localAhead để
+   *    đẩy bản đã gộp lên Cloud (tránh Cloud ghi đè mất nội dung gộp).
+   *  - Mục chỉ có ở local => localAhead; chỉ có ở Cloud => changed.
+   *  - Mục tombstone còn nằm trên Cloud => prunedRemote + localAhead để dọn Cloud.
+   * Trả về {knowledge, records, items, changed, localAhead, prunedRemote, prunedLocal}.
+   */
+  function mergeKnowledge(localArr, remoteArr, opts) {
+    const o = opts || {};
+    const deleted = toSet(o.deletedVectorIds || o.deletedIds || o.deleted || []);
+    const localList = Array.isArray(localArr) ? localArr : [];
+    const remoteList = Array.isArray(remoteArr) ? remoteArr : [];
+
+    const map = new Map();
+    const localIds = new Set();
+    let changed = false;
+    let localAhead = false;
+    let prunedLocal = false;
+    let prunedRemote = false;
+
+    localList.forEach(k => {
+      if (!k || !k.id) return;
+      const id = String(k.id);
+      if (deleted.has(k.id) || deleted.has(id)) {
+        prunedLocal = true;
+        return;
+      }
+      if (localIds.has(id)) return;
+      map.set(id, k);
+      localIds.add(id);
+    });
+
+    const remoteIds = new Set();
+    remoteList.forEach(k => {
+      if (!k || !k.id) return;
+      const id = String(k.id);
+      if (deleted.has(k.id) || deleted.has(id)) {
+        prunedRemote = true;
+        return;
+      }
+      remoteIds.add(id);
+      const cur = map.get(id);
+      if (!cur) {
+        map.set(id, k);
+        changed = true;
+        return;
+      }
+      const tL = knowledgeTime(cur);
+      const tR = knowledgeTime(k);
+      if (tR > tL) {
+        map.set(id, k);
+        changed = true;
+      } else if (tL > tR) {
+        localAhead = true;
+      } else if (knowledgeSig(cur) !== knowledgeSig(k)) {
+        // Cùng timestamp nhưng nội dung khác: giữ local để không mất bản vừa gộp.
+        localAhead = true;
+      }
+    });
+
+    // Mục chỉ có ở local -> cần đẩy lên Cloud.
+    localIds.forEach(id => {
+      if (!remoteIds.has(id)) localAhead = true;
+    });
+    if (prunedLocal) changed = true;
+    if (prunedRemote) localAhead = true;
+
+    const out = Array.from(map.values());
+    return {
+      knowledge: out,
+      records: out,
+      items: out,
+      data: out,
+      changed,
+      localAhead,
+      prunedRemote,
+      prunedLocal,
+    };
+  }
+
   // Aliases cho từng loại bản ghi Memory/KG (cùng logic union theo id).
   const mergeMemoryRecords = mergeRecords;
   const mergeMemoryEpisodes = mergeRecords;
@@ -409,6 +511,7 @@
     mergeMedications,
     mergeMedHistory,
     mergeRecords,
+    mergeKnowledge,
     mergeMemoryRecords,
     mergeMemoryEpisodes,
     mergeMemoryFacts,

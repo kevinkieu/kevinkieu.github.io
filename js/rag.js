@@ -604,47 +604,170 @@
       .trim();
   }
 
+  function getMemoryDedupApi() {
+    return window.JarvisMemoryDedup || null;
+  }
+
+  // --- GỘP TRÍ NHỚ TRÙNG LẶP (KHÔNG GỌI MẠNG ĐỂ SO SÁNH) ---
+  async function reembedMergedMemory(mergedItem, members, fallbackVector, customApiKey) {
+    const candidates = (Array.isArray(members) ? members : []).filter(Boolean);
+    const reusable = candidates.find(
+      c =>
+        c &&
+        c.vector &&
+        Array.isArray(c.vector) &&
+        String(c.text || '').trim() === String(mergedItem.text || '').trim() &&
+        String(c.title || '').trim() === String(mergedItem.title || '').trim()
+    );
+    if (reusable) return reusable.vector;
+    try {
+      return await getEmbedding(mergedItem.text, {
+        taskType: 'RETRIEVAL_DOCUMENT',
+        title: mergedItem.title || 'Ghi nhớ cá nhân',
+        apiKey: customApiKey,
+      });
+    } catch (e) {
+      console.warn('[Memory] Không thể nhúng lại nội dung đã gộp, giữ vector cũ:', e);
+      return fallbackVector || candidates.find(c => c && Array.isArray(c.vector))?.vector || null;
+    }
+  }
+
+  /**
+   * Tìm nhóm trí nhớ trùng nhau hiện có (dùng lại vector đã lưu, 0 request mạng).
+   * Trả về mảng các cụm, mỗi cụm là mảng item >= 2 phần tử.
+   */
+  async function findDuplicateMemories() {
+    const dedup = getMemoryDedupApi();
+    if (!dedup) throw new Error('Mô-đun gộp trí nhớ chưa sẵn sàng.');
+    const existing = await getAllVectorItems('memory');
+    return dedup.findDuplicateClusters(existing || []);
+  }
+
+  /**
+   * Gộp toàn bộ nhóm trí nhớ trùng đang lưu (do người dùng bấm nút).
+   * Giữ bản cũ nhất làm gốc, gộp nội dung chi tiết, nhúng lại nếu nội dung đổi,
+   * xóa các bản thừa qua deleteVectorItem để ghi tombstone chống hồi sinh khi sync.
+   */
+  async function mergeDuplicateMemories(opts = {}) {
+    const dedup = getMemoryDedupApi();
+    if (!dedup) throw new Error('Mô-đun gộp trí nhớ chưa sẵn sàng.');
+    const existing = (await getAllVectorItems('memory')) || [];
+    const clusters = dedup.findDuplicateClusters(existing);
+    let removedCount = 0;
+    const mergedIds = [];
+
+    for (const cluster of clusters) {
+      const keeper = cluster[0];
+      const result = dedup.mergeMemoryRecords(cluster, {
+        keeperId: keeper.id,
+        now: Date.now(),
+      });
+      if (!result.item) continue;
+      const merged = result.item;
+      const fallback =
+        keeper.vector || (cluster.find(c => c && Array.isArray(c.vector)) || {}).vector || null;
+      merged.vector = await reembedMergedMemory(
+        merged,
+        result.members,
+        fallback,
+        opts.apiKey || null
+      );
+      await saveVectorItem(merged);
+      mergedIds.push(merged.id);
+      for (const rid of result.removedIds) {
+        await deleteVectorItem(rid);
+        removedCount++;
+      }
+    }
+
+    if (!opts.skipRender) await renderMemoryList();
+    const remainingItems = opts.skipRender ? null : await getAllVectorItems('memory');
+    return {
+      groups: clusters.length,
+      mergedCount: clusters.length,
+      removedCount,
+      mergedIds,
+      remaining: remainingItems ? remainingItems.length : existing.length - removedCount,
+      items: remainingItems || [],
+    };
+  }
+
   // --- KNOWLEDGE BASE: ADD PERSONAL MEMORY (SECOND BRAIN) ---
-  // Tự gộp khi lưu: nếu đã có mẩu trí nhớ trùng (cùng nội dung hoặc vector rất giống)
-  // thì cập nhật mẩu cũ thay vì tạo bản sao mới. Trả về item kèm cờ deduped: true.
+  // Tự gộp khi lưu: so vector + token nội dung (không gọi mạng để so sánh) với
+  // trí nhớ hiện có; nếu trùng thì gộp nội dung chi tiết, cập nhật timestamp,
+  // nhúng lại khi nội dung đổi. Trả về item kèm cờ deduped: true/false.
   async function addMemoryItem({ title, text, category = 'personal' }, customApiKey = null) {
     if (!text || !text.trim()) throw new Error('Nội dung không được để trống.');
     const cleanText = text.trim();
+    const cleanTitle = (title || 'Ghi nhớ cá nhân').trim();
     const embedding = await getEmbedding(cleanText, {
       taskType: 'RETRIEVAL_DOCUMENT',
-      title: title || 'Ghi nhớ cá nhân',
+      title: cleanTitle,
       apiKey: customApiKey,
     });
 
+    const dedup = getMemoryDedupApi();
     try {
-      const norm = normalizeMemoryText(cleanText);
       const existing = await getAllVectorItems('memory');
-      const dup = (existing || []).find(it => {
-        if (!it || it.type !== 'memory') return false;
-        const itNorm = normalizeMemoryText(it.text);
-        if (itNorm && norm) {
-          if (itNorm === norm) return true;
-          if (norm.length > 20 && itNorm.length > 20) {
-            if (itNorm.includes(norm) || norm.includes(itNorm)) return true;
+      if (dedup) {
+        const candidate = {
+          title: cleanTitle,
+          text: cleanText,
+          category: category || 'personal',
+          vector: embedding,
+        };
+        let dup = null;
+        let bestScore = -1;
+        for (const it of existing || []) {
+          if (!it || it.type !== 'memory') continue;
+          const cmp = dedup.compareMemories(it, candidate);
+          if (!cmp.duplicate) continue;
+          const score = (cmp.cosine == null ? 0 : cmp.cosine) + (cmp.tokenOverlap || 0);
+          if (score > bestScore) {
+            bestScore = score;
+            dup = it;
           }
         }
-        if (it.vector && embedding) return cosineSimilarity(it.vector, embedding) >= 0.93;
-        return false;
-      });
-      if (dup) {
-        // Giữ bản dài hơn (nhiều thông tin hơn), nhưng luôn cập nhật vector + tiêu đề
-        const keepNew = cleanText.length >= String(dup.text || '').length;
-        const merged = Object.assign({}, dup, {
-          title: (title || dup.title || 'Ghi nhớ cá nhân').trim(),
-          text: keepNew ? cleanText : dup.text,
-          category: category || dup.category || 'personal',
-          vector: embedding || dup.vector,
-          updatedAt: Date.now(),
+        if (dup) {
+          const mergeResult = dedup.mergeMemoryRecords([dup, candidate], {
+            keeperId: dup.id,
+            now: Date.now(),
+          });
+          const merged = mergeResult.item;
+          const fallback = cleanText === merged.text ? embedding : dup.vector || embedding;
+          merged.vector = await reembedMergedMemory(
+            merged,
+            mergeResult.members,
+            fallback,
+            customApiKey
+          );
+          await saveVectorItem(merged);
+          console.log('[Memory] Gộp vào trí nhớ có sẵn:', merged.title);
+          renderMemoryList();
+          return Object.assign({}, merged, { deduped: true });
+        }
+      } else {
+        // Fallback tối thiểu nếu module dedup chưa nạp.
+        const norm = normalizeMemoryText(cleanText);
+        const dup = (existing || []).find(it => {
+          if (!it || it.type !== 'memory') return false;
+          const itNorm = normalizeMemoryText(it.text);
+          return (
+            itNorm && norm && (itNorm === norm || itNorm.includes(norm) || norm.includes(itNorm))
+          );
         });
-        await saveVectorItem(merged);
-        console.log('[Memory] Gộp vào trí nhớ có sẵn:', merged.title);
-        renderMemoryList();
-        return Object.assign({}, merged, { deduped: true });
+        if (dup) {
+          const merged = Object.assign({}, dup, {
+            title: cleanTitle,
+            text: cleanText.length >= String(dup.text || '').length ? cleanText : dup.text,
+            category: category || dup.category || 'personal',
+            vector: cleanText.length >= String(dup.text || '').length ? embedding : dup.vector,
+            updatedAt: Date.now(),
+          });
+          await saveVectorItem(merged);
+          renderMemoryList();
+          return Object.assign({}, merged, { deduped: true });
+        }
       }
     } catch (dupErr) {
       console.warn('[Memory] Bỏ qua kiểm tra trùng lặp:', dupErr);
@@ -654,14 +777,14 @@
     const item = {
       id,
       type: 'memory',
-      title: (title || 'Ghi nhớ cá nhân').trim(),
+      title: cleanTitle,
       text: cleanText,
       category: category || 'personal',
       vector: embedding,
       createdAt: Date.now(),
     };
     await saveVectorItem(item);
-    return item;
+    return Object.assign({}, item, { deduped: false });
   }
 
   // --- RAG STUDIO: INDEX DOCUMENT ---
@@ -1333,31 +1456,8 @@ Nhiệm vụ:
       }
 
       if (parsed && (parsed.learn === true || parsed.learn === 'true') && parsed.text) {
-        // Kiểm tra xem trí nhớ này đã tồn tại chưa để tránh trùng lặp
-        try {
-          const duplicates = await searchSimilarVectors(parsed.text, {
-            topK: 1,
-            threshold: 0.9,
-            taskType: 'SEMANTIC_SIMILARITY',
-            apiKey: key,
-          });
-          if (duplicates && duplicates.length > 0) {
-            console.log(
-              '[Auto-Memory] Đã có trí nhớ tương tự trong kho:',
-              duplicates[0].item.title
-            );
-            if (typeof window.showToast === 'function') {
-              window.showToast(
-                '🧠 Đã có trong trí nhớ: "' + duplicates[0].item.title + '"',
-                'info'
-              );
-            }
-            return duplicates[0].item;
-          }
-        } catch (simErr) {
-          console.warn('[Auto-Memory] Lỗi kiểm tra trùng lặp (tiếp tục lưu):', simErr);
-        }
-
+        // Không kiểm tra trùng riêng ở đường chat (tránh thêm 1 request embedding).
+        // addMemoryItem tự so vector + token khi lưu và gộp nếu trùng.
         const newItem = await addMemoryItem(
           {
             title: parsed.title || 'Thông tin cá nhân',
@@ -1371,7 +1471,11 @@ Nhiệm vụ:
 
         // Hiển thị thông báo Toast đẹp mắt
         if (typeof window.showToast === 'function') {
-          window.showToast('🧠 Đã tự động ghi nhớ: "' + newItem.title + '"', 'success');
+          if (newItem && newItem.deduped) {
+            window.showToast('🧠 Đã gộp vào trí nhớ: "' + newItem.title + '"', 'info');
+          } else {
+            window.showToast('🧠 Đã tự động ghi nhớ: "' + newItem.title + '"', 'success');
+          }
         }
 
         // Cập nhật lại danh sách nếu đang mở modal
@@ -1675,14 +1779,7 @@ Nhiệm vụ:
           updatedAt: Date.now(),
         };
 
-        const db = await initVectorDB();
-        await new Promise((res, rej) => {
-          const tx = db.transaction(VECTOR_STORE_NAME, 'readwrite');
-          const store = tx.objectStore(VECTOR_STORE_NAME);
-          const req = store.put(updatedItem);
-          req.onsuccess = () => res();
-          req.onerror = e => rej(e.target.error);
-        });
+        await saveVectorItem(updatedItem);
 
         if (typeof window.showToast === 'function')
           window.showToast('✓ Đã cập nhật trí nhớ & làm mới vector!', 'success');
@@ -1894,12 +1991,16 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
         btnSaveMemory.innerHTML = `<span>⏳ Đang nhúng Vector...</span>`;
 
         try {
-          await addMemoryItem({ title: title || 'Ghi nhớ', text, category });
+          const saved = await addMemoryItem({ title: title || 'Ghi nhớ', text, category });
           if (titleEl) titleEl.value = '';
           if (textEl) textEl.value = '';
           await renderMemoryList();
           if (typeof window.showToast === 'function') {
-            window.showToast('✓ Đã lưu và nhúng Vector vào Trí nhớ vĩnh cửu!', 'success');
+            if (saved && saved.deduped) {
+              window.showToast('✓ Đã gộp vào mẩu trí nhớ trùng và cập nhật!', 'success');
+            } else {
+              window.showToast('✓ Đã lưu và nhúng Vector vào Trí nhớ vĩnh cửu!', 'success');
+            }
           }
         } catch (err) {
           if (typeof window.showToast === 'function') {
@@ -1908,6 +2009,50 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
         } finally {
           btnSaveMemory.disabled = false;
           btnSaveMemory.innerHTML = `<span>💾 Lưu & Nhúng Vector ngay</span>`;
+        }
+      };
+    }
+
+    // 2a. Gộp các mục trí nhớ trùng nhau đang có (do người dùng chủ động bấm)
+    const btnMergeDuplicates = document.getElementById('btn-merge-duplicate-memories');
+    if (btnMergeDuplicates) {
+      btnMergeDuplicates.onclick = async () => {
+        if (btnMergeDuplicates.disabled) return;
+        const originalLabel = btnMergeDuplicates.innerHTML;
+        btnMergeDuplicates.disabled = true;
+        btnMergeDuplicates.innerHTML = '<span>⏳ Đang kiểm tra...</span>';
+        try {
+          const clusters = await findDuplicateMemories();
+          if (!clusters || !clusters.length) {
+            if (typeof window.showToast === 'function')
+              window.showToast('Không tìm thấy mục trí nhớ trùng để gộp.', 'info');
+            return;
+          }
+          const totalItems = clusters.reduce((sum, c) => sum + c.length, 0);
+          let ok = true;
+          if (typeof window.appConfirm === 'function') {
+            ok = await window.appConfirm(
+              `Tìm thấy ${clusters.length} nhóm trùng (${totalItems} mục). Gộp còn ${clusters.length} mục và nhúng lại nội dung đã gộp?`
+            );
+          }
+          if (!ok) return;
+          btnMergeDuplicates.innerHTML = '<span>⏳ Đang gộp...</span>';
+          const res = await mergeDuplicateMemories();
+          if (typeof window.showToast === 'function') {
+            window.showToast(
+              `✓ Đã gộp ${res.groups} nhóm trùng, giảm ${res.removedCount} mục (còn ${res.remaining} mục).`,
+              'success'
+            );
+          }
+        } catch (err) {
+          if (typeof window.showToast === 'function')
+            window.showToast(
+              'Lỗi gộp trùng: ' + (err && err.message ? err.message : err),
+              'danger'
+            );
+        } finally {
+          btnMergeDuplicates.disabled = false;
+          btnMergeDuplicates.innerHTML = originalLabel;
         }
       };
     }
@@ -2914,6 +3059,10 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
     editMemory,
     synthesizePersonaProfile,
     addMemory: addMemoryItem,
+    findDuplicates: findDuplicateMemories,
+    mergeDuplicates: mergeDuplicateMemories,
+    findDuplicateMemories,
+    mergeDuplicateMemories,
     normalizeMemoryText,
     deleteMemory: async id => {
       await deleteVectorItem(id);

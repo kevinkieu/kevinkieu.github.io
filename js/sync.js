@@ -1052,37 +1052,51 @@
 
           // B. HỢP NHẤT KHO TRI THỨC & TRÍ NHỚ VECTƠ (KNOWLEDGE BASE & RAG)
           if (Array.isArray(cloudData.knowledgeBase)) {
-            const kMap = new Map();
-            for (const lk of localKnowledge) {
-              if (lk && lk.id && !deletedVectorIds.has(lk.id)) {
-                kMap.set(lk.id, lk);
+            let kResult;
+            if (window.SyncMerge && typeof window.SyncMerge.mergeKnowledge === 'function') {
+              kResult = window.SyncMerge.mergeKnowledge(localKnowledge, cloudData.knowledgeBase, {
+                deletedVectorIds: Array.from(deletedVectorIds),
+              });
+            } else {
+              const kMap = new Map();
+              let changed = false;
+              let localAhead = false;
+              const timeOf = it => {
+                const vals = [it && it.updatedAt, it && it.createdAt].map(v => Number(v));
+                const finite = vals.filter(v => Number.isFinite(v));
+                return finite.length ? Math.max.apply(null, finite) : 0;
+              };
+              for (const lk of localKnowledge) {
+                if (lk && lk.id && !deletedVectorIds.has(lk.id)) kMap.set(lk.id, lk);
               }
-            }
-            for (const ck of cloudData.knowledgeBase) {
-              if (!ck || !ck.id || deletedVectorIds.has(ck.id)) continue;
-              if (!kMap.has(ck.id)) {
-                kMap.set(ck.id, ck);
-                hasChanges = true;
-              } else {
-                const ex = kMap.get(ck.id);
-                const exTime = ex.createdAt || 0;
-                const ckTime = ck.createdAt || 0;
-                if (ckTime > exTime || (!ex.vector && ck.vector)) {
+              for (const ck of cloudData.knowledgeBase) {
+                if (!ck || !ck.id || deletedVectorIds.has(ck.id)) continue;
+                if (!kMap.has(ck.id)) {
                   kMap.set(ck.id, ck);
+                  changed = true;
+                } else {
+                  const ex = kMap.get(ck.id);
+                  if (timeOf(ck) > timeOf(ex)) {
+                    kMap.set(ck.id, ck);
+                    changed = true;
+                  } else if (timeOf(ex) > timeOf(ck)) {
+                    localAhead = true;
+                  }
                 }
               }
-            }
-            const allMergedK = Array.from(kMap.values());
-            const seenMemTexts = new Set();
-            finalKnowledge = [];
-            for (const it of allMergedK) {
-              if (it.type === 'memory') {
-                const tKey = (it.text || '').trim().toLowerCase();
-                if (seenMemTexts.has(tKey)) continue;
-                seenMemTexts.add(tKey);
+              localKnowledge.forEach(lk => {
+                if (lk && lk.id && !cloudData.knowledgeBase.some(ck => ck && ck.id === lk.id)) {
+                  localAhead = true;
+                }
+              });
+              if (cloudData.knowledgeBase.some(ck => ck && deletedVectorIds.has(ck.id))) {
+                localAhead = true;
               }
-              finalKnowledge.push(it);
+              kResult = { knowledge: Array.from(kMap.values()), changed, localAhead };
             }
+            finalKnowledge = kResult.knowledge || kResult.items || [];
+            if (kResult.changed) hasChanges = true;
+            if (kResult.localAhead) syncMergeLocalAhead = true;
             if (finalKnowledge.length !== localKnowledge.length) {
               hasChanges = true;
             }

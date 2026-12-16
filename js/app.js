@@ -1744,6 +1744,17 @@ function wireImportAllInput() {
         if (d.sessions) {
           await clearAllDB();
           for (const s of d.sessions) await saveToDB(s);
+          if (Array.isArray(d.deletedVectorIds) && d.deletedVectorIds.length) {
+            try {
+              const curList = JSON.parse(ls.getItem('jarvis_deleted_vector_ids') || '[]');
+              const mergedTombstones = Array.from(
+                new Set(
+                  (Array.isArray(curList) ? curList : []).concat(d.deletedVectorIds.filter(Boolean))
+                )
+              ).slice(-500);
+              ls.setItem('jarvis_deleted_vector_ids', JSON.stringify(mergedTombstones));
+            } catch (e) {}
+          }
           if (
             d.knowledgeBase &&
             Array.isArray(d.knowledgeBase) &&

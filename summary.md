@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.175 (android versionCode 175 / versionName 1.1.175; CI tự tăng GitHub release tag,
+**Version**: 1.1.176 (android versionCode 176 / versionName 1.1.176; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler during dev; esbuild only for production) + Svelte 5
@@ -132,7 +132,9 @@ islands
 
 - **Smart merge**: Merges chat sessions and personal Vector Memory across devices without
   destructive overwriting
-- **Smart deduplication**: Eliminates duplicate memory statements, preserves pre-computed vectors
+- **Smart deduplication**: Eliminates duplicate memory statements, preserves pre-computed vectors;
+  save-time near-duplicate merge (cosine 0.80/0.92 + content-token overlap, conflict guards) and a
+  user-triggered "Gộp mục trùng" action; tombstoned removed entries do not resurrect via Gist sync.
 - **Tombstone deletion propagation**: Deleting on one device propagates across all synced devices
 - **Background auto-sync**: On startup, on learning new memory (debounced)
 - **Client-side obfuscation**: API keys salted with XOR before uploading, bypasses GitHub Secret
@@ -152,6 +154,7 @@ js/
 ├── tts.js                    # Gemini TTS studio
 ├── rag.js                    # Gemini Embedding 2 RAG & Vector Engine
 ├── rag/memory-graph.js       # Memory tiers + knowledge graph pure logic (v10)
+├── rag/memory-dedup.js       # Near-duplicate memory detection/merge pure logic
 ├── model-registry.js         # Model metadata registry
 ├── provider-registry.js      # Provider Single Source of Truth
 ├── api-keys.js               # UI + key storage (10 Google + others)
@@ -203,7 +206,7 @@ src/
 Other important files:
 - index.html: Main UI entry (~66KB)
 - manifest.json: PWA configuration
-- sw.js: Service Worker (cache: jarvis-ai-pwa-v175)
+- sw.js: Service Worker (cache: jarvis-ai-pwa-v176)
 - boicanhduan.json: Project architecture map
 - CHANGELOG.md: Detailed change history
 - package.json: npm scripts and dependencies
@@ -215,7 +218,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (40 test files, 337 tests)
+- `npm test`: Vitest run (41 test files, 352 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js)
 - `npm run typecheck:app`: TypeScript strict cho `src/svelte-island` (`tsconfig.app.json`, 0 lỗi)
 - `npm run lint`: ESLint
@@ -256,7 +259,7 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (40 file, 337 test)
+- Vitest unit tests in `test/` directory (41 file, 352 test)
 - Playwright E2E tests (37 tests)
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
@@ -276,6 +279,23 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-16 (Bugfix RAG memory gần trùng — v1.1.176)
+
+- `js/rag/memory-dedup.js` (lazy, LAZY build-web + module-loader): chuẩn hoá bỏ dấu, chặn mâu thuẫn
+  phủ định/đối lập/số khác nhau, gộp khi exact/containment hoặc cosine >= 0.80 kèm token nội dung
+  chung >= 50% (>= 75% mạnh), cosine >= 0.92 vẫn cần >= 50% token chung; gộp text giữ chi tiết mới,
+  merge records giữ bản cũ nhất/tiêu đề đặc thù/category khác personal, báo removedIds.
+- `js/rag.js`: `addMemoryItem` gộp lúc lưu (vector mới + vector local, không gọi mạng so sánh), chỉ
+  nhúng lại khi nội dung gộp đổi; bỏ pre-check `searchSimilarVectors` ở `extractAndLearnMemory` (1
+  embedding/lần lưu); `editMemory` schedule sync; nút "Gộp mục trùng" trong `partials/rag.html` gộp
+  các mục đã có, xoá mục thừa qua `deleteVectorItem` để ghi tombstone; API `findDuplicates` /
+  `mergeDuplicates`.
+- Sync/backup: `SyncMerge.mergeKnowledge` tôn trọng `deletedVectorIds` hai phía, so timestamp hiệu
+  dụng `max(updatedAt, createdAt, timestamp)`, cùng timestamp khác nội dung giữ local +
+  `localAhead`, Cloud còn mục tombstone => `prunedRemote`/`localAhead`; `sync.js` dùng helper;
+  backup JSON thêm `deletedVectorIds` và app.js gộp tombstone khi import backup. Thêm
+  `test/memory-dedup.test.js`. Vitest 352/41 file; Playwright 37/37.
 
 ### 2026-12-16 (Quyết định phạm vi và trạng thái Waves 1–3B)
 

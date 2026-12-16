@@ -1,0 +1,668 @@
+/* ==========================================================================
+   Jarvis AI - Gộp trí nhớ trùng lặp (js/rag/memory-dedup.js)
+
+   Pure logic (không DOM, không IndexedDB, không gọi mạng) để dùng chung cho:
+     - rag.js khi lưu trí nhớ mới (addMemoryItem) và nút "Gộp mục trùng"
+     - test/memory-dedup.test.js
+
+   Nguyên tắc chống gộp nhầm:
+     1. Luôn kiểm tra mâu thuẫn trước: phủ định (thích/không thích/ghét),
+        cặp từ đối lập (đá/nóng, ít/nhiều, sữa/đen...), số/năm khác nhau
+        (sinh năm 1988 khác 1990). Có mâu thuẫn => KHÔNG gộp.
+     2. Trùng chính xác hoặc chứa nhau sau khi bỏ dấu câu/khoảng trắng.
+     3. Trùng ngữ nghĩa có bằng chứng từ khóa: cosine >= 0.80 VÀ độ phủ
+        token nội dung >= 75% (bỏ từ nối/chủ ngữ/động từ sở thích chung).
+     4. Cosine rất cao >= 0.92 nhưng vẫn bắt buộc có ít nhất 50% token nội
+        dung chung để tránh gộp hai sở thích khác nhau cùng mẫu câu.
+     5. Không có vector (dữ liệu cũ) thì chỉ gộp khi trùng từ khóa rất mạnh
+        (độ phủ >= 90%) hoặc chứa nhau rõ ràng.
+
+   Vì sao không dùng một ngưỡng cosine đơn độc? Các câu cùng mẫu
+   "Người dùng thích uống X" có cosine khá cao dù X khác nhau; còn các cách
+   diễn đạt cùng một sở thích (thêm "vào buổi tối", đổi chủ ngữ) thường rơi
+   vào 0.80-0.92 - thấp hơn ngưỡng cũ 0.93 nên bị lưu trùng.
+   ========================================================================== */
+
+export const EMBEDDING_THRESHOLD = 0.8;
+export const STRONG_EMBEDDING_THRESHOLD = 0.92;
+export const TOKEN_STRONG_OVERLAP = 0.75;
+export const MIN_TOKEN_OVERLAP = 0.5;
+export const LEXICAL_CONTAINMENT_MIN_LENGTH = 12;
+export const LEXICAL_ONLY_OVERLAP = 0.9;
+
+// Từ nối/chủ ngữ/động từ sở thích chung - KHÔNG tính là nội dung đặc trưng.
+const STOP_WORDS = new Set([
+  'nguoi',
+  'dung',
+  'toi',
+  'minh',
+  'ban',
+  'ho',
+  'no',
+  'thich',
+  'yeu',
+  'dam',
+  'rat',
+  'cuc',
+  'kha',
+  'hay',
+  'thuong',
+  'xuyen',
+  'uong',
+  'an',
+  'xem',
+  'choi',
+  'nghe',
+  'di',
+  'lam',
+  'co',
+  'la',
+  'thi',
+  'ma',
+  'va',
+  'voi',
+  'cho',
+  'cua',
+  'cac',
+  'nhung',
+  'mot',
+  'khi',
+  'luc',
+  'vao',
+  'buoi',
+  'sang',
+  'trua',
+  'chieu',
+  'toi',
+  'hang',
+  'ngay',
+  'moi',
+  'nhat',
+  'roi',
+  'nhe',
+  'nha',
+  'a',
+  'the',
+  'is',
+  'are',
+  'was',
+  'were',
+  'of',
+  'in',
+  'on',
+  'at',
+  'to',
+  'for',
+  'with',
+  'and',
+  'or',
+  'but',
+  'i',
+  'my',
+  'me',
+  'user',
+  'likes',
+  'like',
+  'loves',
+  'love',
+  'enjoys',
+  'enjoy',
+  'prefers',
+  'prefer',
+  'drinks',
+  'drink',
+  'has',
+  'have',
+  'his',
+  'her',
+  'their',
+  'they',
+  'he',
+  'she',
+  'it',
+  'this',
+  'that',
+]);
+
+const NEGATIVE_WORDS = new Set([
+  'khong',
+  'ko',
+  'chua',
+  'chang',
+  'ghet',
+  'dislike',
+  'hate',
+  'avoid',
+  'never',
+  'not',
+  'no',
+]);
+
+const CONFLICT_PAIRS = [
+  ['da', 'nong'],
+  ['nong', 'lanh'],
+  ['it', 'nhieu'],
+  ['sua', 'den'],
+  ['chay', 'man'],
+  ['nam', 'nu'],
+  ['bat', 'tat'],
+];
+
+const GENERIC_TITLES = new Set([
+  'ghi nho',
+  'ghi nho ca nhan',
+  'thong tin ca nhan',
+  'memory',
+  'personal',
+]);
+
+// Từ nối/chủ ngữ/động từ sở thích chung - dùng khi GỘP NỘI DUNG để không làm
+// mất chi tiết như "vào buổi tối", "cùng bạn bè", "uống", "ăn"...
+const DETAIL_STOP_WORDS = new Set([
+  'nguoi',
+  'dung',
+  'toi',
+  'minh',
+  'ban',
+  'ho',
+  'no',
+  'thich',
+  'yeu',
+  'dam',
+  'rat',
+  'cuc',
+  'kha',
+  'co',
+  'la',
+  'thi',
+  'ma',
+  'va',
+  'voi',
+  'cho',
+  'cua',
+  'cac',
+  'nhung',
+  'mot',
+  'roi',
+  'nhe',
+  'nha',
+  'a',
+  'the',
+  'is',
+  'are',
+  'was',
+  'were',
+  'of',
+  'in',
+  'on',
+  'at',
+  'to',
+  'for',
+  'with',
+  'and',
+  'or',
+  'but',
+  'i',
+  'my',
+  'me',
+  'user',
+  'likes',
+  'like',
+  'loves',
+  'love',
+  'enjoys',
+  'enjoy',
+  'prefers',
+  'prefer',
+  'drinks',
+  'drink',
+  'has',
+  'have',
+  'his',
+  'her',
+  'their',
+  'they',
+  'he',
+  'she',
+  'it',
+  'this',
+  'that',
+]);
+
+function detailTokens(text) {
+  const seen = new Set();
+  const out = [];
+  rawTokens(text).forEach(t => {
+    if (t.length < 2 && !/^\d+$/.test(t)) return;
+    if (DETAIL_STOP_WORDS.has(t)) return;
+    if (seen.has(t)) return;
+    seen.add(t);
+    out.push(t);
+  });
+  return out;
+}
+
+export function normalizeText(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function rawTokens(text) {
+  const norm = normalizeText(text);
+  return norm ? norm.split(' ').filter(Boolean) : [];
+}
+
+export function contentTokens(text) {
+  const seen = new Set();
+  const out = [];
+  rawTokens(text).forEach(t => {
+    if (t.length < 2 && !/^\d+$/.test(t)) return;
+    if (STOP_WORDS.has(t)) return;
+    if (seen.has(t)) return;
+    seen.add(t);
+    out.push(t);
+  });
+  return out;
+}
+
+function sharedTokenCount(a, b) {
+  if (!a.length || !b.length) return 0;
+  const setB = new Set(b);
+  let count = 0;
+  for (const t of a) {
+    if (setB.has(t)) count++;
+  }
+  return count;
+}
+
+export function tokenContainment(aTokens, bTokens) {
+  if (!aTokens.length || !bTokens.length) return 0;
+  const shared = sharedTokenCount(aTokens, bTokens);
+  return shared / Math.min(aTokens.length, bTokens.length);
+}
+
+function hasNegative(text) {
+  const tokens = rawTokens(text);
+  for (const t of tokens) {
+    if (NEGATIVE_WORDS.has(t)) return true;
+  }
+  const norm = normalizeText(text);
+  return /\b(di ung|kieng|tranh xa)\b/.test(norm);
+}
+
+function extractNumbers(text) {
+  const norm = normalizeText(text);
+  const found = norm.match(/\d+(?:[.,]\d+)?/g);
+  return found ? Array.from(new Set(found)) : [];
+}
+
+export function hasConflict(textA, textB) {
+  if (hasNegative(textA) !== hasNegative(textB)) return true;
+
+  const tokensA = new Set(rawTokens(textA));
+  const tokensB = new Set(rawTokens(textB));
+  for (const [x, y] of CONFLICT_PAIRS) {
+    const aHasX = tokensA.has(x);
+    const aHasY = tokensA.has(y);
+    const bHasX = tokensB.has(x);
+    const bHasY = tokensB.has(y);
+    if ((aHasX && !aHasY && bHasY && !bHasX) || (aHasY && !aHasX && bHasX && !bHasY)) {
+      return true;
+    }
+  }
+
+  const numsA = extractNumbers(textA);
+  const numsB = extractNumbers(textB);
+  if (numsA.length && numsB.length) {
+    const setB = new Set(numsB);
+    if (!numsA.some(n => setB.has(n))) return true;
+  }
+  return false;
+}
+
+function textOf(item) {
+  if (typeof item === 'string') return item;
+  if (!item || typeof item !== 'object') return '';
+  return String(item.text || item.content || item.title || '').trim();
+}
+
+function cosine(vecA, vecB) {
+  if (!Array.isArray(vecA) || !Array.isArray(vecB) || vecA.length !== vecB.length) return null;
+  if (!vecA.length) return null;
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < vecA.length; i++) {
+    const x = Number(vecA[i]) || 0;
+    const y = Number(vecB[i]) || 0;
+    dot += x * y;
+    normA += x * x;
+    normB += y * y;
+  }
+  if (!normA || !normB) return null;
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+/**
+ * So sánh 2 mẩu trí nhớ, trả về {duplicate, reason, cosine, tokenOverlap}.
+ * Chỉ tính cosine khi đã có bằng chứng từ khóa chung để tiết kiệm CPU.
+ */
+export function compareMemories(a, b, opts) {
+  const o = opts || {};
+  if (!a || !b) return { duplicate: false, reason: 'empty', cosine: null, tokenOverlap: 0 };
+  if (a.id && b.id && String(a.id) === String(b.id)) {
+    return { duplicate: false, reason: 'same-id', cosine: null, tokenOverlap: 0 };
+  }
+
+  const textA = textOf(a);
+  const textB = textOf(b);
+  const normA = normalizeText(textA);
+  const normB = normalizeText(textB);
+  if (!normA || !normB) return { duplicate: false, reason: 'empty', cosine: null, tokenOverlap: 0 };
+
+  if (hasConflict(textA, textB)) {
+    return { duplicate: false, reason: 'conflict', cosine: null, tokenOverlap: 0 };
+  }
+
+  if (normA === normB) {
+    return { duplicate: true, reason: 'exact', cosine: null, tokenOverlap: 1 };
+  }
+
+  const tokensA = contentTokens(textA);
+  const tokensB = contentTokens(textB);
+  const overlap = tokenContainment(tokensA, tokensB);
+
+  // Một câu chứa trọn câu kia (cùng nội dung, bản kia thêm chi tiết).
+  if (
+    Math.min(normA.length, normB.length) >= LEXICAL_CONTAINMENT_MIN_LENGTH &&
+    (normA.includes(normB) || normB.includes(normA)) &&
+    (overlap >= MIN_TOKEN_OVERLAP || !tokensA.length || !tokensB.length)
+  ) {
+    return { duplicate: true, reason: 'containment', cosine: null, tokenOverlap: overlap };
+  }
+
+  if (!tokensA.length || !tokensB.length || overlap < MIN_TOKEN_OVERLAP) {
+    return { duplicate: false, reason: 'distinct-tokens', cosine: null, tokenOverlap: overlap };
+  }
+
+  const vecA = o.vectorA || (a && typeof a === 'object' ? a.vector : null);
+  const vecB = o.vectorB || (b && typeof b === 'object' ? b.vector : null);
+  const cos = cosine(vecA, vecB);
+
+  if (overlap >= TOKEN_STRONG_OVERLAP) {
+    if (cos === null) {
+      if (Math.max(normA.length, normB.length) >= LEXICAL_CONTAINMENT_MIN_LENGTH) {
+        return { duplicate: true, reason: 'lexical', cosine: null, tokenOverlap: overlap };
+      }
+    } else if (cos >= EMBEDDING_THRESHOLD) {
+      return { duplicate: true, reason: 'lexical+semantic', cosine: cos, tokenOverlap: overlap };
+    }
+  }
+
+  if (cos !== null && cos >= STRONG_EMBEDDING_THRESHOLD) {
+    return { duplicate: true, reason: 'strong-semantic', cosine: cos, tokenOverlap: overlap };
+  }
+
+  return { duplicate: false, reason: 'below-threshold', cosine: cos, tokenOverlap: overlap };
+}
+
+function splitClauses(text) {
+  return String(text || '')
+    .split(/[.!?;•\n]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Gộp nội dung nhiều mẩu trùng: giữ câu giàu chi tiết nhất làm gốc, chỉ nối
+ * thêm mệnh đề có token nội dung mới (không lặp lại ý cũ).
+ */
+export function mergeMemoryTexts(texts) {
+  const list = (Array.isArray(texts) ? texts : [texts])
+    .map(t => String(t || '').trim())
+    .filter(Boolean);
+  if (!list.length) return '';
+  if (list.length === 1) return list[0];
+
+  let baseIdx = 0;
+  for (let i = 1; i < list.length; i++) {
+    if (list[i].length > list[baseIdx].length) baseIdx = i;
+  }
+  const base = list[baseIdx];
+  const mergedTokens = new Set(detailTokens(base));
+  let merged = base;
+  const baseClauses = splitClauses(base);
+  const existingClauses = baseClauses.map(c => ({
+    words: c.split(/\s+/).filter(Boolean),
+    norm: normalizeText(c),
+  }));
+  const normBase = normalizeText(base);
+  const normSeen = new Set([normBase, ...existingClauses.map(c => c.norm)]);
+
+  const sharedWordPrefix = (words, otherWords) => {
+    const n = Math.min(words.length, otherWords.length);
+    let count = 0;
+    while (count < n) {
+      const a = normalizeText(words[count]);
+      const b = normalizeText(otherWords[count]);
+      if (!a || a !== b) break;
+      count++;
+    }
+    return count;
+  };
+
+  for (let i = 0; i < list.length; i++) {
+    if (i === baseIdx) continue;
+    const other = list[i];
+    const otherTokens = detailTokens(other);
+    const hasNewToken = otherTokens.some(t => !mergedTokens.has(t));
+    if (!hasNewToken) continue;
+    for (const clause of splitClauses(other)) {
+      const normClause = normalizeText(clause);
+      if (!normClause || normSeen.has(normClause) || normBase.includes(normClause)) continue;
+      const clauseDetailTokens = detailTokens(clause);
+      const clauseHasNew = clauseDetailTokens.some(t => !mergedTokens.has(t));
+      if (!clauseHasNew) continue;
+      let words = clause.split(/\s+/).filter(Boolean);
+      // Cắt bỏ phần đầu trùng chủ ngữ/cụm từ đã có để tránh lặp cả câu.
+      let bestPrefix = 0;
+      for (const ex of existingClauses) {
+        const p = sharedWordPrefix(words, ex.words);
+        if (p > bestPrefix) bestPrefix = p;
+      }
+      if (bestPrefix >= 2 && bestPrefix < words.length) {
+        const tail = words.slice(bestPrefix).join(' ');
+        if (detailTokens(tail).some(t => !mergedTokens.has(t))) words = tail.split(/\s+/);
+      }
+      let addition = words.join(' ');
+      if (!addition) continue;
+      addition = addition.charAt(0).toUpperCase() + addition.slice(1);
+      merged = merged.replace(/\s+$/, '') + (/[.!?]$/.test(merged.trim()) ? ' ' : '. ') + addition;
+      normSeen.add(normClause);
+      normSeen.add(normalizeText(addition));
+      existingClauses.push({
+        words: addition.split(/\s+/).filter(Boolean),
+        norm: normalizeText(addition),
+      });
+      clauseDetailTokens.forEach(t => mergedTokens.add(t));
+    }
+  }
+  return merged;
+}
+
+function chooseTitle(records, keeper) {
+  let bestTitle = (keeper && keeper.title && String(keeper.title).trim()) || '';
+  let bestScore = -1;
+  for (const r of records) {
+    const title = String((r && r.title) || '').trim();
+    if (!title) continue;
+    const norm = normalizeText(title);
+    const generic = GENERIC_TITLES.has(norm);
+    const score = (generic ? 0 : 10) + title.length + contentTokens(title).length * 4;
+    if (score > bestScore) {
+      bestScore = score;
+      bestTitle = title;
+    }
+  }
+  return bestTitle || 'Ghi nhớ cá nhân';
+}
+
+function chooseCategory(records, keeper) {
+  const counts = new Map();
+  for (const r of records) {
+    const cat = r && r.category ? String(r.category) : '';
+    if (!cat) continue;
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+  }
+  let nonPersonal = '';
+  let nonPersonalCount = 0;
+  counts.forEach((count, cat) => {
+    if (cat === 'personal') return;
+    if (count > nonPersonalCount) {
+      nonPersonal = cat;
+      nonPersonalCount = count;
+    }
+  });
+  if (nonPersonal) return nonPersonal;
+  if (keeper && keeper.category) return keeper.category;
+  return 'personal';
+}
+
+function createdAtOf(item) {
+  const n = Number(item && item.createdAt);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
+ * Gộp một nhóm bản ghi trùng thành 1 bản ghi duy nhất.
+ * Không gọi mạng và không đụng vector: caller tự quyết định reuse hay re-embed.
+ * Trả về {item, keeperId, removedIds, changed, textChanged, titleChanged,
+ *          categoryChanged, members}.
+ */
+export function mergeMemoryRecords(records, opts) {
+  const o = opts || {};
+  const list = (Array.isArray(records) ? records : [])
+    .filter(r => r && typeof r === 'object')
+    .slice()
+    .sort((a, b) => {
+      const ta = createdAtOf(a);
+      const tb = createdAtOf(b);
+      if (ta !== tb) return ta - tb;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+  if (!list.length) {
+    return {
+      item: null,
+      keeperId: null,
+      removedIds: [],
+      changed: false,
+      textChanged: false,
+      titleChanged: false,
+      categoryChanged: false,
+      members: [],
+    };
+  }
+  let keeper = list[0];
+  if (o.keeperId != null) {
+    const found = list.find(r => String(r.id) === String(o.keeperId));
+    if (found) keeper = found;
+  }
+  const members = [keeper].concat(list.filter(r => r !== keeper));
+  const texts = members.map(r => String(r.text || '').trim()).filter(Boolean);
+  const mergedText = mergeMemoryTexts(texts);
+  const mergedTitle = o.title ? String(o.title).trim() : chooseTitle(members, keeper);
+  const mergedCategory = o.category ? String(o.category) : chooseCategory(members, keeper);
+  const createdTimes = members.map(createdAtOf).filter(t => t > 0);
+  const createdAt = createdTimes.length ? Math.min(...createdTimes) : createdAtOf(keeper);
+  const now = Number.isFinite(Number(o.now)) && Number(o.now) > 0 ? Number(o.now) : Date.now();
+
+  const item = Object.assign({}, keeper, {
+    id: keeper.id,
+    type: keeper.type || 'memory',
+    title: mergedTitle,
+    text: mergedText,
+    category: mergedCategory,
+    createdAt,
+    updatedAt: now,
+  });
+
+  const removedIds = members
+    .filter(r => r !== keeper)
+    .map(r => r.id)
+    .filter(Boolean);
+
+  return {
+    item,
+    keeperId: keeper.id,
+    removedIds,
+    changed:
+      mergedText !== String(keeper.text || '').trim() ||
+      mergedTitle !== String(keeper.title || '').trim() ||
+      mergedCategory !== String(keeper.category || ''),
+    textChanged: mergedText !== String(keeper.text || '').trim(),
+    titleChanged: mergedTitle !== String(keeper.title || '').trim(),
+    categoryChanged: mergedCategory !== String(keeper.category || ''),
+    members,
+  };
+}
+
+/**
+ * Gom các bản ghi trùng thành cụm (mỗi cụm >= 2 phần tử).
+ * So với đại diện cụm (bản cũ nhất) để giữ quan hệ trùng có tính bắc cầu an toàn
+ * và độ phức tạp thấp với vài trăm mục.
+ */
+export function findDuplicateClusters(items, opts) {
+  const list = (Array.isArray(items) ? items : [])
+    .filter(it => it && typeof it === 'object' && (it.text || it.title))
+    .slice()
+    .sort((a, b) => {
+      const ta = createdAtOf(a);
+      const tb = createdAtOf(b);
+      if (ta !== tb) return ta - tb;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+
+  const clusters = [];
+  for (const item of list) {
+    let placed = false;
+    for (const cluster of clusters) {
+      const rep = cluster[0];
+      const check = compareMemories(rep, item, opts);
+      if (check.duplicate) {
+        cluster.push(item);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) clusters.push([item]);
+  }
+  return clusters.filter(c => c.length > 1);
+}
+
+const api = {
+  EMBEDDING_THRESHOLD,
+  STRONG_EMBEDDING_THRESHOLD,
+  TOKEN_STRONG_OVERLAP,
+  MIN_TOKEN_OVERLAP,
+  LEXICAL_CONTAINMENT_MIN_LENGTH,
+  LEXICAL_ONLY_OVERLAP,
+  normalizeText,
+  contentTokens,
+  tokenContainment,
+  hasConflict,
+  compareMemories,
+  mergeMemoryTexts,
+  mergeMemoryRecords,
+  findDuplicateClusters,
+};
+
+if (typeof window !== 'undefined') {
+  window.JarvisMemoryDedup = api;
+}
+
+export default api;

@@ -34,8 +34,9 @@
       files: [
         './js/rag/hybrid-search.js?v=1',
         './js/rag/memory-graph.js?v=2',
+        './js/rag/memory-dedup.js?v=1',
         './js/rag-core.js?v=76',
-        './js/rag.js?v=82',
+        './js/rag.js?v=83',
         './js/rag/extraction-ui.js?v=1',
       ],
       css: ['./css/rag.css?v=84'],
@@ -44,7 +45,7 @@
       // Nạp ngầm lúc rảnh: lỗi ở đây không nên bắn toast dọa người dùng.
       silent: true,
     },
-    sync: { files: ['./js/sync.js?v=158'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: { files: ['./js/sync.js?v=159'], modal: 'sync', label: 'Đồng bộ Gist' },
     factcheck: {
       files: ['./js/fact-check.js?v=2'],
       label: 'Kiểm chứng',
@@ -66,7 +67,7 @@
       label: 'Bản tin ngày mới',
     },
     export: {
-      files: ['./js/export.js?v=158'],
+      files: ['./js/export.js?v=159'],
       label: 'Xuất & Sao lưu',
     },
   };

@@ -255,6 +255,15 @@
       sessions: cleanSessions,
       configs: cfgs,
       knowledgeBase: localKnowledge,
+      deletedVectorIds: (() => {
+        try {
+          const raw = ls.getItem('jarvis_deleted_vector_ids');
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      })(),
       memoryEpisodes,
       memoryFacts,
       kgEntities,

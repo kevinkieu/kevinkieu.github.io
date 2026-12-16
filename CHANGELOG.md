@@ -1,3 +1,47 @@
+## 2026-12-16 — Bugfix: Trí nhớ RAG gần trùng được gộp thay vì tạo nhiều thẻ (v1.1.176)
+
+- **Nguyên nhân**: `addMemoryItem` chỉ gộp khi text chuẩn hoá trùng/chứa nhau (chưa bỏ dấu tiếng
+  Việt) hoặc cosine >= 0.93 — quá chặt với các cách diễn đạt cùng sở thích (thêm "vào buổi tối", đổi
+  chủ ngữ) nên "thích uống whisky" bị lưu thành nhiều thẻ. Khi gộp, code cũ chỉ chọn text dài hơn
+  (không gộp chi tiết riêng), luôn lấy vector mới kể cả khi giữ text cũ; `extractAndLearnMemory` còn
+  tự gọi `searchSimilarVectors` (thêm 1 request embedding ở đường chat, taskType
+  `SEMANTIC_SIMILARITY` khác vector đã lưu) trước khi lưu; không có cách gộp các mục trùng đã có;
+  sync cùng id chỉ so `createdAt` và lặng lẽ bỏ mục trùng text mà không ghi tombstone.
+- **Logic gộp thuần** (`js/rag/memory-dedup.js` mới, lazy, khai báo `LAZY` trong
+  `scripts/build-web.mjs` + `js/module-loader.js`): chuẩn hoá bỏ dấu/đ→d; chặn mâu thuẫn trước (phủ
+  định thích/không thích/ghét, cặp đối lập đá/nóng, ít/nhiều, nam/nữ..., số/năm khác nhau); trùng
+  exact/containment; **ngưỡng cosine 0.80** khi có **độ phủ token nội dung >= 50%** (>= 75% thì dùng
+  cosine >= 0.80), **cosine >= 0.92** vẫn bắt buộc >= 50% token chung; không có vector chỉ gộp khi
+  overlap >= 0.90/containment. `mergeMemoryTexts` giữ câu giàu chi tiết nhất + nối thêm mệnh đề có
+  chi tiết mới (không lặp chủ ngữ/cả câu); `mergeMemoryRecords` giữ bản cũ nhất, tiêu đề đặc thù
+  nhất, category ưu tiên khác `personal`, cập nhật `updatedAt`, trả `removedIds`.
+- **Lưu & UI** (`js/rag.js`, `partials/rag.html`): `addMemoryItem` so vector mới + token với trí nhớ
+  hiện có **lúc lưu, hoàn toàn local** (không gọi mạng để so sánh, O(N) vài trăm vector); nếu trùng
+  thì gộp vào mục cũ, giữ `createdAt`/id, cập nhật `updatedAt`, tái sử dụng vector thành viên nếu
+  text+title khớp chính xác, chỉ nhúng lại khi nội dung gộp thay đổi. `extractAndLearnMemory` bỏ
+  pre-check `searchSimilarVectors` (chỉ còn 1 lần embedding/lần lưu), toast rõ "Đã gộp" hoặc "Đã lưu
+  mới"; `editMemory` dùng `saveVectorItem` để schedule sync. Thêm nút **"🧹 Gộp mục trùng"** cạnh
+  tìm kiếm (xác nhận trước khi gộp, báo số nhóm/số mục giảm/còn lại); mục thừa xoá qua
+  `deleteVectorItem` nên có tombstone; API mới `findDuplicates`/`mergeDuplicates`/
+  `findDuplicateMemories`/`mergeDuplicateMemories`.
+- **Sync & backup an toàn** (`js/sync-merge.js`, `js/sync.js`, `js/export.js`, `js/app.js`):
+  `SyncMerge.mergeKnowledge` lọc `deletedVectorIds` ở cả local/Cloud, union theo id, bản mới hơn
+  theo `max(updatedAt, createdAt, timestamp)` thắng, cùng timestamp khác nội dung giữ bản local và
+  báo `localAhead` để đẩy bản đã gộp lên Cloud, Cloud còn mục tombstone => `prunedRemote` +
+  `localAhead`. `sync.js` dùng helper này thay đoạn so `createdAt` cũ và bỏ việc lặng lẽ bỏ mục
+  trùng text. Backup JSON xuất thêm `deletedVectorIds`; import backup gộp tombstone vào localStorage
+  trước khi `importKnowledge` (backup cũ thiếu field vẫn hoạt động).
+- **Test**: thêm `test/memory-dedup.test.js` (15 test: lưu whisky gần trùng gộp còn 1, whisky vs cà
+  phê tách riêng dù cosine 0.99, chống gộp phủ định/năm sinh, giữ đủ chi tiết, tiêu đề/category, nút
+  Gộp mục trùng + gộp 3 mục còn 1 + tombstone, so sánh 0 embedding và chỉ nhúng lại 1 lần,
+  auto-learn chỉ 1 embedding, `mergeKnowledge` không hồi sinh mục đã gộp/xoá, cùng timestamp giữ bản
+  local). **Vitest 352/41 file**, **Playwright 37/37**, `node --check`, `sync-assets`,
+  `check-assets`, `check-map` xanh.
+- **Phiên bản/cache**: 1.1.176 (versionCode 176), `?v=176`, SW cache `jarvis-ai-pwa-v176`;
+  `memory-dedup.js` thêm vào `LAZY` + module-loader; bump query rag.js/sync.js/export.js.
+- **Cần kiểm tra**: thử nút "Gộp mục trùng" trên dữ liệu thật (đặc biệt bộ nhớ whisky đang có) và
+  sync 2 thiết bị Android thật sau v1.1.176.
+
 ## 2026-12-16 — Bugfix: Sidebar mobile mở/đóng tức thời, hết nhấp nháy/repaint (v1.1.175)
 
 - **Nguyên nhân**: `.sidebar` có `transition: transform 220ms, width 220ms`; trên mobile drawer cố

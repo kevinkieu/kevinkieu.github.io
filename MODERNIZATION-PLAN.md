@@ -3,18 +3,20 @@
 > **Tiến độ (cập nhật 2026-12-16):** Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A `7343102`, 3B
 > `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store, Sidebar session
 > list Svelte, globals shim removed, vanilla message rendering + fast-boot double render giữ nguyên.
-> Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật). Smart Model Router `/auto` bỏ hẳn
-> 2026-12-16. Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP,
-> BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist
-> sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn.
-> Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Tests 337 / 40 file; Playwright 37
-> E2E. Không còn nợ Phase 5/4/6. **Còn:** at-rest encryption full, Storybook/ADRs (không bắt buộc),
-> RAG nâng cao còn lại.
+> Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật). Bugfix RAG memory gần trùng v1.1.176
+> (`js/rag/memory-dedup.js` + nút Gộp mục trùng + `SyncMerge.mergeKnowledge` tombstone/updatedAt,
+> cần retest dữ liệu thật/sync Android). Smart Model Router `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4
+> (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP, BiometricPrompt, Android Share
+> Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist sync vẫn là cơ chế đồng bộ.
+> Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn. Phase 7 slice 1+2 xong
+> (v1.1.169/170), Wave 3A xong (v1.1.173). Tests 352 / 41 file; Playwright 37 E2E. Không còn nợ
+> Phase 5/4/6. **Còn:** at-rest encryption full, Storybook/ADRs (không bắt buộc), RAG nâng cao còn
+> lại.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
-> **Trạng thái hiện tại:** v1.1.175, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
+> **Trạng thái hiện tại:** v1.1.176, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
 > PWA + Android WebView, đã qua Waves 1–3B. **Ngày:** 2026-12-16
 
 ---
@@ -165,6 +167,14 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
     `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync đã tích hợp (b3e7fe3:
     payload memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty
     device không wipe, legacy accepted). Tests 268/31.
+- **2026-12-16 Bugfix RAG memory gần trùng (v1.1.176)**: `js/rag/memory-dedup.js` (lazy) gộp trí nhớ
+  gần trùng lúc lưu theo cosine 0.80/0.92 + token nội dung chung, chặn phủ định/đối lập/số khác
+  nhau, gộp chi tiết mới và giữ bản cũ nhất; `extractAndLearnMemory` bỏ pre-check embedding thừa;
+  nút "Gộp mục trùng" trong `partials/rag.html` gộp các mục đã có + xoá mục thừa qua
+  `deleteVectorItem` (tombstone); `SyncMerge.mergeKnowledge` tôn trọng tombstone hai phía, so
+  `max(updatedAt, createdAt, timestamp)`, cùng timestamp khác nội dung giữ local + `localAhead`;
+  backup JSON thêm `deletedVectorIds` và app.js gộp tombstone khi import backup. Tests 352/41 file;
+  Playwright 37/37. Cần retest dữ liệu thật/sync Android.
 - **2026-12-16 Bugfix Sidebar mobile (v1.1.175)**: drawer mobile mở/đóng tức thời, hết nhấp
   nháy/repaint trên WebView Android — bỏ transition `transform` khỏi `.sidebar`, `transition: none`
   cho drawer `<=768px`; bỏ `onclick` trực tiếp trùng delegation ở `js/app.js`; thêm
@@ -611,7 +621,8 @@ nếu ưu tiên web-only.
 
 1. Waves 1, 2A, 2B, 3A, 3B đã xong và push; Wave 3B giữ ranh giới và fast-boot double render giữ
    nguyên.
-2. Retest Sidebar mobile trên thiết bị Android thật sau v1.1.175.
+2. Retest Sidebar mobile trên thiết bị Android thật sau v1.1.175; retest nút "Gộp mục trùng" và sync
+   Gist 2 thiết bị Android thật sau v1.1.176.
 3. Các mục còn lại không phải nợ: at-rest encryption full, Storybook/ADRs, RAG nâng cao (chunk ngữ
    nghĩa, cross-encoder re-ranker), Web Vitals vào IndexedDB.
 4. Không làm Wave 4/Đợt 4, Phase 4/6, Smart Model Router `/auto`, native tool calling/MCP Streamable

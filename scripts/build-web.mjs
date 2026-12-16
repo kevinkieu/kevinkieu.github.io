@@ -64,6 +64,7 @@ const LAZY = [
   'rag.js',
   'rag/hybrid-search.js',
   'rag/memory-graph.js',
+  'rag/memory-dedup.js',
   'rag/extraction-ui.js',
   'fact-check.js',
   'rag/vector-index.js',
