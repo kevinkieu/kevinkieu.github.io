@@ -473,9 +473,9 @@ textarea:focus-visible {
   flex-direction: column;
   border-right: 1px solid var(--border);
   z-index: var(--z-sticky);
-  transition:
-    transform var(--transition-base),
-    width var(--transition-base);
+  /* Chỉ chuyển width ở tablet/desktop; drawer mobile không animate transform
+     để tránh nhấp nháy/compositing trên WebView Android. */
+  transition: width var(--transition-base);
   flex-shrink: 0;
   box-shadow: inset -1px 0 0 var(--border-glass);
 }
@@ -2475,6 +2475,8 @@ think {
     max-width: min(88vw, 360px);
     box-shadow: var(--shadow-xl);
     z-index: 1000;
+    /* Mở/đóng tức thời, không có transition transform/width trên drawer. */
+    transition: none;
   }
   .sidebar.active {
     transform: translateX(0);

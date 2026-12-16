@@ -25,7 +25,28 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 
 ---
 
-## 🧩 Module hóa `js/app.js` (cập nhật 2026-11-28)
+## 📌 Hiện trạng & lộ trình (cập nhật 2026-12-16)
+
+- **Phiên bản**: 1.1.175 (android versionCode 175 / versionName 1.1.175); cache
+  `jarvis-ai-pwa-v175`.
+- **Waves 1, 2A, 2B, 3A, 3B đã xong và push** (`3A 7343102`, `3B 8f4d4ec`). Wave 3B giữ ranh giới:
+  state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte, globals shim removed,
+  vanilla message rendering + fast-boot double render giữ nguyên.
+- **Bugfix Sidebar mobile v1.1.175**: drawer mobile mở/đóng tức thời, hết nhấp nháy/repaint; cần
+  retest trên thiết bị Android thật.
+- **Smart Model Router `/auto` bỏ hẳn** theo quyết định chủ dự án 2026-12-16.
+- **Đợt 4/Wave 4** (Cloudflare Workers + D1 sync với mã hoá E2E thay Gist, backup `.jarvis` ZIP +
+  checksum, BiometricPrompt, Android Share Intent, lớp LiveProvider) anh Huân xác nhận 2026-12-16
+  không làm; không phải nợ. **Gist sync vẫn là cơ chế đồng bộ**.
+- **Phase 4 (Voice local), Phase 6 (Capacitor/Tauri), native tool calling/MCP Streamable HTTP** tiếp
+  tục ngừng hẳn.
+- **Tests**: 337 unit test / 40 file; Playwright 37 E2E.
+- **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands cho một phần UI/state; không
+  framework nặng toàn app; build production bằng esbuild.
+
+---
+
+## 🧩 Module hóa `js/app.js`
 
 Đã tách `js/app.js` (từ ~5.800 dòng xuống ~4.300 dòng) thành các module classic script nạp trước
 `app.js`:
@@ -39,8 +60,10 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 - `js/native-sync.js` — đồng bộ native + cấu hình.
 - `js/offline-queue-ui.js` — UI hàng đợi ngoại tuyến.
 
-`app.js` giữ vai trò shell: alias `window.*` cho các hàm đã tách, wiring DOM và luồng gửi tin (chưa
-tách ở Giai đoạn 5).
+`app.js` giữ vai trò shell: alias `window.*` cho các hàm đã tách, wiring DOM và luồng gửi tin đã
+tách tiếp vào `js/send-pipeline.js` (Giai đoạn 5). State phiên/tin nhắn ở Wave 3B do Svelte store
+`src/svelte-island/session-store.svelte.ts` sở hữu; Sidebar/ChatView/Composer/SidePanel có Svelte
+islands giữ nguyên markup/id legacy.
 
 ## 🔐 Bảo mật, đồng bộ & build (cập nhật 2026-11-27)
 
@@ -51,7 +74,10 @@ tách ở Giai đoạn 5).
   Không phụ thuộc CDN nên APK offline vẫn chạy.
 - Đã áp dụng cho: chat/stream renderer, `markdown.worker.js` (escape trong `data-code`), Daily
   Briefing, xuất PDF/Word, Prompt Library và tên tệp đính kèm.
-- `index.html` có CSP: `object-src 'none'`, `base-uri 'self'`, chặn script `data:`/`blob:`.
+- `index.html` có CSP Phase 7 strict: `default-src 'self'`, `script-src` chỉ CDN `https://esm.sh`
+  (phần còn lại đã vendor), `object-src 'none'`, `base-uri 'self'`, `form-action 'none'`,
+  `frame-src 'self'`; `unsafe-inline` vẫn giữ kèm lý do (inline handler/polyfill/style + style động
+  do JS đọc/ghi).
 
 ### WebView Android
 
@@ -74,11 +100,14 @@ tách ở Giai đoạn 5).
 ### Build & kiểm thử
 
 ```bash
-npm test              # Vitest, test nạp chính mã trong js/ (không copy logic)
-npm run typecheck     # tsc --noEmit, checkJs: true, 0 lỗi
+npm test              # Vitest, 337 test / 40 file
+npm run typecheck     # tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js
+npm run typecheck:app # TypeScript strict cho src/svelte-island (tsconfig.app.json, 0 lỗi)
 npm run lint          # ESLint
 npm run build:web     # dist/ đầy đủ (bundle + classic .min.js + rag.worker.js)
 npm run check-assets  # mirror android/app/src/main/assets khớp web root
+npm run check-map     # boicanhduan.json khớp cây file
+npm run test:e2e      # Playwright E2E (37 test)
 ```
 
 _APK được build tự động bởi GitHub Actions khi push lên main/master. Tải file `JarvisAI.apk` từ
@@ -148,8 +177,8 @@ _APK được build tự động bởi GitHub Actions khi push lên main/master.
 ### 🌟 Tổng Quan Dự Án
 
 **Jarvis AI** là một ứng dụng web lũy tiến (Progressive Web App - PWA) kiêm ứng dụng Android độc
-lập, được xây dựng hoàn toàn bằng **Vanilla JavaScript (ES Modules)** nguyên bản, không phụ thuộc
-vào các framework nặng nề.
+lập, được xây dựng bằng **Vanilla JavaScript (ES Modules)** kết hợp **Svelte 5 islands** cho một
+phần UI/state, không phụ thuộc vào các framework nặng nề.
 
 Ứng dụng kết hợp sức mạnh của **Google Gemini 4 Live API** (dự phòng Gemini 3.8 Live) qua kết nối
 WebSocket hai chiều (Bi-directional Streaming), mang lại trải nghiệm đàm thoại giọng nói, video trực
@@ -201,7 +230,6 @@ qua cầu nối native OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị
   trong cặp dấu #từ khóa#.
 - **Định dạng văn bản & Đồ họa đỉnh cao**:
   - Hỗ trợ công thức Toán học chuẩn **KaTeX / LaTeX** ($E = mc^2$).
-  - Vẽ sơ đồ tư duy, lưu trình tự động bằng mã **Mermaid.js**.
   - Tô màu mã nguồn (Syntax Highlighting) kèm nút sao chép nhanh 1 chạm.
 - **Đa phương thức (Multimodal Input)**: Kéo thả hình ảnh, tài liệu PDF, file mã nguồn TXT/JS/PY,
   file ghi âm để phân tích.
@@ -226,7 +254,8 @@ qua cầu nối native OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị
   khớp; rỗng/lỗi thì không đổi hành vi. Công tắc `jarvis_memory_tiers_enabled`.
 - **Backup JSON** export/import bao gồm episodes/facts/entities/edges; **Gist sync đã tích hợp**
   (b3e7fe3): payload `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, union theo id (timestamp
-  mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận. Tests 292/33.
+  mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận. Tests 337/40
+  file; Playwright 37/37.
 
 #### 4. 💊 Tủ Thuốc Max Care & Báo Thức Nhắc Uống Thuốc (Max Care Pill & Health Reminder)
 
@@ -344,14 +373,19 @@ Jarvis AI/
 │   └── rag.css         # Giao diện Kho Tri Thức, RAG & Tìm kiếm Ngữ nghĩa
 │
 ├── js/
-│   ├── app.js          # Logic ứng dụng, Chat, Markdown, Quản lý Key & Max Care
+│   ├── app.js          # Logic ứng dụng, Chat, Markdown, Quản lý Key & Max Care (shell; luồng gửi tin đã tách vào send-pipeline.js)
 │   ├── sync.js         # Đồng bộ Cloud 2 chiều & Tự động hợp nhất GitHub Gist
 │   ├── live.js         # Multimodal Live Voice & Video WebSocket
 │   ├── translate.js    # Thông dịch viên 2 chiều Gemini 4 Live (dự phòng 3.8)
 │   ├── tts.js          # Chuyển văn bản thành giọng nói
 │   ├── rag.js          # Động cơ RAG, Vector IndexedDB & Gemini Embedding 2
+│   ├── send-pipeline.js # Luồng gửi tin (stream/interactions/failover)
 │   └── rag/
 │       └── memory-graph.js  # Memory Tiers + Knowledge Graph pure logic (v10)
+│
+├── src/
+│   └── svelte-island/
+│       └── session-store.svelte.ts # Wave 3B Svelte store cho sessions/activeId/chatHistory/openTabs/sessionFilter
 │
 └── android/            # Mã nguồn dự án Android (WebView Bridge & Max Care Native Alarms)
 ```
@@ -409,14 +443,31 @@ Jarvis AI/
 ### 🌟 Project Overview
 
 **Jarvis AI** is an advanced, privacy-first Progressive Web App (PWA) and standalone Android
-application built entirely with **Vanilla JavaScript (ES Modules)**, without the overhead of heavy
-front-end frameworks.
+application built with **Vanilla JavaScript (ES Modules)** plus **Svelte 5 islands** for parts of UI
+and state, without the overhead of heavy front-end frameworks.
 
 Leveraging the cutting-edge **Google Gemini 4 Live API** (fallback Gemini 3.8 Live) via
 bidirectional WebSockets (`BidiGenerateContent`), Jarvis AI delivers instant, human-like voice/video
 conversations, split-screen bilateral live interpretation, and real-time internet search
 capabilities. Live runs on Android via the native OkHttp WebSocket bridge; browsers/PWA are blocked
 by Google (1006) and show "Android app only".
+
+### Current State (2026-12-16)
+
+- **Version**: 1.1.175 (cache `jarvis-ai-pwa-v175`).
+- **Waves 1, 2A, 2B, 3A, 3B done and pushed** (`3A 7343102`, `3B 8f4d4ec`); Wave 3B keeps its
+  boundary: session/message state in a true Svelte reactive store, Sidebar session list in Svelte,
+  globals shim removed, vanilla message rendering and fast-boot double render deliberately kept.
+- **Sidebar mobile bugfix v1.1.175** needs real-device Android retest.
+- **Smart Model Router `/auto` dropped permanently**.
+- **Wave 4 / Batch 4** (Cloudflare Workers + D1 sync with E2E encryption replacing Gist, `.jarvis`
+  ZIP backup with checksum, BiometricPrompt, Android Share Intent, LiveProvider abstraction)
+  confirmed by owner anh Huân on 2026-12-16 as **not done**; Gist sync remains the sync mechanism.
+- **Phase 4 (Voice local), Phase 6 (Capacitor/Tauri), native tool calling / MCP Streamable HTTP**
+  remain stopped permanently.
+- **Tests**: 337 unit tests / 40 files; Playwright 37 E2E.
+- **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands for parts of UI/state; production
+  build with esbuild.
 
 ---
 
@@ -452,8 +503,8 @@ by Google (1006) and show "Android app only".
 
 #### 3. 💬 Intelligent Chat & Extended Reasoning
 
-- **Wide Range of Gemini Models**: Gemini 2.5 Flash, 2.5 Pro, 4 Live, 3.8 Live, and 3.1 Flash Live
-  Preview.
+- **Wide Range of Models**: Google Gemini (stream/interactions/live/TTS/embedding) plus OpenRouter,
+  NVIDIA, Cohere and Experiential Labs gateways.
 - **In-Call Web Search**: AI triggers Tavily/Jina; an embedded fallback Tavily key is provided (user
   key in Settings takes precedence).
 - **Extended Thinking Mode**: Custom thinking token budget controls for deep logical reasoning and
@@ -462,7 +513,6 @@ by Google (1006) and show "Android app only".
   and Jina AI.
 - **Rich Markdown Formatting**:
   - Full **KaTeX / LaTeX** mathematical formula rendering.
-  - Interactive **Mermaid.js** diagrams and flowcharts.
   - Syntax highlighted code blocks with one-click copying.
 - **Multimodal Uploads**: Drag-and-drop support for images, PDFs, audio clips, and source code
   files.
@@ -487,7 +537,8 @@ by Google (1006) and show "Android app only".
   match; empty/error = no injection. Toggle `jarvis_memory_tiers_enabled`.
 - **Backup JSON** export/import includes episodes/facts/entities/edges; **Gist sync integrated**
   (b3e7fe3): payload `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, union by id (newer
-  timestamp wins), empty device cannot wipe the other side, legacy payloads accepted. Tests 292/33.
+  timestamp wins), empty device cannot wipe the other side, legacy payloads accepted. Tests 337/40
+  file; Playwright 37/37.
 
 #### 4. 💊 Max Care Pill & Health Medication Reminder
 
@@ -572,7 +623,6 @@ Jarvis AI/
 ├── index.html          # Core web application entry point
 ├── manifest.json       # Web App Manifest (PWA configuration)
 ├── sw.js               # Service Worker for offline asset caching
-├── build-apk.bat       # Automated Android APK build script
 │
 ├── css/
 │   ├── style.css       # Main Cyberpunk & Glassmorphism styles
@@ -582,14 +632,19 @@ Jarvis AI/
 │   └── rag.css         # Knowledge Base & Semantic Search styles
 │
 ├── js/
-│   ├── app.js          # Core app controller, chat, markdown, keys & Max Care
+│   ├── app.js          # Core app controller, chat, markdown, keys & Max Care (shell; send pipeline in send-pipeline.js)
 │   ├── sync.js         # 2-Way Smart Merge GitHub Gist sync engine
 │   ├── live.js         # Multimodal Live WebSockets streaming module
 │   ├── translate.js    # Gemini 4 Live bilateral translation engine (fallback 3.8)
 │   ├── tts.js          # Speech synthesis audio studio
 │   ├── rag.js          # Gemini Embedding 2 RAG & Vector Engine
+│   ├── send-pipeline.js # Message send pipeline (stream/interactions/failover)
 │   └── rag/
 │       └── memory-graph.js  # Memory Tiers + Knowledge Graph pure logic (v10)
+│
+├── src/
+│   └── svelte-island/
+│       └── session-store.svelte.ts # Wave 3B Svelte store for sessions/activeId/chatHistory/openTabs/sessionFilter
 │
 └── android/            # Android native project assets (WebView Bridge & Max Care Alarms)
 ```

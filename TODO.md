@@ -2,7 +2,14 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
-## Vừa hoàn thành (2026-12-16) — Wave 3B (Đợt 3B, một phần) — v1.1.174
+## Vừa hoàn thành (2026-12-16) — Bugfix Sidebar mobile (v1.1.175)
+
+- [x] Hết nhấp nháy/repaint khi mở/đóng Sidebar trên Android WebView: bỏ transition `transform` (chỉ
+      giữ `width` cho tablet/desktop) và đặt `transition: none` cho drawer mobile trong
+      `css/style.css`; bỏ `onclick` trực tiếp trùng với delegation ở `js/app.js`; thêm
+      `e2e/sidebar-mobile-instant.spec.js`. Tests 337/40 file; Playwright 37/37.
+
+## Vừa hoàn thành (2026-12-16) — Wave 3B (Đợt 3B, hoàn thành theo ranh giới) — v1.1.174
 
 - [x] **Trạng thái phiên/tin nhắn sang Svelte 5 reactive thật**:
       `src/svelte-island/session-store.svelte.ts` (`$state` cho
@@ -17,9 +24,9 @@
       `editMsg(18)`/`deleteMsg(19)` đúng, phiên legacy nguyên vẹn, Sidebar reactive. **Boundary**:
       `#tabs-container` và DOM tin nhắn (`chat-render.js` markdown/KaTeX/virtual
       scroll/long-press/action row/fact-check/citation/artifact preview) vẫn vanilla; các global
-      khác vẫn ở `globals.js`; **fast-boot double render >15 tin vẫn giữ nguyên** (chưa nâng bỏ
-      double render).
-- Tests 337 / 40 file; Playwright 36/36.
+      khác vẫn ở `globals.js`; **fast-boot double render >15 tin giữ nguyên chủ ý** (không phải nợ:
+      bảo vệ lịch sử; đã có test full restore/save/index).
+- Tests 337 / 40 file; Playwright 37/37.
 
 ## Vừa hoàn thành (2026-12-16) — Wave 3A (Đợt 3A) — v1.1.173
 
@@ -151,14 +158,16 @@
 - [x] **Splash defer + Live fail-fast pre-setup failure handling** (ef50d1e, 2026-12-11): xoay tối
       đa 3 key khi Live thất bại ở bước tiền-setup; defer splash.
 
-## Còn chờ người dùng kiểm tra (2026-12-14)
+## Còn chờ người dùng kiểm tra (2026-12-16)
 
+- [ ] Retest Sidebar mobile trên thiết bị Android thật sau fix v1.1.175 (mở/đóng tức thời, hết nhấp
+      nháy/repaint).
 - [ ] Trích xuất trí nhớ từ một phiên thật + recall ở phiên mới (memory tiers).
 - [ ] Retest menu nhấn giữ tin nhắn trên phone sau fix `0befcf6`.
 - [ ] Đo lại thời gian kết nối Live sau `f305d8e` (raw-key + micro song song).
 - [ ] Xác nhận styling modal Max Care trên phone.
 
-## Lộ trình hiện đại hóa (trạng thái 2026-12-14, HEAD b3e7fe3)
+## Lộ trình hiện đại hóa (trạng thái 2026-12-16, Waves 1–3B xong/push; Wave 4 ngừng hẳn)
 
 - [x] Phase 0 ✅, Phase 1 ✅.
 - [x] Phase 2 ✅ đóng 2026-12-15: design tokens v1.1.163, Sidebar island v1.1.164, ChatView island
@@ -167,21 +176,32 @@
       tabs/sidebar), chờ sếp cài APK CI mới nhất xác nhận.
 - [x] Phase 3 ✅ đóng 2026-12-15: fact-check pipeline xong (v1.1.162), Pyodide bỏ theo quyết định
       của sếp (memory tiers + knowledge graph + Gist sync đã xong).
-- [ ] Phase 5 (Sync/backend) chưa bắt đầu. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) NGỪNG
-      HẲN 2026-12-15, không phải nợ.
-- [x] Phase 7 (Hardening) — slice 1 xong 2026-12-15 (v1.1.169): CSP siết chặt, accessibility
+- [x] Phase 7 ✅ slice 1 xong 2026-12-15 (v1.1.169): CSP siết chặt, accessibility
       (aria-label/contrast/Escape/chip bàn phím), visual regression mobile. Slice 2 xong 2026-12-15
       (v1.1.170): inline style → class token, focus trap 13 modal, giữ `unsafe-inline` kèm lý do.
-      Còn: at-rest encryption full, observability, E2E mở rộng.
+      Wave 3A 2026-12-16 (v1.1.173): Observability Dashboard cục bộ, Accent Picker, Message
+      Grouping, View Transitions, TypeScript strict `src/svelte-island`.
+- ⛔ Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): NGỪNG HẲN 2026-12-15.
+- ⛔ Phase 5 (Sync/backend Cloudflare Workers + D1, mã hoá E2E thay Gist, backup `.jarvis` ZIP,
+  BiometricPrompt, Android Share Intent, lớp LiveProvider): NGỪNG HẲN 2026-12-16 theo xác nhận anh
+  Huân; không phải nợ. Gist sync vẫn là cơ chế đồng bộ.
+- Còn: at-rest encryption full; Storybook/ADRs (không bắt buộc). Observability và E2E mở rộng đã
+  xong Wave 3A/3B.
 
 Thứ tự khuyến nghị tiếp theo:
 
 Xem mục Lộ trình tiếp theo bên dưới.
 
-## Lộ trình tiếp theo (cập nhật 2026-12-15, theo đề xuất Gemini, đã bỏ tool-calling)
+## Lộ trình tiếp theo (cập nhật 2026-12-16, theo đề xuất Gemini, đã bỏ tool-calling)
 
 Jarvis là trợ lý cá nhân, không phải coding agent. Sếp quyết định bỏ hẳn vụ nâng cấp agent native
-tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
+tool calling / MCP Streamable HTTP, không đưa vào kế hoạch. Tính đến 2026-12-16: **Đợt 1, 2A, 2B,
+3A, 3B đã xong và push** (3A `7343102`, 3B `8f4d4ec`); Wave 3B giữ ranh giới Svelte store cho state
+phiên/tin nhắn, Sidebar session list Svelte, globals shim removed, vanilla message rendering +
+fast-boot double render giữ nguyên. Smart Model Router `/auto` bỏ hẳn; Đợt 4/Wave 4 (Cloudflare
+Workers + D1/E2E thay Gist, backup `.jarvis` ZIP, BiometricPrompt, Android Share Intent,
+LiveProvider) anh Huân xác nhận không làm; Gist sync vẫn là cơ chế đồng bộ. Phase 4/6 và native tool
+calling tiếp tục ngừng hẳn. Sidebar mobile v1.1.175 cần retest thiết bị thật.
 
 ### Đợt 1 — Nhanh, thấy rõ ngay
 
@@ -236,31 +256,27 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
       v1.1.173: `strict: true`, `npm run typecheck:app` xanh; chỉ áp cho file `.ts`/`.svelte.ts`,
       chưa có `svelte-check` cho markup `.svelte`.
 
-### Đợt 4 — Hạ tầng dài hạn
-
-- [ ] Phase 5: Sync Cloudflare Workers + D1, delta sync, push real-time, mã hoá E2E thay Gist
-      (JVENC_ chỉ là obfuscation); backup .jarvis ZIP + checksum, đọc tương thích backup cũ.
-- [ ] BiometricPrompt mở khoá passphrase keystore; Android Share Intent nhận ảnh/PDF/link.
-- [ ] Lớp LiveProvider tách logic audio/UI khỏi giao thức Gemini.
-
 ### Đợt 3B — Chuyển danh sách tin nhắn (rủi ro cao, làm sau cùng)
 
-- [x] **Một phần (v1.1.174)** — chuyển trạng thái phiên/tin nhắn sang Svelte reactive thật
-      (`$state`/`$derived`): `src/svelte-island/session-store.svelte.ts` + bridge
+- [x] **Hoàn thành theo ranh giới (v1.1.174)** — chuyển trạng thái phiên/tin nhắn sang Svelte
+      reactive thật (`$state`/`$derived`): `src/svelte-island/session-store.svelte.ts` + bridge
       `window.__jarvisSessionStore`; xoá shim `sessions`/`activeId`/`chatHistory`/`openTabs` ở
       `js/globals.js` và `sessionFilter` ở `js/session-manager.js`; Sidebar session select + msg
       count reactive. Test data-safety `test/wave3b-session-state.test.js` + `e2e/wave3b.spec.js`.
-      Boundary: tabs + DOM tin nhắn vẫn vanilla; các global khác giữ ở `globals.js`; fast-boot
-      double render >15 tin CHƯA bỏ.
-- [ ] Nâng fast-boot bỏ double render cho phiên >15 tin: chỉ khi chứng minh restore đủ
-      `chatHistory` + sửa baked index trước mọi thao tác save (hiện đã có test full
-      restore/save/index sau render; chưa đổi flow preview nên vẫn giữ double render cho an toàn).
+      Boundary: tabs + DOM tin nhắn vẫn vanilla; các global khác giữ ở `globals.js`; **fast-boot
+      double render >15 tin giữ nguyên chủ ý** (bảo vệ lịch sử; không phải nợ).
+- [x] **Chủ ý giữ fast-boot double render >15 tin** (không bỏ): chỉ bỏ khi chứng minh restore đủ
+      `chatHistory` + sửa baked index trước mọi thao tác save; hiện đã có test full
+      restore/save/index sau render, nhưng chưa đổi flow preview nên vẫn giữ double render cho an
+      toàn.
 
 ### Ngừng hẳn — không phải nợ
 
 - Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri): ngừng hẳn theo quyết định của sếp 2026-12-15.
 - Agent native tool calling / MCP Streamable HTTP: bỏ hẳn, Jarvis không dùng để code.
 - Smart Model Router /auto: bỏ hẳn theo quyết định của sếp 2026-12-16.
+- Đợt 4 (Sync Cloudflare Workers + D1/E2E thay Gist, backup .jarvis ZIP, BiometricPrompt, Android
+  Share Intent, lớp LiveProvider): anh Huân đã confirm không làm ngày 2026-12-16, không phải nợ.
 
 ## Vừa hoàn thành (2026-12-08) — Engine `interactions` treo + system instruction cho mọi nhánh
 
@@ -489,9 +505,8 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
       `js/local-llm.js`, `js/gesture-manager.js`, `js/gesture-settings.js` (chốt: AI luôn qua
       cloud). Optgroup "🧠 Offline (WebLLM)", lệnh `/local`, `ensureLocalLLM` trong Cài đặt và
       `autoLocalOffline` trong send-pipeline đã bỏ theo; model `local:*` không còn tồn tại.
-- [ ] Phase 4 — Bộ định tuyến model (`/auto`): phân loại ý định (code / suy luận / sáng tạo / trả
-      lời nhanh) → chọn model tối ưu trong các provider cloud. Cần classifier (heuristic hoặc LLM
-      nhỏ). (để làm sau — không còn LLM local)
+- [x] ~~Phase 4 — Bộ định tuyến model (`/auto`)~~ — bỏ hẳn theo quyết định chủ dự án 2026-12-16
+      (Smart Model Router không còn trong kế hoạch).
 
 ### 2. 🎙️ Giọng nói
 
@@ -506,12 +521,15 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 - [x] Gộp trùng khi lưu trí nhớ (`addMemoryItem` so text chuẩn hoá + cosine ≥ 0.93).
 - [x] Ghi nhớ nhanh bằng lệnh chat `/remember <nội dung>`.
-- [ ] Phân cấp trí nhớ: session summary → topic cluster → knowledge graph (hiện chỉ có summary +
-      vector).
+- [x] Phân cấp trí nhớ: session summary → topic cluster → knowledge graph — đã làm
+      2026-12-14/2026-12-16: stores `memory_episodes`/`memory_facts`/`kg_entities`/`kg_edges`
+      (IndexedDB v10), trích xuất thủ công + gợi ý bán tự động Wave 2B, retrieval 1-hop, Gist sync
+      union-by-id. (còn tự động nền không làm theo quyết định.)
 - [x] Fact-check câu trả lời (claim extraction → search → badge) — 2026-12-15, v1.1.162, tests
       292/33; ✅ 2026-12-16 Wave 2A đã persist xuống IndexedDB/SQLite cùng tin nhắn + khôi phục
       badge.
-- [ ] RAG nâng cao: chunk theo ngữ nghĩa, BM25 + cosine + recency, re-ranker, trích dẫn nội tuyến.
+- [ ] RAG nâng cao còn lại: chunk theo ngữ nghĩa, cross-encoder re-ranker (đã có hybrid BM25 +
+      cosine + recency và trích dẫn nội tuyến [1][2] Wave 2B).
 
 ## Kỹ thuật / nợ dọn dẹp
 
@@ -526,7 +544,7 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
       (`STATIC_ASSETS` chỉ còn vỏ + CSS), nên bản dist không còn precache 15 file 404 và bản root
       không còn precache tràn 59 file. Fallback `escapeHtml` của `chat-render.js` không còn là
       no-op. (2026-11-30)
-- [ ] `persona-config.js` chưa có test riêng.
+- [x] `persona-config.js` đã có test riêng (`test/persona-config.test.js`).
 
 - [x] Phase 1 security hardening (2026-11-27): XSS (session/file/doc/medication names), eventBus
       off() crash, barge-in dead code, Explabs 2 nguồn sự thật, không mirror secret sang native

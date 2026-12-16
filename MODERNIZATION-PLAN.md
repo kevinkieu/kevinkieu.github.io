@@ -1,26 +1,21 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-14):** Phase 0 ✅, Phase 1 ✅ (parity test SQLite/IDB), Phase 2 ✅
-> phần đã chốt (**2.0 Svelte island**, **2.1 Command Palette**, **2.2 ConfirmModal**, **2.3 Composer
-> island**, **2.4 multi-pane Ghi chú/Agent**), Phase 3 ✅ phần đã chốt (**hybrid retrieval
-> BM25+recency**, **agent loop + tool registry + MCP bridge**, **memory tiers + knowledge graph**).
-> 2026-12-11/13: Live lên Gemini 4 Live mặc định + cầu nối WebSocket native OkHttp + Tavily fallback
->
-> - chẩn đoán browser bị Google chặn Live; cúp máy không tự gọi lại; Phiên dịch trực tiếp lên 4
->   Live; UI glassmorphism + long-press menu tin nhắn; tăng tốc kết nối. 2026-12-14: boot
->   optimization round 1+2 (splash sớm, main-thread render, lazy module, V8 cache header, offload
->   sessions_backup, fast-boot snapshot, build config) — cold start nhanh, user xác nhận; memory
->   tiers + knowledge graph (IndexedDB v10, js/rag/memory-graph.js, trích xuất thủ công, retrieval
->   1-hop, backup JSON, Gist sync b3e7fe3: payload memoryEpisodes/memoryFacts/kgEntities/kgEdges,
->   union-by-id, newer timestamp wins, empty device không wipe, legacy accepted). Tests 268 / 31
->   file. **Chưa làm:** Tailwind v4 thật (tokens xong), Pyodide runner (đã bỏ), fact-check.
+> **Tiến độ (cập nhật 2026-12-16):** Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A `7343102`, 3B
+> `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store, Sidebar session
+> list Svelte, globals shim removed, vanilla message rendering + fast-boot double render giữ nguyên.
+> Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật). Smart Model Router `/auto` bỏ hẳn
+> 2026-12-16. Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP,
+> BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist
+> sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn.
+> Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Tests 337 / 40 file; Playwright 37
+> E2E. Không còn nợ Phase 5/4/6. **Còn:** at-rest encryption full, Storybook/ADRs (không bắt buộc),
+> RAG nâng cao còn lại.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
-> **Trạng thái hiện tại:** v1.1.160, Vanilla JS (IIFE trên `window`), IndexedDB, PWA + Android
-> WebView, đã qua nhiều phase tối ưu (A–D, virtual scroll, AudioWorklet, smart sync…).  
-> **Ngày:** 2026-12-13
+> **Trạng thái hiện tại:** v1.1.175, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
+> PWA + Android WebView, đã qua Waves 1–3B. **Ngày:** 2026-12-16
 
 ---
 
@@ -35,9 +30,9 @@
 - **Tính năng sâu**: Live voice/video, thông dịch 2 chiều, RAG vector, TTS studio, medication alarms
   native Android, smart sync 2 chiều.
 - **Hiệu năng đã được chăm sóc**: AudioWorklet, embedding batch, virtual scroll, lazy CSS/module,
-  service worker v110, Android assets bundle.
-- **Chất lượng engineering**: Vitest 162+ test, tsc 0 lỗi, ESLint, Playwright smoke, CI web-checks,
-  check-models/check-map/check-assets.
+  service worker v175, Android assets bundle.
+- **Chất lượng engineering**: Vitest 337 test, tsc 0 lỗi cho src/svelte-island, ESLint, Playwright
+  37 E2E, CI web-checks, check-models/check-map/check-assets.
 - **Bảo mật**: sanitize XSS, CSP, WebView bridge lockdown, keystore rotation.
 
 ### 1.2 Điểm nghẽn / nợ kỹ thuật (cần hiện đại hóa)
@@ -54,9 +49,10 @@
 | 8   | **Android = WebView mirror**                           | Native chỉ medication alarms + file bridge; không biometric, không system share deeply, build Gradle nặng.                    |
 | 9   | **Không có agent/tool framework**                      | Tool use ad-hoc trong send-pipeline; không MCP, không plugin, không scheduler.                                                |
 
-| 11 | **Không có observability** | `error_log` IndexedDB store nhưng không dashboard/telemetry;
-không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` monolith; nhiều
-`style="..."` inline trong HTML partials. |
+| 11 | **Observability đã có cục bộ (Wave 3A)** | `js/observability.js` + Settings: cold start, TTFT
+theo provider/model, pill 429/503/failover, dung lượng lưu trữ, redact secret, clear/reset; còn perf
+budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `style.css` monolith; nhiều
+`style="..."` inline trong HTML partials (slice 2 đã migrate 192 class `.u-*`). |
 
 ### 1.3 Ràng buộc không được phá
 
@@ -64,7 +60,7 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 - Privacy-first (key không rời máy trừ khi user sync).
 - Đa provider (không lock-in Google).
 - Android APK phải build được qua CI.
-- Không phá test hiện có (162+).
+- Không phá test hiện có (337).
 - **Không dùng LLM cục bộ** (không Ollama/WebLLM/llama.cpp). AI luôn qua cloud provider. (Quyết định
   của chủ dự án.)
 
@@ -169,11 +165,20 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
     `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync đã tích hợp (b3e7fe3:
     payload memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty
     device không wipe, legacy accepted). Tests 268/31.
-- **2026-12-16 Wave 3A ✅ (v1.1.173)**: Observability Dashboard cục bộ (`js/observability.js` +
-  fieldset Settings, cold start, TTFT theo provider/model, 429/503/failover 7 ngày cap 200 event, đo
-  dung lượng IndexedDB/SQLite OPFS/HNSW/localStorage khi mở, clear/reset, privacy-safe, hook
-  `send-pipeline.js`); Accent Color Picker (`js/accent-color.js`, preset + hex, token CSS theo
-  light/dark/amoled/sepia); Message Grouping (`js/message-grouping.js` +
+- **2026-12-16 Bugfix Sidebar mobile (v1.1.175)**: drawer mobile mở/đóng tức thời, hết nhấp
+  nháy/repaint trên WebView Android — bỏ transition `transform` khỏi `.sidebar`, `transition: none`
+  cho drawer `<=768px`; bỏ `onclick` trực tiếp trùng delegation ở `js/app.js`; thêm
+  `e2e/sidebar-mobile-instant.spec.js`. Tests 337/40; Playwright 37/37. Cần retest thiết bị thật.
+- **2026-12-16 Wave 3B ✅ (v1.1.174)**: trạng thái phiên/tin nhắn sang Svelte 5 `$state` store thật
+  (`src/svelte-island/session-store.svelte.ts`, `window.__jarvisSessionStore`, `$state.snapshot`
+  trước khi ghi IndexedDB/sync); xoá shim `sessions`/`activeId`/`chatHistory`/`openTabs` ở
+  `js/globals.js` và `sessionFilter` ở `js/session-manager.js`; Sidebar session select +
+  `#session-msg-count` reactive `$derived`. Boundary: tabs + DOM tin nhắn vẫn vanilla; fast-boot
+  double render >15 tin giữ nguyên. Tests `test/wave3b-session-state.test.js` +
+  `e2e/wave3b.spec.js`. fieldset Settings, cold start, TTFT theo provider/model, 429/503/failover 7
+  ngày cap 200 event, đo dung lượng IndexedDB/SQLite OPFS/HNSW/localStorage khi mở, clear/reset,
+  privacy-safe, hook `send-pipeline.js`); Accent Color Picker (`js/accent-color.js`, preset + hex,
+  token CSS theo light/dark/amoled/sepia); Message Grouping (`js/message-grouping.js` +
   chat-render/session-manager/ send-pipeline giữ action row/long-press/fact-check/citation); View
   Transitions có fallback/ reduced-motion/mobile guard (`js/view-transitions.js`, theme-scheduler,
   main.ts panel); TypeScript strict riêng `src/svelte-island` qua `tsconfig.app.json` +
@@ -190,23 +195,25 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
 
 ### Việc tiếp theo (ưu tiên)
 
-Trạng thái 2026-12-15 (main): Phase 0 ✅, Phase 1 ✅; Phase 2 ✅ đóng 2026-12-15 (tokens v1.1.163,
-Sidebar v1.1.164, ChatView v1.1.165, hotfix boot WebView cũ v1.1.168 (thứ tự nạp island,
-tabs/sidebar) đã xác nhận ổn trên điện thoại 2026-12-15); Phase 3 ✅ đóng 2026-12-15 (fact-check
-xong v1.1.162, Pyodide bỏ theo quyết định của sếp) (memory tiers + knowledge graph + Gist sync đã
-xong); Phase 5 (Sync/backend) chưa bắt đầu; Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) NGỪNG
-HẲN 2026-12-15, không phải nợ; Phase 7 (Hardening) slice 1 xong 2026-12-15 v1.1.169 (CSP,
-accessibility, visual regression; commit 2152a89). CI release chỉ còn một file JarvisAI.apk
-(0840602).
+Trạng thái 2026-12-16: Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A `7343102`, 3B `8f4d4ec`); Wave 3B
+giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte, globals
+shim removed, vanilla message rendering + fast-boot double render giữ nguyên. Bugfix Sidebar mobile
+v1.1.175 cần retest thiết bị thật. Smart Model Router `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4
+(Cloudflare Workers
+
+- D1/E2E thay Gist, backup `.jarvis` ZIP, BiometricPrompt, Android Share Intent, LiveProvider) anh
+  Huân xác nhận 2026-12-16 không làm; Gist sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và
+  Phase 6 (Capacitor/Tauri) NGỪNG HẲN 2026-12-15. Phase 7 slice 1+2 + Wave 3A xong. Tests 337/40;
+  Playwright 37.
 
 Thứ tự khuyến nghị tiếp theo:
 
-Xem mục Lộ trình tiếp theo bên dưới (đợt 1–4, ưu tiên dùng cá nhân).
+Xem mục Lộ trình tiếp theo bên dưới (đợt 1–3B xong; đợt 4 ngừng hẳn, không phải nợ).
 
 ## Lộ trình tiếp theo
 
-Roadmap đợt 1–4 chỉ ghi một nơi duy nhất trong `TODO.md` (mục "Lộ trình tiếp theo") để tránh trùng
-lặp và lệch trạng thái. File này giữ kế hoạch hiện đại hóa và lịch sử các phase.
+Roadmap đợt 1–3B đã xong và push; đợt 4 ngừng hẳn theo xác nhận anh Huân 2026-12-16 (không phải nợ),
+Gist sync giữ nguyên. File này giữ kế hoạch hiện đại hóa và lịch sử các phase.
 
 ## 2. Mục tiêu hiện đại hóa
 
@@ -327,7 +334,9 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 - **Accessibility**: focus management, screen reader, keyboard nav (đã một phần).
 - **Theming**: light/dark/sepia + accent color picker (TODO còn lại).
 
-### G. Sync & backend
+### G. Sync & backend ⛔ NGỪNG HẲN 2026-12-16 (anh Huân xác nhận; không phải nợ)
+
+⛔ Không làm các mục dưới đây; **Gist sync vẫn là cơ chế đồng bộ**:
 
 - **Thay Gist bằng self-hosted sync**: Cloudflare D1 + Workers (hoặc Supabase) với E2E encryption
   (client encrypt payload bằng passphrase-derived key, server chỉ lưu ciphertext).
@@ -337,7 +346,9 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 - **Conflict resolution**: last-write-wins per field + tombstone.
 - **Backup**: export encrypted `.jarvis` bundle (ZIP) với checksum; restore wizard.
 
-### H. Android / Desktop runtime
+### H. Android / Desktop runtime ⛔ NGỪNG HẲN 2026-12-15/2026-12-16 (không phải nợ)
+
+⛔ Không làm các mục dưới đây; Android vẫn là WebView mirror + medication alarms:
 
 - **Capacitor 6** thay vì raw WebView+Gradle: native plugins (biometric, filesystem, share,
   notifications, alarms) chuẩn, build đơn giản hơn, web code unchanged.
@@ -366,7 +377,10 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 - **Visual regression**: Playwright screenshot compare.
 - **E2E**: mở rộng Playwright (login flow, sync, live call mock).
 
-### K. Plugin / MCP / Automation
+### K. Plugin / MCP / Automation ⛔ NGỪNG HẲN 2026-12-16 (nâng cấp native tool calling/MCP Streamable HTTP)
+
+⛔ Không làm nâng cấp agent native tool calling / MCP Streamable HTTP (Jarvis không dùng để code).
+Giữ nguyên agent loop/tool registry/MCP client hiện có, không mở rộng thêm:
 
 - **MCP client** trong app: connect to MCP servers (filesystem, github, brave, etc.) → tools
   available to agent.
@@ -457,35 +471,43 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
       không wipe, legacy accepted. ✅
 - [x] Agent loop + tool registry + MCP client: `js/agent/tool-registry.js`, `agent-loop.js`,
       `mcp-tools.js` (config `jarvis_mcp_servers`) + `js/mcp-client.js` (Phase 0), bridge
-      `window.JarvisAgent`. 20 test. (chưa: nối agent vào luồng chat thật + eval set) ✅
+      `window.JarvisAgent`. 20 test. Nối agent vào luồng chat đã xong 2026-12-08
+      (`js/agent/agent-chat.js`); eval set chưa làm. Nâng cấp native tool calling/MCP Streamable
+      HTTP ngừng hẳn 2026-12-16. ✅
 - [x] Code execution sandbox (Pyodide): bỏ theo quyết định của sếp 2026-12-15, đóng Phase 3.
 - [x] Fact-check pipeline. (xong 2026-12-15, v1.1.162)
 
 **Deliverable**: RAG chính xác hơn (đo bằng eval set cá nhân); agent thực hiện tác vụ nhiều bước.
 
-### Phase 4 — Voice (3–4 tuần)
+### Phase 4 — Voice (3–4 tuần) ⛔ NGỪNG HẲN 2026-12-15 (không phải nợ)
 
-- [ ] Silero VAD + endpointing.
-- [ ] Porcupine wake word.
-- [ ] Whisper local STT (offline).
-- [ ] Piper local TTS (offline).
-- [ ] Live provider abstraction (Gemini / OpenAI Realtime / ElevenLabs).
-- [ ] Barge-in robust.
+⛔ Không làm các mục dưới đây (ngừng hẳn, không phải nợ):
 
-### Phase 5 — Sync & backend (3–4 tuần)
+- Silero VAD + endpointing.
+- Porcupine wake word.
+- Whisper local STT (offline).
+- Piper local TTS (offline).
+- Live provider abstraction (Gemini / OpenAI Realtime / ElevenLabs).
+- Barge-in robust.
 
-- [ ] Cloudflare D1 + Workers sync endpoint (hoặc Supabase).
-- [ ] E2E encryption payload.
-- [ ] Real-time push (WebSocket).
-- [ ] CRDT merge (Yjs) cho sessions/messages.
-- [ ] Backup/restore wizard encrypted.
+### Phase 5 — Sync & backend (3–4 tuần) ⛔ NGỪNG HẲN 2026-12-16 (anh Huân xác nhận; không phải nợ)
 
-### Phase 6 — Android/Desktop runtime (3–4 tuần)
+⛔ Không làm các mục dưới đây (Wave 4 ngừng hẳn, Gist sync vẫn là cơ chế đồng bộ):
 
-- [ ] Capacitor 6 migration (hoặc Tauri 2).
-- [ ] Native plugins: biometric, FS, share, notifications, alarms.
-- [ ] Tauri desktop build (system tray, global shortcut, native notifications).
-- [ ] At-rest encryption unlock bằng biometric/passphrase.
+- Cloudflare D1 + Workers sync endpoint (hoặc Supabase).
+- E2E encryption payload.
+- Real-time push (WebSocket).
+- CRDT merge (Yjs) cho sessions/messages.
+- Backup/restore wizard encrypted.
+
+### Phase 6 — Android/Desktop runtime (3–4 tuần) ⛔ NGỪNG HẲN 2026-12-15 (không phải nợ)
+
+⛔ Không làm các mục dưới đây (ngừng hẳn, không phải nợ):
+
+- Capacitor 6 migration (hoặc Tauri 2).
+- Native plugins: biometric, FS, share, notifications, alarms.
+- Tauri desktop build (system tray, global shortcut, native notifications).
+- At-rest encryption unlock bằng biometric/passphrase.
 
 ### Phase 7 — Hardening & polish (2–3 tuần)
 
@@ -534,7 +556,7 @@ nếu ưu tiên web-only.
 | wa-sqlite/OPFS không support (Safari cũ) | Fallback IndexedDB; feature-detect                                          |
 | Cloud provider outage/rate limit         | Failover chain hiện có (Flash Lite) + retry/backoff; thêm provider fallback |
 | CSP strict phá inline handlers           | Refactor dần; giữ `unsafe-inline` đến Phase 7                               |
-| Sync backend chi phí                     | Cloudflare free tier đủ cho single user; self-host optional                 |
+| Sync backend chi phí                     | Không còn kế hoạch backend mới 2026-12-16; Gist sync vẫn là cơ chế đồng bộ. |
 | Mất dữ liệu migration                    | Backup tự động trước migration; rollback flag; test migration trên bản copy |
 
 ---
@@ -545,6 +567,11 @@ nếu ưu tiên web-only.
 - Không multi-tenant / SaaS (cá nhân only).
 - Không gỡ Android (giữ medication alarms native).
 - Không thay thế Gemini Live ngay (chỉ thêm provider abstraction).
+- Không làm Wave 4/Đợt 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP,
+  BiometricPrompt, Android Share Intent, lớp LiveProvider) — anh Huân xác nhận 2026-12-16; Gist sync
+  vẫn là cơ chế đồng bộ.
+- Không nâng cấp native tool calling / MCP Streamable HTTP (Jarvis không dùng để code).
+- Không làm Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) — ngừng hẳn 2026-12-15.
 
 ---
 
@@ -562,14 +589,18 @@ nếu ưu tiên web-only.
 ## 10. Quyết định đã chốt (theo chủ dự án)
 
 1. **Framework**: **Svelte 5** (runes) — compile-time, bundle nhỏ, reactive fine-grained.
-2. **Runtime Android**: **Capacitor 6** (native plugins chuẩn, build đơn giản, web code unchanged).
-3. **Desktop**: **Tauri 2** (system tray, global shortcut, native notifications).
-4. **Sync backend**: **Cloudflare D1 + Workers** (free tier đủ single user) + E2E encryption +
-   real-time push.
+2. **Runtime Android**: WebView mirror + native medication alarms giữ nguyên; **Capacitor 6 KHÔNG
+   làm** (ngừng hẳn 2026-12-15).
+3. **Desktop**: Tauri 2 **KHÔNG làm** (ngừng hẳn 2026-12-15).
+4. **Sync backend**: **Gist sync giữ nguyên**; Cloudflare D1 + Workers + E2E encryption + real-time
+   push
+   - backup `.jarvis` ZIP **KHÔNG làm** (ngừng hẳn 2026-12-16 theo anh Huân).
 5. **Local LLM**: **Không dùng** (không Ollama/WebLLM). AI luôn qua cloud. VAD/wake word on-device
    vẫn dùng (mô hình nhỏ chuyên biệt, không phải LLM).
-6. **Ưu tiên phase**: Phase 0 + 1 + 3 trước; hoãn Phase 4 (voice local) / Phase 6 nếu thiếu thời
-   gian.
+6. **Smart Model Router /auto**: **bỏ hẳn** 2026-12-16.
+7. **Native tool calling / MCP Streamable HTTP**: **bỏ hẳn** 2026-12-16.
+8. **Ưu tiên phase**: Phase 0 + 1 + 3 trước; Phase 4/6 ngừng hẳn; Wave 4 ngừng hẳn; Waves 1–3B xong
+   và push 2026-12-16.
 
 > Ghi chú phần cứng: tận dụng phần cứng mạnh cho rendering/UI/Workers/SQLite/ANN, không chạy LLM cục
 > bộ.
@@ -578,12 +609,13 @@ nếu ưu tiên web-only.
 
 ## 11. Bước tiếp theo đề xuất
 
-1. Đọc plan này, chọn framework + runtime + backend (mục 10).
-2. Tạo branch `modernize/phase0`, implement Vite dev server + Storybook + MCP client minimal (quick
-   wins).
-3. Viết ADR (Architecture Decision Record) cho mỗi quyết định lớn vào `docs/adr/`.
-4. Cập nhật `TODO.md` với các phase đã chọn.
-5. Bắt đầu Phase 1 (data layer) — đây là nền tảng cho mọi phase sau.
+1. Waves 1, 2A, 2B, 3A, 3B đã xong và push; Wave 3B giữ ranh giới và fast-boot double render giữ
+   nguyên.
+2. Retest Sidebar mobile trên thiết bị Android thật sau v1.1.175.
+3. Các mục còn lại không phải nợ: at-rest encryption full, Storybook/ADRs, RAG nâng cao (chunk ngữ
+   nghĩa, cross-encoder re-ranker), Web Vitals vào IndexedDB.
+4. Không làm Wave 4/Đợt 4, Phase 4/6, Smart Model Router `/auto`, native tool calling/MCP Streamable
+   HTTP. Gist sync vẫn là cơ chế đồng bộ.
 
 ---
 

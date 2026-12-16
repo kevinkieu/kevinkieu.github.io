@@ -1,3 +1,31 @@
+## 2026-12-16 — Bugfix: Sidebar mobile mở/đóng tức thời, hết nhấp nháy/repaint (v1.1.175)
+
+- **Nguyên nhân**: `.sidebar` có `transition: transform 220ms, width 220ms`; trên mobile drawer cố
+  định (`position: fixed; transform: translateX(-100%)` → `.active` `translateX(0)`) nên mỗi lần
+  mở/đóng chạy CSSTransition `transform` 220ms trong khi overlay hiện/ẩn tức thời. WebView Android
+  promote/demote compositing layer và raster lại sidebar trong lúc trượt → flash/repaint/layout
+  jump. Kèm theo, `js/app.js` gắn cả `onclick` trực tiếp lẫn click delegation nên mỗi tap gọi
+  `__openSidebar`/`__closeSidebar` 2 lần (2 lần mutate class `#sidebar`/`#sidebar-overlay`).
+- **Sửa**: `css/style.css` bỏ `transform` khỏi transition của `.sidebar` (chỉ còn `width` cho
+  tablet/desktop) và đặt `transition: none` cho drawer `@media (max-width: 768px)`; `js/app.js` bỏ 3
+  gán `onclick` trực tiếp cho `#toggle-sidebar-btn`/`#close-sidebar-btn`/`#sidebar-overlay`, chỉ
+  dùng delegation hiện có (vẫn hoạt động khi island mount trễ trên WebView cũ; swipe giữ nguyên).
+  Không đụng View Transitions theme/right panel, session store Svelte, fast-boot, long-press, id
+  legacy.
+- **Test**: thêm `e2e/sidebar-mobile-instant.spec.js` (mobile 390×844: mở/đóng tức thời trong cùng
+  tick, 0 CSS animation, `transitionDuration` 0s, 1 lần đổi class, không layout shift, giữ đủ id
+  legacy). **Vitest 337/40 file**, **Playwright 37/37**, `node --check`, `sync-assets`,
+  `check-assets`, `check-map` xanh.
+- **Phiên bản/cache**: 1.1.175 (versionCode 175), `?v=175`, SW cache `jarvis-ai-pwa-v175`.
+- **Roadmap 2026-12-16**: Waves 1–3B đã xong và push (`3A 7343102`, `3B 8f4d4ec`); Wave 3B giữ ranh
+  giới Svelte store cho state phiên/tin nhắn, Sidebar session list Svelte, globals shim removed,
+  vanilla message rendering + fast-boot double render giữ nguyên. Smart Model Router `/auto` bỏ hẳn;
+  Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP, BiometricPrompt,
+  Android Share Intent, lớp LiveProvider) anh Huân xác nhận không làm — Gist sync giữ nguyên; Phase
+  4/6 và native tool calling tiếp tục ngừng hẳn. Tests 337/40 file; Playwright 37/37.
+- **Cần kiểm tra**: retest Sidebar mobile trên thiết bị Android thật sau fix v1.1.175 (mở/đóng tức
+  thời, hết nhấp nháy/repaint).
+
 ## 2026-12-16 — Wave 3B (một phần): Trạng thái phiên/tin nhắn sang Svelte 5 reactive + bridge window (v1.1.174)
 
 - **Session/message store thật bằng Svelte 5 runes** (`src/svelte-island/session-store.svelte.ts`

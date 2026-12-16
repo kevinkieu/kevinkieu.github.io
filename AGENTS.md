@@ -7,7 +7,8 @@ state and the roadmap. Do not rely on memory from other sessions:
 
 1. `AGENTS.md` — this file: project rules and mandatory conventions.
 2. `summary.md` — project overview, architecture, current version and status.
-3. `TODO.md` — current checklist and the modernization roadmap (waves 1-4).
+3. `TODO.md` — current checklist and the modernization roadmap (waves 1–3B done; wave 4 stopped
+   permanently).
 4. `MODERNIZATION-PLAN.md` — modernization plan, phase history and roadmap detail.
 5. `CHANGELOG.md` — newest entries on top; what changed recently and why.
 6. `boicanhduan.json` — machine-readable project map (file tree and module roles).
@@ -19,7 +20,7 @@ session starts from accurate state.
 
 ## Tech Stack
 
-- Frontend: HTML/CSS/Vanilla JS
+- Frontend: HTML/CSS/Vanilla JS (ES Modules) + Svelte 5 islands cho một phần UI/state
 - Target device: Mobile Android & Desktop browser
 
 ## Coding & Execution Rules
@@ -111,6 +112,11 @@ having to ask again.
   hover/right-click trên desktop; chạm ra ngoài/Esc đóng. Khi nhấn giữ trên Android WebView, sự kiện
   `contextmenu` bắn ngay sau bộ hẹn giờ — phải bỏ qua `contextmenu` trong 1s sau long-press, nếu
   không menu vừa xổ ra đã bị đóng lại ngay.
+- **Sidebar mobile không trượt/repaint (v1.1.175).** `.sidebar` bỏ `transform` khỏi transition (chỉ
+  còn `width` cho tablet/desktop) và drawer `<=768px` đặt `transition: none`; `js/app.js` chỉ dùng
+  document click delegation cho `#toggle-sidebar-btn`/`#close-sidebar-btn`/`#sidebar-overlay`, không
+  gắn `onclick` trực tiếp trùng. Fix đã có E2E `e2e/sidebar-mobile-instant.spec.js`; vẫn cần retest
+  trên thiết bị Android thật.
 
 ### Live model defaults (2026-12-13)
 
@@ -159,4 +165,4 @@ having to ask again.
   episodes/facts/entities/edges; **Gist sync đã tích hợp** (b3e7fe3): payload
   `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, hợp nhất union theo id (bản có timestamp
   mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận.
-- Tests: 292 / 33 file.
+- Tests: 337 / 40 file (Playwright 37 E2E).

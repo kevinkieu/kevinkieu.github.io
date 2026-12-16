@@ -3,17 +3,18 @@
 ## Overview
 
 **Jarvis AI** is an advanced, privacy-first Progressive Web App (PWA) and standalone Android WebView
-application built entirely with **Vanilla JavaScript (ES Modules)**, without heavy front-end
-frameworks. It leverages Google Gemini 4 Live API (dự phòng Gemini 3.8 Live) via bidirectional
+application built with **Vanilla JavaScript (ES Modules)** plus **Svelte 5 islands** for parts of UI
+and state. It leverages Google Gemini 4 Live API (dự phòng Gemini 3.8 Live) via bidirectional
 WebSockets to deliver instant, human-like voice/video conversations, split-screen bilateral live
 interpretation, and real-time internet search capabilities. Live trên Android đi qua cầu nối native
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.174 (android versionCode 174 / versionName 1.1.174; CI tự tăng GitHub release tag,
+**Version**: 1.1.175 (android versionCode 175 / versionName 1.1.175; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
-**Language**: JavaScript (ES modules, no bundler, no framework)
+**Language**: JavaScript (ES modules, no bundler during dev; esbuild only for production) + Svelte 5
+islands
 
 ---
 
@@ -22,9 +23,13 @@ v1.1.252+ tính đến 2026-12-14).
 ### Module System
 
 - **Vanilla JS IIFE pattern** with modules attached to `window`
+- **Svelte 5 islands** for parts of UI/state (`src/svelte-island/session-store.svelte.ts`,
+  Sidebar/ChatView)
 - **No bundler** during development; `esbuild` used only for production build
 - **Module load order** is critical (see `boicanhduan.json`)
-- Global state shared via `js/globals.js` and `js/state.js` exposed on `window`
+- Global state shared via `js/globals.js` and `js/state.js` exposed on `window`;
+  sessions/activeId/chatHistory/openTabs/sessionFilter are owned by the Svelte session store
+  (`window.__jarvisSessionStore`)
 
 ### Data Storage
 
@@ -73,7 +78,7 @@ v1.1.252+ tính đến 2026-12-14).
 - Multiple Gemini models: 2.5 Flash, 2.5 Pro, 4 Live, 3.8 Live, 3.1 Flash Live Preview
 - Extended Thinking Mode: custom thinking token budget
 - Multi-engine search grounding: Tavily, Serper, Brave, Jina AI
-- Rich markdown: KaTeX/LaTeX math, Mermaid.js diagrams, syntax-highlighted code blocks
+- Rich markdown: KaTeX/LaTeX math, syntax-highlighted code blocks
 - Multimodal uploads: images, PDFs, audio, source code files
 
 ### 4. 💊 Max Care Pill & Health Medication Reminder
@@ -165,11 +170,10 @@ js/
 ├── sync-merge.js             # Smart sync merge helpers
 ├── briefing.js               # Daily briefing (weather, AI news, Second Brain)
 ├── medication.js             # Medication management UI
-├── send-pipeline.js          # Message sending pipeline
 ├── persona-config.js         # User personality config
 ├── key-config-sync.js        # External configs (Tavily, Serper, proxy, watchdog)
 ├── dynamic-providers.js      # Runtime provider/model management
-├── globals.js                # Global vars ($, $$, sessions, activeId, cfgMap...)
+├── globals.js                # Global vars ($, $$, cfgMap...; sessions/activeId do Svelte store)
 ├── eventBus.js               # Light pub/sub, emits app:ready
 ├── confirm-modal.js          # Custom confirm/prompt modals
 ├── uploads.js                # File upload processing
@@ -186,7 +190,6 @@ js/
 ├── selection-toolbar.js      # Text selection toolbar
 ├── web-share-target.js       # PWA share target handler
 ├── theme-scheduler.js        # Auto/dark/sepia theme by time
-├── persona-config.js         # User personality config
 ├── debug-overlay.js          # Debug console overlay
 ├── backoff.js                # Exponential+jitter reconnect helper
 ├── audio-worklet-processor.js# AudioWorklet for live call
@@ -194,11 +197,13 @@ js/
 ├── blob.js                   # Blob utilities
 ├── markup.js                 # Not listed but likely exists
 └── ... (total ~130+ files)
-
+src/
+└── svelte-island/
+    └── session-store.svelte.ts  # Wave 3B Svelte store cho sessions/activeId/chatHistory/openTabs/sessionFilter
 Other important files:
 - index.html: Main UI entry (~66KB)
 - manifest.json: PWA configuration
-- sw.js: Service Worker (cache: jarvis-ai-pwa-v116)
+- sw.js: Service Worker (cache: jarvis-ai-pwa-v175)
 - boicanhduan.json: Project architecture map
 - CHANGELOG.md: Detailed change history
 - package.json: npm scripts and dependencies
@@ -210,7 +215,7 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (39 test files, 335 tests)
+- `npm test`: Vitest run (40 test files, 337 tests)
 - `npm run typecheck`: TypeScript check (tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js)
 - `npm run typecheck:app`: TypeScript strict cho `src/svelte-island` (`tsconfig.app.json`, 0 lỗi)
 - `npm run lint`: ESLint
@@ -251,8 +256,8 @@ Other important files:
 
 ### Testing
 
-- Vitest unit tests in `test/` directory (33 file, 292 test)
-- Playwright E2E smoke tests
+- Vitest unit tests in `test/` directory (40 file, 337 test)
+- Playwright E2E tests (37 tests)
 - Test coverage includes: key validation, blob ops, extract, markdown worker, failover, dynamic
   providers, sync-merge, sanitize, persona-config, JVENC roundtrip, persona-config, assets mirror
 
@@ -263,7 +268,8 @@ Other important files:
 - **Client-side only**: No middleman server; all data stays in browser
 - **API key encryption**: `JVENC_` obfuscation before Gist upload
 - **XSS protection**: `js/sanitize.js` is the single sanitization point
-- **CSP**: `index.html` has `object-src 'none'`, `base-uri 'self'`
+- **CSP**: `index.html` has strict CSP Phase 7 (`default-src 'self'`, script-src only esm.sh +
+  vendored, `object-src 'none'`, `base-uri 'self'`; `unsafe-inline` retained with documented reason)
 - **WebView Android**: Bridge only for `https://appassets.androidplatform.net`
 - **Rate limit protection**: Auto-rotation, backoff+jitter reconnect, graceful recovery
 
@@ -271,7 +277,27 @@ Other important files:
 
 ## Recent Updates (from CHANGELOG)
 
-### 2026-12-16 (Wave 3B — v1.1.174, một phần)
+### 2026-12-16 (Quyết định phạm vi và trạng thái Waves 1–3B)
+
+- Waves 1, 2A, 2B, 3A, 3B đã xong và push (`3A 7343102`, `3B 8f4d4ec`); Wave 3B giữ ranh giới: state
+  phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte, globals shim removed,
+  vanilla message rendering + fast-boot double render giữ nguyên.
+- Smart Model Router `/auto` bỏ hẳn theo quyết định chủ dự án 2026-12-16.
+- Đợt 4/Wave 4 (Cloudflare Workers + D1 sync với mã hoá E2E thay Gist, backup `.jarvis` ZIP +
+  checksum, BiometricPrompt, Android Share Intent, lớp LiveProvider) anh Huân xác nhận 2026-12-16
+  không làm; không phải nợ. Gist sync vẫn là cơ chế đồng bộ.
+- Phase 4 (Voice local), Phase 6 (Capacitor/Tauri), native tool calling/MCP Streamable HTTP tiếp tục
+  ngừng hẳn. Sidebar mobile v1.1.175 cần retest trên thiết bị Android thật. Tests 337/40 file;
+  Playwright 37/37.
+
+### 2026-12-16 (Bugfix Sidebar mobile — v1.1.175, cần retest thiết bị thật)
+
+- Drawer mobile mở/đóng tức thời, hết nhấp nháy/repaint trên Android WebView: bỏ transition
+  `transform` khỏi `.sidebar`, `transition: none` cho drawer `<=768px`; bỏ `onclick` trực tiếp trùng
+  delegation ở `js/app.js`; thêm `e2e/sidebar-mobile-instant.spec.js`. 337 test / 40 file;
+  Playwright 37/37.
+
+### 2026-12-16 (Wave 3B — v1.1.174, hoàn thành theo ranh giới)
 
 - Session/message state sang Svelte 5 `$state` store thật
   (`src/svelte-island/session-store.svelte.ts`)
@@ -280,7 +306,7 @@ Other important files:
     `js/session-manager.js`; Sidebar session select + `#session-msg-count` reactive `$derived`.
 - Boundary: tabs + message DOM (`chat-render.js`/virtual scroll/long-press/action row/fact-check/
   citation/artifact) vẫn vanilla; fast-boot double render >15 tin giữ nguyên. Test
-  `test/wave3b-session-state.test.js` + `e2e/wave3b.spec.js`; 337 test / 40 file; Playwright 36/36.
+  `test/wave3b-session-state.test.js` + `e2e/wave3b.spec.js`; 337 test / 40 file; Playwright 37/37.
 
 ### 2026-12-16 (Wave 3A — v1.1.173)
 
@@ -406,6 +432,6 @@ Other important files:
 - **10 Google API keys** maximum in key pool
 - **Gemini 4 Live** as the primary live conversation engine (dự phòng 3.8 Live)
 - **IndexedDB database**: `JavissUltimateOS_DB`
-- **PWA cache version**: `jarvis-ai-pwa-v173`
-- **Android**: versionCode 173 / versionName 1.1.173 (CI APK tự tăng tag cao hơn)
+- **PWA cache version**: `jarvis-ai-pwa-v175`
+- **Android**: versionCode 175 / versionName 1.1.175 (CI APK tự tăng tag cao hơn)
 - **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

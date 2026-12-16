@@ -937,11 +937,8 @@ const __closeSidebar = () => {
   if (sb) sb.classList.remove('active');
   if (ov) ov.classList.remove('active');
 };
-if ($('toggle-sidebar-btn')) $('toggle-sidebar-btn').onclick = __openSidebar;
-if ($('close-sidebar-btn')) $('close-sidebar-btn').onclick = __closeSidebar;
-const __overlayEl = $('sidebar-overlay');
-if (__overlayEl) __overlayEl.onclick = __closeSidebar;
 // Delegation: hoạt động kể cả khi nút được render sau (island mount trễ trên WebView cũ).
+// Không gắn thêm onclick trực tiếp để tránh gọi __openSidebar/__closeSidebar hai lần mỗi cú chạm.
 if (!window.__jarvisSidebarDelegated) {
   window.__jarvisSidebarDelegated = true;
   document.addEventListener('click', e => {
