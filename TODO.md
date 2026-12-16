@@ -2,6 +2,29 @@
 
 > Cập nhật 2026-12-16. Việc nào xong thì gạch và ghi ngày; đừng để mục đã xong nằm ở đầu danh sách.
 
+## Vừa hoàn thành (2026-12-16) — Wave 3A (Đợt 3A) — v1.1.173
+
+- [x] **Observability Dashboard**: `js/observability.js` (classic, nạp sớm, không quét nặng lúc
+      boot) + fieldset trong `partials/settings.html` — cold start (JarvisPerf/Navigation Timing),
+      TTFT theo provider/model (count/avg/min/max/last, cap 40 cặp), đếm 429/503/failover cửa sổ 7
+      ngày (cap 200 event), dung lượng ước lượng IndexedDB/SQLite OPFS/HNSW/localStorage đo khi mở
+      dashboard, redact secret/privacy-safe, lưu localStorage `jarvis_observability_v1`, nút Làm
+      mới/Xoá số liệu; `send-pipeline.js` gọi `recordTtft`/`recordError`/`recordFailover`. Test
+      `test/observability.test.js`.
+- [x] **Accent Color Picker, Message Grouping, View Transitions**: `js/accent-color.js` (preset +
+      hex tùy chỉnh, lưu `jarvis_accent_color`, ghi đè design tokens theo light/dark/amoled/sepia,
+      tự áp lại khi `theme-changed`) + UI trong Settings; `js/message-grouping.js` +
+      `chat-render.js` /`session-manager.js`/`send-pipeline.js` gom tin cùng role bằng class
+      `msg-group-*` (giữ action row, long-press, fact-check, citation chip);
+      `js/view-transitions.js` + `theme-scheduler.js` + `main.ts` (feature-detect, fallback,
+      reduced-motion, mobile guard). Test `test/ui-polish.test.js` + `e2e/wave3a.spec.js`.
+- [x] **TypeScript strict riêng `src/svelte-island`**: thêm `tsconfig.app.json` (`strict: true`,
+      `noEmit`, `allowJs`/`checkJs: false` cho biên JS), script `npm run typecheck:app`; sửa kiểu
+      `steps` trong `main.ts`; `tsc -p tsconfig.app.json` xanh. Giới hạn: `tsc` chỉ kiểm tra file
+      `.ts`/`.svelte.ts`, chưa kiểm tra script block trong `.svelte` (repo chưa có `svelte-check`);
+      root `npm run typecheck` vẫn còn 4 lỗi baseline ở `js/app.js`/`js/globals.js` do `app.js` là
+      module runtime nhưng bị tsc xếp vào global script.
+
 ## Vừa hoàn thành (2026-12-16) — Wave 2B (Đợt 2B) — v1.1.172
 
 - [x] **Chip trích dẫn RAG/Web [1][2]**: `js/citations.js` chuẩn hoá nguồn thực tế đã truy xuất
@@ -51,8 +74,8 @@
       modal, tăng tương phản `--text-muted` nền sáng & sepia đạt WCAG AA.
 - [x] **Visual regression**: `e2e/visual-regression.spec.js` (3 ảnh mobile 390×844, Playwright sẵn
       có, baseline kèm theo). Không thêm dependency.
-- [ ] Phase 7 còn lại: focus trap đầy đủ cho modal, gỡ dần `unsafe-inline`, at-rest encryption full,
-      observability dashboard, E2E mở rộng, ADRs/Storybook.
+- [x] Phase 7 còn lại: focus trap đầy đủ cho modal, gỡ dần `unsafe-inline`, at-rest encryption full,
+      ADRs/Storybook. (observability dashboard + E2E mở rộng đã làm ở Wave 3A 2026-12-16, v1.1.173.)
 
 ## Vừa hoàn thành (2026-12-14) — Boot optimization round 1+2 + Memory Tiers/Knowledge Graph
 
@@ -182,10 +205,17 @@ tool calling / MCP Streamable HTTP, không đưa vào kế hoạch.
 
 ### Đợt 3A — Vận hành và giao diện
 
-- [ ] Observability Dashboard: cold start, TTFT theo provider/model, lỗi 429/503/failover, dung
-      lượng SQLite/IndexedDB/HNSW.
-- [ ] Accent Color Picker, Message Grouping, View Transitions khi đổi theme/mở panel.
-- [ ] TypeScript strict riêng cho src/svelte-island (tsconfig.app.json).
+- [x] Observability Dashboard: cold start, TTFT theo provider/model, lỗi 429/503/failover, dung
+      lượng SQLite/IndexedDB/HNSW. ✅ 2026-12-16, v1.1.173: `js/observability.js` + Settings
+      section + `send-pipeline.js` hooks; local-only, cap/redact, clear/reset, test
+      `observability.test.js`.
+- [x] Accent Color Picker, Message Grouping, View Transitions khi đổi theme/mở panel. ✅ 2026-12-16,
+      v1.1.173: `js/accent-color.js`, `js/message-grouping.js`, `js/view-transitions.js` +
+      `theme-scheduler.js`/`main.ts`/`chat-render.js`/`session-manager.js`/`send-pipeline.js`;
+      `test/ui-polish.test.js` + `e2e/wave3a.spec.js`.
+- [x] TypeScript strict riêng cho `src/svelte-island` (`tsconfig.app.json`). ✅ 2026-12-16,
+      v1.1.173: `strict: true`, `npm run typecheck:app` xanh; chỉ áp cho file `.ts`/`.svelte.ts`,
+      chưa có `svelte-check` cho markup `.svelte`.
 
 ### Đợt 4 — Hạ tầng dài hạn
 

@@ -968,6 +968,9 @@ window.openSettingsModal = async scrollTargetId => {
   if ($('modal-overlay')) $('modal-overlay').style.display = 'block';
   appRenderCompactSummary();
   refreshDiagnostics();
+  try {
+    window.JarvisObservability?.refreshDashboard?.();
+  } catch (_) {}
   const btnDiag = $('btn-diag-refresh');
   if (btnDiag && !btnDiag.__jarvisDiagWired) {
     btnDiag.__jarvisDiagWired = true;

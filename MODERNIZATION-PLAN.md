@@ -169,6 +169,16 @@ không perf budget CI. | | 12 | **CSS lớn & inline styles** | `style.css` mono
     `jarvis_memory_tiers_enabled`; backup JSON export/import; Gist sync đã tích hợp (b3e7fe3:
     payload memoryEpisodes/memoryFacts/kgEntities/kgEdges, union-by-id, newer timestamp wins, empty
     device không wipe, legacy accepted). Tests 268/31.
+- **2026-12-16 Wave 3A ✅ (v1.1.173)**: Observability Dashboard cục bộ (`js/observability.js` +
+  fieldset Settings, cold start, TTFT theo provider/model, 429/503/failover 7 ngày cap 200 event, đo
+  dung lượng IndexedDB/SQLite OPFS/HNSW/localStorage khi mở, clear/reset, privacy-safe, hook
+  `send-pipeline.js`); Accent Color Picker (`js/accent-color.js`, preset + hex, token CSS theo
+  light/dark/amoled/sepia); Message Grouping (`js/message-grouping.js` +
+  chat-render/session-manager/ send-pipeline giữ action row/long-press/fact-check/citation); View
+  Transitions có fallback/ reduced-motion/mobile guard (`js/view-transitions.js`, theme-scheduler,
+  main.ts panel); TypeScript strict riêng `src/svelte-island` qua `tsconfig.app.json` +
+  `npm run typecheck:app` (tsc không kiểm tra markup `.svelte`). Test thêm
+  `test/observability.test.js`, `test/ui-polish.test.js`, `e2e/wave3a.spec.js`; Playwright 33/33.
 - **2026-12-16 Wave 2B ✅ (v1.1.172)**: chip trích dẫn RAG/Web `[1][2]` (nguồn thực tế đã truy xuất,
   `msg.citations` persist + SyncMerge, click mở đoạn gốc/link trong SidePanel tab Xem trước, modal
   fallback mobile); gợi ý trích xuất Knowledge Graph bán tự động cuối phiên dài (`extraction-ui.js`
@@ -376,8 +386,10 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
 
 - [x] Đưa **Vite** vào làm dev server + build, giữ source hiện tại (entry points từ index.html). Cấu
       hình `vite.config.ts`, dev proxy cho NVIDIA/CORS. ✅
-- [ ] Bật **TypeScript strict dần**: tạo `tsconfig.app.json` strict cho thư mục mới `src/`; giữ
-      `js/` checkJs warn. (chưa — `src/*.ts` chưa nằm trong typecheck hiện tại)
+- [x] Bật **TypeScript strict cho `src/svelte-island`**: tạo `tsconfig.app.json` (`strict: true`,
+      `noEmit`, `allowJs`/`checkJs: false` cho biên JS), script `npm run typecheck:app`; giữ `js/`
+      checkJs. Lưu ý `tsc` chỉ kiểm tra `.ts`/`.svelte.ts`, chưa kiểm tra block `<script lang="ts">`
+      trong `.svelte` (repo chưa có `svelte-check`). (Wave 3A, 2026-12-16, v1.1.173)
 - [ ] Thêm **Storybook** + 3 component đầu (Button, Modal, MessageBubble) để làm quen. (chưa)
 - [x] **Biome/ESLint**: perf budget script `scripts/check-bundle-size.js` → npm script
       `check-bundle` (CI web-checks). ✅
@@ -479,7 +491,8 @@ dev server serve root. Giữ classic scripts như entry. Sau đó migrate từng
       `style="display:…"` do JS đọc/ghi, ~240 style sinh động trong `js/*.js`, và 4 `<script>`
       inline + handler inline (đã ghi lý do trong `index.html`).
 - [ ] At-rest encryption full.
-- [ ] Observability dashboard.
+- [x] Observability dashboard. (Wave 3A, 2026-12-16, v1.1.173: `js/observability.js` + Settings
+      section + hook send-pipeline; local-only, cap/redact, clear/reset; test observability.test.js)
 - [x] Visual regression nhẹ (`e2e/visual-regression.spec.js`, 3 ảnh mobile 390×844, Playwright sẵn
       có) + E2E mở rộng dần.
 - [x] Accessibility audit slice 1 (2026-12-15): aria-label nút icon-only + dialog, chip màu thành
@@ -500,8 +513,9 @@ nếu ưu tiên web-only.
 3. **MCP client** minimal (connect 1 server) → mở tool ecosystem ngay. ✅
 4. **FTS cho IndexedDB**? Không có FTS native → chuyển sang SQLite sớm (FTS5 ✅); còn lại dùng
    `js/message-search.js` (inverted index) cho search tin nhắn nhanh. ✅
-5. **Web Vitals logging** vào IndexedDB + view trong settings. (chưa)
-6. **Accent color picker** (TODO còn lại) + message grouping. (chưa)
+5. **Web Vitals logging** vào IndexedDB + view trong settings. (đã có Observability Dashboard cục bộ
+   ở Wave 3A 2026-12-16; vẫn chưa đẩy Web Vitals vào IndexedDB)
+6. **Accent color picker** (TODO còn lại) + message grouping. ✅ Wave 3A 2026-12-16, v1.1.173.
 7. ~~**Pyodide code runner** trong chat (sandbox)~~ bỏ 2026-12-15 theo quyết định của sếp.
 8. **MCP server config + gọi tool** (tab Agent, `js/agent/mcp-tools.js`). ✅
 

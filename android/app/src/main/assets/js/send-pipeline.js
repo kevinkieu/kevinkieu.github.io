@@ -454,6 +454,49 @@ const __initSendPipeline = () => {
     let citationSources = [];
     let turnCitations = null;
     const startTime = performance.now();
+    // Wave 3A: observability cục bộ (TTFT theo provider/model, lỗi 429/503, failover)
+    let ttftStart = startTime;
+    let ttftRecorded = false;
+    const providerOfModel = id => {
+      try {
+        const p = getModelProvider(id);
+        return p || 'google';
+      } catch (_) {
+        return 'google';
+      }
+    };
+    const recordTtftOnce = () => {
+      if (ttftRecorded) return;
+      ttftRecorded = true;
+      try {
+        window.JarvisObservability?.recordTtft?.(
+          providerOfModel(am),
+          am,
+          performance.now() - ttftStart
+        );
+      } catch (_) {}
+    };
+    const recordProviderError = errOrStatus => {
+      let rawStatus = errOrStatus;
+      let text = '';
+      if (errOrStatus && typeof errOrStatus === 'object') {
+        rawStatus = errOrStatus.status;
+        text = errOrStatus.message || '';
+      } else if (typeof errOrStatus === 'string') {
+        rawStatus = 0;
+        text = errOrStatus;
+      }
+      const n = Number(rawStatus);
+      let code = n === 429 || n === 503 ? n : 0;
+      if (!code && text) {
+        const m = text.match(/\b(429|503)\b/);
+        if (m) code = Number(m[1]);
+      }
+      if (!code) return;
+      try {
+        window.JarvisObservability?.recordError?.(code, providerOfModel(am), am);
+      } catch (_) {}
+    };
 
     // --- FAILOVER MODEL DỰ PHÒNG ---------------------------------------------
     // Provider hết quota / quá tải (429, 503) / không kết nối được thì tự chuyển
@@ -509,7 +552,17 @@ const __initSendPipeline = () => {
         return false;
       }
       const fromLabel = modelLabelOf(am);
+      try {
+        window.JarvisObservability?.recordFailover?.(
+          providerOfModel(am),
+          am,
+          providerOfModel(next),
+          next,
+          status
+        );
+      } catch (_) {}
       failoverState.tried.add(next);
+      ttftStart = performance.now();
       am = next;
       effectiveModel = next;
       gKey = googleKey;
@@ -899,6 +952,12 @@ const __initSendPipeline = () => {
           : 'Google';
       bD = document.createElement('div');
       bD.className = 'message-container';
+      if (
+        window.JarvisMessageGrouping &&
+        typeof window.JarvisMessageGrouping.markMessage === 'function'
+      ) {
+        window.JarvisMessageGrouping.markMessage(bD, 'model');
+      }
       bD.innerHTML = `
           <div class="bot-message">
             <div class="message-header">
@@ -916,6 +975,12 @@ const __initSendPipeline = () => {
           </div>
         `;
       DOM.chat.appendChild(bD);
+      if (
+        window.JarvisMessageGrouping &&
+        typeof window.JarvisMessageGrouping.refreshAdjacent === 'function'
+      ) {
+        window.JarvisMessageGrouping.refreshAdjacent(bD);
+      }
       // Cuộn tức thời (không smooth) để createStreamRenderer bám đáy chính xác:
       // animation smooth làm scrollTop lệch khỏi giá trị vừa đặt và tắt bám đáy ngay.
       bD.scrollIntoView({ block: 'start' });
@@ -1245,6 +1310,7 @@ const __initSendPipeline = () => {
             });
 
             if (!res.ok) {
+              recordProviderError(res.status);
               const errData = await res.json().catch(() => ({}));
               throw new Error(errData?.error?.message || 'HTTP ' + res.status);
             }
@@ -1270,12 +1336,14 @@ const __initSendPipeline = () => {
               (data?.provider || 'experiential_cloud') +
               '`)';
 
+            recordTtftOnce();
             await renderer.flush(finalResp);
             pS = true;
             if ($('latency-val'))
               $('latency-val').innerText = String(Math.round(performance.now() - startTime));
           } catch (clefErr) {
             if (clefErr.name === 'AbortError' || abortController.signal.aborted) throw clefErr;
+            recordProviderError(clefErr);
             lastErr = clefErr;
             finalResp = `*(⚠️ Lỗi Experiential Labs [Clef]: ${clefErr.message})*`;
             await renderer.flush(finalResp);
@@ -1357,6 +1425,7 @@ const __initSendPipeline = () => {
                 expRes = await sendExp();
               }
               if (!expRes.ok) {
+                recordProviderError(expRes.status || expErrMsg);
                 const errData2 = await expRes.json().catch(() => ({}));
                 throw new Error(errData2?.error?.message || expErrMsg);
               }
@@ -1415,6 +1484,7 @@ const __initSendPipeline = () => {
                       if (!firstTextMs) firstTextMs = Math.round(performance.now() - startTime);
                     }
                     if (deltaThinking || deltaText) {
+                      recordTtftOnce();
                       if (!pS) bD.querySelector('.typing-bubble')?.remove();
                       finalResp = formatThinkingResponse(
                         currentThinking,
@@ -1480,6 +1550,7 @@ const __initSendPipeline = () => {
             pS = true;
           } catch (expErr) {
             if (expErr.name === 'AbortError' || abortController.signal.aborted) throw expErr;
+            recordProviderError(expErr);
             lastErr = expErr;
             if (pS) {
               finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${expErr.message})*`;
@@ -1818,6 +1889,7 @@ const __initSendPipeline = () => {
             compatRes = await sendCompat();
             if (compatRes.ok) break;
             compatErrText = await compatRes.text().catch(() => '');
+            recordProviderError(compatRes.status);
             // Model không xử lý ảnh (text-only): bỏ ảnh khỏi lượt, báo toast theo tên model, thử lại
             if (
               compatHasImages &&
@@ -1955,6 +2027,7 @@ const __initSendPipeline = () => {
               const { deltaThinking, deltaText } = extractCompatDelta(msgObj);
               compatThinking = deltaThinking;
               compatContent = deltaText;
+              if (compatThinking || compatContent) recordTtftOnce();
             }
             bD.querySelector('.typing-bubble')?.remove();
           } else {
@@ -1987,6 +2060,7 @@ const __initSendPipeline = () => {
                   if (deltaThinking) compatThinking += deltaThinking;
                   if (deltaText) compatContent += deltaText;
                   if (deltaThinking || deltaText) {
+                    recordTtftOnce();
                     if (!pS) bD.querySelector('.typing-bubble')?.remove();
                     finalResp = formatThinkingResponse(compatThinking, compatContent, compatLabel);
                     renderer.push(finalResp);
@@ -2011,6 +2085,9 @@ const __initSendPipeline = () => {
           pS = true;
         } catch (compatErr) {
           if (compatErr.name === 'AbortError' || abortController.signal.aborted) throw compatErr;
+          if (!compatRes || (compatRes.status !== 429 && compatRes.status !== 503)) {
+            recordProviderError(compatErr);
+          }
           lastErr = compatErr;
           if (pS) {
             finalResp =
@@ -2159,6 +2236,7 @@ const __initSendPipeline = () => {
                 genaiRes = null;
                 continue;
               }
+              recordProviderError(err);
               if (switchToFailoverModel(err.status || 0, errMsg, 'amber')) {
                 continue;
               }
@@ -2185,6 +2263,7 @@ const __initSendPipeline = () => {
               if (chunkThinking) currentThinking += chunkThinking;
               if (chunkContent) currentContent += chunkContent;
               if (chunkThinking || chunkContent) {
+                recordTtftOnce();
                 if (!pS) bD.querySelector('.typing-bubble')?.remove();
                 finalResp = formatThinkingResponse(
                   currentThinking,
@@ -2228,6 +2307,7 @@ const __initSendPipeline = () => {
           }
         } catch (genaiErr) {
           if (genaiErr.name === 'AbortError' || abortController.signal.aborted) throw genaiErr;
+          recordProviderError(genaiErr);
           lastErr = genaiErr;
           if (pS) {
             finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${genaiErr.message})*`;
@@ -2345,6 +2425,7 @@ const __initSendPipeline = () => {
               stream = null;
               continue;
             }
+            recordProviderError(err);
             if (switchToFailoverModel(err.status || 0, errMsg, 'sky')) {
               continue;
             }
@@ -2367,6 +2448,7 @@ const __initSendPipeline = () => {
             if (chunkThinking) currentThinking += chunkThinking;
             if (chunkContent) currentContent += chunkContent;
             if (chunkThinking || chunkContent) {
+              recordTtftOnce();
               if (!pS) bD.querySelector('.typing-bubble')?.remove();
               finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
               renderer.push(finalResp);
@@ -2396,6 +2478,7 @@ const __initSendPipeline = () => {
         }
       } catch (genaiErr) {
         if (genaiErr.name === 'AbortError' || abortController.signal.aborted) throw genaiErr;
+        recordProviderError(genaiErr);
         lastErr = genaiErr;
         if (pS) {
           finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${genaiErr.message})*`;
@@ -2432,6 +2515,19 @@ const __initSendPipeline = () => {
     } finally {
       const wasAborted = abortController?.signal?.aborted;
       bD?.querySelector('.typing-bubble')?.remove();
+      if (
+        bD &&
+        !bD.isConnected &&
+        window.JarvisMessageGrouping &&
+        typeof window.JarvisMessageGrouping.refreshAdjacent === 'function' &&
+        DOM.chat
+      ) {
+        try {
+          const remaining = DOM.chat.querySelectorAll('.message-container');
+          if (remaining.length)
+            window.JarvisMessageGrouping.refreshAdjacent(remaining[remaining.length - 1]);
+        } catch (_) {}
+      }
       isProcessing = false;
       abortController = null;
       window.jarvisComposerSetSending?.(false);

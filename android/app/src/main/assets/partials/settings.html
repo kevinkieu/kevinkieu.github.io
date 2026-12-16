@@ -36,6 +36,84 @@
       </div>
     </fieldset>
 
+    <!-- ACCENT COLOR PICKER (Wave 3A) -->
+    <fieldset class="settings-group collapsible-section" id="accent-settings">
+      <legend>🎨 Màu nhấn giao diện (Accent Color)</legend>
+      <div class="accent-picker" id="accent-picker" role="group" aria-label="Chọn màu nhấn">
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-default"
+          data-accent-option="default"
+          aria-pressed="true"
+          title="Mặc định theo theme"
+        >
+          <span class="accent-dot"></span><span>Mặc định</span>
+        </button>
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-cyan"
+          data-accent-option="cyan"
+          aria-pressed="false"
+          title="Cyan"
+        >
+          <span class="accent-dot"></span><span>Cyan</span>
+        </button>
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-violet"
+          data-accent-option="violet"
+          aria-pressed="false"
+          title="Tím"
+        >
+          <span class="accent-dot"></span><span>Tím</span>
+        </button>
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-emerald"
+          data-accent-option="emerald"
+          aria-pressed="false"
+          title="Lục bảo"
+        >
+          <span class="accent-dot"></span><span>Lục bảo</span>
+        </button>
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-rose"
+          data-accent-option="rose"
+          aria-pressed="false"
+          title="Hồng"
+        >
+          <span class="accent-dot"></span><span>Hồng</span>
+        </button>
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-amber"
+          data-accent-option="amber"
+          aria-pressed="false"
+          title="Hổ phách"
+        >
+          <span class="accent-dot"></span><span>Hổ phách</span>
+        </button>
+        <button
+          type="button"
+          class="accent-swatch accent-swatch-indigo"
+          data-accent-option="indigo"
+          aria-pressed="false"
+          title="Chàm"
+        >
+          <span class="accent-dot"></span><span>Chàm</span>
+        </button>
+      </div>
+      <div class="accent-custom-row">
+        <label for="accent-custom-color">Màu tùy chỉnh:</label>
+        <input type="color" id="accent-custom-color" value="#2563eb" aria-label="Chọn màu nhấn tùy chỉnh" />
+        <span class="accent-current">Đang dùng: <strong id="accent-current-label">Mặc định</strong></span>
+      </div>
+      <p class="accent-hint">
+        Màu được lưu cục bộ trên thiết bị và áp dụng qua design tokens cho cả Light, Dark, AMOLED và Sepia.
+      </p>
+    </fieldset>
+
     <!-- LIVE CALL SETTINGS -->
     <fieldset class="settings-group collapsible-section">
       <legend>📞 Cấu hình Cuộc gọi Live AI</legend>
@@ -421,6 +499,14 @@
           </button>
           <span id="session-backup-status" role="status" aria-live="polite" class="u-99d030e8"></span>
         </div>
+      </div>
+    </fieldset>
+
+    <!-- OBSERVABILITY DASHBOARD (Wave 3A: local-only metrics) -->
+    <fieldset class="settings-group collapsible-section" id="observability-settings">
+      <legend>📊 Observability Dashboard (cục bộ)</legend>
+      <div id="observability-dashboard" class="obs-dashboard">
+        <div class="obs-hint">Đang tải số liệu cục bộ…</div>
       </div>
     </fieldset>
 

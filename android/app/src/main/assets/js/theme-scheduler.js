@@ -77,29 +77,48 @@
     return 'dark';
   }
 
-  // Apply theme to document
-  function applyTheme(theme) {
-    const root = document.documentElement;
-    const mode = THEME_MODES[theme] ? theme : 'auto';
-    const effectiveTheme = mode === 'auto' ? getScheduledTheme() : mode;
-    root.setAttribute('data-theme', effectiveTheme);
+  // Apply theme to document (Wave 3A: View Transitions khi đổi theme, fallback cũ)
+  function applyTheme(theme, animate = true) {
+    const applyNow = () => {
+      const root = document.documentElement;
+      const mode = THEME_MODES[theme] ? theme : 'auto';
+      const effectiveTheme = mode === 'auto' ? getScheduledTheme() : mode;
+      root.setAttribute('data-theme', effectiveTheme);
 
-    // Cập nhật theme-color meta để status bar / browser chrome đồng bộ với theme
-    const THEME_COLORS = { light: '#f8fafc', dark: '#090d16', sepia: '#fdf6e3', amoled: '#000000' };
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[effectiveTheme] || '#090d16');
+      // Cập nhật theme-color meta để status bar / browser chrome đồng bộ với theme
+      const THEME_COLORS = {
+        light: '#f8fafc',
+        dark: '#090d16',
+        sepia: '#fdf6e3',
+        amoled: '#000000',
+      };
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[effectiveTheme] || '#090d16');
 
-    const btnTheme = $('btn-theme');
-    if (btnTheme) {
-      btnTheme.innerHTML = `${THEME_ICONS[mode]} <span class="mobile-hidden">${THEME_MODES[mode].split(' (')[0]}</span>`;
-      btnTheme.title = `Theme: ${THEME_MODES[mode]} (Click để đổi)`;
+      const btnTheme = $('btn-theme');
+      if (btnTheme) {
+        btnTheme.innerHTML = `${THEME_ICONS[mode]} <span class="mobile-hidden">${THEME_MODES[mode].split(' (')[0]}</span>`;
+        btnTheme.title = `Theme: ${THEME_MODES[mode]} (Click để đổi)`;
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('theme-changed', {
+          detail: { theme: mode, effectiveTheme, schedule: { ...schedule } },
+        })
+      );
+    };
+    if (animate === false) {
+      applyNow();
+      return;
     }
-
-    window.dispatchEvent(
-      new CustomEvent('theme-changed', {
-        detail: { theme: mode, effectiveTheme, schedule: { ...schedule } },
-      })
-    );
+    const vt = window.JarvisViewTransition;
+    if (vt && typeof vt.run === 'function') {
+      try {
+        vt.run(applyNow);
+        return;
+      } catch (_) {}
+    }
+    applyNow();
   }
 
   function refreshScheduler() {
@@ -108,7 +127,7 @@
       currentMode === 'auto'
         ? setInterval(() => {
             if (document.visibilityState !== 'visible') return;
-            applyTheme('auto');
+            applyTheme('auto', false);
           }, 60000)
         : null;
   }
@@ -117,7 +136,7 @@
   window.ThemeScheduler = {
     init() {
       loadSettings();
-      applyTheme(currentMode);
+      applyTheme(currentMode, false);
       refreshScheduler();
     },
 
@@ -172,7 +191,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && currentMode === 'auto') {
       try {
-        applyTheme('auto');
+        applyTheme('auto', false);
       } catch (e) {}
     }
   });

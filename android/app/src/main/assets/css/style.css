@@ -4109,3 +4109,293 @@ think {
   border-top: 1px solid var(--border-glass);
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   WAVE 3A — Accent picker, Observability Dashboard, Message Grouping,
+   View Transitions (graceful fallback on old WebView)
+   ========================================================================== */
+
+/* --- Accent Color Picker --- */
+.accent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.accent-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+.accent-swatch:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+.accent-swatch.active,
+.accent-swatch[aria-pressed='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+  color: var(--primary);
+}
+.accent-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.accent-swatch-default .accent-dot {
+  background: var(--brand-gradient);
+}
+.accent-swatch-cyan .accent-dot {
+  background: #0891b2;
+}
+.accent-swatch-violet .accent-dot {
+  background: #7c3aed;
+}
+.accent-swatch-emerald .accent-dot {
+  background: #059669;
+}
+.accent-swatch-rose .accent-dot {
+  background: #e11d48;
+}
+.accent-swatch-amber .accent-dot {
+  background: #d97706;
+}
+.accent-swatch-indigo .accent-dot {
+  background: #4f46e5;
+}
+.accent-custom-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-main);
+}
+.accent-custom-row input[type='color'] {
+  width: 42px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  cursor: pointer;
+}
+.accent-current {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+.accent-hint {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* --- Observability Dashboard --- */
+.obs-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.obs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.obs-toolbar .btn {
+  font-size: 0.76rem;
+  padding: 6px 10px;
+}
+.obs-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.obs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.obs-card,
+.obs-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  padding: 10px 12px;
+  min-width: 0;
+}
+.obs-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+.obs-value {
+  margin-top: 4px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.45;
+}
+.obs-value small {
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+.obs-hint {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.obs-errors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.obs-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.obs-pill-429 {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.obs-pill-503 {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.obs-pill-failover {
+  background: var(--primary-container);
+  color: var(--primary);
+  border-color: var(--primary-glow);
+}
+.obs-section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+.obs-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.obs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+.obs-table th,
+.obs-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.obs-table th {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+.obs-table code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-main);
+}
+.obs-empty {
+  color: var(--text-muted);
+  text-align: center !important;
+  white-space: normal !important;
+}
+.obs-storage-grid {
+  display: grid;
+  gap: 8px;
+}
+.obs-storage-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.76rem;
+  color: var(--text-main);
+}
+.obs-store-list {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.obs-store-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.obs-storage-loading {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* --- Message Grouping --- */
+#chat-container > .message-container.msg-group-middle,
+#chat-container > .message-container.msg-group-last {
+  margin-top: -14px;
+}
+.message-container.msg-role-user.msg-group-first .user-message {
+  border-bottom-right-radius: var(--radius-sm);
+}
+.message-container.msg-role-user.msg-group-middle .user-message,
+.message-container.msg-role-user.msg-group-last .user-message {
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+.message-container.msg-role-model.msg-group-first .bot-message {
+  border-bottom-left-radius: var(--radius-sm);
+}
+.message-container.msg-role-model.msg-group-middle .bot-message,
+.message-container.msg-role-model.msg-group-last .bot-message {
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+}
+@media (max-width: 768px) {
+  #chat-container > .message-container.msg-group-middle,
+  #chat-container > .message-container.msg-group-last {
+    margin-top: -9px;
+  }
+}
+
+/* --- View Transitions (feature-detected; no-op fallback) --- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--view-transition-duration);
+  animation-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

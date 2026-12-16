@@ -10,7 +10,7 @@ interpretation, and real-time internet search capabilities. Live trên Android �
 OkHttp (`window.JarvisNativeWs`); trình duyệt/PWA bị Google chặn bắt tay Live (1006) nên Live chỉ
 chạy trong app Android.
 
-**Version**: 1.1.171 (android versionCode 171 / versionName 1.1.171; CI tự tăng GitHub release tag,
+**Version**: 1.1.173 (android versionCode 173 / versionName 1.1.173; CI tự tăng GitHub release tag,
 v1.1.252+ tính đến 2026-12-14).  
 **Platforms**: Web, PWA, Android (WebView + native medication alarms)  
 **Language**: JavaScript (ES modules, no bundler, no framework)
@@ -210,8 +210,9 @@ Other important files:
 
 ### npm Scripts
 
-- `npm test`: Vitest run (33 test files, 292 tests)
-- `npm run typecheck`: TypeScript check (tsc --noEmit, 0 errors)
+- `npm test`: Vitest run (39 test files, 335 tests)
+- `npm run typecheck`: TypeScript check (tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js)
+- `npm run typecheck:app`: TypeScript strict cho `src/svelte-island` (`tsconfig.app.json`, 0 lỗi)
 - `npm run lint`: ESLint
 - `npm run build:web`: esbuild build to dist/ (minify, bundle)
 - `npm run sync-assets`: Mirror web root → Android assets
@@ -269,6 +270,20 @@ Other important files:
 ---
 
 ## Recent Updates (from CHANGELOG)
+
+### 2026-12-16 (Wave 3A — v1.1.173)
+
+- Observability Dashboard cục bộ (`js/observability.js` + Settings section + hook
+  `send-pipeline.js`): cold start, TTFT theo provider/model, pill 429/503/failover 7 ngày (cap 200
+  event), đo dung lượng IndexedDB/SQLite OPFS/HNSW/localStorage khi mở dashboard, redact secret,
+  clear/reset. Không quét lúc boot, không lưu nội dung/key.
+- Accent Color Picker (`js/accent-color.js`, preset + hex, token CSS theo light/dark/amoled/sepia);
+  Message Grouping (`js/message-grouping.js` + chat-render/session-manager/send-pipeline giữ action
+  row/long-press/fact-check/citation); View Transitions có fallback/reduced-motion/mobile guard
+  (`js/view-transitions.js`, theme-scheduler, main.ts panel).
+- TypeScript strict riêng `src/svelte-island` (`tsconfig.app.json`, `npm run typecheck:app`); tsc
+  chưa kiểm tra block `.svelte` vì chưa có `svelte-check`.
+- Tests 335 / 39 file; Playwright 33/33.
 
 ### 2026-12-16 (Wave 2B — v1.1.172)
 
@@ -380,6 +395,6 @@ Other important files:
 - **10 Google API keys** maximum in key pool
 - **Gemini 4 Live** as the primary live conversation engine (dự phòng 3.8 Live)
 - **IndexedDB database**: `JavissUltimateOS_DB`
-- **PWA cache version**: `jarvis-ai-pwa-v160`
-- **Android**: versionCode 169 / versionName 1.1.169 (CI APK tự tăng tag cao hơn)
+- **PWA cache version**: `jarvis-ai-pwa-v173`
+- **Android**: versionCode 173 / versionName 1.1.173 (CI APK tự tăng tag cao hơn)
 - **Build**: esbuild bundles 32 modules into `dist/js/app.bundle.min.js`

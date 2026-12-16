@@ -32,10 +32,14 @@ const OUT = CHECK_ONLY ? path.join(TMP, 'check-dist') : DIST;
 // Script cổ điển trước module: gộp theo đúng thứ tự thành classic.bundle.min.js
 const CLASSIC_PRE = [
   'perf-marks.js',
+  'observability.js',
+  'accent-color.js',
+  'view-transitions.js',
   'sanitize.js',
   'backoff.js',
   'sync-merge.js',
   'citations.js',
+  'message-grouping.js',
   'globals.js',
   'chat-ui-helpers.js',
   'ui-notify.js',

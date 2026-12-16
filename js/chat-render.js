@@ -449,6 +449,12 @@
     const c = document.createElement('div');
     c.className = 'message-container';
     c.dataset.index = String(i);
+    if (
+      window.JarvisMessageGrouping &&
+      typeof window.JarvisMessageGrouping.markMessage === 'function'
+    ) {
+      window.JarvisMessageGrouping.markMessage(c, sd === 'user' ? 'user' : 'model');
+    }
     const isPinned = !!chatHistory()[i]?.pinned;
     if (isPinned) c.classList.add('pinned-msg');
 
@@ -497,6 +503,12 @@
 
     c.append(m, a);
     (targetHost || DOM.chat).appendChild(c);
+    if (
+      window.JarvisMessageGrouping &&
+      typeof window.JarvisMessageGrouping.refreshAdjacent === 'function'
+    ) {
+      window.JarvisMessageGrouping.refreshAdjacent(c);
+    }
 
     if (!iHL && sd === 'user') DOM.chat.scrollTop = DOM.chat.scrollHeight;
     const contentEl = m.querySelector('.msg-content');
@@ -556,12 +568,19 @@
 
     const nextEnd = Math.min(renderedRange.end + renderBatchSize, total);
     const frag = document.createDocumentFragment();
+    const batchContainers = [];
 
     for (let i = renderedRange.end; i < nextEnd; i++) {
       const msg = history[i];
       const c = document.createElement('div');
       c.className = 'message-container';
       c.dataset.index = String(i);
+      if (
+        window.JarvisMessageGrouping &&
+        typeof window.JarvisMessageGrouping.markMessage === 'function'
+      ) {
+        window.JarvisMessageGrouping.markMessage(c, msg.role === 'user' ? 'user' : 'model');
+      }
       if (msg.pinned) c.classList.add('pinned-msg');
 
       const m = document.createElement('div');
@@ -611,6 +630,7 @@
       c.append(m, a);
       if (msg.role === 'model' && msg.factCheck) renderFactCheckPanel(c, msg.factCheck);
       frag.appendChild(c);
+      batchContainers.push(c);
 
       const contentEl = m.querySelector('.msg-content');
       if (msg.role === 'user') {
@@ -633,6 +653,12 @@
     if (sentinel && sentinel.parentNode) sentinel.parentNode.removeChild(sentinel);
     DOM.chat.appendChild(frag);
     DOM.chat.appendChild(sentinel);
+    if (
+      window.JarvisMessageGrouping &&
+      typeof window.JarvisMessageGrouping.refreshAdjacent === 'function'
+    ) {
+      batchContainers.forEach(el => window.JarvisMessageGrouping.refreshAdjacent(el));
+    }
     renderedRange.end = nextEnd;
   }
 

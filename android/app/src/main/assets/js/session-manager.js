@@ -671,6 +671,12 @@ async function loadOlderMessages() {
     }
   }
   DOM.chat.insertBefore(frag, DOM.chat.firstChild);
+  if (
+    window.JarvisMessageGrouping &&
+    typeof window.JarvisMessageGrouping.refreshAll === 'function'
+  ) {
+    window.JarvisMessageGrouping.refreshAll(DOM.chat);
+  }
   window.__renderedStart = newStart;
   if (newStart > 0) {
     const newBtn = document.createElement('button');

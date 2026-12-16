@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "types": ["svelte"]
+  },
+  "include": ["src/svelte-island/**/*.ts", "src/svelte-island/**/*.d.ts", "types/global.d.ts", "types/globals.d.ts"],
+  "exclude": ["node_modules", "dist", "android", "test", "js"]
+}

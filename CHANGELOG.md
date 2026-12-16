@@ -1,3 +1,55 @@
+## 2026-12-16 — Wave 3A: Observability Dashboard cục bộ + Accent/Grouping/View Transitions + TS strict island (v1.1.173)
+
+- **Observability Dashboard cục bộ** (`js/observability.js` mới, `partials/settings.html`,
+  `css/style.css`, `js/send-pipeline.js`, `js/app.js`): fieldset trong Cài đặt hiển thị cold start
+  (JarvisPerf `html→app-ready` + Navigation Timing, cap 20 lần), TTFT theo provider/model (count/
+  avg/min/max/last, cap 40 cặp), đếm lỗi 429/503/failover trong cửa sổ 7 ngày (rolling cap 200
+  event), và dung lượng ước lượng IndexedDB (cursor, cap 20k bản ghi/store hoặc ~20MB/store), SQLite
+  OPFS (`jarvis.db*`), HNSW (`jarvis_hnsw_meta_*` + `jarvis_hnsw.idx`), origin estimate +
+  localStorage — đo **chỉ khi mở dashboard**, không quét lúc boot. Dữ liệu lưu localStorage
+  `jarvis_observability_v1`, redact mẫu secret, không lưu nội dung tin nhắn/API key, có nút Làm mới
+  - Xoá số liệu. `send-pipeline.js` gọi `recordTtft` ở token đầu tiên (reset đồng hồ khi failover),
+    `recordError` cho 429/503 và `recordFailover` trong `switchToFailoverModel` (không đổi luồng
+    gửi, lỗi hook bị nuốt).
+- **Accent Color Picker** (`js/accent-color.js` mới, `partials/settings.html`): preset Mặc định/
+  Cyan/Tím/Lục bảo/Hồng/Hổ phách/Chàm + màu hex tùy chỉnh, lưu localStorage `jarvis_accent_color`,
+  ghi đè design tokens trong `css/tokens.css` (`--primary`, `--primary-hover`,
+  `--primary-container`, `--primary-glow`, `--text-link`, `--border-focus`, `--brand-gradient`,
+  `--brand-gradient-soft`, `--shadow-glow`) bằng palette riêng cho light/sepia và dark/amoled, tự áp
+  lại khi `theme-changed`; thêm token `--view-transition-duration`.
+- **Message Grouping** (`js/message-grouping.js` mới, `js/chat-render.js`, `js/session-manager.js`,
+  `js/send-pipeline.js`): gom tin nhắn liền kề cùng vai trò bằng class
+  `msg-group-first/middle/last/single` + `msg-role-user/model` và giảm khoảng cách/bán kính góc; giữ
+  nguyên `.message-container`, `data-index`, action row, long-press 450ms/contextmenu guard,
+  fact-check panel và citation chips; refresh nhóm khi append, loadMore, tải thêm tin cũ
+  (`loadOlderMessages`) và khi bỏ bubble lỗi.
+- **View Transitions** (`js/view-transitions.js` mới, `js/theme-scheduler.js`,
+  `src/svelte-island/main.ts`): bọc đổi theme (do người dùng) và đóng/mở SidePanel bằng
+  `document.startViewTransition` khi có API; feature-detect, fallback trực tiếp, tôn trọng
+  `prefers-reduced-motion`, giữ quyết định tắt trên mobile/cảm ứng/APK (guard thiết bị); lỗi
+  callback không làm hỏng thay đổi; khi browser skip transition (bấm đổi theme liên tiếp) thì nuốt
+  rejection của `ready`/`finished` và vẫn áp thay đổi đúng một lần, không phát sinh `pageerror`.
+  Thêm CSS `::view-transition-*` nhẹ.
+- **TypeScript strict riêng `src/svelte-island`** (`tsconfig.app.json` mới, `package.json` thêm
+  `typecheck:app`, sửa kiểu tuple `steps` trong `main.ts`): `strict: true`, `noEmit`,
+  `allowJs/checkJs: false` cho biên JS, include types global; `npx tsc -p tsconfig.app.json` xanh.
+  Chưa kiểm tra block `<script lang="ts">` trong `.svelte` vì repo chưa có `svelte-check`; root
+  `tsc --noEmit` vẫn còn 4 lỗi baseline ngoài phạm vi (`app.js`/`globals.js` do `app.js` chạy như
+  module nhưng bị tsc xếp là global script).
+- **Test**: thêm `test/observability.test.js` (5 test), `test/ui-polish.test.js` (10 test),
+  `e2e/wave3a.spec.js` (2 test Playwright); giữ `test/citations.test.js`,
+  `test/fact-check-persistence.test.js` xanh. **Vitest 335/39 file**, **Playwright 33/33**,
+  `node --check` các JS chạm, `sync-assets`, `check-assets`, `check-map` xanh.
+- **Đồng bộ UI sau khi Settings nạp lười**: `modal-loader.js` phát `jarvis:partial-injected` trên
+  `document` với CustomEvent **không bubble**, nên `observability.js`/`accent-color.js` phải nghe ở
+  `document` (không phải `window`) — nếu không, swatch đang chọn và dashboard không được vẽ lại khi
+  mở Cài đặt lần đầu. E2E so token accent theo `data-theme` hiện tại (`buildPalette(accent, theme)`)
+  thay vì hardcode mã màu light, vì theme `auto` có thể ra dark theo giờ máy.
+- **Phiên bản/cache**: bump 172→173 (versionCode 173 / versionName 1.1.173, `?v=173`, SW cache
+  `jarvis-ai-pwa-v173`); 4 script classic mới (`observability`, `accent-color`, `view-transitions`,
+  `message-grouping`) thêm vào `CLASSIC_PRE` của `scripts/build-web.mjs` + thẻ script trong
+  `index.html` (không thêm file lazy). Cập nhật `boicanhduan.json`.
+
 ## 2026-12-16 — Wave 2B: chip trích dẫn RAG/Web + gợi ý trích xuất Knowledge Graph (v1.1.172)
 
 - **Chip trích dẫn RAG/Web** (`js/citations.js` mới, `js/send-pipeline.js`, `js/chat-render.js`,

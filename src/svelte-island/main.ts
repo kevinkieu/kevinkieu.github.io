@@ -40,13 +40,31 @@ export function mountJarvisSidePanel(target?: HTMLElement | null) {
   if (!t) return null;
   const app = mount(SidePanel, { target: t });
   // Đồng bộ width đã lưu cho container (CSS dùng biến --panel-width)
-  const apply = () => {
-    t.style.setProperty('--panel-width', uiStore.state.rightPanelWidth + 'px');
-    t.classList.toggle('panel-open', uiStore.state.rightPanelOpen);
-    t.setAttribute('aria-hidden', uiStore.state.rightPanelOpen ? 'false' : 'true');
+  let lastOpen = uiStore.state.rightPanelOpen;
+  const apply = (animate = false) => {
+    const open = uiStore.state.rightPanelOpen;
+    const mutate = () => {
+      t.style.setProperty('--panel-width', uiStore.state.rightPanelWidth + 'px');
+      t.classList.toggle('panel-open', open);
+      t.setAttribute('aria-hidden', open ? 'false' : 'true');
+    };
+    const changed = open !== lastOpen;
+    lastOpen = open;
+    if (animate && changed) {
+      const vt = (window as any).JarvisViewTransition;
+      if (vt && typeof vt.run === 'function') {
+        try {
+          vt.run(mutate);
+          return;
+        } catch (_) {
+          /* fallback bên dưới */
+        }
+      }
+    }
+    mutate();
   };
-  apply();
-  subscribeUI(apply);
+  apply(false);
+  subscribeUI(() => apply(true));
   return app;
 }
 
@@ -114,7 +132,7 @@ if (typeof window !== 'undefined') {
   };
 
   const mountAll = () => {
-    const steps = [
+    const steps: Array<[string, () => void]> = [
       ['Island', () => { if (document.getElementById('svelte-root')) mountJarvisIsland(); }],
       ['Sidebar', () => { if (document.getElementById('sidebar-root')) mountJarvisSidebar(); }],
       ['ChatView', () => { if (document.getElementById('chat-view-root')) mountJarvisChatView(); }],
