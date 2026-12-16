@@ -406,9 +406,8 @@
   },
   "changelog": {
     "file": "CHANGELOG.md",
-    "note": "Lịch sử thay đổi chi tiết đã chuyển từ recent_changes sang CHANGELOG.md để boicanhduan.json chỉ còn mô tả kiến trúc.",
+    "note": "Lịch sử thay đổi nằm ở CHANGELOG.md (entry trước 2026-12-14 ở docs/archive/). File này chỉ là bản đồ code cho máy đọc.",
     "entries": 99,
-    "last_change_date": "2026-12-16",
-    "latest_summary": "2026-12-16 Roadmap cá nhân hóa hiện đại P1-P7 (chỉ tài liệu): MODERNIZATION-PLAN.md mục 11 viết lại theo đề xuất DeepSeek (Sandbase), Cổng 0 retest thiết bị thật, P1 Theme Studio + Dynamic Color, P2 bố cục & chế độ đọc, P3 Persona & Identity, P4 Voice & Motion, P5 Quick Actions & chế độ phiên, P6 trang chủ Bento, P7 AI tự học gu gác lại. Trước đó v1.1.180 bugfix Kho Tri Thức edit/save khi GoogleGenAI chưa tải."
+    "last_change_date": "2026-12-16"
   }
 }

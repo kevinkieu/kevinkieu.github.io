@@ -1,22 +1,29 @@
 # Project Rules & Context
 
-## Read these context files first (mandatory for every new session/model)
+## Read context files first (tiered — do NOT read everything)
 
-Before doing any work in this repository, read these files to understand the project, its current
-state and the roadmap. Do not rely on memory from other sessions:
+Token budget matters: reading all 7 context files costs ~130k tokens. Read in tiers.
 
-1. `AGENTS.md` — this file: project rules and mandatory conventions.
-2. `summary.md` — project overview, architecture, current version and status.
-3. `TODO.md` — current checklist (waves 1–3B done; wave 4 stopped permanently; next roadmap is
-   personalization P1–P6 in MODERNIZATION-PLAN.md section 11, P7 parked).
-4. `MODERNIZATION-PLAN.md` — modernization plan, phase history and roadmap detail.
-5. `CHANGELOG.md` — newest entries on top; what changed recently and why.
-6. `boicanhduan.json` — machine-readable project map (file tree and module roles).
-7. `README.md` — user-facing overview and setup.
+**Tier 1 — always read (small):**
 
-After finishing work, update the relevant context files (CHANGELOG.md newest on top, TODO.md /
-MODERNIZATION-PLAN.md roadmap ticks, boicanhduan.json if files were added or removed) so the next
-session starts from accurate state.
+1. `AGENTS.md` (this file) — rules and mandatory conventions.
+2. `TODO.md` — open work + roadmap checklist (slim; done history lives in archive).
+3. `CHANGELOG.md` — only the first 3 entries (newest on top).
+
+**Tier 2 — read only when the task touches it:**
+
+- `summary.md` — one-page current state (architecture, version, sensitive files).
+- `MODERNIZATION-PLAN.md` — read section 11 (personalization roadmap P1–P7) for roadmap work;
+  earlier sections are closed phase history, read only the phase you need.
+- `boicanhduan.json` — machine-readable file/module map; read when you need to locate code.
+- `README.md` — user-facing overview; agents normally skip it.
+
+**Archive — never read by default** (`docs/archive/`): full TODO/summary up to 2026-12-16 and
+CHANGELOG entries before 2026-12-14. Open only to answer a specific history question.
+
+After finishing work, update the relevant context files (CHANGELOG.md newest on top, TODO.md open
+items only — delete finished lines instead of marking them, MODERNIZATION-PLAN.md roadmap ticks,
+boicanhduan.json if files were added or removed) so the next session starts accurate.
 
 ## Tech Stack
 
