@@ -115,6 +115,8 @@
 
   --chat-font-size: 15.5px;
   --chat-line-height: 1.6;
+  --msg-bubble-padding: 14px 18px;
+  --msg-gap: 24px;
 
   --sidebar-width: 300px;
   --sidebar-collapsed-width: 64px;

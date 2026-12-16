@@ -259,6 +259,7 @@
     'personaProfile',
     'factsStore',
     'uiDensity',
+    'readingPrefs',
     'ragEnabled',
     'autoLearnMemory',
   ];
@@ -275,6 +276,7 @@
       personaProfile: ls.getItem('jarvis_persona_profile') || '',
       factsStore: ls.getItem('jarvis_facts') || '',
       uiDensity: ls.getItem('jarvis_ui_density') || '',
+      readingPrefs: ls.getItem('jarvis_reading_prefs') || '',
       ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
       autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
     };
@@ -321,6 +323,12 @@
         ls.setItem('jarvis_ui_density', v);
         if (window.Personalization && typeof window.Personalization.setDensity === 'function')
           window.Personalization.setDensity(v);
+        return true;
+      case 'readingPrefs':
+        if (!v) return false;
+        ls.setItem('jarvis_reading_prefs', v);
+        if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.applyAll === 'function')
+          window.JarvisReadingPrefs.applyAll();
         return true;
       case 'ragEnabled':
         ls.setItem('jarvis_rag_enabled', v);
@@ -1734,6 +1742,7 @@
             personaProfile: ls.getItem('jarvis_persona_profile') || '',
             factsStore: ls.getItem('jarvis_facts') || '',
             uiDensity: ls.getItem('jarvis_ui_density') || '',
+            readingPrefs: ls.getItem('jarvis_reading_prefs') || '',
             model: getDOM().model?.value || 'gemini-3.6-flash',
             // Provider đã chọn (model id có thể trùng giữa nhiều provider)
             modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
@@ -2258,6 +2267,14 @@
             ls.setItem('jarvis_ui_density', parsed.settings.uiDensity);
             if (window.Personalization && typeof window.Personalization.setDensity === 'function')
               window.Personalization.setDensity(parsed.settings.uiDensity);
+          }
+          if (parsed.settings.readingPrefs) {
+            ls.setItem('jarvis_reading_prefs', parsed.settings.readingPrefs);
+            if (
+              window.JarvisReadingPrefs &&
+              typeof window.JarvisReadingPrefs.applyAll === 'function'
+            )
+              window.JarvisReadingPrefs.applyAll();
           }
           if (parsed.settings.model && getDOM().model) {
             // Khôi phục theo cả provider để không chọn nhầm option trùng model id

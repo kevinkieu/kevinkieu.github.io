@@ -71,15 +71,98 @@ const extractHashKeywords = t => {
 
 // --- SEARCH CACHE ENGINE (Đã chuyển sang js/tools.js) ---
 
-// --- FONT SIZE CONTROLLER ---
-let currentFontSize = parseInt(ls.getItem('chat_font_size') || '16', 10);
+// --- FONT SIZE CONTROLLER (P2: đọc từ reading prefs) ---
+let currentFontSize = 16;
+try {
+  if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.getPrefs === 'function') {
+    currentFontSize = window.JarvisReadingPrefs.getPrefs().fontSize;
+  } else {
+    currentFontSize = parseInt(ls.getItem('chat_font_size') || '16', 10);
+  }
+} catch (_) {}
 const applyFontSize = sz => {
-  currentFontSize = Math.min(Math.max(sz, 12), 26);
+  if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.applyFontSize === 'function') {
+    currentFontSize = window.JarvisReadingPrefs.applyFontSize(sz, true);
+    return currentFontSize;
+  }
+  currentFontSize = Math.min(Math.max(sz, 14), 20);
   document.documentElement.style.setProperty('--chat-font-size', currentFontSize + 'px');
   ls.setItem('chat_font_size', String(currentFontSize));
   if ($('font-size-label')) $('font-size-label').innerText = currentFontSize + 'px';
+  const slider = document.getElementById('chat-font-size-slider');
+  if (slider) slider.value = String(currentFontSize);
+  return currentFontSize;
 };
-applyFontSize(currentFontSize);
+try {
+  applyFontSize(currentFontSize);
+} catch (_) {}
+
+// --- READER MODE (P2) ---
+window.openReaderMode = function (i) {
+  const history =
+    typeof chatHistory === 'function'
+      ? chatHistory()
+      : Array.isArray(window.chatHistory)
+        ? window.chatHistory
+        : [];
+  const msg = history && history[i];
+  if (!msg || msg.role !== 'model') return;
+  let overlay = document.getElementById('reader-mode-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'reader-mode-overlay';
+    overlay.className = 'reader-overlay';
+    overlay.innerHTML = `
+      <div class="reader-backdrop" data-close="1"></div>
+      <div class="reader-panel" role="dialog" aria-modal="true" aria-label="Chế độ đọc">
+        <div class="reader-toolbar">
+          <span class="reader-title">📖 Chế độ đọc</span>
+          <button class="reader-close" aria-label="Đóng" title="Đóng (Esc)">✕</button>
+        </div>
+        <div class="reader-content"></div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const closeBtn = overlay.querySelector('.reader-close');
+    if (closeBtn) closeBtn.onclick = closeReaderMode;
+    const backdrop = overlay.querySelector('.reader-backdrop');
+    if (backdrop) backdrop.onclick = closeReaderMode;
+  }
+  const contentEl = overlay.querySelector('.reader-content');
+  if (contentEl) {
+    contentEl.innerHTML = '';
+    const text = msg.text || '';
+    if (typeof window.renderMsgContent === 'function') {
+      window.renderMsgContent(contentEl, text).catch(() => {
+        contentEl.innerHTML =
+          typeof escapeHtml === 'function' ? escapeHtml(text).replace(/\n/g, '<br>') : text;
+      });
+    } else {
+      contentEl.innerHTML =
+        typeof escapeHtml === 'function' ? escapeHtml(text).replace(/\n/g, '<br>') : text;
+    }
+  }
+  overlay.style.display = 'flex';
+  document.body.classList.add('reader-open');
+  setTimeout(() => {
+    const cb = overlay.querySelector('.reader-close');
+    if (cb) cb.focus();
+  }, 0);
+};
+
+function closeReaderMode() {
+  const overlay = document.getElementById('reader-mode-overlay');
+  if (overlay) overlay.style.display = 'none';
+  document.body.classList.remove('reader-open');
+}
+window.closeReaderMode = closeReaderMode;
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const overlay = document.getElementById('reader-mode-overlay');
+    if (overlay && overlay.style.display !== 'none') closeReaderMode();
+  }
+});
 
 // --- STREAM RENDERER WITH REQUEST ANIMATION FRAME ---
 // --- REASONING ACCORDION & THINKING FORMATTER (GEMINI & DEEPSEEK) ---
@@ -1654,7 +1737,35 @@ function wireSettingsSlidersAndInputs() {
   if ($('btn-font-dec')) $('btn-font-dec').onclick = () => applyFontSize(currentFontSize - 1);
   if ($('btn-font-inc')) $('btn-font-inc').onclick = () => applyFontSize(currentFontSize + 1);
   if ($('btn-font-reset')) $('btn-font-reset').onclick = () => applyFontSize(16);
+  const fontSlider = document.getElementById('chat-font-size-slider');
+  if (fontSlider) {
+    fontSlider.min = '14';
+    fontSlider.max = '20';
+    fontSlider.step = '1';
+    fontSlider.value = String(currentFontSize);
+    fontSlider.oninput = () => applyFontSize(parseInt(fontSlider.value, 10));
+    fontSlider.onchange = () => applyFontSize(parseInt(fontSlider.value, 10));
+  }
   if ($('font-size-label')) $('font-size-label').innerText = currentFontSize + 'px';
+
+  // Density toggle (P2)
+  const densitySel = document.getElementById('reading-density');
+  if (densitySel) {
+    try {
+      const p = window.JarvisReadingPrefs?.getPrefs?.();
+      if (p) densitySel.value = p.density;
+    } catch (_) {}
+    densitySel.onchange = () => {
+      if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.setDensity === 'function') {
+        window.JarvisReadingPrefs.setDensity(densitySel.value);
+      } else if (
+        window.Personalization &&
+        typeof window.Personalization.setDensity === 'function'
+      ) {
+        window.Personalization.setDensity(densitySel.value);
+      }
+    };
+  }
 
   if (DOM.sysInst && !DOM.sysInst.dataset.wired) {
     DOM.sysInst.dataset.wired = '1';
@@ -1824,6 +1935,14 @@ function wireImportAllInput() {
             console.warn('[Backup] DynamicProviders init lỗi:', e);
           }
           applyFontSize(parseInt(ls.getItem('chat_font_size') || '16', 10));
+          try {
+            if (
+              window.JarvisReadingPrefs &&
+              typeof window.JarvisReadingPrefs.applyAll === 'function'
+            ) {
+              window.JarvisReadingPrefs.applyAll();
+            }
+          } catch (_) {}
           if (typeof window.reloadMaxMedicationsFromStorage === 'function') {
             window.reloadMaxMedicationsFromStorage();
           }

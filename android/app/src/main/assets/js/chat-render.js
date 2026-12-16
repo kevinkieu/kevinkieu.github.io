@@ -498,6 +498,8 @@
       ${sd !== 'user' ? `<button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${i})" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" onclick="openMsgInTTSStudio(this, ${i})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
       ${sd === 'user' ? `<button class="action-btn" onclick="editMsg(${i})" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" onclick="retryMsg(${i})" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" onclick="factCheckMsg(${i})" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
       ${previewArtifact ? `<button class="action-btn artifact-btn" onclick="previewMsg(${i})" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
+      ${sd !== 'user' ? `<button class="action-btn" onclick="openReaderMode(${i})" title="Mở chế độ đọc toàn chiều rộng">📖 Đọc</button>` : ''}
+
       <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${i})" title="Xóa tin nhắn này">🗑️ Xóa</button>
     `;
 
@@ -624,6 +626,8 @@
         ${msg.role === 'model' ? `<button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${i})" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" onclick="openMsgInTTSStudio(this, ${i})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
         ${msg.role === 'user' ? `<button class="action-btn" onclick="editMsg(${i})" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" onclick="retryMsg(${i})" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" onclick="factCheckMsg(${i})" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
         ${previewArtifact ? `<button class="action-btn artifact-btn" onclick="previewMsg(${i})" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
+        ${msg.role !== 'user' ? `<button class="action-btn" onclick="openReaderMode(${i})" title="Mở chế độ đọc toàn chiều rộng">📖 Đọc</button>` : ''}
+
         <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${i})" title="Xóa tin nhắn này">🗑️ Xóa</button>
       `;
 

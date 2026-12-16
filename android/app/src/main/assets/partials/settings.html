@@ -26,14 +26,30 @@
     <!-- FONT SIZE -->
     <fieldset class="settings-group collapsible-section">
       <legend>🔤 Kích thước chữ tin nhắn</legend>
-      <div style="display: flex" class="u-f9616742">
-        <div style="display: flex" class="u-5f9774bd">
-          <button id="btn-font-dec" class="btn u-15afd67d">➖ A-</button>
-          <span id="font-size-label" class="u-37181f53">16px</span>
-          <button id="btn-font-inc" class="btn u-15afd67d">➕ A+</button>
-        </div>
-        <button id="btn-font-reset" class="btn u-e9ee8e31">🔄 Mặc định (16px)</button>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap" class="u-f9616742">
+        <input
+          type="range"
+          id="chat-font-size-slider"
+          min="14"
+          max="20"
+          step="1"
+          value="16"
+          style="flex: 1; min-width: 120px"
+        />
+        <span id="font-size-label" class="u-37181f53">16px</span>
+        <button id="btn-font-dec" class="btn u-15afd67d">➖</button>
+        <button id="btn-font-inc" class="btn u-15afd67d">➕</button>
+        <button id="btn-font-reset" class="btn u-e9ee8e31">🔄 16px</button>
       </div>
+    </fieldset>
+
+    <!-- MESSAGE DENSITY -->
+    <fieldset class="settings-group collapsible-section">
+      <legend>📏 Mật độ tin nhắn</legend>
+      <select id="reading-density" class="modern-select">
+        <option value="comfortable">Thoải mái (mặc định)</option>
+        <option value="compact">Gọn (compact)</option>
+      </select>
     </fieldset>
 
     <!-- ACCENT COLOR PICKER (Wave 3A) -->

@@ -217,6 +217,7 @@
     cfgs['jarvis_persona_profile'] = ls.getItem('jarvis_persona_profile') || '';
     cfgs['jarvis_facts'] = ls.getItem('jarvis_facts') || '';
     cfgs['jarvis_ui_density'] = ls.getItem('jarvis_ui_density') || '';
+    cfgs['jarvis_reading_prefs'] = ls.getItem('jarvis_reading_prefs') || '';
     cfgs['jarvis_folders'] = ls.getItem('jarvis_folders') || '["Mặc định"]';
     cfgs['jarvis_custom_prompts'] = ls.getItem('jarvis_custom_prompts') || '[]';
     cfgs['jarvis_medications'] = ls.getItem('jarvis_medications') || '[]';

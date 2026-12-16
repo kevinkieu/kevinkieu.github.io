@@ -49,14 +49,27 @@
   }
 
   function getDensity() {
+    try {
+      if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.getPrefs === 'function') {
+        return window.JarvisReadingPrefs.getPrefs().density;
+      }
+    } catch (_) {}
     return ls.getItem(DENSITY_KEY) || 'comfortable';
   }
   function setDensity(d) {
-    ls.setItem(DENSITY_KEY, d === 'compact' ? 'compact' : 'comfortable');
+    const dd = d === 'compact' ? 'compact' : 'comfortable';
+    if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.setDensity === 'function') {
+      window.JarvisReadingPrefs.setDensity(dd);
+      applyDensity();
+      return;
+    }
+    ls.setItem(DENSITY_KEY, dd);
     applyDensity();
   }
   function applyDensity() {
-    document.body.classList.toggle('compact-ui', getDensity() === 'compact');
+    const compact = getDensity() === 'compact';
+    document.body.classList.toggle('compact-ui', compact);
+    document.body.classList.toggle('density-compact', compact);
   }
 
   function buildPromptBlock() {

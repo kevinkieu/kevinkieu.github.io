@@ -655,9 +655,10 @@ nếu ưu tiên web-only.
 
 ### P2 — Bố cục & chế độ đọc (ưu tiên 2)
 
-- [ ] Cỡ chữ slider, mật độ tin nhắn (compact/comfortable), bo góc và kiểu bong bóng
-      (phẳng/glass/comic) qua CSS variables.
-- [ ] Reader mode: câu trả lời dài mở khung đọc toàn chiều rộng, font serif, giãn dòng.
+- [x] Cỡ chữ slider (14-20px) + mật độ tin nhắn (compact/comfortable) qua CSS variables (P2 slice
+      1).
+- [ ] Bo góc và kiểu bong bóng (phẳng/glass/comic) qua CSS variables.
+- [x] Reader mode: câu trả lời mở khung đọc toàn chiều rộng, font serif, giãn dòng (P2 slice 1).
 - [ ] Focus mode: ẩn header/composer phụ, chỉ còn hội thoại.
 - [ ] Tuỳ chỉnh thanh điều hướng dưới (chọn 5 tab/shortcut yêu thích).
 - Lưu `jarvis_reading_prefs`. Effort thấp–vừa, rủi ro thấp: thuần CSS + `chat-render.js`.

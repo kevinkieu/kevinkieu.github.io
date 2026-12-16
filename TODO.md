@@ -5,22 +5,14 @@
 
 ## Roadmap cá nhân hóa hiện đại (chi tiết: MODERNIZATION-PLAN.md mục 11)
 
-- [ ] Cổng 0 — Retest thiết bị thật (dưới đây) trước khi viết code P1.
 - [ ] P1 — Theme Studio + Dynamic Color (preset giao diện, trích màu từ ảnh nền, live preview).
-- [ ] P2 — Bố cục & chế độ đọc (cỡ chữ, mật độ, kiểu bong bóng, Reader/Focus mode).
+- [ ] P2 — Bố cục & chế độ đọc (slice 1 xong: cỡ chữ slider, mật độ compact/comfortable, Reader
+      mode; còn lại: kiểu bong bóng phẳng/glass/comic, Focus mode, tuỳ chỉnh thanh điều hướng dưới).
 - [ ] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
 - [ ] P4 — Voice & Motion (giọng TTS theo ngữ cảnh, sound pack, rung, animation level).
 - [ ] P5 — Quick Actions & chế độ phiên (ghim lệnh, session mode chips).
 - [ ] P6 — Trang chủ Bento (lưới thẻ widget ở màn hình phiên mới, nạp lười giữ fast-boot).
 - [ ] P7 — AI tự học gu trả lời: GÁC LẠI, chỉ xét sau P1–P6 + trí nhớ test dữ liệu thật.
-
-## Cổng 0 — Chờ sếp test trên điện thoại thật
-
-- [ ] Gộp mục trùng trí nhớ với dữ liệu thật (v1.1.180) + sync Gist 2 thiết bị Android.
-- [ ] Sidebar mobile hết giật sau v1.1.175; phiên dài + menu nhấn giữ tin nhắn.
-- [ ] Trích xuất trí nhớ từ phiên thật + recall ở phiên mới; sửa thẻ trí nhớ.
-- [ ] Live Artifacts, citation chips, KG suggestion duyệt trước lưu.
-- [ ] Bấm giờ kết nối Live sau `f305d8e`; styling modal Max Care trên phone.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)
 

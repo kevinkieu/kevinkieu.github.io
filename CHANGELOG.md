@@ -1,3 +1,16 @@
+## 2026-12-16 — P2 slice 1: Reading personalization (cỡ chữ, mật độ, Reader mode)
+
+- Thêm `js/reading-prefs.js`: lưu cỡ chữ (14-20px, mặc định 16) + mật độ (compact/comfortable) trong
+  một object localStorage `jarvis_reading_prefs`, parse/clamp/defaults pure logic, apply live qua
+  CSS var `--chat-font-size`, `--msg-bubble-padding`, `--msg-gap`; migration legacy
+  `chat_font_size`/`jarvis_ui_density`; sync backup JSON + Gist (`settings.readingPrefs`).
+- Settings: slider cỡ chữ + select mật độ; Reader mode overlay serif toàn chiều rộng, đóng bằng
+  nút/Esc/backdrop; nút "📖 Đọc" trong hàng action tin nhắn trợ lý.
+- CSS: tokens `--msg-bubble-padding`/`--msg-gap`, density-compact; reader overlay không
+  backdrop-filter trên mobile ≤768px, tôn trọng prefers-reduced-motion.
+- Test: thêm `test/reading-prefs.test.js` (372/372 passed). Cổng 0: sếp đã test thiết bị thật và OK
+  tối 2026-12-16, đã xoá khỏi TODO.
+
 ## 2026-12-16 — Roadmap mới: cá nhân hóa hiện đại P1–P7 (chỉ tài liệu)
 
 - Viết lại mục 11 `MODERNIZATION-PLAN.md` theo đề xuất DeepSeek (Sandbase) trong OpenCode session
