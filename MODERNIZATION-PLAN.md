@@ -12,8 +12,8 @@
 > Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist sync vẫn là cơ chế đồng bộ.
 > Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn. Phase 7 slice 1+2 xong
 > (v1.1.169/170), Wave 3A xong (v1.1.173). Tests 356 / 41 file; Playwright 37 E2E. Không còn nợ
-> Phase 5/4/6. **Còn:** at-rest encryption full, Storybook/ADRs (không bắt buộc), RAG nâng cao còn
-> lại.
+> Phase 5/4/6. **Roadmap tiếp theo (2026-12-16):** cá nhân hóa hiện đại P1–P6 (mục 11), P7 AI tự học
+> gu gác lại. At-rest encryption full, Storybook/ADRs, RAG nâng cao là tuỳ chọn, không phải nợ.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
@@ -625,16 +625,89 @@ nếu ưu tiên web-only.
 
 ---
 
-## 11. Bước tiếp theo đề xuất
+## 11. Roadmap tiếp theo — Cá nhân hóa hiện đại (P1–P7, chốt hướng 2026-12-16)
 
-1. Waves 1, 2A, 2B, 3A, 3B đã xong và push; Wave 3B giữ ranh giới và fast-boot double render giữ
-   nguyên.
-2. Retest Sidebar mobile trên thiết bị Android thật sau v1.1.175; retest nút "Gộp mục trùng" và sync
-   Gist 2 thiết bị Android thật sau v1.1.177.
-3. Các mục còn lại không phải nợ: at-rest encryption full, Storybook/ADRs, RAG nâng cao (chunk ngữ
-   nghĩa, cross-encoder re-ranker), Web Vitals vào IndexedDB.
-4. Không làm Wave 4/Đợt 4, Phase 4/6, Smart Model Router `/auto`, native tool calling/MCP Streamable
-   HTTP. Gist sync vẫn là cơ chế đồng bộ.
+> Nguồn: đề xuất của DeepSeek (Sandbase) trong OpenCode session 2026-12-16, Tony rà soát và xếp lại
+> thứ tự. Phase 0–3, Phase 7 slice 1+2, Waves 1–3B đã đóng. Phase 4/5/6, Wave 4, Smart Model Router
+> `/auto`, native tool calling/MCP Streamable HTTP, Pyodide: ngừng hẳn, không phải nợ. Nguyên tắc
+> mọi mục P: offline-first, không thư viện nặng, giữ fast-boot, không `backdrop-filter` trên mobile
+> ≤768px, tôn trọng `prefers-reduced-motion`, setting mới phải vào backup + Gist sync như setting
+> cũ, mỗi mục một commit riêng kèm test và cập nhật CHANGELOG/TODO/boicanhduan.json.
+
+### Cổng 0 — Retest thiết bị thật (làm trước P1, không viết code mới)
+
+- [ ] Gộp mục trùng trí nhớ với dữ liệu thật + sync Gist 2 thiết bị Android.
+- [ ] Sidebar mobile hết giật sau v1.1.175; phiên dài + menu nhấn giữ tin nhắn.
+- [ ] Trích xuất trí nhớ từ phiên thật + recall ở phiên mới; sửa thẻ trí nhớ.
+- [ ] Live Artifacts, citation chips, KG suggestion duyệt trước lưu.
+- [ ] Bấm giờ kết nối Live; styling modal Max Care trên phone.
+
+### P1 — Theme Studio + Dynamic Color (ưu tiên 1)
+
+- [ ] Gói giao diện sẵn (preset): Minimal, Cyberpunk, Nature, Pastel, AMOLED thuần đen, Sepia đọc
+      sách; áp qua design tokens (`css/tokens.css`), mở rộng `js/accent-color.js`.
+- [ ] Dynamic color kiểu Material You: tải ảnh nền → trích palette bằng canvas → tự sinh
+      accent/hover/glow/link.
+- [ ] Ảnh nền cá nhân sau chat, slider độ mờ/độ sáng; mobile ≤768px tắt blur thật, dùng gradient giả
+      kính như hiện tại.
+- [ ] Live preview trong Settings trước khi lưu; lưu `jarvis_theme_pack_v1`, vào backup/Gist.
+- Effort vừa, rủi ro thấp: chỉ chạm CSS tokens + Settings, không đụng logic gửi.
+
+### P2 — Bố cục & chế độ đọc (ưu tiên 2)
+
+- [ ] Cỡ chữ slider, mật độ tin nhắn (compact/comfortable), bo góc và kiểu bong bóng
+      (phẳng/glass/comic) qua CSS variables.
+- [ ] Reader mode: câu trả lời dài mở khung đọc toàn chiều rộng, font serif, giãn dòng.
+- [ ] Focus mode: ẩn header/composer phụ, chỉ còn hội thoại.
+- [ ] Tuỳ chỉnh thanh điều hướng dưới (chọn 5 tab/shortcut yêu thích).
+- Lưu `jarvis_reading_prefs`. Effort thấp–vừa, rủi ro thấp: thuần CSS + `chat-render.js`.
+
+### P3 — Persona & Identity (ưu tiên 3)
+
+- [ ] Tên trợ lý + avatar (emoji, ảnh tải lên, hoặc avatar tạo bằng Gemini).
+- [ ] Persona preset: Ngắn gọn / Thân thiết / Gia sư / Trợ lý công việc / Hài hước, mỗi preset gắn
+      một đoạn system instruction; mở rộng `js/persona-config.js`, áp qua `getDynamicSI()`.
+- [ ] Tên người dùng + cách xưng hô áp vào lời chào, briefing, nhắc thuốc.
+- Effort vừa, rủi ro thấp–trung bình: đụng system instruction nên phải test payload gửi đi.
+
+### P4 — Voice & Motion (ưu tiên 4)
+
+- [ ] Giọng TTS riêng cho chat / briefing / phiên dịch + tốc độ đọc mặc định.
+- [ ] Âm thanh gửi tin, chuông nhắc thuốc (sound pack nhẹ), mức rung tắt/nhẹ/mạnh.
+- [ ] Animation level: Đầy đủ / Tinh tế / Tắt, tuân `prefers-reduced-motion`, tự giảm trên máy yếu;
+      dùng lại `js/view-transitions.js`.
+- Effort thấp, rủi ro thấp: nhiều setting đã có sẵn, chủ yếu gom vào một object prefs.
+
+### P5 — Quick Actions & chế độ phiên (ưu tiên 5)
+
+- [ ] Ghim lệnh yêu thích vào composer/command palette (`/tomtat`, `/dich`, `/nhac`, prompt library,
+      macro tự định nghĩa).
+- [ ] Session mode chips: Học tập / Công việc / Sức khỏe / Sáng tạo — mỗi mode gắn model + system
+      instruction + màu nhãn; chọn một chạm khi tạo phiên, dùng lại color tags sẵn có.
+- Lưu `jarvis_quick_actions_v1` + `jarvis_session_modes_v1`. Effort vừa, rủi ro thấp–trung bình.
+
+### P6 — Trang chủ Bento cá nhân hóa (ưu tiên 6, làm sau cùng trong nhóm P1–P6)
+
+- [ ] Màn hình phiên mới thành lưới thẻ (bento grid): lời chào theo giờ, thời tiết, bản tin ngày
+      (`briefing.js`), thuốc sắp uống (`medication.js`), trí nhớ nổi bật, nhắc việc, quick prompts.
+- [ ] Bật/tắt + sắp xếp từng thẻ; lưu layout `jarvis_home_layout_v1`.
+- [ ] Svelte island mới `HomeDashboard.svelte`; không gọi API lúc boot, nạp lười lúc rảnh để giữ
+      fast-boot.
+- Effort trung bình–cao, rủi ro trung bình: thêm UI lớn nhất trong roadmap này.
+
+### P7 — AI tự học gu trả lời ⏸ GÁC LẠI
+
+- Lưu sở thích phong cách ("thích trả lời ngắn", "gọi tôi là sếp") vào memory tiers, tự tiêm vào
+  system instruction, có nút chỉnh/xoá trong Kho tri thức.
+- Chỉ xét lại sau khi P1–P6 ổn định và trí nhớ đã test dữ liệu thật: đụng RAG + system instruction,
+  hành vi khó đoán nếu làm sớm.
+
+### Ngoài roadmap P (tuỳ chọn, không phải nợ)
+
+- At-rest encryption full (mã hoá toàn bộ dữ liệu lưu trên máy) — món bảo mật duy nhất còn giá trị
+  thật, cân nhắc độc lập với P1–P6.
+- RAG nâng cao: chunk theo ngữ nghĩa, cross-encoder re-ranker, eval set.
+- Tailwind v4 thật, `svelte-check`, Web Vitals vào IndexedDB, Storybook/ADRs, Lighthouse CI.
 
 ---
 
