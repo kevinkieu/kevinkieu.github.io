@@ -81,7 +81,7 @@
       silent: true,
     },
     voiceMotion: {
-      files: ['./js/voice-motion-prefs.js?v=1'],
+      files: ['./js/voice-motion-prefs.js?v=1', './js/voice-motion-settings.js?v=1'],
       label: 'Giọng & Chuyển động',
       silent: true,
     },
@@ -122,7 +122,7 @@
       'copyRawText',
     ],
     persona: ['openCreateModal'],
-    voiceMotion: ['initVoiceMotionPrefs'],
+    voiceMotion: ['initVoiceMotionPrefs', 'initVoiceMotionSettings'],
   };
 
   const loaded = Object.create(null);

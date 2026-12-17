@@ -78,6 +78,7 @@ const LAZY = [
   'persona-store.js',
   'state.js',
   'voice-motion-prefs.js',
+  'voice-motion-settings.js',
 ];
 // File tĩnh khác cần có trong dist
 const EXTRA = ['markdown.worker.js', 'rag.worker.js', 'failover.js', 'offline-queue.js'];

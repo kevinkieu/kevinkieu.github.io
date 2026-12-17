@@ -1071,6 +1071,9 @@ window.openSettingsModal = async scrollTargetId => {
   appRenderCompactSummary();
   refreshDiagnostics();
   try {
+    if (typeof window.initVoiceMotionSettings === 'function') window.initVoiceMotionSettings();
+  } catch (_) {}
+  try {
     window.JarvisObservability?.refreshDashboard?.();
   } catch (_) {}
   const btnDiag = $('btn-diag-refresh');
