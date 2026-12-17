@@ -1,3 +1,19 @@
+## 2026-12-17 — Compact Settings modal: default closed, accordion, search, remember last section
+
+- Settings: tất cả section collapsible mặc định đóng; thêm 2 nhóm trước đây không gập (☁️ Đồng bộ
+  Cloud, 🛰️ OpenRouter API Keys) vào collapsible. Accordion: mở một section đóng các section khác;
+  nhớ section đang mở trong localStorage `jarvis_settings_last_open_section` và khôi phục khi mở lại
+  Settings (lần đầu all closed).
+- Ô tìm kiếm ghim đầu scroll body của Settings: lọc section theo legend + label bên trong, không
+  phân biệt hoa thường/dấu tiếng Việt (vd "co chu" khớp "Cỡ chữ", "key" khớp nhóm API key), section
+  khớp tự mở khi đang tìm, hiện "Không tìm thấy" nếu không có kết quả, xoá tìm kiếm khôi phục
+  accordion.
+- Header section: hàng full-width, chevron, cao chạm >=44px, chữ không vỡ ở 390px; tôn trọng
+  prefers-reduced-motion; không backdrop-filter mới trên mobile.
+- Thêm `js/settings-search.js` (pure logic) + test `test/settings-search.test.js`; điều chỉnh
+  `test/collapsible-sections.test.js` cho mặc định đóng. Đồng bộ Android assets.
+- Không bump version.
+
 ## 2026-12-16 — P2 slice 1: Reading personalization (cỡ chữ, mật độ, Reader mode)
 
 - Thêm `js/reading-prefs.js`: lưu cỡ chữ (14-20px, mặc định 16) + mật độ (compact/comfortable) trong

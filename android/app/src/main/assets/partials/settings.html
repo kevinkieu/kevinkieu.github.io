@@ -12,21 +12,25 @@
     <button class="close-btn icon-btn" aria-label="Đóng" title="Đóng">×</button>
   </div>
   <div class="modal-scroll-body">
-    <!-- DEDICATED CLOUD SYNC SECTION IN SETTINGS -->
-    <fieldset class="settings-group u-21510fbe">
-      <legend class="u-f1e95c9b">☁️ Đồng bộ Cloud Đa thiết bị (GitHub Gist)</legend>
-      <div class="u-6644ca22">
-        Đồng bộ toàn bộ lịch sử trò chuyện, API Keys và Prompt giữa PC và Điện thoại hoàn toàn miễn phí.
-      </div>
-      <button
-        id="btn-open-cloud-from-settings"
-        class="btn u-8f7d071d"
-        style="display: flex; white-space: normal; box-sizing: border-box; text-align: center; line-height: 1.35"
+    <div class="settings-search-wrap">
+      <input
+        type="search"
+        id="settings-search-input"
+        class="modern-input"
+        placeholder="Tìm cài đặt (ví dụ: cỡ chữ, API key)…"
+        aria-label="Tìm kiếm cài đặt"
+        autocomplete="off"
+      />
+      <div
+        id="settings-search-empty"
+        class="settings-search-empty"
+        role="status"
+        aria-live="polite"
+        style="display: none"
       >
-        ☁️ Mở bảng Đồng bộ Cloud (Gist)
-      </button>
-    </fieldset>
-
+        Không tìm thấy
+      </div>
+    </div>
     <!-- READING PREFS (P2): font size + density, one compact group -->
     <fieldset class="settings-group collapsible-section">
       <legend>🔤 Hiển thị tin nhắn</legend>
@@ -621,7 +625,7 @@
     </fieldset>
 
     <!-- 5 OPENROUTER API KEYS -->
-    <fieldset class="settings-group u-aef89ede">
+    <fieldset class="settings-group collapsible-section u-aef89ede">
       <legend class="u-c915b082">🛰️ 5 OpenRouter API Keys</legend>
       <div class="settings-inline-row">
         <span class="field-label">🔑 OpenRouter API Key (xoay tua):</span>

@@ -1705,6 +1705,7 @@
       localStorage.setItem('jarvis_dp_section_collapsed', isCollapsed ? '1' : '0');
     } catch (_) {}
   };
+  window.restoreDpCollapseState = restoreDpCollapseState;
 
   function restoreDpCollapseState() {
     try {
@@ -1712,10 +1713,16 @@
       const content = document.getElementById('dp-collapsible-content');
       const header = document.querySelector('.dp-section-header');
       const icon = document.getElementById('dp-toggle-icon');
-      if (content && header && saved === '1') {
+      if (!content || !header) return;
+      const shouldCollapse = saved !== '0';
+      if (shouldCollapse) {
         content.classList.add('collapsed');
         header.setAttribute('aria-expanded', 'false');
         if (icon) icon.style.transform = 'rotate(-90deg)';
+      } else {
+        content.classList.remove('collapsed');
+        header.setAttribute('aria-expanded', 'true');
+        if (icon) icon.style.transform = 'rotate(0deg)';
       }
     } catch (_) {}
   }

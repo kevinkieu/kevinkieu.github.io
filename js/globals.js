@@ -244,6 +244,8 @@ window.showToast = function (m, t) {
   }, 3200);
 };
 
+const SETTINGS_LAST_OPEN_KEY = 'jarvis_settings_last_open_section';
+
 // --- COLLAPSIBLE SECTION UTILITY ---
 /**
  * Tạo section có thể collapse/expand cho settings
@@ -297,8 +299,13 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
 
   // Thêm class cho content
   content.classList.add('collapsible-content');
-  content.style.transition =
-    'max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s ease-out, margin 0.3s ease-out';
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  content.style.transition = reduceMotion
+    ? 'none'
+    : 'max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s ease-out, margin 0.3s ease-out';
   content.style.overflow = 'hidden';
 
   // Gập/mở THẬT: đặt max-height tường minh cho wrapper.
@@ -314,16 +321,13 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
     content.style.maxHeight = collapsed ? '0px' : expandHeight();
   };
 
-  // Khôi phục trạng thái từ localStorage
+  // Khôi phục trạng thái từ localStorage (mặc định ĐÓNG)
   const saved = localStorage.getItem('jarvis_section_collapsed_' + sectionId);
-  if (saved === '1') {
-    applyCollapsed(true);
-    header.setAttribute('aria-expanded', 'false');
-    const icon = header.querySelector('.section-toggle-icon');
-    if (icon) icon.style.transform = 'rotate(-90deg)';
-  } else {
-    content.style.maxHeight = 'none';
-  }
+  const startCollapsed = saved !== '0';
+  applyCollapsed(startCollapsed);
+  header.setAttribute('aria-expanded', String(!startCollapsed));
+  const initIcon = header.querySelector('.section-toggle-icon');
+  if (initIcon) initIcon.style.transform = startCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
 
   // Mở xong thì bỏ giới hạn max-height để nội dung dài ra (mở rộng thêm) không bị cắt
   content.addEventListener('transitionend', e => {
@@ -345,6 +349,7 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
       return;
     }
 
+    const willOpen = content.classList.contains('collapsed');
     const isCollapsed = !content.classList.contains('collapsed');
     applyCollapsed(isCollapsed);
     header.setAttribute('aria-expanded', String(!isCollapsed));
@@ -355,10 +360,42 @@ window.makeCollapsibleSection = function (sectionId, headerSelector, contentSele
       icon.style.transform = isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
     }
 
-    // Lưu trạng thái
+    // Lưu trạng thái per-section (tương thích machinery cũ)
     try {
       localStorage.setItem('jarvis_section_collapsed_' + sectionId, isCollapsed ? '1' : '0');
     } catch (_) {}
+
+    // Accordion: mở section này thì đóng các section khác
+    if (willOpen) {
+      document
+        .querySelectorAll('#settings-modal fieldset.settings-group.collapsible-section')
+        .forEach(fs => {
+          if (fs.id === sectionId) return;
+          const w = fs.querySelector('.collapsible-content-wrapper');
+          const lg = fs.querySelector('legend');
+          if (!w) return;
+          w.classList.add('collapsed');
+          w.style.maxHeight = '0px';
+          if (lg) {
+            lg.setAttribute('aria-expanded', 'false');
+            const ic = lg.querySelector('.section-toggle-icon');
+            if (ic) ic.style.transform = 'rotate(-90deg)';
+          }
+          try {
+            localStorage.setItem('jarvis_section_collapsed_' + fs.id, '1');
+          } catch (_) {}
+        });
+      try {
+        localStorage.setItem(SETTINGS_LAST_OPEN_KEY, sectionId);
+      } catch (_) {}
+    } else {
+      // Đóng section hiện tại: nếu là section đang nhớ thì xoá để lần mở sau all closed
+      try {
+        if (localStorage.getItem(SETTINGS_LAST_OPEN_KEY) === sectionId) {
+          localStorage.removeItem(SETTINGS_LAST_OPEN_KEY);
+        }
+      } catch (_) {}
+    }
   };
 
   // Thêm style hover
@@ -412,6 +449,40 @@ window.initCollapsibleSections = function () {
       '#' + sectionId + ' legend',
       '#' + sectionId + ' .collapsible-content-wrapper'
     );
+  });
+
+  // Khôi phục accordion theo section đã nhớ (mặc định all closed)
+  if (typeof window.restoreSettingsAccordion === 'function') {
+    window.restoreSettingsAccordion();
+  }
+};
+
+window.restoreSettingsAccordion = function () {
+  const modal = document.getElementById('settings-modal');
+  if (!modal) return;
+  let last = null;
+  try {
+    last = localStorage.getItem(SETTINGS_LAST_OPEN_KEY);
+  } catch (_) {
+    last = null;
+  }
+  modal.querySelectorAll('fieldset.settings-group.collapsible-section').forEach(fs => {
+    const wrapper = fs.querySelector('.collapsible-content-wrapper');
+    const legend = fs.querySelector('legend');
+    if (!wrapper || !legend) return;
+    const open = !!last && fs.id === last;
+    wrapper.classList.toggle('collapsed', !open);
+    wrapper.style.maxHeight = open
+      ? wrapper.scrollHeight > 0
+        ? wrapper.scrollHeight + 'px'
+        : 'none'
+      : '0px';
+    legend.setAttribute('aria-expanded', String(open));
+    const icon = legend.querySelector('.section-toggle-icon');
+    if (icon) icon.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
+    try {
+      localStorage.setItem('jarvis_section_collapsed_' + fs.id, open ? '0' : '1');
+    } catch (_) {}
   });
 };
 
