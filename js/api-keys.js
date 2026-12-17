@@ -953,7 +953,17 @@
     const b = $('btn-check-keys');
     b.innerText = '⏳ Đang kiểm tra...';
     b.disabled = true;
+    if (typeof window.ensureGoogleGenAI === 'function') {
+      try {
+        await window.ensureGoogleGenAI();
+      } catch (_) {}
+    }
     const GoogleGenAI = window.GoogleGenAI;
+    if (!GoogleGenAI) {
+      b.innerText = '❌ Chưa tải được thư viện GoogleGenAI';
+      b.disabled = false;
+      return;
+    }
     let ok = 0,
       leaked = 0,
       quota = 0,

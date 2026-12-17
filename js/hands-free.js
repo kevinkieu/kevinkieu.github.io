@@ -137,6 +137,19 @@ async function processHandsFreeAudioBlob(blob) {
     let spokenText = '';
     let lastErr = null;
 
+    if (!window.GoogleGenAI && typeof window.ensureGoogleGenAI === 'function') {
+      try {
+        await window.ensureGoogleGenAI();
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!window.GoogleGenAI) {
+      if (statusText)
+        statusText.innerHTML =
+          '<span style="color:var(--danger);">Chưa tải được thư viện GoogleGenAI. Kiểm tra kết nối mạng.</span>';
+      return;
+    }
     keyLoop: for (let kIdx = 0; kIdx < candidateKeys.length; kIdx++) {
       const activeKey = candidateKeys[kIdx];
       let ai;

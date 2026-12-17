@@ -70,6 +70,11 @@
         const cs = sessions.find(x => x.id === activeId);
         const k = typeof getSessionApiKey === 'function' ? getSessionApiKey(cs) : null;
         let summary = '';
+        if (typeof window.ensureGoogleGenAI === 'function') {
+          try {
+            await window.ensureGoogleGenAI();
+          } catch (_) {}
+        }
         if (k && window.GoogleGenAI) {
           try {
             const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];

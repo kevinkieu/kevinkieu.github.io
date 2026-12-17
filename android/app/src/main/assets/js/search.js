@@ -155,6 +155,11 @@
         window.showToast('Cần Google API Key để trích xuất từ khóa tìm kiếm.', 'warning');
       return null;
     }
+    if (typeof window.ensureGoogleGenAI === 'function') {
+      try {
+        await window.ensureGoogleGenAI();
+      } catch (_) {}
+    }
     const GoogleGenAI = window.GoogleGenAI;
     if (!GoogleGenAI) {
       if (typeof window.showToast === 'function')

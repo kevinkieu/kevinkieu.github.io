@@ -1,3 +1,33 @@
+## 2026-12-17 — Bugfix: Lazy-load GoogleGenAI toàn diện (audit mọi call site)
+
+- **Nguyên nhân**: nhiều đường dùng SDK (`new GoogleGenAI`/`window.GoogleGenAI`) kiểm tra SDK có mặt
+  nhưng **không gọi** `window.ensureGoogleGenAI()` (lazy loader trong `index.html`). Nếu mở tính
+  năng trực tiếp sau cold start (chưa từng gửi chat) thì SDK chưa tải → lỗi "Chưa nạp thư viện
+  GoogleGenAI!". Bug cùng gốc đã sửa ở `js/rag.js` (v1.1.180) cho edit/save trí nhớ.
+- **Audit & sửa** (gọi `window.ensureGoogleGenAI()` trước khi dùng, giữ lazy, không tải `genai.mjs`
+  lúc boot):
+  - `js/briefing.js` (`generateDailyBriefing`): thêm await loader + trạng thái "Đang tải thư
+    viện..." + lỗi rõ nếu tải thất bại. Đây là nguyên nhân chính modal Bản tin Ngày mới báo "Chưa
+    nạp thư viện GoogleGenAI!".
+  - `js/search.js` (`extractSearchKeywords`): await loader trước khi kiểm tra SDK.
+  - `js/follow-up-chips.js` (`generateFollowUpSuggestions`): await loader, nếu thất bại thì bỏ qua
+    im lặng.
+  - `js/hands-free.js` (`processHandsFreeAudioBlob`): await loader trước vòng xoay key; nếu thất bại
+    hiện lỗi rõ và dừng.
+  - `js/app.js` (`btn-enhance-prompt` onclick và xử lý URL YouTube): await loader trước khi gọi SDK.
+  - `js/api-keys.js` (`handleCheckKeys`): await loader trước khi kiểm tra key.
+  - `js/session-manager.js` (`tryAutoNameSession`, `condenseSessionMemory`): await loader; nếu thất
+    bại thì bỏ qua/lỗi rõ.
+  - `js/web-share-target.js` (`processSharedUrl`): await loader trước khi tóm tắt YouTube.
+- **Đã an toàn (không sửa)**: `js/rag.js` (helper `ensureGenAI`), `js/fact-check.js`
+  (`ensureGoogle`), `js/agent/agent-chat.js`, `js/send-pipeline.js` (ensure ở đầu `onComposerSend`).
+- **Test**: thêm `test/briefing-lazy-load.test.js` (2 test): SDK chưa tải → ensure được gọi, render
+  bản tin thành công; lazy load thất bại → hiện lỗi rõ, không crash. `npm test` 383/383 passed;
+  `node --check`, `sync-assets`, `check-assets`, `check-map` xanh.
+- Không bump version, không commit/push.
+- Kiểm tra trên điện thoại: mở Bản tin Ngày mới trực tiếp sau cold start (chưa gửi chat) → không còn
+  lỗi "Chưa nạp thư viện GoogleGenAI!"; bản tin tải và hiển thị bình thường.
+
 ## 2026-12-17 — Compact Settings modal: default closed, accordion, search, remember last section
 
 - Settings: tất cả section collapsible mặc định đóng; thêm 2 nhóm trước đây không gập (☁️ Đồng bộ

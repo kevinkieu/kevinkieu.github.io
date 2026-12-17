@@ -71,6 +71,11 @@
         (apiKeys.length ? apiKeys[0] : '');
       if (!k) return;
 
+      if (!window.GoogleGenAI && typeof window.ensureGoogleGenAI === 'function') {
+        try {
+          await window.ensureGoogleGenAI();
+        } catch (_) {}
+      }
       if (!window.GoogleGenAI) return;
       const ai = new window.GoogleGenAI({ apiKey: k });
       const targetModel = FLASH_LITE_MODEL;

@@ -971,6 +971,12 @@ if ($('btn-enhance-prompt'))
     if (!txt) return showToast('Nhập prompt trước khi Enhance!', 'warning');
     const k = getSessionApiKey(sessions.find(x => x.id === activeId));
     if (!k) return showToast('Cần Google Key để Enhance!', 'danger');
+    if (typeof window.ensureGoogleGenAI === 'function') {
+      try {
+        await window.ensureGoogleGenAI();
+      } catch (_) {}
+    }
+    if (!window.GoogleGenAI) return showToast('Chưa nạp thư viện GoogleGenAI.', 'danger');
     $('btn-enhance-prompt').innerText = '⏳...';
     try {
       const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];
@@ -1233,33 +1239,40 @@ if (DOM.btnAddUrl)
         const k = getSessionApiKey(sessions.find(x => x.id === activeId));
         let summary = '';
         if (k) {
-          try {
-            const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];
-            let res = null;
-            for (const m of modelsToTry) {
-              try {
-                res = await new GoogleGenAI({ apiKey: k }).models.generateContent({
-                  model: m,
-                  contents: `Phân tích và tóm tắt chi tiết video YouTube sau:\n- Tiêu đề: ${yt.title}\n- Kênh: ${yt.author}\n- Link: ${u}\n${yt.content ? yt.content : ''}\nHãy nêu rõ chủ đề chính, các luận điểm nổi bật và ý nghĩa của video. Tuyệt đối KHÔNG từ chối là không xem được video.`,
-                  config: {
-                    safetySettings: SAFETY,
-                    maxOutputTokens: 700,
-                    ...(!/^gemini-3\.[15]-flash-lite/.test(m)
-                      ? { thinkingConfig: { thinkingLevel: 'minimal' } }
-                      : {}),
-                  },
-                });
-                if (res && res.text) break;
-              } catch (e) {
-                console.warn('YouTube summary failed on', m, e?.message || e);
-              }
-            }
-            if (res && res.text) summary = res.text;
-          } catch (e) {
-            summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
+          if (typeof window.ensureGoogleGenAI === 'function') {
+            try {
+              await window.ensureGoogleGenAI();
+            } catch (_) {}
           }
-        } else {
-          summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
+          if (!window.GoogleGenAI) {
+            showToast('Chưa nạp thư viện GoogleGenAI.', 'danger');
+            summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
+          } else
+            try {
+              const modelsToTry = window.AUX_FALLBACK_MODELS || [FLASH_LITE_MODEL];
+              let res = null;
+              for (const m of modelsToTry) {
+                try {
+                  res = await new GoogleGenAI({ apiKey: k }).models.generateContent({
+                    model: m,
+                    contents: `Phân tích và tóm tắt chi tiết video YouTube sau:\n- Tiêu đề: ${yt.title}\n- Kênh: ${yt.author}\n- Link: ${u}\n${yt.content ? yt.content : ''}\nHãy nêu rõ chủ đề chính, các luận điểm nổi bật và ý nghĩa của video. Tuyệt đối KHÔNG từ chối là không xem được video.`,
+                    config: {
+                      safetySettings: SAFETY,
+                      maxOutputTokens: 700,
+                      ...(!/^gemini-3\.[15]-flash-lite/.test(m)
+                        ? { thinkingConfig: { thinkingLevel: 'minimal' } }
+                        : {}),
+                    },
+                  });
+                  if (res && res.text) break;
+                } catch (e) {
+                  console.warn('YouTube summary failed on', m, e?.message || e);
+                }
+              }
+              if (res && res.text) summary = res.text;
+            } catch (e) {
+              summary = `Tiêu đề: ${yt.title} (Kênh: ${yt.author})`;
+            }
         }
         txtContent += `\n[YouTube: ${yt.title} - ${yt.author} (${u})]:\n${summary}\n`;
         DOM.textFileList.innerHTML += `📺 YouTube: ${escapeHtml(yt.title.substring(0, 24))}...<br>`;

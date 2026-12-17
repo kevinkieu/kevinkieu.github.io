@@ -8,6 +8,12 @@ async function tryAutoNameSession(sessionObj, userText, botText, preferredKey = 
 
   const k = preferredKey || getSessionApiKey(sessionObj) || (apiKeys.length ? apiKeys[0] : '');
   if (!k) return;
+  if (typeof window.ensureGoogleGenAI === 'function') {
+    try {
+      await window.ensureGoogleGenAI();
+    } catch (_) {}
+  }
+  if (!window.GoogleGenAI) return;
 
   const promptUserPart = (userText || '').slice(0, 180).trim();
   const promptBotPart = (botText || '').slice(0, 180).trim();
@@ -105,6 +111,15 @@ async function condenseSessionMemory(sessionObj, force = false) {
   const k = getSessionApiKey(sessionObj);
   if (!k) {
     if (force) showToast('⚠️ Cần Google API Key để nén ngữ cảnh!', 'warning');
+    return false;
+  }
+  if (typeof window.ensureGoogleGenAI === 'function') {
+    try {
+      await window.ensureGoogleGenAI();
+    } catch (_) {}
+  }
+  if (!window.GoogleGenAI) {
+    if (force) showToast('⚠️ Chưa nạp thư viện GoogleGenAI.', 'warning');
     return false;
   }
 

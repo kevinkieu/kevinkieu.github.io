@@ -380,8 +380,15 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
 
 Định dạng Markdown đẹp mắt, phân đoạn rõ ràng bằng tiêu đề và bullet points, icon sinh động. Giữ giọng văn tự tin, tinh tế, tận tụy chuẩn phong cách Jarvis.`;
 
+      if (typeof window.ensureGoogleGenAI === 'function') {
+        try {
+          if (statusEl) statusEl.innerText = 'Đang tải thư viện Google GenAI...';
+          await window.ensureGoogleGenAI();
+        } catch (_) {}
+      }
       const GoogleGenAI = window.GoogleGenAI;
-      if (!GoogleGenAI) throw new Error('Chưa nạp thư viện GoogleGenAI!');
+      if (!GoogleGenAI)
+        throw new Error('Chưa nạp thư viện GoogleGenAI! Kiểm tra kết nối mạng/CDN và thử lại.');
       const ai = new GoogleGenAI({ apiKey: key });
       const modelsToTry =
         window.AUX_FALLBACK_MODELS && window.AUX_FALLBACK_MODELS.length
