@@ -881,11 +881,9 @@
               font-size: 0.78rem;
             "
           >
-            <option value="Aoede">👩 Aoede</option>
             <option value="Charon" selected>👨 Charon</option>
-            <option value="Puck">👨 Puck</option>
-            <option value="Kore">👩 Kore</option>
-            <option value="Fenrir">👨 Fenrir</option>
+            <!-- Fallback khi GEMINI_TTS_VOICES chưa load. populateLiveVoiceSelect() trong
+                 app.js sẽ populate đủ 20 giọng khi app boot (launchAppInits). -->
           </select>
           <button
             id="btn-live-mic-toggle"
@@ -1255,6 +1253,7 @@
     <script defer src="./js/ui-notify.js?v=180"></script>
     <script defer src="./js/session-manager.js?v=180"></script>
     <script defer src="./js/hands-free.js?v=180"></script>
+    <script defer src="./js/tts-voices.js?v=1"></script>
     <script defer src="./js/message-tts.js?v=180"></script>
     <script defer src="./js/native-sync.js?v=180"></script>
     <script defer src="./js/offline-queue-ui.js?v=180"></script>

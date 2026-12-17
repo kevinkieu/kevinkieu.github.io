@@ -29,6 +29,18 @@
   let sentPacketCount = 0;
   let lastCloseInfo = { code: 0, reason: '' };
 
+  // Lấy giọng cho bề mặt phiên dịch (P4 voice-motion prefs → fallback live_voice_name → 'Charon')
+  function getTranslateVoice() {
+    if (
+      window.JarvisVoiceMotionPrefs &&
+      typeof window.JarvisVoiceMotionPrefs.getTTSVoice === 'function'
+    ) {
+      return window.JarvisVoiceMotionPrefs.getTTSVoice('translate');
+    }
+    const ls = window.ls || localStorage;
+    return ls.getItem('live_voice_name') || 'Charon';
+  }
+
   // Local Web Speech Recognition for instant 0ms visual transcription
   let localSpeechRec = null;
 
@@ -284,6 +296,7 @@
           };
         } else {
           // Gemini 4/3.8 Live: THÔNG DỊCH VIÊN 2 CHIỀU SONG SONG (TIẾNG VIỆT ⇄ TIẾNG KHÁCH)
+          const translateVoice = getTranslateVoice();
           setupMsg = {
             setup: {
               model: activeEngineModel,
@@ -292,6 +305,11 @@
                 ...(activeEngineModel === MODEL_4_LIVE
                   ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } }
                   : { temperature: 0.1 }),
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: translateVoice },
+                  },
+                },
               },
               inputAudioTranscription: {},
               outputAudioTranscription: {},

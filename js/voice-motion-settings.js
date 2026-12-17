@@ -36,24 +36,19 @@
   }
 
   async function populateVoices() {
-    // Try to get voices from TTS module
+    // Giọng Gemini TTS/Live chính thống nằm ở js/tts-voices.js (nạp tĩnh, load
+    // trước settings modal) → luôn có mặt khi đây chạy, không cần ensureModule
+    // (module tts LAZY có thể chưa tải xong trên Android WebView).
     if (window.JarvisTTS && typeof window.JarvisTTS.getVoices === 'function') {
       voices = window.JarvisTTS.getVoices();
-    } else if (window.TTS_VOICES && Array.isArray(window.TTS_VOICES)) {
-      voices = window.TTS_VOICES;
-    } else {
-      // Fallback: use speechSynthesis voices
-      try {
-        const synthVoices = window.speechSynthesis?.getVoices() || [];
-        voices = synthVoices.map(v => ({ name: v.name, lang: v.lang }));
-      } catch {
-        voices = [{ name: 'Charon', lang: 'vi-VN' }];
-      }
+    } else if (window.GEMINI_TTS_VOICES && window.GEMINI_TTS_VOICES.length) {
+      voices = window.GEMINI_TTS_VOICES;
     }
 
-    // If no voices, use default
+    // Fallback cuối cùng khi tts-voices.js chưa load được (nhiều module tĩnh
+    // bị chặn / lỗi mạng): danh sách tĩnh tối thiểu 1 giọng.
     if (!voices.length) {
-      voices = [{ name: 'Charon', lang: 'vi-VN' }];
+      voices = [{ name: 'Charon', label: 'Charon - Nam trầm ấm, phát thanh viên' }];
     }
   }
 
@@ -70,7 +65,7 @@
       voices.forEach(v => {
         const opt = document.createElement('option');
         opt.value = v.name || v.id;
-        opt.textContent = v.name || v.id;
+        opt.textContent = v.label || v.name || v.id;
         sel.appendChild(opt);
       });
 

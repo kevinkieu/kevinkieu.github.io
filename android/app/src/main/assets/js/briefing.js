@@ -475,7 +475,10 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
           return showToast('Chưa có nội dung bản tin để phát giọng nói!', 'warning');
         }
         if (typeof window.playTextAudio === 'function') {
-          window.playTextAudio(currentDailyBriefingMarkdown, { btn: btnSpeakBriefing });
+          window.playTextAudio(currentDailyBriefingMarkdown, {
+            btn: btnSpeakBriefing,
+            surface: 'briefing',
+          });
         }
       };
     }

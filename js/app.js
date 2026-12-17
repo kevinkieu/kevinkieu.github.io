@@ -2804,9 +2804,38 @@ async function sendMessage() {
   }
 }
 
+// P4: populate #live-voice-select từ GEMINI_TTS_VOICES (tts-voices.js — static, luôn có mặt)
+// Giữ giọng đang chọn (từ ls 'live_voice_name'); fallback nếu danh sách chưa load.
+const populateLiveVoiceSelect = () => {
+  const sel = $('live-voice-select');
+  if (!sel) return;
+  const current = ls.getItem('live_voice_name') || sel.value || 'Charon';
+  const voices =
+    window.GEMINI_TTS_VOICES ||
+    (window.JarvisTTS && window.JarvisTTS.getVoices ? window.JarvisTTS.getVoices() : null);
+  if (!voices || !voices.length) return;
+  sel.innerHTML = '';
+  const maleGroup = document.createElement('optgroup');
+  maleGroup.label = 'Nam';
+  const femaleGroup = document.createElement('optgroup');
+  femaleGroup.label = 'Nữ';
+  voices.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    opt.textContent = v.label || v.name;
+    if (v.gender === 'female') femaleGroup.appendChild(opt);
+    else maleGroup.appendChild(opt);
+    if (v.name === current) opt.selected = true;
+  });
+  sel.appendChild(maleGroup);
+  sel.appendChild(femaleGroup);
+  if (sel.value !== current) sel.value = current;
+};
+
 // Khởi tạo Max Medication Reminder khi DOM sẵn sàng (defer sau first paint để không chặn render)
 const launchAppInits = () => {
   const run = () => {
+    populateLiveVoiceSelect();
     if (typeof window.initMaxMedicationReminder === 'function') window.initMaxMedicationReminder();
     if (window.JarvisNativeBridge && typeof window.JarvisNativeBridge.onAppReady === 'function') {
       try {

@@ -18,7 +18,7 @@
   // #cloud-sync-modal). js/modal-loader.js chèn partial trước khi chèn <script>.
   const MODULES = {
     tts: {
-      files: ['./js/tts.js?v=77'],
+      files: ['./js/tts-voices.js?v=1', './js/tts.js?v=77'],
       css: ['./css/tts.css?v=82'],
       modal: 'tts',
       label: 'TTS Studio',

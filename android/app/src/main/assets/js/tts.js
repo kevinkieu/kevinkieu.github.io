@@ -40,6 +40,17 @@ function sanitizeTranscript(text) {
 }
 window.sanitizeTranscript = sanitizeTranscript;
 
+// Danh sách giọng TTS/Live Gemini chính thống — hiện nằm ở js/tts-voices.js
+// (nạp tĩnh, load trước tts.js) để mọi module settings/UI/test truy cập được
+// mà không phải wait module tts (LAZY). File này chỉ re-export.
+if (!window.GEMINI_TTS_VOICES) {
+  console.warn('[tts.js] window.GEMINI_TTS_VOICES chưa có — đảm bảo tts-voices.js load trước');
+}
+window.JarvisTTS = window.JarvisTTS || {};
+if (!window.JarvisTTS.getVoices) {
+  window.JarvisTTS.getVoices = () => (window.GEMINI_TTS_VOICES || []).slice();
+}
+
 function splitTextIntoSmartChunks(text, maxChars = 850) {
   if (!text || text.length <= maxChars) return [text || ''];
   const chunks = [];
@@ -784,7 +795,9 @@ async function executeTTSWorkflow() {
   const style = $('tts-style-select')?.value || 'Tự nhiên, gần gũi';
   const speed = $('tts-speed-select')?.value || 'vừa phải, tự nhiên';
 
-  const maleVoices = [
+  const maleVoices = window.GEMINI_TTS_VOICES?.filter(v => v.gender === 'male').map(
+    v => v.name
+  ) || [
     'Charon',
     'Puck',
     'Fenrir',
@@ -803,7 +816,11 @@ async function executeTTSWorkflow() {
   if (ttsStudioMode === 'single') {
     const clean = sanitizeTranscript(rawText);
     const voice = $('tts-voice-select')?.value || 'Charon';
-    const gender = maleVoices.includes(voice) ? 'nam' : 'nữ';
+    const gender =
+      window.GEMINI_TTS_VOICES.find(v => v.name === voice)?.gender === 'male' ||
+      maleVoices.includes(voice)
+        ? 'nam'
+        : 'nữ';
     const styleInstruction =
       lang === 'vi'
         ? `Chất giọng ${gender} ${region}, phong cách ${style}, tốc độ đọc ${speed}`
@@ -838,7 +855,11 @@ async function executeTTSWorkflow() {
       if (!clean) continue;
 
       const speakerVoice = lineSpeaker === 'A' ? voiceA : voiceB;
-      const gender = maleVoices.includes(speakerVoice) ? 'nam' : 'nữ';
+      const gender =
+        window.GEMINI_TTS_VOICES.find(v => v.name === speakerVoice)?.gender === 'male' ||
+        maleVoices.includes(speakerVoice)
+          ? 'nam'
+          : 'nữ';
       const styleInstruction = `Chất giọng ${gender} ${region}, phong cách ${style}, tốc độ đọc ${speed}`;
       const chunks = splitTextIntoSmartChunks(clean, 850);
       chunks.forEach(ch => {
@@ -1098,6 +1119,26 @@ window.openTTSStudioModal = openTTSStudioModal;
 window.closeTTSStudioModal = closeTTSStudioModal;
 
 function initTTSStudio() {
+  // Populate voice select from GEMINI_TTS_VOICES (js/tts-voices.js, single source of truth)
+  const voiceSelect = $('tts-voice-select');
+  if (voiceSelect && window.GEMINI_TTS_VOICES && window.GEMINI_TTS_VOICES.length) {
+    const current = voiceSelect.value || 'Charon';
+    voiceSelect.innerHTML = '';
+    const maleOptGroup = document.createElement('optgroup');
+    maleOptGroup.label = '👨 Giọng Nam (Male Personas)';
+    const femaleOptGroup = document.createElement('optgroup');
+    femaleOptGroup.label = '👩 Giọng Nữ (Female Personas)';
+    window.GEMINI_TTS_VOICES.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = v.label || v.name;
+      if (v.name === current) opt.selected = true;
+      (v.gender === 'female' ? femaleOptGroup : maleOptGroup).appendChild(opt);
+    });
+    voiceSelect.appendChild(maleOptGroup);
+    voiceSelect.appendChild(femaleOptGroup);
+  }
+
   // Header and Toolbar buttons
   if ($('btn-tts-studio-header')) $('btn-tts-studio-header').onclick = () => openTTSStudioModal();
   if ($('btn-open-tts-studio')) $('btn-open-tts-studio').onclick = () => openTTSStudioModal();

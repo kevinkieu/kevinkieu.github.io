@@ -45,6 +45,7 @@ const CLASSIC_PRE = [
   'ui-notify.js',
   'session-manager.js',
   'hands-free.js',
+  'tts-voices.js',
   'message-tts.js',
   'native-sync.js',
   'offline-queue-ui.js',
@@ -58,6 +59,7 @@ const CLASSIC_POST = ['send-pipeline.js'];
 const CLASSIC = [...CLASSIC_PRE, ...CLASSIC_POST];
 // Module nạp theo nhu cầu: chép + minify thành file riêng
 const LAZY = [
+  'tts-voices.js',
   'tts.js',
   'translate.js',
   'rag-core.js',

@@ -118,31 +118,13 @@
         <!-- SINGLE VOICE PANEL -->
         <div id="tts-single-voice-panel" class="tts-field-group">
           <label class="tts-field-label" for="tts-voice-select">Giọng đọc đơn thoại:</label>
+          <!--
+            Danh sách giọng đọc được populate bởi JS từ window.GEMINI_TTS_VOICES
+            (js/tts-voices.js, single source of truth). Nếu không có JS, fallback
+            hiển thị 1 giọng Charon để không trống select.
+          -->
           <select id="tts-voice-select" class="tts-select">
-            <optgroup label="👨 Giọng Nam (Male Personas)">
-              <option value="Charon" selected="">Charon - Nam trầm ấm, phát thanh viên</option>
-              <option value="Puck">Puck - Nam tươi vui, dí dỏm, tự nhiên</option>
-              <option value="Fenrir">Fenrir - Nam sôi nổi, mạnh mẽ, nhiệt huyết</option>
-              <option value="Enceladus">Enceladus - Nam trầm sâu, học thuật, uy tín</option>
-              <option value="Alnilam">Alnilam - Nam điềm đạm, tin cậy</option>
-              <option value="Rasalgethi">Rasalgethi - Nam tự tin, năng động</option>
-              <option value="Iapetus">Iapetus - Nam sâu sắc, ấm áp</option>
-              <option value="Algieba">Algieba - Nam lịch thiệp, đĩnh đạc</option>
-              <option value="Algenib">Algenib - Nam trẻ trung, hiện đại</option>
-              <option value="Orus">Orus - Nam truyền thông, dứt khoát</option>
-              <option value="Schedar">Schedar - Nam tự nhiên, gần gũi</option>
-            </optgroup>
-            <optgroup label="👩 Giọng Nữ (Female Personas)">
-              <option value="Aoede">Aoede - Nữ truyền cảm, cuốn hút, mượt mà</option>
-              <option value="Kore">Kore - Nữ dịu dàng, ấm áp, sâu lắng</option>
-              <option value="Leda">Leda - Nữ tươi sáng, thanh lịch, chuyên nghiệp</option>
-              <option value="Zephyr">Zephyr - Nữ nhẹ nhàng, êm dịu, thư giãn</option>
-              <option value="Autonoe">Autonoe - Nữ rạng rỡ, năng lượng, hoạt bát</option>
-              <option value="Callirrhoe">Callirrhoe - Nữ thư thái, mềm mại</option>
-              <option value="Despina">Despina - Nữ sắc sảo, tự tin</option>
-              <option value="Galatea">Galatea - Nữ tinh tế, sang trọng</option>
-              <option value="Thalassa">Thalassa - Nữ trong trẻo, ngọt ngào</option>
-            </optgroup>
+            <option value="Charon" selected="">Charon - Nam trầm ấm, phát thanh viên</option>
           </select>
         </div>
 

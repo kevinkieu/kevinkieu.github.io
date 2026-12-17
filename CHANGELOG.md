@@ -1,3 +1,41 @@
+## 2026-12-18 — P4 Fix: dropdown giọng TTS chỉ hiện Charon (single source of truth)
+
+- **Nguyên nhân**: danh sách giọng Gemini TTS/Live (20 giọng, 11 nam/9 nữ) nằm trong `js/tts.js` —
+  module LAZY chỉ nạp khi mở TTS Studio. Khi settings modal mở trước (hoặc module tts chưa tải xong
+  trên Android WebView), `voice-motion-settings.js` gọi `ensureModule('tts')` nhưng
+  `JarvisTTS.getVoices()` chưa tồn tại → fallback 1 giọng Charon.
+- **Fix**: tách danh sách giọng ra file tĩnh `js/tts-voices.js` (load static trước `message-tts.js`,
+  trước settings modal) — single source of truth `window.GEMINI_TTS_VOICES` +
+  `window.JarvisTTS.getVoices()`.
+  - `js/tts.js`: bỏ hardcode 20 giọng, chỉ re-export từ `GEMINI_TTS_VOICES`; `initTTSStudio()`
+    populate `#tts-voice-select` từ danh sách (optgroup Nam/Nữ, giữ giọng đang chọn).
+  - `js/voice-motion-settings.js`: `populateVoices()` bỏ `ensureModule('tts')`, đọc trực tiếp
+    `GEMINI_TTS_VOICES` (luôn có mặt khi settings mở); fallback Charon chỉ còn khi cả
+    `tts-voices.js` và `tts.js` đều không load được.
+  - `partials/tts.html`: `#tts-voice-select` giảm còn 1 option fallback (Charon), JS populate đủ 20
+    giọng khi modal mở.
+  - `index.html`: `#live-voice-select` fallback 1 giọng (Charon); `populateLiveVoiceSelect()` trong
+    `js/app.js` (gọi trong `launchAppInits`) populate đủ 20 giọng từ `GEMINI_TTS_VOICES` khi app
+    boot, giữ giọng đang chọn từ `ls 'live_voice_name'`.
+  - `js/module-loader.js`: `MODULES.tts.files` thêm `./js/tts-voices.js?v=1` trước `tts.js`
+    (build-guard + Android APK đồng bộ).
+  - `scripts/build-web.mjs`: `tts-voices.js` vào cả `CLASSIC_PRE` (gộp bundle) lẫn `LAZY` (tách
+    riêng + build-guard).
+- **TTS call sites đã kiểm tra**:
+  - `js/message-tts.js` `playTextAudio(surface)`: đọc
+    `JarvisVoiceMotionPrefs.getTTSVoice(surface)` > `#tts-voice-select` > `jarvis_tts_voice` >
+    'Charon' — đúng.
+  - `js/briefing.js`: `playTextAudio(md, { surface: 'briefing' })` — đúng.
+  - `js/translate.js`: chưa có nút TTS riêng; live voice dùng `#live-voice-select` (riêng lẻ, không
+    đụng).
+- **Test**: thêm `test/tts-voices.test.js` (5 test: 20 giọng, Charon đầu tiên, `getVoices()` trả
+  copy, `populateVoices()` dùng `GEMINI_TTS_VOICES` trực tiếp). `npm test` **437/437 pass (52
+  file)**; `npm run typecheck` 0 lỗi; `node --check` các JS đã sửa OK; `npm run sync-assets` (184
+  file); `npm run check-assets` khớp; `npm run check-map` khớp (217 đường dẫn). Không bump version,
+  không commit/push.
+- P4 hoàn chỉnh (dropdown hiển thị đủ 20 giọng, preselect theo prefs lưu, persist qua
+  `jarvis_voice_motion_prefs`).
+
 ## 2026-12-17 — P4 Voice & Motion
 
 - **VoiceMotionPrefs (js/voice-motion-prefs.js)**: module thống nhất quản lý giọng TTS theo ngữ cảnh

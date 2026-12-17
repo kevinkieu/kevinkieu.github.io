@@ -30,7 +30,13 @@ function stopCurrentSpeaking() {
 if (typeof stopCurrentSpeaking !== 'undefined') window.stopCurrentSpeaking = stopCurrentSpeaking;
 
 async function playTextAudio(rawText, options = {}) {
-  const { btn = null, onStart = null, onEnd = null, onError = null } = options;
+  const {
+    btn = null,
+    onStart = null,
+    onEnd = null,
+    onError = null,
+    surface = 'chat', // 'chat' | 'briefing' | 'translate'
+  } = options;
   stopCurrentSpeaking();
 
   const clean = window.sanitizeTranscript(rawText);
@@ -66,7 +72,14 @@ async function playTextAudio(rawText, options = {}) {
       ) {
         await window.ensureModule('tts').catch(() => {});
       }
-      const voicePref = $('tts-voice-select')?.value || ls.getItem('jarvis_tts_voice') || 'Charon';
+      // Giọng ưu tiên: prefs theo surface (chat/briefing/translate) > UI select > key cũ > mặc định
+      const voicePref =
+        (typeof window.JarvisVoiceMotionPrefs?.getTTSVoice === 'function'
+          ? window.JarvisVoiceMotionPrefs.getTTSVoice(surface)
+          : null) ||
+        $('tts-voice-select')?.value ||
+        ls.getItem('jarvis_tts_voice') ||
+        'Charon';
       const ttsModel = $('tts-model-select')?.value || 'gemini-3.8-flash-lite-tts';
 
       const reqFn =
