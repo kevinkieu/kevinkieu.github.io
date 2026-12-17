@@ -476,9 +476,17 @@
       ? `<span style="font-size:0.68rem;padding:2px 7px;border-radius:10px;background:rgba(16,185,129,0.15);color:#10b981;font-weight:600;margin-left:4px;border:1px solid rgba(16,185,129,0.3);">📞 Thoại Live</span>`
       : '';
 
+    // Get active persona for bot message header
+    const activePersona =
+      window.JarvisPersonaStore && typeof window.JarvisPersonaStore.getActive === 'function'
+        ? window.JarvisPersonaStore.getActive()
+        : { name: 'Jarvis AI', avatarEmoji: '✨' };
+    const botLabel = activePersona?.name || 'Jarvis AI';
+    const botAvatar = activePersona?.avatarEmoji || '✨';
+
     m.innerHTML = `
       <div class="message-header">
-        <span>${sd === 'user' ? '👤 Bạn' : '✨ Jarvis AI'}</span>
+        <span>${sd === 'user' ? '👤 Bạn' : escapeHtml(botAvatar) + ' ' + escapeHtml(botLabel)}</span>
         <span style="font-size:0.72rem;opacity:0.75;margin-left:4px;">🕒 ${escapeHtml(chatHistory()[i]?.time || getNowTime24h())}</span>
         ${keyBadge}
         ${liveBadge}
@@ -603,9 +611,17 @@
         ? `<span style="font-size:0.68rem;padding:2px 7px;border-radius:10px;background:rgba(16,185,129,0.15);color:#10b981;font-weight:600;margin-left:4px;border:1px solid rgba(16,185,129,0.3);">📞 Thoại Live</span>`
         : '';
 
+      // Get active persona for bot message header
+      const activePersona =
+        window.JarvisPersonaStore && typeof window.JarvisPersonaStore.getActive === 'function'
+          ? window.JarvisPersonaStore.getActive()
+          : { name: 'Jarvis AI', avatarEmoji: '✨' };
+      const botLabel = activePersona?.name || 'Jarvis AI';
+      const botAvatar = activePersona?.avatarEmoji || '✨';
+
       m.innerHTML = `
         <div class="message-header">
-          <span>${msg.role === 'model' ? '✨ Jarvis AI' : '👤 Bạn'}</span>
+          <span>${msg.role === 'model' ? escapeHtml(botAvatar) + ' ' + escapeHtml(botLabel) : '👤 Bạn'}</span>
           <span style="font-size:0.72rem;opacity:0.75;margin-left:4px;">🕒 ${escapeHtml(msg.time || getNowTime24h())}</span>
           ${keyBadge}
           ${liveBadge}

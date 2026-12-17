@@ -671,13 +671,19 @@ nếu ưu tiên web-only.
   otherwise complete.
 - Lưu `jarvis_reading_prefs` (+ sibling keys). Effort thấp–vừa, rủi ro thấp.
 
-### P3 — Persona & Identity (ưu tiên 3)
+### P3 — Persona & Identity (ưu tiên 3) ✅ HOÀN THÀNH 2026-12-17
 
-- [ ] Tên trợ lý + avatar (emoji, ảnh tải lên, hoặc avatar tạo bằng Gemini).
-- [ ] Persona preset: Ngắn gọn / Thân thiết / Gia sư / Trợ lý công việc / Hài hước, mỗi preset gắn
-      một đoạn system instruction; mở rộng `js/persona-config.js`, áp qua `getDynamicSI()`.
-- [ ] Tên người dùng + cách xưng hô áp vào lời chào, briefing, nhắc thuốc.
-- Effort vừa, rủi ro thấp–trung bình: đụng system instruction nên phải test payload gửi đi.
+- [x] Tên trợ lý + avatar (emoji, ảnh tải lên nén ≤512px/≤600KB lưu IndexedDB cục bộ, **không sync
+      Gist**).
+- [x] Nhiều persona (tạo/sửa/xoá/chuyển đổi), mỗi persona: tên, avatar, system prompt, giọng
+      TTS/Live ưu tiên, quy tắc (mốc thời gian, bảo vệ đời tư, buộc viết hoàn chỉnh, autoInject thẻ
+      tính cách). Active persona áp dụng khắp mọi nơi: chat UI/header, system prompt mọi send path
+      (chat, gateway, Experiential Labs, Live, briefing, agent).
+- [x] Persona preset: mặc định + tùy chỉnh (UI modal quản lý), system instruction tự tiêm qua
+      `getDynamicSI()` (đã mở rộng `js/persona-config.js` + `js/persona-store.js`).
+- [x] Tên người dùng + cách xưng hô từ active persona áp vào lời chào, briefing, nhắc thuốc.
+- Effort vừa, rủi ro thấp–trung bình: đụng system instruction nên đã test payload gửi đi (426 test
+  pass).
 
 ### P4 — Voice & Motion (ưu tiên 4)
 

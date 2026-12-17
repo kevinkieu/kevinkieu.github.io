@@ -1,3 +1,38 @@
+## 2026-12-17 — P3 Persona & Identity
+
+- **Persona Store (js/persona-store.js)**: quản lý nhiều hồ sơ nhân vật (tạo/sửa/xoá/chuyển đổi),
+  mỗi nhân vật có **tên, avatar (emoji hoặc ảnh tải lên nén ≤512px/≤600KB lưu IndexedDB)**, **system
+  prompt, giọng TTS/Live ưu tiên, các quy tắc** (mốc thời gian, bảo vệ đời tư, buộc viết hoàn chỉnh,
+  tự chèn thẻ tính cách). Một **active persona** tại một thời điểm; chuyển đổi nhanh (Settings +
+  header). Lưu `localStorage jarvis_personas_v1` + `jarvis_active_persona_id`, **đồng bộ
+  Gist/backup** (định nghĩa persona; **ảnh avatar KHÔNG sync** — chỉ lưu cục bộ).
+- **PersonaConfig (js/persona-config.js) cập nhật**: đọc cấu hình từ active persona
+  (JarvisPersonaStore), giữ API cũ (`get/save/reset/refreshUI/buildCard/buildTimeRule/...`) để tương
+  thích ngược với `getDynamicSI`, UI Settings, sync/backup.
+- **Chat render (js/chat-render.js)**: header tin nhắn bot hiển thị **tên + avatar của active
+  persona** (thay "✨ Jarvis AI" cứng) — cả render đầy đủ lẫn virtual scroll.
+- **Send paths áp dụng active persona**:
+  - `js/send-pipeline.js` (chat, gateway, Experiential Labs) qua `getDynamicSI` → tự động dùng
+    system prompt/tone/quy tắc của active persona.
+  - `js/live.js` (`getLiveCallSI`): system instruction cuộc gọi Live chèn danh tính/quy tắc persona.
+  - `js/briefing.js`: bản tin ngày mới dùng system prompt của active persona.
+  - `js/agent/agent-chat.js`: agent mode dùng `getDynamicSI` → kế thừa persona.
+- **Sync/Backup**: thêm `personas` + `activePersonaId` vào `SETTINGS_SYNC_KEYS`
+  (collect/apply/merge/ push/restore trong `js/sync.js`), `cfgs` trong `js/export.js`, fast-boot
+  inline script áp active persona name/avatar vào `data-*` attributes trên `<html>` trước first
+  paint (không layout shift).
+- **Settings UI**: accordion "🎭 Nhân vật & Danh tính" có nút mở modal quản lý, tìm kiếm khớp "nhân
+  vật/persona/tính cách/avatar/danh tính", hiển thị persona đang hoạt động, tôn trọng
+  `prefers-reduced-motion`, không `backdrop-filter` trên mobile ≤768px.
+- **Lazy module**: `js/persona-store.js` đăng ký `module-loader.js` (MODULES.persona,
+  STUBS.openCreateModal, IDLE_PRELOAD, INTENT_MAP) và `scripts/build-web.mjs` (LAZY).
+- **Test**: thêm `test/persona-store.test.js` (21 test: CRUD, active switching, avatar, migration,
+  PersonaConfig integration, persistence). `npm test` **426/426 pass (50 file)**;
+  `npm run typecheck` 0 lỗi; `node --check` OK; `npm run sync-assets` (181 file);
+  `npm run check-assets` khớp; `npm run check-map` khớp (212 đường dẫn). Không bump version, không
+  commit/push.
+- P3 hoàn thành (TODO xoá dòng P3).
+
 ## 2026-12-17 — P2 remainder: Kiểu bong bóng + Focus mode
 
 - **Kiểu bong bóng (Bubble style)**: thêm `js/bubble-style.js` (pure logic +

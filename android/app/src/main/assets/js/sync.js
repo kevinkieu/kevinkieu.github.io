@@ -257,6 +257,8 @@
     'theme',
     'personaConfig',
     'personaProfile',
+    'personas', // P3: multiple personas
+    'activePersonaId', // P3: active persona ID
     'factsStore',
     'uiDensity',
     'readingPrefs',
@@ -277,6 +279,8 @@
       theme: ls.getItem('jarvis_theme') || 'auto',
       personaConfig: ls.getItem('jarvis_persona_config') || '',
       personaProfile: ls.getItem('jarvis_persona_profile') || '',
+      personas: ls.getItem('jarvis_personas_v1') || '',
+      activePersonaId: ls.getItem('jarvis_active_persona_id') || 'default',
       factsStore: ls.getItem('jarvis_facts') || '',
       uiDensity: ls.getItem('jarvis_ui_density') || '',
       readingPrefs: ls.getItem('jarvis_reading_prefs') || '',
@@ -321,6 +325,26 @@
         return true;
       case 'personaProfile':
         ls.setItem('jarvis_persona_profile', v);
+        return true;
+      case 'personas':
+        ls.setItem('jarvis_personas_v1', v);
+        if (
+          window.JarvisPersonaStore &&
+          typeof window.JarvisPersonaStore.applyActivePersonaToUI === 'function'
+        ) {
+          window.JarvisPersonaStore.applyActivePersonaToUI();
+        }
+        return true;
+      case 'activePersonaId':
+        if (v && v !== 'default') {
+          ls.setItem('jarvis_active_persona_id', v);
+          if (
+            window.JarvisPersonaStore &&
+            typeof window.JarvisPersonaStore.applyActivePersonaToUI === 'function'
+          ) {
+            window.JarvisPersonaStore.applyActivePersonaToUI();
+          }
+        }
         return true;
       case 'factsStore':
         ls.setItem('jarvis_facts', v);
@@ -2287,6 +2311,19 @@
           }
           if (parsed.settings.personaProfile) {
             ls.setItem('jarvis_persona_profile', parsed.settings.personaProfile);
+          }
+          // P3: Persona & Identity
+          if (parsed.settings.personas) {
+            ls.setItem('jarvis_personas_v1', parsed.settings.personas);
+          }
+          if (parsed.settings.activePersonaId) {
+            ls.setItem('jarvis_active_persona_id', parsed.settings.activePersonaId);
+            if (
+              window.JarvisPersonaStore &&
+              typeof window.JarvisPersonaStore.applyActivePersonaToUI === 'function'
+            ) {
+              window.JarvisPersonaStore.applyActivePersonaToUI();
+            }
           }
           if (parsed.settings.factsStore) {
             ls.setItem('jarvis_facts', parsed.settings.factsStore);

@@ -3,21 +3,16 @@
    "Con người" của Jarvis: danh tính mặc định, phong cách xưng hô và các khối
    quy tắc (mốc thời gian, bảo vệ đời tư, buộc trả lời sau khi suy luận).
 
-   Trước đây toàn bộ các khối này viết cứng trong getDynamicSI (js/app.js) nên
-   mỗi lần chỉnh tính cách phải sửa code + build lại APK, và thông tin cá nhân
-   nằm trong source public. Nay cấu hình lưu ở localStorage (jarvis_persona_config),
-   đi kèm backup JSON và đồng bộ Gist.
-
-   Nạp TRƯỚC js/app.js (module classic sau globals.js).
+   Cập nhật P3: Đọc cấu hình từ persona đang active (JarvisPersonaStore).
+   Giữ API cũ để tương thích ngược với code hiện có (getDynamicSI, UI settings).
    ========================================================================== */
-
 (function () {
   'use strict';
 
   const $ = id => document.getElementById(id);
   const ls = window.ls || localStorage;
 
-  const STORAGE_KEY = 'jarvis_persona_config';
+  const STORAGE_KEY = 'jarvis_persona_config'; // legacy key, kept for migration/sync
 
   const DEFAULTS = {
     identity: 'Bạn là Jarvis AI - trợ lý thông minh, chuẩn xác và thân thiện.',
@@ -29,7 +24,27 @@
     autoInject: true,
   };
 
-  function readRaw() {
+  // --- Internal: read from active persona ---
+  function getActivePersonaConfig() {
+    if (
+      window.JarvisPersonaStore &&
+      typeof window.JarvisPersonaStore.buildSystemPromptFromPersona === 'function'
+    ) {
+      const p = window.JarvisPersonaStore.buildSystemPromptFromPersona();
+      return {
+        identity: p.identity,
+        tone: p.tone,
+        timeRule: p.timeRule,
+        privacyRule: p.privacyRule,
+        thinkingRule: p.thinkingRule,
+        autoInject: p.autoInject,
+      };
+    }
+    // Fallback to legacy storage (for migration period / standalone)
+    return readLegacy();
+  }
+
+  function readLegacy() {
     try {
       const parsed = JSON.parse(ls.getItem(STORAGE_KEY) || '{}');
       return parsed && typeof parsed === 'object' ? parsed : {};
@@ -40,24 +55,61 @@
 
   // Cấu hình hiện tại (luôn đủ field, đã áp mặc định)
   function get() {
-    const raw = readRaw();
+    const active = getActivePersonaConfig();
+    const raw = readLegacy(); // for migration detection
     return {
-      identity: typeof raw.identity === 'string' ? raw.identity : DEFAULTS.identity,
-      tone: typeof raw.tone === 'string' ? raw.tone : DEFAULTS.tone,
-      timeRule: raw.timeRule !== false,
-      privacyRule: raw.privacyRule !== false,
-      thinkingRule: raw.thinkingRule !== false,
-      autoInject: raw.autoInject !== false,
+      identity: typeof active.identity === 'string' ? active.identity : DEFAULTS.identity,
+      tone: typeof active.tone === 'string' ? active.tone : DEFAULTS.tone,
+      timeRule: active.timeRule !== false,
+      privacyRule: active.privacyRule !== false,
+      thinkingRule: active.thinkingRule !== false,
+      autoInject: active.autoInject !== false,
     };
   }
 
   function save(partial) {
+    // Save to active persona if persona store exists
+    if (
+      window.JarvisPersonaStore &&
+      typeof window.JarvisPersonaStore.updatePersona === 'function'
+    ) {
+      const activeId = window.JarvisPersonaStore.getActiveId?.();
+      if (activeId) {
+        window.JarvisPersonaStore.updatePersona(activeId, partial);
+        // Also update legacy key for sync compatibility
+        const next = Object.assign({}, get(), partial || {});
+        ls.setItem(STORAGE_KEY, JSON.stringify(next));
+        return next;
+      }
+    }
+    // Fallback: legacy only
     const next = Object.assign({}, get(), partial || {});
     ls.setItem(STORAGE_KEY, JSON.stringify(next));
     return next;
   }
 
   function reset() {
+    if (
+      window.JarvisPersonaStore &&
+      typeof window.JarvisPersonaStore.updatePersona === 'function'
+    ) {
+      const activeId = window.JarvisPersonaStore.getActiveId?.();
+      if (activeId) {
+        // Reset the active persona to defaults (including default persona)
+        // Map PersonaConfig DEFAULTS fields to PersonaStore fields
+        window.JarvisPersonaStore.updatePersona(activeId, {
+          systemPrompt: DEFAULTS.identity,
+          tone: DEFAULTS.tone,
+          timeRule: DEFAULTS.timeRule,
+          privacyRule: DEFAULTS.privacyRule,
+          thinkingRule: DEFAULTS.thinkingRule,
+          autoInject: DEFAULTS.autoInject,
+        });
+        ls.removeItem(STORAGE_KEY);
+        return get();
+      }
+    }
+    // Legacy reset
     ls.removeItem(STORAGE_KEY);
     return get();
   }
@@ -214,6 +266,11 @@
   }
   document.addEventListener('jarvis:partial-injected', e => {
     if (e.detail?.name === 'settings') initUI();
+  });
+
+  // Also listen for persona change to refresh UI
+  window.addEventListener('jarvis:persona-changed', () => {
+    refreshUI();
   });
 
   window.PersonaConfig = {

@@ -210,6 +210,24 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('jarvis_personas_v1');
+          var activeId = localStorage.getItem('jarvis_active_persona_id') || 'default';
+          if (!raw) return;
+          var all = JSON.parse(raw);
+          if (!all || typeof all !== 'object') return;
+          var p = all[activeId] || all.default;
+          if (!p) return;
+          var root = document.documentElement;
+          var name = String(p.name || 'Jarvis AI');
+          var emoji = String(p.avatarEmoji || '✨');
+          root.setAttribute('data-active-persona-name', name);
+          root.setAttribute('data-active-persona-avatar', emoji);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="./css/theme-packs.css?v=180" />
     <link rel="stylesheet" href="./css/style.css?v=180" />
     <!-- Class sinh tự động từ inline style tĩnh trong partials (Wave 1 / Phase 7 slice 2) -->

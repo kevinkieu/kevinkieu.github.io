@@ -379,7 +379,66 @@ function getLiveCallSI() {
   const searchEngineName =
     chosenSearchEngine === 'serper' ? 'Google qua Serper API' : 'Tavily AI Search';
 
-  let si = `[VAI TRÒ & NGỮ CẢNH PHIÊN]:\n${DOM.toggleGlob?.checked !== false && g ? `--- TOÀN CỤC: ${g}\n\n` : ''}${sSI ? `--- RIÊNG: ${sSI}` : 'Bạn là Jarvis AI thông minh, thân thiện và nhạy bén.'}\n\n[QUY TẮC ĐÀM THOẠI & TRA CỨU WEB (${searchEngineName.toUpperCase()})]:\n- BẠN ĐƯỢC TRANG BỊ CÔNG CỤ 'search_web' (chạy bằng ${searchEngineName}) VÀ 'read_url'.\n- BẮT BUỘC: Khi người dùng yêu cầu tìm kiếm, tra cứu bất kỳ thông tin nào về tin tức mới, sự kiện, giá cả, thời tiết, kết quả bóng đá, hoặc dữ liệu thực tế, bạn PHẢI GỌI CÔNG CỤ 'search_web' ngay lập tức mà không được từ chối.\n- Sau khi công cụ trả về kết quả, hãy tổng hợp ngắn gọn, súc tích 1-2 câu tự nhiên bằng tiếng Việt như người thật đang đàm thoại.\n- KHI NGƯỜI DÙNG NÓI LỜI CHÀO TẠM BIỆT (như "tạm biệt", "hẹn gặp lại", "bye", "kết thúc", "cúp máy"): Hãy đáp lại bằng một lời chào ngắn gọn và thân thiện (ví dụ: "Tạm biệt bạn, hẹn gặp lại!") rồi dừng nói.\n[THỜI GIAN CHUẨN]: ${days[now.getDay()]}, ngày ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}, lúc ${hh}:${mm}:${ss} (Giờ Việt Nam GMT+7).`;
+  // Get active persona config
+  const persona =
+    window.JarvisPersonaStore && typeof window.JarvisPersonaStore.getActive === 'function'
+      ? window.JarvisPersonaStore.getActive()
+      : {
+          name: 'Jarvis AI',
+          systemPrompt: 'Bạn là Jarvis AI thông minh, thân thiện và nhạy bén.',
+          tone: '',
+          timeRule: true,
+          privacyRule: true,
+          thinkingRule: true,
+        };
+
+  let si = `[VAI TRÒ & NGỮ CẢNH PHIÊN]:\n${DOM.toggleGlob?.checked !== false && g ? `--- TOÀN CỤC: ${g}\n\n` : ''}${sSI ? `--- RIÊNG: ${sSI}` : persona.systemPrompt}\n\n`;
+
+  // Add persona card if enabled
+  if (window.PersonaConfig && typeof window.PersonaConfig.buildCard === 'function') {
+    const card = window.PersonaConfig.buildCard(
+      {
+        identity: persona.systemPrompt,
+        tone: persona.tone,
+        timeRule: persona.timeRule,
+        privacyRule: persona.privacyRule,
+        thinkingRule: persona.thinkingRule,
+        autoInject: true,
+      },
+      { hasCustomSI: !!sSI }
+    );
+    if (card) si += card + '\n\n';
+  }
+
+  // Time rule from persona
+  if (
+    persona.timeRule !== false &&
+    window.PersonaConfig &&
+    typeof window.PersonaConfig.buildTimeRule === 'function'
+  ) {
+    si += window.PersonaConfig.buildTimeRule(now) + '\n\n';
+  }
+
+  si += `[QUY TẮC ĐÀM THOẠI & TRA CỨU WEB (${searchEngineName.toUpperCase()})]:\n- BẠN ĐƯỢC TRANG BỊ CÔNG CỤ 'search_web' (chạy bằng ${searchEngineName}) VÀ 'read_url'.\n- BẮT BUỘC: Khi người dùng yêu cầu tìm kiếm, tra cứu bất kỳ thông tin nào về tin tức mới, sự kiện, giá cả, thời tiết, kết quả bóng đá, hoặc dữ liệu thực tế, bạn PHẢI GỌI CÔNG CỤ 'search_web' ngay lập tức mà không được từ chối.\n- Sau khi công cụ trả về kết quả, hãy tổng hợp ngắn gọn, súc tích 1-2 câu tự nhiên bằng tiếng Việt như người thật đang đàm thoại.\n- KHI NGƯỜI DÙNG NÓI LỜI CHÀO TẠM BIỆT (như "tạm biệt", "hẹn gặp lại", "bye", "kết thúc", "cúp máy"): Hãy đáp lại bằng một lời chào ngắn gọn và thân thiện (ví dụ: "Tạm biệt bạn, hẹn gặp lại!") rồi dừng nói.`;
+
+  // Privacy rule from persona
+  if (
+    persona.privacyRule !== false &&
+    window.PersonaConfig &&
+    typeof window.PersonaConfig.buildPrivacyRule === 'function'
+  ) {
+    si += '\n\n' + window.PersonaConfig.buildPrivacyRule();
+  }
+
+  // Thinking rule from persona
+  if (
+    persona.thinkingRule !== false &&
+    window.PersonaConfig &&
+    typeof window.PersonaConfig.buildThinkingRule === 'function'
+  ) {
+    si += '\n\n' + window.PersonaConfig.buildThinkingRule();
+  }
+
   if ($('live-toggle-context')?.checked && chatHistory.length) {
     si +=
       `\n\n[LỊCH SỬ 10 TIN TRƯỚC]:\n` +

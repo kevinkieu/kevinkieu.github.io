@@ -471,7 +471,30 @@
       </div>
     </fieldset>
 
-    <!-- LONG CONTEXT COMPACTION (NÉN NGỮ CẢNH) -->
+    <!-- PERSONA & IDENTITY (P3) - Quản lý nhiều nhân vật -->
+    <fieldset class="settings-group collapsible-section">
+      <legend>🎭 Nhân vật &amp; Danh tính (Persona & Identity)</legend>
+      <div style="margin-bottom: 12px">
+        <button id="btn-open-personas" class="btn primary" style="width: 100%" aria-label="Mở quản lý nhân vật">
+          🎭 Quản lý nhân vật (tạo/sửa/xoá/chuyển đổi)
+        </button>
+        <p class="settings-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted)">
+          Mỗi nhân vật có tên, avatar (emoji/ảnh), system prompt, giọng nói ưu tiên và các quy tắc.
+          <strong>Ảnh avatar được nén và lưu cục bộ (IndexedDB), không đồng bộ qua Gist/backup.</strong>
+          Chỉ định danh, prompt, giọng nói và quy tắc được đồng bộ.
+          <br />Tìm kiếm: "nhân vật", "persona", "tính cách", "avatar", "danh tính"
+        </p>
+        <div
+          id="active-persona-display"
+          style="margin-top: 10px; padding: 10px; background: var(--bg-card); border-radius: 8px; display: none"
+        >
+          <strong>Đang hoạt động:</strong> <span id="active-persona-name"></span>
+          <span id="active-persona-avatar" style="margin-left: 8px"></span>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- LONG CONTEXT COMPACTION (NÉN NGỔI CẢNH) -->
     <fieldset class="settings-group collapsible-section u-ed0fa2d7">
       <legend class="u-ac6b6ac9">🗜️ Nén ngữ cảnh dài hạn (Compact)</legend>
       <div style="display: flex" class="u-19bf5e30">

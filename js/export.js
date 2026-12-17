@@ -215,6 +215,8 @@
     cfgs['live_context_enabled'] = ls.getItem('live_context_enabled') || 'true';
     cfgs['jarvis_persona_config'] = ls.getItem('jarvis_persona_config') || '';
     cfgs['jarvis_persona_profile'] = ls.getItem('jarvis_persona_profile') || '';
+    cfgs['jarvis_personas_v1'] = ls.getItem('jarvis_personas_v1') || '';
+    cfgs['jarvis_active_persona_id'] = ls.getItem('jarvis_active_persona_id') || 'default';
     cfgs['jarvis_facts'] = ls.getItem('jarvis_facts') || '';
     cfgs['jarvis_ui_density'] = ls.getItem('jarvis_ui_density') || '';
     cfgs['jarvis_reading_prefs'] = ls.getItem('jarvis_reading_prefs') || '';

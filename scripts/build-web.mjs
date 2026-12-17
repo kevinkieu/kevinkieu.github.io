@@ -75,6 +75,7 @@ const LAZY = [
   'briefing.js',
   'export.js',
   'theme-wallpaper.js',
+  'persona-store.js',
   'state.js',
 ];
 // File tĩnh khác cần có trong dist

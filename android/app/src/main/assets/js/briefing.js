@@ -352,12 +352,16 @@
       // Cá nhân hóa từ hồ sơ người dùng (dùng chung buildPromptBlock)
       const personaContext = window.Personalization?.buildPromptBlock?.() || '';
 
+      // Get active persona for briefing
+      const activePersona =
+        window.JarvisPersonaStore && typeof window.JarvisPersonaStore.getActive === 'function'
+          ? window.JarvisPersonaStore.getActive()
+          : { name: 'Jarvis', systemPrompt: 'Bạn là Jarvis - Trợ lý AI cá nhân cao cấp.' };
+
       // Biên soạn bản tin bằng Flash Lite
       if (statusEl) statusEl.innerText = 'Jarvis đang biên soạn bản tin siêu tốc...';
       const currentCityName = locationLabel ? locationLabel.innerText : loc.city;
-      const synthesisPrompt = `Bạn là Jarvis - Trợ lý AI cá nhân cao cấp.
-Hôm nay là: ${dateStr}.
-Vị trí của người dùng: ${currentCityName}.
+      const synthesisPrompt = `${activePersona.systemPrompt}\nHôm nay là: ${dateStr}.\nVị trí của người dùng: ${currentCityName}.\n
 
 Thông tin thời tiết thực tế tại ${currentCityName}:
 ${weatherInfo}

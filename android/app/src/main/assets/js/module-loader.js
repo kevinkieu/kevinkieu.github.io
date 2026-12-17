@@ -75,6 +75,11 @@
       label: 'Ảnh nền & Dynamic Color',
       silent: true,
     },
+    persona: {
+      files: ['./js/persona-store.js?v=1'],
+      label: 'Nhân vật & Danh tính',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -111,6 +116,7 @@
       'fallbackBrowserDownload',
       'copyRawText',
     ],
+    persona: ['openCreateModal'],
   };
 
   const loaded = Object.create(null);
@@ -288,8 +294,8 @@
   // export). TTS/Phiên dịch/Live/Briefing/Export chỉ tải khi người dùng có ý định mở;
   // `medication` chỉ tải ở nền khi chạy trong Android APK.
   const IDLE_PRELOAD = isNativeAndroid
-    ? ['sync', 'rag', 'medication', 'wallpaper']
-    : ['sync', 'rag', 'wallpaper'];
+    ? ['sync', 'rag', 'medication', 'wallpaper', 'persona']
+    : ['sync', 'rag', 'wallpaper', 'persona'];
   function preloadIdle() {
     IDLE_PRELOAD.forEach((name, idx) => {
       const run = () => ensureModule(/** @type {any} */ (name)).catch(() => {});
@@ -315,6 +321,7 @@
     exportChatPDF: 'export',
     exportChatDoc: 'export',
     exportAllSessions: 'export',
+    openCreateModal: 'persona',
   };
   const INTENT_FNS = Object.keys(INTENT_MAP);
   function prefetchOnIntent() {
