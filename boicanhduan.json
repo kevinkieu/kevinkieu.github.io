@@ -217,6 +217,8 @@
       "name": "Text-to-speech studio",
       "files": {
         "js/tts.js": "Gemini TTS studio: voice preset, thẻ biểu cảm, chia đoạn thông minh, dựng WAV, encode MP3 (lamejs), visualizer, phát lại, thư viện TTS trong IndexedDB, lịch sử nghe/tải/xoá; model mặc định gemini-3.8-flash-lite-tts.",
+        "js/voice-motion-prefs.js": "P4 Voice & Motion Preferences: quản lý thống nhất giọng TTS theo ngữ cảnh (chat/briefing/translate), âm thanh & rung, animation level. Fast-boot apply synchronous, backup/Gist sync.",
+        "js/voice-motion-settings.js": "P4 Voice & Motion Settings Controller: khởi tạo UI, populate voices từ TTS module, bind events, apply prefs.",
         "css/tts.css": "Style TTS studio."
       }
     },
@@ -325,6 +327,7 @@
         "test/sync-merge.test.js": "Test js/sync-merge.js thật: hợp nhất tin hai máy không mất tin, tombstone không hồi sinh, thuốc/lịch sử uống thuốc theo updatedAt.",
         "test/persona-config.test.js": "Test js/persona-config.js: mặc định, save/reset (giữ giá trị false), JSON hỏng, buildTimeRule theo mốc thời gian truyền vào, buildCard (autoInject, hasCustomSI, cắt 600/400 ký tự, bật/tắt quy tắc).",
         "test/persona-store.test.js": "P3: unit test persona store (CRUD tạo/sửa/xoá, chuyển active, avatar, migrate legacy, buildSystemPromptFromPersona, PersonaConfig integration save/reset/get, persistence sau reload).",
+        "test/voice-motion-prefs.test.js": "P4: unit test voice motion prefs (load default, save/load, per-surface independence, animation level, deepMerge).",
         "test/collapsible-sections.test.js": "Test section thu gọn trong Cài đặt (js/globals.js → initCollapsibleSections/makeCollapsibleSection): bọc nội dung fieldset.collapsible-section vào .collapsible-content-wrapper, gắn handler cho legend + icon ▼, click gập (class .collapsed + max-height 0px) rồi mở lại, lưu/khôi phục trạng thái localStorage jarvis_section_collapsed_<id>, và click vào input trong legend không toggle.",
         "test/jvenc-roundtrip.test.js": "Test hồi quy vòng mã hoá JVENC_ thật: cipher obfuscate/deobfuscate (UTF-8, ENC_ cũ) → key-config-sync (Google + external configs) → backup JSON của export.js (gồm provider động) → khôi phục plaintext, và bể key sync.js (setSlotKeysList/mergeRemoteSlotKeys/slotSettingsChanged/decVal).",
         "e2e/smoke.spec.js": "Playwright E2E smoke test: app load + button bindings + rename/delete session flow (confirm-modal).",

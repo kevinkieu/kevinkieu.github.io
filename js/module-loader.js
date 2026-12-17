@@ -80,6 +80,11 @@
       label: 'Nhân vật & Danh tính',
       silent: true,
     },
+    voiceMotion: {
+      files: ['./js/voice-motion-prefs.js?v=1'],
+      label: 'Giọng & Chuyển động',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -117,6 +122,7 @@
       'copyRawText',
     ],
     persona: ['openCreateModal'],
+    voiceMotion: ['initVoiceMotionPrefs'],
   };
 
   const loaded = Object.create(null);

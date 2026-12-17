@@ -997,5 +997,111 @@
         </div>
       </div>
     </fieldset>
+
+    <!-- P4: VOICE & MOTION SETTINGS -->
+    <fieldset class="settings-group collapsible-section">
+      <legend>🎤 Giọng &amp; Chuyển động (Voice &amp; Motion)</legend>
+      <div class="voice-motion-panel">
+        <div class="vm-subsection">
+          <h4 class="vm-subtitle">🗣️ Giọng đọc TTS theo ngữ cảnh</h4>
+          <div class="vm-grid">
+            <div class="vm-field">
+              <label class="vm-label" for="tts-voice-chat">Chat:</label>
+              <select id="tts-voice-chat" class="modern-select"></select>
+              <label class="vm-label" for="tts-speed-chat">Tốc độ:</label>
+              <input
+                type="number"
+                id="tts-speed-chat"
+                class="modern-input"
+                min="0.5"
+                max="2.0"
+                step="0.1"
+                value="1.0"
+              />
+            </div>
+            <div class="vm-field">
+              <label class="vm-label" for="tts-voice-briefing">Bản tin:</label>
+              <select id="tts-voice-briefing" class="modern-select"></select>
+              <label class="vm-label" for="tts-speed-briefing">Tốc độ:</label>
+              <input
+                type="number"
+                id="tts-speed-briefing"
+                class="modern-input"
+                min="0.5"
+                max="2.0"
+                step="0.1"
+                value="1.0"
+              />
+            </div>
+            <div class="vm-field">
+              <label class="vm-label" for="tts-voice-translate">Phiên dịch:</label>
+              <select id="tts-voice-translate" class="modern-select"></select>
+              <label class="vm-label" for="tts-speed-translate">Tốc độ:</label>
+              <input
+                type="number"
+                id="tts-speed-translate"
+                class="modern-input"
+                min="0.5"
+                max="2.0"
+                step="0.1"
+                value="1.0"
+              />
+            </div>
+          </div>
+          <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
+            Tìm: "giong doc", "toc do", "tts voice"
+          </p>
+        </div>
+        <div class="vm-subsection">
+          <h4 class="vm-subtitle">🔔 Âm thanh &amp; Rung</h4>
+          <div class="vm-row">
+            <label class="vm-checkbox-label">
+              <input type="checkbox" id="send-sound-enabled" checked />
+              🔊 Âm thanh gửi tin nhắn
+            </label>
+          </div>
+          <div class="vm-row">
+            <label class="vm-label" for="sound-pack-select">Gói âm thanh:</label>
+            <select id="sound-pack-select" class="modern-select">
+              <option value="light">Nhẹ</option>
+              <option value="minimal">Tối giản</option>
+              <option value="none">Tắt</option>
+            </select>
+          </div>
+          <div class="vm-row">
+            <label class="vm-label" for="med-chime-select">Chuông nhắc thuốc:</label>
+            <select id="med-chime-select" class="modern-select">
+              <option value="gentle">Nhẹ nhàng</option>
+              <option value="bright">Tươi sáng</option>
+              <option value="silent">Im lặng</option>
+            </select>
+          </div>
+          <div class="vm-row">
+            <label class="vm-label" for="vibration-level-select">Mức rung:</label>
+            <select id="vibration-level-select" class="modern-select">
+              <option value="off">Tắt</option>
+              <option value="light">Nhẹ</option>
+              <option value="strong">Mạnh</option>
+            </select>
+          </div>
+          <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tìm: "am thanh", "rung", "vibration"</p>
+        </div>
+        <div class="vm-subsection">
+          <h4 class="vm-subtitle">✨ Mức độ chuyển động</h4>
+          <div class="vm-row">
+            <label class="vm-label" for="animation-level-select">Animation:</label>
+            <select id="animation-level-select" class="modern-select">
+              <option value="full">Đầy đủ</option>
+              <option value="subtle">Tinh tế</option>
+              <option value="off">Tắt</option>
+            </select>
+          </div>
+          <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
+            Tôn trọng prefers-reduced-motion. Tự giảm trên máy yếu.
+            <br />Tìm: "chuyen dong", "animation"
+          </p>
+        </div>
+      </div>
+    </fieldset>
   </div>
 </div>

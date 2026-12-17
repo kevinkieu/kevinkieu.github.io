@@ -267,6 +267,7 @@
     'themePack',
     'ragEnabled',
     'autoLearnMemory',
+    'voiceMotionPrefs', // P4: Voice & Motion
   ];
   const collectSettingsSnapshot = () => {
     const d = getDOM();
@@ -289,6 +290,7 @@
       themePack: ls.getItem('jarvis_theme_pack_v1') || 'default',
       ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
       autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
+      voiceMotionPrefs: ls.getItem('jarvis_voice_motion_prefs') || '',
     };
   };
   function applySyncedSetting(key, value) {
@@ -384,6 +386,20 @@
         return true;
       case 'autoLearnMemory':
         ls.setItem('jarvis_auto_learn_memory', v);
+        return true;
+      case 'voiceMotionPrefs':
+        if (!v) return false;
+        ls.setItem('jarvis_voice_motion_prefs', v);
+        if (
+          window.JarvisVoiceMotionPrefs &&
+          typeof window.JarvisVoiceMotionPrefs.importPrefs === 'function'
+        ) {
+          try {
+            window.JarvisVoiceMotionPrefs.importPrefs(JSON.parse(v));
+          } catch (e) {
+            console.warn('[Sync] import voiceMotionPrefs lỗi:', e);
+          }
+        }
         return true;
     }
     return false;

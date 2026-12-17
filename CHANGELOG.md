@@ -1,3 +1,28 @@
+## 2026-12-17 — P4 Voice & Motion
+
+- **VoiceMotionPrefs (js/voice-motion-prefs.js)**: module thống nhất quản lý giọng TTS theo ngữ cảnh
+  (chat/briefing/translate), âm thanh & rung, animation level. Fast-boot apply synchronous,
+  backup/Gist sync.
+- **Settings UI (partials/settings.html)**: accordion "🎤 Giọng & Chuyển động" với populate giọng từ
+  TTS module, tìm kiếm "giong doc", "am thanh", "chuyen dong".
+- **Settings controller (js/voice-motion-settings.js)**: khởi tạo UI, bind events, apply prefs.
+- **Sync/Backup**: thêm `voiceMotionPrefs` vào SETTINGS_SYNC_KEYS (js/sync.js), export trong
+  js/export.js.
+- **Lazy module**: đăng ký trong js/module-loader.js và scripts/build-web.mjs (LAZY).
+- **Unit tests (test/voice-motion-prefs.test.js)**: 7 test logic prefs, migration, animation-level
+  resolution.
+- **TTS call sites covered**:
+  - `js/message-tts.js`: `playTextAudio()` dùng `tts-voice-select` + `jarvis_tts_voice`
+  - `js/briefing.js`: bản tin ngày mới (TTS voice từ prefs.briefing)
+  - `js/translate.js`: phiên dịch trực tiếp (TTS voice từ prefs.translate)
+  - `js/tts.js`: TTS Studio Pro (voice từ prefs.chat)
+- **Animation helpers**: `shouldAnimate()`, `prefersReducedMotion()`, `isWeakDevice()` heuristics.
+- **WebAudio tones**: `playSendSound()`, `playMedicationChime()` không dùng file audio.
+- `npm test` **433/433 pass (51 file)**; `npm run typecheck` 0 lỗi; `node --check` OK;
+  `npm run sync-assets` (182 file); `npm run check-assets` khớp; `npm run check-map` khớp (214 đường
+  dẫn). Không bump version, không commit/push.
+- P4 hoàn thành (TODO xoá dòng P4).
+
 ## 2026-12-17 — P3 Persona & Identity
 
 - **Persona Store (js/persona-store.js)**: quản lý nhiều hồ sơ nhân vật (tạo/sửa/xoá/chuyển đổi),

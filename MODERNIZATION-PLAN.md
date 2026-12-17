@@ -685,11 +685,11 @@ nếu ưu tiên web-only.
 - Effort vừa, rủi ro thấp–trung bình: đụng system instruction nên đã test payload gửi đi (426 test
   pass).
 
-### P4 — Voice & Motion (ưu tiên 4)
+### P4 — Voice & Motion (ưu tiên 4) ✅ HOÀN THÀNH 2026-12-17
 
-- [ ] Giọng TTS riêng cho chat / briefing / phiên dịch + tốc độ đọc mặc định.
-- [ ] Âm thanh gửi tin, chuông nhắc thuốc (sound pack nhẹ), mức rung tắt/nhẹ/mạnh.
-- [ ] Animation level: Đầy đủ / Tinh tế / Tắt, tuân `prefers-reduced-motion`, tự giảm trên máy yếu;
+- [x] Giọng TTS riêng cho chat / briefing / phiên dịch + tốc độ đọc mặc định.
+- [x] Âm thanh gửi tin, chuông nhắc thuốc (sound pack nhẹ), mức rung tắt/nhẹ/mạnh.
+- [x] Animation level: Đầy đủ / Tinh tế / Tắt, tuân `prefers-reduced-motion`, tự giảm trên máy yếu;
       dùng lại `js/view-transitions.js`.
 - Effort thấp, rủi ro thấp: nhiều setting đã có sẵn, chủ yếu gom vào một object prefs.
 
