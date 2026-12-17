@@ -335,7 +335,9 @@
       case 'themePack':
         if (!v) return false;
         ls.setItem('jarvis_theme_pack_v1', v);
-        if (window.JarvisThemePack && typeof window.JarvisThemePack.applyPack === 'function')
+        if (window.JarvisThemePack && typeof window.JarvisThemePack.applyConfig === 'function')
+          window.JarvisThemePack.applyConfig(v, false);
+        else if (window.JarvisThemePack && typeof window.JarvisThemePack.applyPack === 'function')
           window.JarvisThemePack.applyPack(v, false);
         return true;
       case 'ragEnabled':
@@ -2287,7 +2289,12 @@
           }
           if (parsed.settings.themePack) {
             ls.setItem('jarvis_theme_pack_v1', parsed.settings.themePack);
-            if (window.JarvisThemePack && typeof window.JarvisThemePack.applyPack === 'function')
+            if (window.JarvisThemePack && typeof window.JarvisThemePack.applyConfig === 'function')
+              window.JarvisThemePack.applyConfig(parsed.settings.themePack, false);
+            else if (
+              window.JarvisThemePack &&
+              typeof window.JarvisThemePack.applyPack === 'function'
+            )
               window.JarvisThemePack.applyPack(parsed.settings.themePack, false);
           }
           if (parsed.settings.model && getDOM().model) {

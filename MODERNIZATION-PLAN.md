@@ -647,11 +647,14 @@ nếu ưu tiên web-only.
 - [x] Gói giao diện sẵn (preset): Minimal, Cyberpunk, Nature, Pastel, AMOLED thuần đen, Sepia đọc
       sách (slice 1 xong 2026-12-17): `css/theme-packs.css` + `js/theme-pack.js`, localStorage
       `jarvis_theme_pack_v1`, backup/Gist sync như reading prefs.
-- [ ] Dynamic color kiểu Material You: tải ảnh nền → trích palette bằng canvas → tự sinh
-      accent/hover/glow/link.
-- [ ] Ảnh nền cá nhân sau chat, slider độ mờ/độ sáng; mobile ≤768px tắt blur thật, dùng gradient giả
-      kính như hiện tại.
-- [ ] Live preview trong Settings trước khi lưu; lưu `jarvis_theme_pack_v1`, vào backup/Gist.
+- [x] Dynamic color kiểu Material You: tải ảnh nền → trích palette bằng canvas → tự sinh
+      accent/hover/glow/link (slice 2 xong 2026-12-17: `js/dynamic-color.js` +
+      `js/theme-wallpaper.js`, contrast guard ≥4.5 light/dark).
+- [x] Ảnh nền cá nhân sau chat, slider độ mờ/độ sáng; mobile ≤768px tắt blur thật, dùng gradient giả
+      kính như hiện tại (slice 2 xong 2026-12-17: IndexedDB + fallback quota, desktop blur / mobile
+      chỉ dim).
+- [x] Live preview trong Settings trước khi lưu; lưu `jarvis_theme_pack_v1` (JSON config gồm
+      `{pack, palette, wallpaper}`), vào backup/Gist (palette + thiết lập; ảnh gốc không sync).
 - Effort vừa, rủi ro thấp: chỉ chạm CSS tokens + Settings, không đụng logic gửi.
 
 ### P2 — Bố cục & chế độ đọc (ưu tiên 2)

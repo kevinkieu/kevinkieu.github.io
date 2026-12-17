@@ -1,3 +1,45 @@
+## 2026-12-17 — P1 slice 2: Dynamic Color + ảnh nền cá nhân
+
+- **Dynamic Color thuần canvas, không thư viện mới**: thêm `js/dynamic-color.js` (pure logic +
+  `window.JarvisDynamicColor`) — parse/chuyển đổi màu RGB/HSL, `relativeLuminance`, `contrastRatio`
+  WCAG, `ensureContrast()` chỉnh lightness tới ngưỡng 4.5, `extractPalette()` lượng tử hoá
+  4-bit/kênh từ pixel RGBA (bỏ alpha <128, chấm điểm tần suất + độ bão hoà), `chooseSeedColor()`,
+  `deriveDynamicPalette()` sinh bộ token đầy đủ cho light/dark. Mọi token accent/primary/link/text
+  được kiểm tra tương phản ≥4.5 với nền; màu chữ trên nút primary tự chọn trắng/tối tốt nhất.
+- **Ảnh nền cá nhân + trích màu**: thêm lazy module `js/theme-wallpaper.js` (đăng ký ở cả
+  `js/module-loader.js` — preload idle + khi mở Settings — và `scripts/build-web.mjs` LAZY): chọn
+  ảnh → nén canvas cạnh dài ≤1600px (WebP nếu hỗ trợ, fallback JPEG, q~0.8, vòng lặp giảm chất
+  lượng/kích thước mục tiêu <600KB) → lưu IndexedDB `JarvisThemeWallpaperDB` store `wallpaper` key
+  `current`; fallback localStorage có bắt quota (nếu đầy giữ ảnh memory-only trong phiên, báo lỗi
+  rõ, không crash). Ảnh được vẽ 64×64 để trích palette, tự áp Dynamic Color. Có nút **Xoá ảnh nền**;
+  ảnh tồn tại sau reload.
+- **Đồng bộ / backup**: `jarvis_theme_pack_v1` nâng thành JSON config
+  `{pack, palette, wallpaper:{enabled,dim,blur}}` (vẫn đọc chuỗi preset legacy). **Chỉ palette +
+  thiết lập ảnh nền được sync Gist/backup**; **ảnh gốc không bao giờ sync** (chỉ nằm IndexedDB thiết
+  bị), ghi rõ trong UI Settings. Cập nhật `js/theme-pack.js`
+  (`parseThemeConfig/serializeThemeConfig/normalizePalette/normalizeWallpaperPrefs/buildDynamicCSS`,
+  `applyConfig/applyStored/updateConfig/setDynamic`), `js/sync.js` (apply config đầy đủ khi sync và
+  khôi phục Ghi đè Máy), `js/export.js` đã có sẵn chuỗi config, `js/app.js` áp lại config sau khi
+  import backup. Chọn preset sau đó sẽ ghi đè dynamic; chọn lại “Theo ảnh nền” áp palette đã lưu.
+  `js/accent-color.js` nhường token khi `data-theme-pack='dynamic'` và tự khôi phục khi rời dynamic.
+- **Hiển thị ảnh nền an toàn**: lớp `#wallpaper-layer` fixed phía sau `.app-container` (không layout
+  shift); desktop >768px blur bằng filter trên lớp nền + scale nhẹ; **mobile ≤768px tắt hoàn toàn
+  filter/blur, chỉ phủ lớp tối** để an toàn WebView yếu. Slider **Độ mờ nền** (0–24px) và **Độ tối**
+  (0–80%) cập nhật live, lưu vào config; tôn trọng `prefers-reduced-motion`. Fast-boot: inline
+  script `<head>` đọc config đồng bộ, set `data-theme-pack`, chèn
+  `<style id="jarvis-dynamic-theme">` và biến `--wallpaper-dim/--wallpaper-blur` trước first paint;
+  module lazy tải ảnh async.
+- **Settings**: thêm card “Theo ảnh nền” vào Theme Studio và fieldset “🖼️ Ảnh nền cá nhân
+  (Wallpaper) — Dynamic Color” (file input, preview, checkbox hiển thị, slider, nút xoá, ghi chú
+  không sync ảnh); tìm kiếm Settings khớp “anh nen”/“wallpaper”.
+- **Test**: thêm `test/dynamic-color.test.js` (7 test: parse/convert, contrast ratio,
+  ensureContrast, extractPalette pixel tổng hợp, chọn seed bão hoà, token light/dark đạt tương phản,
+  round-trip config/buildDynamicCSS). `npm test` **395/395 pass (47 file)**; `npm run typecheck` 0
+  lỗi; `node --check` các JS đã sửa OK; `npm run sync-assets` (178 file); `npm run check-assets`
+  khớp; `npm run check-map` khớp (206 đường dẫn). Chỉ chạm `js/app.js` + `js/sync.js` cho việc áp
+  lại config sau backup/sync; không đụng logic key/provider.
+- Chưa commit/push, không bump version.
+
 ## 2026-12-17 — CI: typecheck xanh (ambient globals + DOM conflict + narrowing)
 
 - **Typecheck**: `npm run typecheck` từ 242 lỗi về 0 lỗi, không suppress blanket, không exclude

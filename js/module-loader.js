@@ -70,6 +70,11 @@
       files: ['./js/export.js?v=159'],
       label: 'Xuất & Sao lưu',
     },
+    wallpaper: {
+      files: ['./js/theme-wallpaper.js?v=1'],
+      label: 'Ảnh nền & Dynamic Color',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -282,7 +287,9 @@
   // Gist sau khi lưu key/cấu hình) và `rag` (ngữ cảnh RAG khi gửi tin, briefing,
   // export). TTS/Phiên dịch/Live/Briefing/Export chỉ tải khi người dùng có ý định mở;
   // `medication` chỉ tải ở nền khi chạy trong Android APK.
-  const IDLE_PRELOAD = isNativeAndroid ? ['sync', 'rag', 'medication'] : ['sync', 'rag'];
+  const IDLE_PRELOAD = isNativeAndroid
+    ? ['sync', 'rag', 'medication', 'wallpaper']
+    : ['sync', 'rag', 'wallpaper'];
   function preloadIdle() {
     IDLE_PRELOAD.forEach((name, idx) => {
       const run = () => ensureModule(/** @type {any} */ (name)).catch(() => {});
@@ -320,6 +327,7 @@
       if (!el) return;
       if (el.id === 'btn-open-settings') {
         window.ModalLoader?.preload?.('settings');
+        ensureModule(/** @type {any} */ ('wallpaper')).catch(() => {});
         return;
       }
       const attr = el.getAttribute('onclick') || '';

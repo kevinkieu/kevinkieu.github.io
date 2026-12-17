@@ -224,11 +224,72 @@
           </span>
           <span class="theme-pack-name">Sepia</span>
         </button>
+        <button type="button" class="theme-pack-card" data-theme-pack-option="dynamic" aria-pressed="false">
+          <span class="theme-pack-preview" id="dynamic-preview-bg" style="background: #f5f8fd">
+            <span class="theme-pack-dots">
+              <span class="theme-pack-dot" data-dynamic-swatch style="background: #2563eb"></span>
+              <span class="theme-pack-dot" data-dynamic-swatch style="background: #06b6d4"></span>
+              <span class="theme-pack-dot" data-dynamic-swatch style="background: #0f172a"></span>
+            </span>
+          </span>
+          <span class="theme-pack-name">Theo ảnh nền</span>
+        </button>
       </div>
       <p class="theme-pack-hint">
         Chạm để áp dụng ngay (xem trước trực tiếp). Lưu cục bộ và đồng bộ qua Gist/backup.
         <strong id="theme-pack-current-label">Mặc định</strong>
       </p>
+    </fieldset>
+
+    <!-- PERSONAL WALLPAPER + DYNAMIC COLOR (P1 slice 2) -->
+    <fieldset class="settings-group collapsible-section" id="wallpaper-settings">
+      <legend>🖼️ Ảnh nền cá nhân (Wallpaper) — Dynamic Color</legend>
+      <div class="wallpaper-panel">
+        <div class="wallpaper-preview-row">
+          <div class="wallpaper-preview" id="wallpaper-preview" aria-label="Xem trước ảnh nền">
+            <span>Chưa có ảnh</span>
+          </div>
+          <div class="wallpaper-controls">
+            <div class="wallpaper-row">
+              <label class="wallpaper-file-label" for="wallpaper-file-input">
+                📁 Chọn ảnh nền
+                <input
+                  type="file"
+                  id="wallpaper-file-input"
+                  class="wallpaper-file-input"
+                  accept="image/*"
+                  aria-label="Chọn ảnh nền cá nhân"
+                />
+              </label>
+              <button type="button" class="wallpaper-btn wallpaper-btn-danger" id="wallpaper-remove-btn">
+                Xoá ảnh nền
+              </button>
+            </div>
+            <label class="wallpaper-option">
+              <input type="checkbox" id="wallpaper-enabled" checked />
+              Hiển thị ảnh nền sau chat
+            </label>
+            <div class="wallpaper-slider-row">
+              <label for="wallpaper-blur-slider">Độ mờ nền</label>
+              <input type="range" id="wallpaper-blur-slider" min="0" max="24" step="1" value="8" />
+              <span class="wallpaper-slider-value" id="wallpaper-blur-value">8px</span>
+            </div>
+            <div class="wallpaper-slider-row">
+              <label for="wallpaper-dim-slider">Độ tối</label>
+              <input type="range" id="wallpaper-dim-slider" min="0" max="80" step="1" value="35" />
+              <span class="wallpaper-slider-value" id="wallpaper-dim-value">35%</span>
+            </div>
+          </div>
+        </div>
+        <div class="wallpaper-status" id="wallpaper-status" role="status" aria-live="polite">
+          Ảnh chỉ lưu trên thiết bị này (IndexedDB), không tải lên máy chủ.
+        </div>
+        <p class="wallpaper-hint">
+          Ảnh được nén cục bộ (tối đa ~1600px, &lt;600KB). <strong>Ảnh gốc không đồng bộ Gist/backup</strong>; chỉ bảng
+          màu Dynamic Color và thiết lập độ mờ/độ tối được đồng bộ. Trên mobile ≤768px chỉ phủ lớp tối, không blur thật
+          để tiết kiệm GPU. Chọn “Theo ảnh nền” ở Theme Studio để áp dụng màu từ ảnh.
+        </p>
+      </div>
     </fieldset>
 
     <!-- LIVE CALL SETTINGS -->

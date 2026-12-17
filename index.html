@@ -104,8 +104,97 @@
     <script>
       (function () {
         try {
-          var v = localStorage.getItem('jarvis_theme_pack_v1');
-          if (v) document.documentElement.setAttribute('data-theme-pack', v);
+          var root = document.documentElement;
+          var raw = localStorage.getItem('jarvis_theme_pack_v1');
+          var cfg = { pack: 'default', palette: null, wallpaper: null };
+          if (raw) {
+            var trimmed = String(raw).trim();
+            if (trimmed.charAt(0) === '{') {
+              try {
+                var obj = JSON.parse(trimmed);
+                if (obj && typeof obj === 'object') cfg = obj;
+              } catch (e) {}
+            } else if (trimmed) {
+              cfg.pack = trimmed;
+            }
+          }
+          var allowed = ['default', 'minimal', 'cyberpunk', 'nature', 'pastel', 'amoled', 'sepia', 'dynamic'];
+          var pack = String(cfg.pack || 'default')
+            .trim()
+            .toLowerCase();
+          if (allowed.indexOf(pack) === -1) pack = 'default';
+          var pal = cfg.palette && typeof cfg.palette === 'object' ? cfg.palette : null;
+          var validPal = !!(pal && pal.light && pal.dark && pal.light['--primary'] && pal.dark['--primary']);
+          if (pack === 'dynamic' && !validPal) pack = 'default';
+          if (pack === 'default') root.removeAttribute('data-theme-pack');
+          else root.setAttribute('data-theme-pack', pack);
+          if (pack === 'dynamic' && validPal) {
+            var keys = [
+              '--bg-main',
+              '--bg-sidebar',
+              '--bg-card',
+              '--bg-elevated',
+              '--bg-glass',
+              '--bg-glass-strong',
+              '--bg-input',
+              '--bg-hover',
+              '--bg-active',
+              '--border',
+              '--border-strong',
+              '--border-glass',
+              '--border-focus',
+              '--text-main',
+              '--text-secondary',
+              '--text-muted',
+              '--text-link',
+              '--primary',
+              '--primary-hover',
+              '--primary-container',
+              '--primary-glow',
+              '--primary-text',
+              '--accent',
+              '--accent-hover',
+              '--glass-surface',
+              '--glass-border',
+              '--glass-highlight',
+              '--glass-shadow',
+              '--brand-gradient',
+              '--brand-gradient-soft',
+              '--ambient-bg',
+              '--shadow-glow',
+            ];
+            function block(map) {
+              var css = '';
+              for (var i = 0; i < keys.length; i++) {
+                var k = keys[i];
+                var v = map && map[k];
+                if (typeof v === 'string' && v && v.length < 241 && !/[;{}<>]/.test(v) && !/url\s*\(/i.test(v))
+                  css += k + ':' + v + ';';
+              }
+              return css;
+            }
+            var css =
+              "html[data-theme-pack='dynamic'][data-theme='light'],html[data-theme-pack='dynamic'][data-theme='sepia']{" +
+              block(pal.light) +
+              '}\n' +
+              "html[data-theme-pack='dynamic'][data-theme='dark'],html[data-theme-pack='dynamic'][data-theme='amoled']{" +
+              block(pal.dark) +
+              '}';
+            var st = document.createElement('style');
+            st.id = 'jarvis-dynamic-theme';
+            st.textContent = css;
+            (document.head || root).appendChild(st);
+          }
+          var wp = cfg.wallpaper && typeof cfg.wallpaper === 'object' ? cfg.wallpaper : {};
+          var dim = Number(wp.dim);
+          var blur = Number(wp.blur);
+          if (!isFinite(dim)) dim = 0.35;
+          if (!isFinite(blur)) blur = 8;
+          dim = Math.min(0.8, Math.max(0, dim));
+          blur = Math.min(24, Math.max(0, blur));
+          root.style.setProperty('--wallpaper-dim', String(dim));
+          root.style.setProperty('--wallpaper-blur', blur + 'px');
+          root.setAttribute('data-wallpaper-pref', wp.enabled === false ? 'off' : 'on');
         } catch (e) {}
       })();
     </script>
@@ -499,6 +588,9 @@
       </svg>
       <span>Thả tệp vào đây để đính kèm</span>
     </div>
+
+    <!-- Ảnh nền cá nhân (P1 slice 2): lớp fixed sau app, không gây layout shift -->
+    <div id="wallpaper-layer" aria-hidden="true"></div>
 
     <div class="app-container">
       <!-- SIDEBAR: Phase 2 Svelte island render (giữ ID) -->
@@ -1168,6 +1260,7 @@
     <script type="module" src="./js/theme-scheduler.js?v=180"></script>
     <script type="module" src="./js/personalization.js?v=180"></script>
     <script type="module" src="./js/reading-prefs.js?v=180"></script>
+    <script type="module" src="./js/dynamic-color.js?v=180"></script>
     <script type="module" src="./js/theme-pack.js?v=180"></script>
     <script type="module" src="./js/settings-search.js?v=180"></script>
     <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=180" />

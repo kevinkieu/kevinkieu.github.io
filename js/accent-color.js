@@ -215,6 +215,12 @@
     const accent = normalizeAccent(value);
     currentAccent = accent;
     const root = document.documentElement;
+    // Dynamic Color (Theme Studio) điều khiển bộ token màu; ưu tiên palette
+    // trích từ ảnh nền thay vì inline override của accent picker.
+    if (root.getAttribute && root.getAttribute('data-theme-pack') === 'dynamic') {
+      clearOverrides(root);
+      return accent;
+    }
     if (accent === 'default') {
       clearOverrides(root);
       return accent;
@@ -309,7 +315,10 @@
         const mo = new MutationObserver(() => {
           if (currentAccent !== 'default') applyAccent(currentAccent);
         });
-        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        mo.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme', 'data-theme-pack'],
+        });
       }
     } catch (_) {}
   }

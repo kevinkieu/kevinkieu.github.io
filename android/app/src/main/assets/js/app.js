@@ -1963,6 +1963,21 @@ function wireImportAllInput() {
           } catch (e) {
             console.warn('[Backup] DynamicProviders init lỗi:', e);
           }
+          // Theme Studio: áp dụng lại config đầy đủ (preset/dynamic palette/ wallpaper prefs)
+          try {
+            if (
+              window.JarvisThemePack &&
+              typeof window.JarvisThemePack.applyStored === 'function'
+            ) {
+              window.JarvisThemePack.applyStored(false);
+            } else if (
+              window.JarvisThemePack &&
+              typeof window.JarvisThemePack.applyConfig === 'function' &&
+              d.configs.jarvis_theme_pack_v1
+            ) {
+              window.JarvisThemePack.applyConfig(d.configs.jarvis_theme_pack_v1, false);
+            }
+          } catch (_) {}
           applyFontSize(parseInt(ls.getItem('chat_font_size') || '16', 10));
           try {
             if (

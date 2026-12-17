@@ -74,6 +74,7 @@ const LAZY = [
   'live.js',
   'briefing.js',
   'export.js',
+  'theme-wallpaper.js',
   'state.js',
 ];
 // File tĩnh khác cần có trong dist
