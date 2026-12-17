@@ -56,8 +56,10 @@ let cfgMap = [];
 
 let SAFETY = [];
 let FLASH_LITE_MODEL = '';
-/** @type {any} */
-let DOM = {};
+// DOM is owned by js/app.js (Proxy over DOM_ID_MAP). Keep a plain placeholder
+// on window until app.js runs; do not declare a lexical `DOM` here, otherwise
+// TypeScript treats it as a global redeclaration of app.js's `const DOM`.
+if (typeof window.DOM === 'undefined') window.DOM = {};
 
 let closeModals = null;
 
@@ -197,14 +199,6 @@ Object.defineProperty(window, 'FLASH_LITE_MODEL', {
   },
   configurable: true,
 });
-Object.defineProperty(window, 'DOM', {
-  get: () => DOM,
-  set: v => {
-    DOM = v;
-  },
-  configurable: true,
-});
-
 // --- CORE UTILITY FUNCTIONS (minimal implementations for early access) ---
 window.escapeHtml = function (str) {
   if (!str) return '';

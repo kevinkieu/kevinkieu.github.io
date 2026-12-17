@@ -99,11 +99,12 @@ try {
 
 // --- READER MODE (P2) ---
 window.openReaderMode = function (i) {
+  const chatHistoryAny = /** @type {any} */ (window.chatHistory);
   const history =
-    typeof chatHistory === 'function'
-      ? chatHistory()
-      : Array.isArray(window.chatHistory)
-        ? window.chatHistory
+    typeof chatHistoryAny === 'function'
+      ? chatHistoryAny()
+      : Array.isArray(chatHistoryAny)
+        ? chatHistoryAny
         : [];
   const msg = history && history[i];
   if (!msg || msg.role !== 'model') return;
@@ -256,7 +257,10 @@ async function __ensureJarvisIslandMounted() {
     try {
       const root = document.getElementById(rootId);
       const already = checkId ? document.getElementById(checkId) : null;
-      if (root && !already && typeof window[fnName] === 'function') window[fnName]();
+      if (root && !already && typeof window[fnName] === 'function') {
+        const mountFn = /** @type {any} */ (window[fnName]);
+        mountFn();
+      }
     } catch (_) {}
   };
   tryMount('sidebar-root', 'session-select', 'mountJarvisSidebar');

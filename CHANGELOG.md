@@ -1,3 +1,22 @@
+## 2026-12-17 — CI: typecheck xanh (ambient globals + DOM conflict + narrowing)
+
+- **Typecheck**: `npm run typecheck` từ 242 lỗi về 0 lỗi, không suppress blanket, không exclude
+  file, không `@ts-nocheck`.
+- **Nguyên nhân chính**: cross-module globals `sessions`, `activeId`, `chatHistory`, `openTabs`,
+  `sessionFilter` (Wave 3B chuyển sang Svelte session store) không còn được khai báo ở
+  `js/globals.js`, nên TS2304 ở nhiều module.
+- **Sửa**: thêm `types/session-globals.d.ts` khai báo ambient (kiểu honest: `ChatSession[]`,
+  `string | null`, `ChatMessage[]`, `string[]`, `string`); sửa xung đột `DOM` giữa `js/globals.js`
+  (`let DOM`) và `js/app.js` (`const DOM`) bằng cách bỏ khai báo lexical `DOM` ở globals.js, giữ
+  placeholder `window.DOM` cho đến khi app.js gắn Proxy; sửa 2 lỗi narrowing TS2349 ở `js/app.js`
+  (`chatHistory` đọc qua `window` + cast JSDoc, `window[fnName]()` qua `/** @type {any} */`).
+- **ESLint**: `npx eslint ...` exit 0 (chỉ warning).
+- **Web Checks**: node --check, typecheck, eslint, npm test, sync-assets, build:web + sync dist,
+  check-models, check-map, check-assets đều xanh; đã restore android assets về bản mirror web root.
+- Không bump version, không commit/push.
+- **Lỗi thật phát hiện**: không có typo/sai tên; hai lỗi TS2349 là do narrowing với kiểu đã khai
+  báo, đã xử lý không đổi runtime.
+
 ## 2026-12-17 — P1 slice 1: Theme Studio preset packs (Minimal, Cyberpunk, Nature, Pastel, AMOLED, Sepia)
 
 - **Preset packs**: thêm 6 gói giao diện (Minimal, Cyberpunk, Nature, Pastel, AMOLED thuần đen,
