@@ -101,6 +101,15 @@
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
     <link rel="stylesheet" href="./css/tokens.css?v=180" />
+    <script>
+      (function () {
+        try {
+          var v = localStorage.getItem('jarvis_theme_pack_v1');
+          if (v) document.documentElement.setAttribute('data-theme-pack', v);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./css/theme-packs.css?v=180" />
     <link rel="stylesheet" href="./css/style.css?v=180" />
     <!-- Class sinh tự động từ inline style tĩnh trong partials (Wave 1 / Phase 7 slice 2) -->
     <link rel="stylesheet" href="./css/inline-migrated.css?v=180" />
@@ -1159,6 +1168,7 @@
     <script type="module" src="./js/theme-scheduler.js?v=180"></script>
     <script type="module" src="./js/personalization.js?v=180"></script>
     <script type="module" src="./js/reading-prefs.js?v=180"></script>
+    <script type="module" src="./js/theme-pack.js?v=180"></script>
     <script type="module" src="./js/settings-search.js?v=180"></script>
     <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=180" />
     <!-- Phase 2.0: Svelte island — nạp TRƯỚC app.js để sidebar DOM sẵn sàng -->

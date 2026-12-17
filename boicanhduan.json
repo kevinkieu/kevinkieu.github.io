@@ -103,7 +103,8 @@
         "css/tts.css": "Style TTS studio.",
         "css/translate.css": "Style trình phiên dịch 2 màn hình.",
         "css/rag.css": "Style knowledge/RAG/tìm kiếm.",
-        "css/medication.css": "Style modal Nhắc thuốc Max (Max Care): overlay, tabs, thẻ thuốc, form, lịch sử, tủ thuốc."
+        "css/medication.css": "Style modal Nhắc thuốc Max (Max Care): overlay, tabs, thẻ thuốc, form, lịch sử, tủ thuốc.",
+        "css/theme-packs.css": "Theme Studio preset packs (P1 slice 1): CSS token overrides theo data-theme-pack (default/minimal/cyberpunk/nature/pastel/amoled/sepia) cho light/dark/amoled/sepia, UI cards .theme-pack-*."
       }
     },
     {
@@ -139,7 +140,8 @@
         "js/selection-toolbar.js": "Thanh công cụ nổi khi bôi đen văn bản (copy, hỏi lại, dịch, đọc TTS) + ẩn/hiện theo vùng chọn.",
         "js/web-share-target.js": "Nhận nội dung chia sẻ từ hệ điều hành/PWA share target, mở modal xem trước và đưa URL/nội dung vào chat.",
         "js/storage-manager.js": "Quản lý bộ nhớ & storage: trạng thái lưu trữ, xin persistent storage, thống kê dung lượng, dọn cache tạm.",
-        "js/session-cleanup.js": "Tự dọn phiên TRỐNG (0 tin nhắn) cũ hơn 1 giờ khi mở app; không bao giờ xoá phiên đang mở hay phiên có tin nhắn; công tắc 'Tự dọn phiên trống' (localStorage jarvis_auto_cleanup, mặc định bật)."
+        "js/session-cleanup.js": "Tự dọn phiên TRỐNG (0 tin nhắn) cũ hơn 1 giờ khi mở app; không bao giờ xoá phiên đang mở hay phiên có tin nhắn; công tắc 'Tự dọn phiên trống' (localStorage jarvis_auto_cleanup, mặc định bật).",
+        "js/theme-pack.js": "Theme Studio preset packs (P1 slice 1): pure logic normalize/parse/serialize/defaults + applyPack qua data-theme-pack, localStorage jarvis_theme_pack_v1, syncUI, event jarvis:theme-pack-changed. Export window.JarvisThemePack. Backup/Gist like reading prefs."
       }
     },
     {
@@ -350,7 +352,8 @@
         "e2e/wave3a.spec.js": "Wave 3A E2E Playwright: accent picker lưu localStorage + reload giữ màu, Settings hiện Observability Dashboard với pill 429/503/failover + clear, message grouping giữ citation chip/action row, WebView không có startViewTransition vẫn đổi theme/mở panel bình thường, không pageerror.",
         "test/wave3b-session-state.test.js": "Wave 3B: test bảo vệ xoá shim globals.js (sessions/activeId/chatHistory/openTabs) + sessionFilter không còn defineProperty; test saveToDB nhận Svelte proxy vẫn snapshot plain sang IndexedDB, giữ đủ 22 tin trong khi fast-boot snapshot chỉ 15 tin cuối.",
         "e2e/wave3b.spec.js": "Wave 3B E2E Playwright: phiên >15 tin (20 tin) có fast-boot snapshot 15 tin tải đủ 20 tin sau boot, saveToDB sau fast-boot không cắt chat_sessions/session_backup, reload vẫn 20 tin, data-index/action onclick đúng chỉ số đầy đủ (deleteMsg(19)/editMsg(18)), editMsg(18) lấy đúng nội dung và cắt đúng vị trí; phiên legacy giữ nguyên tên/dữ liệu/field lạ; Sidebar session list + số tin nhắn cập nhật reactive qua Svelte store (switchSess, pinned).",
-        "e2e/sidebar-mobile-instant.spec.js": "Bugfix v1.1.175 E2E Playwright hồi quy Sidebar drawer mobile 390×844: mở/đóng tức thời cùng tick, transitionDuration 0s, 0 CSS animation, chỉ 1 lần đổi class mỗi thao tác, không layout shift, giữ đủ id legacy và không pageerror."
+        "e2e/sidebar-mobile-instant.spec.js": "Bugfix v1.1.175 E2E Playwright hồi quy Sidebar drawer mobile 390×844: mở/đóng tức thời cùng tick, transitionDuration 0s, 0 CSS animation, chỉ 1 lần đổi class mỗi thao tác, không layout shift, giữ đủ id legacy và không pageerror.",
+        "test/theme-pack.test.js": "P1 slice 1: unit test pure logic theme pack (normalize/parse/serialize/defaults)."
       }
     },
     {

@@ -644,8 +644,9 @@ nếu ưu tiên web-only.
 
 ### P1 — Theme Studio + Dynamic Color (ưu tiên 1)
 
-- [ ] Gói giao diện sẵn (preset): Minimal, Cyberpunk, Nature, Pastel, AMOLED thuần đen, Sepia đọc
-      sách; áp qua design tokens (`css/tokens.css`), mở rộng `js/accent-color.js`.
+- [x] Gói giao diện sẵn (preset): Minimal, Cyberpunk, Nature, Pastel, AMOLED thuần đen, Sepia đọc
+      sách (slice 1 xong 2026-12-17): `css/theme-packs.css` + `js/theme-pack.js`, localStorage
+      `jarvis_theme_pack_v1`, backup/Gist sync như reading prefs.
 - [ ] Dynamic color kiểu Material You: tải ảnh nền → trích palette bằng canvas → tự sinh
       accent/hover/glow/link.
 - [ ] Ảnh nền cá nhân sau chat, slider độ mờ/độ sáng; mobile ≤768px tắt blur thật, dùng gradient giả

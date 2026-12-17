@@ -1,3 +1,27 @@
+## 2026-12-17 — P1 slice 1: Theme Studio preset packs (Minimal, Cyberpunk, Nature, Pastel, AMOLED, Sepia)
+
+- **Preset packs**: thêm 6 gói giao diện (Minimal, Cyberpunk, Nature, Pastel, AMOLED thuần đen,
+  Sepia đọc sách) + "Mặc định" (reset), áp dụng qua design tokens trong `css/tokens.css` bằng thuộc
+  tính `data-theme-pack` trên `<html>` (`css/theme-packs.css`), mỗi preset có bộ token đầy đủ cho
+  nền/surface/text/accent/bubble/glass theo light và dark.
+- **Tương tác với theme mode**: preset ghi đè token nó định nghĩa (inline/attribute specificity cao
+  hơn theme mode); theme mode (light/dark/amoled/sepia) vẫn điều khiển data-theme và các token
+  preset không override. Default preset không override → theme mode toàn quyền. Preset chọn biến thể
+  sáng/tối theo effective theme (amoled/sepia ánh xạ dark/light tương ứng).
+- **UI Settings**: fieldset compact "🎨 Gói giao diện (Theme Studio) — preset theme pack" ngay cạnh
+  nhóm màu nhấn, card có mini preview (bg + 2 dot accent/text + tên), trạng thái chọn rõ, chạm áp
+  dụng ngay (live preview), không nút lưu riêng. Tìm kiếm Settings tìm được bằng "giao
+  dien"/"theme".
+- **Persistence**: localStorage `jarvis_theme_pack_v1`, áp dụng đồng bộ lúc boot qua inline script
+  trong `<head>` (không flash), module `js/theme-pack.js` (pure logic
+  normalize/parse/serialize/defaults + unit test). Tích hợp backup JSON (`export.js`) và Gist sync
+  (`sync.js`: SETTINGS_SYNC_KEYS, collect/apply, push, restore) như reading prefs. Touch target
+  ≥44px, không overflow 390px, tuân prefers-reduced-motion.
+- **Test**: `npm test` 388/388 pass (thêm `test/theme-pack.test.js` 5 test); `node --check`,
+  `sync-assets`, `check-assets`, `check-map` xanh.
+- Chưa làm: dynamic color (trích màu từ ảnh) và ảnh nền cá nhân — slice 2.
+- Không bump version, không commit/push.
+
 ## 2026-12-17 — Bugfix: Lazy-load GoogleGenAI toàn diện (audit mọi call site)
 
 - **Nguyên nhân**: nhiều đường dùng SDK (`new GoogleGenAI`/`window.GoogleGenAI`) kiểm tra SDK có mặt

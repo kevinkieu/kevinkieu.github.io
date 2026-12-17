@@ -218,6 +218,7 @@
     cfgs['jarvis_facts'] = ls.getItem('jarvis_facts') || '';
     cfgs['jarvis_ui_density'] = ls.getItem('jarvis_ui_density') || '';
     cfgs['jarvis_reading_prefs'] = ls.getItem('jarvis_reading_prefs') || '';
+    cfgs['jarvis_theme_pack_v1'] = ls.getItem('jarvis_theme_pack_v1') || '';
     cfgs['jarvis_folders'] = ls.getItem('jarvis_folders') || '["Mặc định"]';
     cfgs['jarvis_custom_prompts'] = ls.getItem('jarvis_custom_prompts') || '[]';
     cfgs['jarvis_medications'] = ls.getItem('jarvis_medications') || '[]';

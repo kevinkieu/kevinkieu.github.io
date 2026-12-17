@@ -5,7 +5,8 @@
 
 ## Roadmap cá nhân hóa hiện đại (chi tiết: MODERNIZATION-PLAN.md mục 11)
 
-- [ ] P1 — Theme Studio + Dynamic Color (preset giao diện, trích màu từ ảnh nền, live preview).
+- [ ] P1 — Theme Studio + Dynamic Color (slice 1 preset giao diện xong; còn trích màu từ ảnh nền,
+      ảnh nền cá nhân, live preview).
 - [ ] P2 — Bố cục & chế độ đọc (slice 1 xong: cỡ chữ slider, mật độ compact/comfortable, Reader
       mode; còn lại: kiểu bong bóng phẳng/glass/comic, Focus mode, tuỳ chỉnh thanh điều hướng dưới).
 - [ ] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
