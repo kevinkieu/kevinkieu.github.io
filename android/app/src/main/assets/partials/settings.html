@@ -23,10 +23,19 @@
       </button>
     </fieldset>
 
-    <!-- FONT SIZE -->
+    <!-- READING PREFS (P2): font size + density, one compact group -->
     <fieldset class="settings-group collapsible-section">
-      <legend>🔤 Kích thước chữ tin nhắn</legend>
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap" class="u-f9616742">
+      <legend>🔤 Hiển thị tin nhắn</legend>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="flex: 0 0 auto; font-size: 0.9em">Cỡ chữ</span>
+        <button
+          id="btn-font-dec"
+          class="btn"
+          aria-label="Giảm cỡ chữ"
+          style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px"
+        >
+          −
+        </button>
         <input
           type="range"
           id="chat-font-size-slider"
@@ -34,22 +43,32 @@
           max="20"
           step="1"
           value="16"
-          style="flex: 1; min-width: 120px"
+          style="flex: 1 1 auto; min-width: 0"
         />
-        <span id="font-size-label" class="u-37181f53">16px</span>
-        <button id="btn-font-dec" class="btn u-15afd67d">➖</button>
-        <button id="btn-font-inc" class="btn u-15afd67d">➕</button>
-        <button id="btn-font-reset" class="btn u-e9ee8e31">🔄 16px</button>
+        <button
+          id="btn-font-inc"
+          class="btn"
+          aria-label="Tăng cỡ chữ"
+          style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px"
+        >
+          +
+        </button>
+        <span id="font-size-label" style="flex: 0 0 44px; text-align: center; font-weight: 600">16px</span>
       </div>
-    </fieldset>
-
-    <!-- MESSAGE DENSITY -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>📏 Mật độ tin nhắn</legend>
-      <select id="reading-density" class="modern-select">
-        <option value="comfortable">Thoải mái (mặc định)</option>
-        <option value="compact">Gọn (compact)</option>
-      </select>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px">
+        <span style="flex: 0 0 auto; font-size: 0.9em">Mật độ</span>
+        <select id="reading-density" class="modern-select" style="flex: 1 1 auto; min-width: 0">
+          <option value="comfortable">Thoải mái (mặc định)</option>
+          <option value="compact">Gọn</option>
+        </select>
+        <button
+          id="btn-font-reset"
+          class="btn"
+          style="flex: 0 0 auto; height: 38px; padding: 0 12px; border-radius: 10px; font-size: 0.85em"
+        >
+          Đặt lại
+        </button>
+      </div>
     </fieldset>
 
     <!-- ACCENT COLOR PICKER (Wave 3A) -->
