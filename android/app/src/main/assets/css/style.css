@@ -1058,12 +1058,33 @@ textarea:focus-visible {
 }
 
 /* ==========================================================================
+   FOCUS MODE (P2 remainder)
+   ========================================================================== */
+html.focus-mode body.focus-mode {
+}
+html.focus-mode #toggle-sidebar-btn,
+html.focus-mode .header-right,
+html.focus-mode .composer-tools,
+html.focus-mode #btn-composer-more,
+html.focus-mode .composer-more-sheet {
+  display: none !important;
+}
+html.focus-mode #focus-mode-exit {
+  display: flex !important;
+}
+@media (max-width: 768px) {
+  body.focus-mode .header-brand .version-badge {
+    display: none;
+  }
+}
+
+/* ==========================================================================
    15. MESSAGE BUBBLES
    ========================================================================== */
 .user-message,
 .bot-message {
   padding: var(--msg-bubble-padding, 14px 18px);
-  border-radius: var(--radius-lg);
+  border-radius: var(--bubble-border-radius, var(--radius-lg));
   max-width: 85%;
   min-width: 0;
   line-height: var(--chat-line-height);

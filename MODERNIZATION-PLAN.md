@@ -657,15 +657,19 @@ nếu ưu tiên web-only.
       `{pack, palette, wallpaper}`), vào backup/Gist (palette + thiết lập; ảnh gốc không sync).
 - Effort vừa, rủi ro thấp: chỉ chạm CSS tokens + Settings, không đụng logic gửi.
 
-### P2 — Bố cục & chế độ đọc (ưu tiên 2)
+### P2 — Bố cục & chế độ đọc (ưu tiên 2) ✅ HOÀN THÀNH 2026-12-17
 
 - [x] Cỡ chữ slider (14-20px) + mật độ tin nhắn (compact/comfortable) qua CSS variables (P2 slice
       1).
-- [ ] Bo góc và kiểu bong bóng (phẳng/glass/comic) qua CSS variables.
+- [x] Kiểu bong bóng (Mặc định / Bo tròn nhiều / Vuông/gọn) qua CSS var `--bubble-border-radius`,
+      lưu `jarvis_bubble_style`, sync backup/Gist.
 - [x] Reader mode: câu trả lời mở khung đọc toàn chiều rộng, font serif, giãn dòng (P2 slice 1).
-- [ ] Focus mode: ẩn header/composer phụ, chỉ còn hội thoại.
-- [ ] Tuỳ chỉnh thanh điều hướng dưới (chọn 5 tab/shortcut yêu thích).
-- Lưu `jarvis_reading_prefs`. Effort thấp–vừa, rủi ro thấp: thuần CSS + `chat-render.js`.
+- [x] Focus mode: ẩn chrome phụ, giữ hội thoại + composer input/send + nút thoát/Esc, lưu
+      `jarvis_focus_mode`, sync backup/Gist.
+- ~~Tuỳ chỉnh thanh điều hướng dưới~~: **dropped by user decision (2026-12-17)** — không giữ bottom
+  nav; xoá `js/bottom-nav-prefs.js`, prefs key `jarvis_bottom_nav`, sync/backup entries. P2
+  otherwise complete.
+- Lưu `jarvis_reading_prefs` (+ sibling keys). Effort thấp–vừa, rủi ro thấp.
 
 ### P3 — Persona & Identity (ưu tiên 3)
 

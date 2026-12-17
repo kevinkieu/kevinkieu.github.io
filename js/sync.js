@@ -260,6 +260,8 @@
     'factsStore',
     'uiDensity',
     'readingPrefs',
+    'bubbleStyle',
+    'focusMode',
     'themePack',
     'ragEnabled',
     'autoLearnMemory',
@@ -278,6 +280,8 @@
       factsStore: ls.getItem('jarvis_facts') || '',
       uiDensity: ls.getItem('jarvis_ui_density') || '',
       readingPrefs: ls.getItem('jarvis_reading_prefs') || '',
+      bubbleStyle: ls.getItem('jarvis_bubble_style') || '',
+      focusMode: ls.getItem('jarvis_focus_mode') || '',
       themePack: ls.getItem('jarvis_theme_pack_v1') || 'default',
       ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
       autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
@@ -331,6 +335,17 @@
         ls.setItem('jarvis_reading_prefs', v);
         if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.applyAll === 'function')
           window.JarvisReadingPrefs.applyAll();
+        return true;
+      case 'bubbleStyle':
+        if (!v) return false;
+        ls.setItem('jarvis_bubble_style', v);
+        if (window.JarvisBubbleStyle && typeof window.JarvisBubbleStyle.applyStyle === 'function')
+          window.JarvisBubbleStyle.applyStyle(v, false);
+        return true;
+      case 'focusMode':
+        ls.setItem('jarvis_focus_mode', v);
+        if (window.JarvisFocusMode && typeof window.JarvisFocusMode.applyMode === 'function')
+          window.JarvisFocusMode.applyMode(v === 'true' || v === '1', false);
         return true;
       case 'themePack':
         if (!v) return false;
@@ -1753,6 +1768,8 @@
             factsStore: ls.getItem('jarvis_facts') || '',
             uiDensity: ls.getItem('jarvis_ui_density') || '',
             readingPrefs: ls.getItem('jarvis_reading_prefs') || '',
+            bubbleStyle: ls.getItem('jarvis_bubble_style') || '',
+            focusMode: ls.getItem('jarvis_focus_mode') || '',
             themePack: ls.getItem('jarvis_theme_pack_v1') || 'default',
             model: getDOM().model?.value || 'gemini-3.6-flash',
             // Provider đã chọn (model id có thể trùng giữa nhiều provider)
@@ -2286,6 +2303,26 @@
               typeof window.JarvisReadingPrefs.applyAll === 'function'
             )
               window.JarvisReadingPrefs.applyAll();
+          }
+          if (parsed.settings.bubbleStyle) {
+            ls.setItem('jarvis_bubble_style', parsed.settings.bubbleStyle);
+            if (
+              window.JarvisBubbleStyle &&
+              typeof window.JarvisBubbleStyle.applyStyle === 'function'
+            )
+              window.JarvisBubbleStyle.applyStyle(parsed.settings.bubbleStyle, false);
+          }
+          if (
+            parsed.settings.focusMode !== undefined &&
+            parsed.settings.focusMode !== null &&
+            parsed.settings.focusMode !== ''
+          ) {
+            ls.setItem('jarvis_focus_mode', parsed.settings.focusMode);
+            if (window.JarvisFocusMode && typeof window.JarvisFocusMode.applyMode === 'function')
+              window.JarvisFocusMode.applyMode(
+                parsed.settings.focusMode === true || parsed.settings.focusMode === 'true',
+                false
+              );
           }
           if (parsed.settings.themePack) {
             ls.setItem('jarvis_theme_pack_v1', parsed.settings.themePack);

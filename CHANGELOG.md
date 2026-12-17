@@ -1,3 +1,28 @@
+## 2026-12-17 — P2 remainder: Kiểu bong bóng + Focus mode
+
+- **Kiểu bong bóng (Bubble style)**: thêm `js/bubble-style.js` (pure logic +
+  `window.JarvisBubbleStyle`) với 3 lựa chọn **Mặc định / Bo tròn nhiều / Vuông/gọn**, lưu
+  `localStorage jarvis_bubble_style`, áp dụng qua CSS var `--bubble-border-radius` (mặc định 20px,
+  bo tròn 28px, vuông 8px) lên `.user-message`/`.bot-message` (vẫn tương thích message grouping,
+  theme packs, dynamic color, wallpaper, light/dark). Settings: nhóm "🔤 Hiển thị tin nhắn" có 3 nút
+  kèm preview nhỏ; tìm kiếm Settings khớp "bong bong".
+- **Focus mode (Chế độ tập trung)**: thêm `js/focus-mode.js` (`window.JarvisFocusMode`), toggle lưu
+  `jarvis_focus_mode`, thêm class `focus-mode` trên `<html>`/`<body>` ẩn sidebar toggle/header
+  actions/composer extras, giữ hội thoại + ô nhập + nút gửi + nút "✕ Thoát tập trung" cố định và
+  phím Esc (desktop); không phá Live/call UI và menu nhấn giữ. Tìm kiếm Settings khớp "tap trung".
+- **Đồng bộ / backup**: thêm 2 sibling keys `bubbleStyle`/`focusMode` vào `SETTINGS_SYNC_KEYS`
+  (collect/apply/merge/push/restore trong `js/sync.js`), `cfgs` trong `js/export.js`, fast-boot
+  inline script áp `--bubble-border-radius` và class `focus-mode` trước first paint. Áp lại prefs
+  sau khi import backup/Ghi đè Máy.
+- **UI/Settings**: thêm fieldset "🎯 Chế độ tập trung" vào `partials/settings.html`; bubble style
+  trong nhóm "Hiển thị tin nhắn"; tôn trọng `prefers-reduced-motion`, không `backdrop-filter` mới
+  trên mobile. (Bottom nav customisation dropped by user decision.)
+- **Test**: thêm `test/bubble-style.test.js`, `test/focus-mode.test.js`. `npm test` **405/405 pass
+  (49 file)**; `npm run typecheck` 0 lỗi; `node --check` OK; `npm run sync-assets` (180 file);
+  `npm run check-assets` khớp; `npm run check-map` khớp (210 đường dẫn). Không bump version, không
+  commit/push.
+- P2 hoàn thành sau mục này (TODO xoá dòng P2).
+
 ## 2026-12-17 — P1 slice 2: Dynamic Color + ảnh nền cá nhân
 
 - **Dynamic Color thuần canvas, không thư viện mới**: thêm `js/dynamic-color.js` (pure logic +

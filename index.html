@@ -198,6 +198,18 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      (function () {
+        try {
+          var bs = localStorage.getItem('jarvis_bubble_style');
+          var r = bs === 'round' ? '28px' : bs === 'sharp' ? '8px' : '';
+          if (r) document.documentElement.style.setProperty('--bubble-border-radius', r);
+          if (localStorage.getItem('jarvis_focus_mode') === 'true') {
+            document.documentElement.classList.add('focus-mode');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="./css/theme-packs.css?v=180" />
     <link rel="stylesheet" href="./css/style.css?v=180" />
     <!-- Class sinh tự động từ inline style tĩnh trong partials (Wave 1 / Phase 7 slice 2) -->
@@ -1260,6 +1272,8 @@
     <script type="module" src="./js/theme-scheduler.js?v=180"></script>
     <script type="module" src="./js/personalization.js?v=180"></script>
     <script type="module" src="./js/reading-prefs.js?v=180"></script>
+    <script type="module" src="./js/bubble-style.js?v=180"></script>
+    <script type="module" src="./js/focus-mode.js?v=180"></script>
     <script type="module" src="./js/dynamic-color.js?v=180"></script>
     <script type="module" src="./js/theme-pack.js?v=180"></script>
     <script type="module" src="./js/settings-search.js?v=180"></script>

@@ -77,6 +77,90 @@
           Đặt lại
         </button>
       </div>
+
+      <!-- Bubble style (P2 remainder) -->
+      <div style="margin-top: 14px">
+        <span style="font-size: 0.9em; display: block; margin-bottom: 6px">Kiểu bong bóng</span>
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap"
+          id="bubble-style-group"
+          role="group"
+          aria-label="Kiểu bong bóng"
+        >
+          <button
+            type="button"
+            class="btn bubble-style-option"
+            data-bubble-style-option="default"
+            aria-pressed="true"
+            style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
+          >
+            <span
+              style="
+                display: inline-block;
+                width: 22px;
+                height: 14px;
+                border-radius: 8px;
+                background: var(--primary, #2563eb);
+                vertical-align: middle;
+                margin-right: 6px;
+              "
+            ></span>
+            Mặc định
+          </button>
+          <button
+            type="button"
+            class="btn bubble-style-option"
+            data-bubble-style-option="round"
+            aria-pressed="false"
+            style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
+          >
+            <span
+              style="
+                display: inline-block;
+                width: 22px;
+                height: 14px;
+                border-radius: 14px;
+                background: var(--primary, #2563eb);
+                vertical-align: middle;
+                margin-right: 6px;
+              "
+            ></span>
+            Bo tròn nhiều
+          </button>
+          <button
+            type="button"
+            class="btn bubble-style-option"
+            data-bubble-style-option="sharp"
+            aria-pressed="false"
+            style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
+          >
+            <span
+              style="
+                display: inline-block;
+                width: 22px;
+                height: 14px;
+                border-radius: 4px;
+                background: var(--primary, #2563eb);
+                vertical-align: middle;
+                margin-right: 6px;
+              "
+            ></span>
+            Vuông/gọn
+          </button>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- FOCUS MODE (P2 remainder) -->
+    <fieldset class="settings-group collapsible-section">
+      <legend>🎯 Chế độ tập trung (Focus mode)</legend>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+        <input type="checkbox" id="focus-mode-toggle" />
+        <span
+          >Ẩn thanh bên, nút header và công cụ soạn tin phụ; chỉ giữ hội thoại, ô nhập và nút gửi. Thoát bằng nút "✕
+          Thoát tập trung" hoặc phím Esc.</span
+        >
+      </label>
     </fieldset>
 
     <!-- ACCENT COLOR PICKER (Wave 3A) -->

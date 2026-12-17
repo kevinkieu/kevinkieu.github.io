@@ -5,8 +5,6 @@
 
 ## Roadmap cá nhân hóa hiện đại (chi tiết: MODERNIZATION-PLAN.md mục 11)
 
-- [ ] P2 — Bố cục & chế độ đọc (slice 1 xong: cỡ chữ slider, mật độ compact/comfortable, Reader
-      mode; còn lại: kiểu bong bóng phẳng/glass/comic, Focus mode, tuỳ chỉnh thanh điều hướng dưới).
 - [ ] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
 - [ ] P4 — Voice & Motion (giọng TTS theo ngữ cảnh, sound pack, rung, animation level).
 - [ ] P5 — Quick Actions & chế độ phiên (ghim lệnh, session mode chips).
