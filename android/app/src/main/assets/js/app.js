@@ -2336,6 +2336,13 @@ if (DOM.model)
       DOM.thinking.value = savedThk;
     }
     appUpdateConfig();
+    // Cập nhật global default model cho phiên mới (chỉ khi người dùng chủ động đổi model)
+    try {
+      localStorage.setItem('jarvis_global_model', DOM.model.value);
+      const prov = window.DynamicProviders?.getSelectedModelProvider?.() || null;
+      if (prov) localStorage.setItem('jarvis_global_model_provider', prov);
+      else localStorage.removeItem('jarvis_global_model_provider');
+    } catch (_) {}
     updateKeyQuotaUI();
   });
 if (DOM.engineSel) DOM.engineSel.addEventListener('change', appUpdateConfig);

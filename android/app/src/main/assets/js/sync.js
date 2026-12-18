@@ -300,12 +300,18 @@
     const v = normVal(value);
     switch (key) {
       case 'model': {
-        if (!d.model || !v) return false;
+        // Global synced model serves only as default for NEW sessions.
+        // Never override the active session's #model-select here.
+        if (!v) return false;
         const parts = v.split('||');
         const mid = parts[0];
         const prov = parts[1] || null;
-        const applied = window.DynamicProviders?.selectModelOption?.(mid, prov);
-        if (!applied) d.model.value = mid;
+        if (!mid) return false;
+        try {
+          ls.setItem('jarvis_global_model', mid);
+          if (prov) ls.setItem('jarvis_global_model_provider', prov);
+          else ls.removeItem('jarvis_global_model_provider');
+        } catch (_) {}
         return true;
       }
       case 'searchEngine':
@@ -2397,13 +2403,15 @@
           if (parsed.settings.homeLayout) {
             ls.setItem('jarvis_home_layout_v1', parsed.settings.homeLayout);
           }
-          if (parsed.settings.model && getDOM().model) {
-            // Khôi phục theo cả provider để không chọn nhầm option trùng model id
-            const applied = window.DynamicProviders?.selectModelOption?.(
-              parsed.settings.model,
-              parsed.settings.modelProvider
-            );
-            if (!applied) getDOM().model.value = parsed.settings.model;
+          if (parsed.settings.model) {
+            // Global synced model is only a default for NEW sessions; store it,
+            // do not clobber the active session's model select.
+            try {
+              ls.setItem('jarvis_global_model', parsed.settings.model);
+              if (parsed.settings.modelProvider)
+                ls.setItem('jarvis_global_model_provider', parsed.settings.modelProvider);
+              else ls.removeItem('jarvis_global_model_provider');
+            } catch (_) {}
           }
           if (parsed.settings.searchEngine && getDOM().searchEngineSel)
             getDOM().searchEngineSel.value = parsed.settings.searchEngine;

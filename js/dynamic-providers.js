@@ -877,11 +877,33 @@
     // Luôn render danh sách model động từ registry
     sel.innerHTML = html;
     // Restore value if still exists — ưu tiên khớp cả provider để không nhảy sang
-    // provider khác có cùng model id; nếu rỗng thì chọn mặc định Gemini
+    // provider khác có cùng model id; nếu rỗng thì dùng global default / fast-boot / Gemini
+    // (không clobber session restore xảy ra sau).
     if (currentValue) {
       selectModelOption(currentValue, currentProvider);
     } else {
-      selectModelOption('gemini-4-hydrogen', 'google');
+      let fbMod = 'gemini-4-hydrogen';
+      let fbProv = 'google';
+      try {
+        const gm = localStorage.getItem('jarvis_global_model');
+        if (gm) {
+          fbMod = gm;
+          fbProv = localStorage.getItem('jarvis_global_model_provider') || fbProv;
+        }
+      } catch (_) {}
+      if (fbMod === 'gemini-4-hydrogen' && !fbProv) fbProv = 'google';
+      try {
+        const rawFast = localStorage.getItem('jarvis_fast_boot_session');
+        if (rawFast && fbMod === 'gemini-4-hydrogen') {
+          const fs = JSON.parse(rawFast);
+          if (fs && fs.mod) {
+            fbMod = fs.mod;
+            fbProv = fs.modProvider || fbProv;
+          }
+        }
+      } catch (_) {}
+      if (!fbProv && fbMod === 'gemini-4-hydrogen') fbProv = 'google';
+      selectModelOption(fbMod, fbProv);
     }
 
     // Trigger key pool menu refresh

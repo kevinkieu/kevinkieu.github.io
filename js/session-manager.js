@@ -343,31 +343,38 @@ async function loadSess() {
 }
 
 async function newSess(n) {
-  const id = 's_' + Date.now(),
-    s = {
-      id,
-      name: n || `Hội thoại ${sessions.length + 1}`,
-      folder: 'Mặc định',
-      his: [],
-      sys: '',
-      mod: 'gemini-4-hydrogen',
-      engine: 'stream',
-      lastInteractionId: null,
-      assignedApiKey: null,
-      keySel: 'auto',
-      color: null,
-      summaryMemory: '',
-      lastCondensedLength: 0,
-      thk: 'minimal',
-      thkMap: {},
-      sch: false,
-      schEngine: 'tavily',
-      mem: true,
-      rag: true,
-      useGlob: true,
-      updatedAt: Date.now(),
-      orderIndex: 0,
-    };
+  const id = 's_' + Date.now();
+  const globalMod =
+    (typeof ls !== 'undefined' ? ls : localStorage).getItem('jarvis_global_model') ||
+    'gemini-4-hydrogen';
+  const globalProv =
+    (typeof ls !== 'undefined' ? ls : localStorage).getItem('jarvis_global_model_provider') ||
+    (globalMod === 'gemini-4-hydrogen' ? 'google' : null);
+  const s = {
+    id,
+    name: n || `Hội thoại ${sessions.length + 1}`,
+    folder: 'Mặc định',
+    his: [],
+    sys: '',
+    mod: globalMod,
+    modProvider: globalProv,
+    engine: 'stream',
+    lastInteractionId: null,
+    assignedApiKey: null,
+    keySel: 'auto',
+    color: null,
+    summaryMemory: '',
+    lastCondensedLength: 0,
+    thk: 'minimal',
+    thkMap: {},
+    sch: false,
+    schEngine: 'tavily',
+    mem: true,
+    rag: true,
+    useGlob: true,
+    updatedAt: Date.now(),
+    orderIndex: 0,
+  };
   sessions.forEach(sess => {
     if (typeof sess.orderIndex === 'number') sess.orderIndex++;
   });

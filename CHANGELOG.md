@@ -1,3 +1,23 @@
+## 2026-12-18 — Sửa bug model select bị kéo về Gemini 4 Hydrogen khi mở phiên
+
+- **Bug**: mỗi phiên mở lại đều hiện Gemini 4 Hydrogen trong `#model-select`, bất kể model đã chọn
+  cho phiên (PC + Android). Nguyên nhân: Gist sync áp global model đã sync lên `#model-select`
+  (`js/sync.js` `applySyncedSetting('model')` + restore path `parsed.settings.model`), ghi đè model
+  của phiên. Global model là Hydrogen nên mọi phiên bị kéo về.
+- **Fix**: model của phiên thắng khi mở/chuyển phiên; global synced model chỉ là mặc định cho phiên
+  MỚI, không bao giờ ghi đè model của phiên đang có. `applySyncedSetting('model')` và restore path
+  giờ chỉ lưu `jarvis_global_model`/`jarvis_global_model_provider` (không chạm `#model-select`).
+  `newSess` dùng global default thay vì hardcode Hydrogen. Đổi model trong phiên vẫn cập nhật
+  `s.mod`/`s.modProvider` (qua `appUpdateConfig`) và có thể cập nhật global default cho phiên mới
+  (qua listener change ở `js/app.js`). `rebuildModelSelect` khi select rỗng dùng global
+  default/fast-boot trước Hydrogen, tránh clobber session restore xảy ra sau.
+- **Test**: thêm `test/model-select-default.test.js` (2 test) kiểm tra guard default. `npm test`
+  446/446 pass.
+- **Kiểm chứng**: `npm test` 446/446 pass (53 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 865,2 KB / 900 KB, `npm run sync-assets` (4 file cập nhật),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (219 đường dẫn). Không bump
+  version, không commit/push.
+
 ## 2026-12-18 — Sóng A slice 2: sửa VectorIndex.remove (tombstone) + test hồi quy
 
 - **Bug**: `js/rag/vector-index.js` `remove(id)` lọc `this.ids` nhưng đồ thị HNSW vẫn giữ label cũ;
