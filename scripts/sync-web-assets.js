@@ -48,6 +48,10 @@ const DIRS = ['js', 'css', 'partials', 'assets'];
 const ROOT_FILES = ['index.html', 'manifest.json', 'sw.js', '.well-known/assetlinks.json'];
 // Icon: bỏ icon-180.png (chỉ dùng cho iOS Safari) và icon.png (ảnh nguồn 1.3MB) khỏi APK assets/
 const ICON_RE = /^icon-(?:192|512)\.(?:png|webp)$/i;
+// Vendor junk không cần lúc chạy: sourcemap (.map ~1.15MB hnswlib), khai báo kiểu (.d.ts)
+// và thư mục test/ của thư viện. Cùng quy tắc với scripts/build-web.mjs (dist).
+const JUNK_ASSET_RE = /\.(?:map|d\.ts)$/i;
+const isJunkAsset = rel => JUNK_ASSET_RE.test(rel) || rel.split(path.sep).includes('test');
 
 const log = msg => {
   if (!QUIET) console.log(msg);
@@ -85,6 +89,7 @@ for (const file of fs.readdirSync(ROOT)) {
 }
 for (const dir of DIRS) {
   for (const rel of listFiles(path.join(ROOT, dir))) {
+    if (dir === 'assets' && isJunkAsset(rel)) continue;
     const destRel = path.join(dir, rel);
     expected.set(destRel, path.join(ROOT, dir, rel));
   }
@@ -95,7 +100,8 @@ const orphan = [];
 for (const dir of DIRS) {
   // listFiles trả về đường dẫn ĐÃ gồm thư mục gốc (vd 'js/app.js')
   for (const destRel of listFiles(DEST, dir)) {
-    if (!expected.has(destRel)) orphan.push(destRel);
+    if (dir === 'assets' && isJunkAsset(destRel)) orphan.push(destRel);
+    else if (!expected.has(destRel)) orphan.push(destRel);
   }
 }
 // File rác ở GỐC assets (layout build cũ từng copy phẳng js/* ra assets root)

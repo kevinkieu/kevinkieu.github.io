@@ -127,6 +127,26 @@ async function cleanupOldCaches() {
   }
 }
 
+// Dọn cache cũ theo cơ hội. SW bị trình duyệt kill khi rảnh nên setInterval 24h
+// không bao giờ chạy đúng; thay bằng mốc thời gian + gọi ở activate/fetch.
+// Mốc nằm trong biến toàn cục (mất khi SW khởi động lại) -> tối đa 1 lần quét/phiên.
+const CLEANUP_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
+let lastCleanupAt = 0;
+let cleanupRunning = false;
+
+function maybeCleanupOldCaches() {
+  if (cleanupRunning) return Promise.resolve();
+  const now = Date.now();
+  if (now - lastCleanupAt < CLEANUP_MIN_INTERVAL_MS) return Promise.resolve();
+  lastCleanupAt = now;
+  cleanupRunning = true;
+  return cleanupOldCaches()
+    .catch(() => {})
+    .finally(() => {
+      cleanupRunning = false;
+    });
+}
+
 // Install: precache shell + discovered assets
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -152,12 +172,15 @@ self.addEventListener('activate', event => {
       .keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => cleanupOldCaches())
-      .then(() => self.clients.claim())
+      .catch(() => {})
+      .then(() => {
+        // Đánh dấu vừa dọn xong để fetch không quét lại ngay.
+        lastCleanupAt = Date.now();
+        return self.clients.claim();
+      })
   );
 });
 
-// Periodic cleanup (run daily)
-let cleanupInterval;
 self.addEventListener('message', event => {
   const data = event.data || {};
 
@@ -184,20 +207,6 @@ self.addEventListener('message', event => {
     });
     return;
   }
-
-  // Start/stop periodic cleanup
-  if (data.type === 'START_CLEANUP_INTERVAL') {
-    if (cleanupInterval) clearInterval(cleanupInterval);
-    cleanupInterval = setInterval(cleanupOldCaches, 24 * 60 * 60 * 1000);
-    console.log('[SW] Periodic cleanup started');
-    return;
-  }
-  if (data.type === 'STOP_CLEANUP_INTERVAL') {
-    if (cleanupInterval) clearInterval(cleanupInterval);
-    cleanupInterval = null;
-    console.log('[SW] Periodic cleanup stopped');
-    return;
-  }
 });
 
 // Fetch handler với các strategy khác nhau
@@ -206,6 +215,11 @@ self.addEventListener('fetch', event => {
 
   // Bỏ qua scheme không phải http(s)
   if (!/^https?:/i.test(url)) return;
+
+  // Dọn cache cũ theo cơ hội (thay cho setInterval 24h không bao giờ chạy)
+  if (Date.now() - lastCleanupAt >= CLEANUP_MIN_INTERVAL_MS) {
+    event.waitUntil(maybeCleanupOldCaches());
+  }
 
   // Bypass API calls & WebSockets
   if (shouldBypass(url)) return;
@@ -440,11 +454,4 @@ self.addEventListener('push', event => {
 self.addEventListener('pushsubscriptionchange', event => {
   console.log('[SW] Push subscription changed:', event.oldSubscription);
   // Re-subscribe logic would go here
-});
-
-// Start periodic cleanup on first fetch
-self.addEventListener('fetch', event => {
-  if (!cleanupInterval && event.request.mode === 'navigate') {
-    cleanupInterval = setInterval(cleanupOldCaches, 24 * 60 * 60 * 1000);
-  }
 });

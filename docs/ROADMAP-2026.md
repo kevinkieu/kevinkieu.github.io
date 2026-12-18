@@ -20,12 +20,13 @@
 
 ## Sóng A — Rẻ, ít rủi ro (làm trước)
 
-- Bỏ `.map`, `.d.ts`, thư mục `test/` của thư viện khỏi dist/APK (build-web copy nguyên assets/).
-  Giảm dung lượng ship, không đụng runtime.
-- Service Worker: bỏ `setInterval` 24h (không bao giờ chạy đúng), dọn cache theo sự kiện
-  activate/fetch.
-- `fake-indexeddb` chuyển sang devDependencies.
-- Sửa VectorIndex.remove (tombstone + rebuild) kèm test hồi quy.
+- ~~Bỏ `.map`, `.d.ts`, thư mục `test/` của thư viện khỏi dist/APK (build-web copy nguyên
+  assets/).~~ **XONG 2026-12-18** (build-web + sync-web-assets cùng lọc; dist −1,35 MB).
+- ~~Service Worker: bỏ `setInterval` 24h (không bao giờ chạy đúng), dọn cache theo sự kiện
+  activate/fetch.~~ **XONG 2026-12-18** (`maybeCleanupOldCaches` theo cơ hội ở fetch + activate).
+- ~~`fake-indexeddb` chuyển sang devDependencies.~~ **XONG 2026-12-18** (kèm package-lock).
+- ~~Sửa VectorIndex.remove (tombstone + rebuild) kèm test hồi quy.~~ **XONG 2026-12-18**
+  (tombstone + lọc trong search, meta persist `deleted`, 7 test hồi quy).
 
 ## Sóng B — Bảo mật nền
 

@@ -37,10 +37,42 @@ export async function loadHnsw() {
 const META_PREFIX = 'jarvis_hnsw_meta_';
 const IDX_FILE = 'jarvis_hnsw.idx';
 
+// ids[] là nguồn sự thật duy nhất cho label: xoá mềm (tombstone) giữ nguyên chỉ số
+// để đồ thị HNSW không bao giờ trả nhầm id sau khi remove().
+export function metaOf(vi) {
+  return {
+    dim: vi.dim,
+    ids: vi.ids.slice(),
+    deleted: Array.from(vi.deleted),
+    maxElements: vi.maxElements,
+  };
+}
+
+// Khôi phục ids/deleted/idToIdx từ meta đã persist. Meta cũ (chưa có `deleted`)
+// vẫn đọc được: coi như không có tombstone.
+export function applyMeta(vi, meta) {
+  const ids = meta && Array.isArray(meta.ids) ? meta.ids.slice() : [];
+  const deleted = new Set();
+  if (meta && Array.isArray(meta.deleted)) {
+    for (const d of meta.deleted) {
+      if (Number.isInteger(d) && d >= 0 && d < ids.length) deleted.add(d);
+    }
+  }
+  if (meta && meta.maxElements) vi.maxElements = Math.max(vi.maxElements || 0, meta.maxElements);
+  vi.ids = ids;
+  vi.deleted = deleted;
+  vi.idToIdx = new Map();
+  ids.forEach((id, i) => {
+    if (!deleted.has(i)) vi.idToIdx.set(id, i);
+  });
+  return vi;
+}
+
 export class VectorIndex {
   constructor(dim) {
     this.dim = dim;
     this.ids = [];
+    this.deleted = new Set();
     this.idToIdx = new Map();
     this.index = null;
     this.lib = null;
@@ -64,10 +96,7 @@ export class VectorIndex {
       await this.index.writeIndex(IDX_FILE);
     }
     try {
-      localStorage.setItem(
-        META_PREFIX + key,
-        JSON.stringify({ dim: this.dim, ids: this.ids, maxElements: this.maxElements })
-      );
+      localStorage.setItem(META_PREFIX + key, JSON.stringify(metaOf(this)));
     } catch (e) {
       console.warn('[vector-index] meta save failed:', e);
     }
@@ -94,41 +123,71 @@ export class VectorIndex {
         return vi;
       }
     }
-    vi.ids = meta.ids || [];
-    vi.idToIdx = new Map(vi.ids.map((id, i) => [id, i]));
+    applyMeta(vi, meta);
     return vi;
   }
 
   add(id, vector) {
     if (!this.ready) throw new Error('index not initialized');
     if (this.idToIdx.has(id)) return;
+    this._ensureCapacity();
     const idx = this.ids.length;
     this.ids.push(id);
     this.idToIdx.set(id, idx);
-    this.index.addPoint(vector, idx);
+    try {
+      this.index.addPoint(vector, idx);
+    } catch (e) {
+      // rollback: ids/idToIdx không được trỏ tới label chưa có trong đồ thị
+      this.ids.pop();
+      this.idToIdx.delete(id);
+      throw e;
+    }
   }
 
   remove(id) {
-    // hnswlib không hỗ trợ remove hiệu quả; đánh dấu và rebuild sau.
+    // hnswlib không xoá thật được: giữ label ổn định và đánh dấu tombstone.
+    const idx = this.idToIdx.get(id);
+    if (idx === undefined) return false;
     this.idToIdx.delete(id);
-    this.ids = this.ids.filter(x => x !== id);
+    this.deleted.add(idx);
+    try {
+      if (typeof this.index.markDelete === 'function') this.index.markDelete(idx);
+    } catch (e) {
+      console.warn('[vector-index] markDelete failed:', e);
+    }
+    return true;
   }
 
   search(vector, k = 10) {
     if (!this.ready) throw new Error('index not initialized');
-    const res = this.index.searchKnn(vector, Math.min(k, this.ids.length));
+    const live = this.size();
+    if (!Number.isFinite(k) || k <= 0 || live === 0) return [];
+    const limit = Math.min(Math.floor(k), live);
+    // lấy dư đúng bằng số tombstone để bù các label đã xoá có thể lọt vào top-k
+    const fetchCount = Math.min(this.ids.length, limit + this.deleted.size);
+    const res = this.index.searchKnn(vector, fetchCount);
     const out = [];
     for (let i = 0; i < res.neighbors.length; i++) {
       const idx = res.neighbors[i];
+      if (this.deleted.has(idx)) continue;
       const id = this.ids[idx];
       if (id === undefined) continue;
       out.push({ id, distance: res.distances[i] });
+      if (out.length >= limit) break;
     }
     return out;
   }
 
   size() {
-    return this.ids.length;
+    return this.ids.length - this.deleted.size;
+  }
+
+  _ensureCapacity() {
+    if (this.ids.length < this.maxElements) return;
+    if (typeof this.index.resizeIndex !== 'function') return;
+    const next = Math.max(this.maxElements * 2, this.ids.length + 16);
+    this.index.resizeIndex(next);
+    this.maxElements = next;
   }
 }
 
@@ -143,4 +202,4 @@ if (typeof window !== 'undefined') {
   window.loadHnsw = loadHnsw;
   window.VectorIndex = VectorIndex;
 }
-export default { loadHnsw, VectorIndex, createVectorIndex };
+export default { loadHnsw, VectorIndex, createVectorIndex, metaOf, applyMeta };

@@ -29,6 +29,15 @@ const CHECK_ONLY = process.argv.includes('--check');
 // chỉ khác là không ghi ra dist/.
 const OUT = CHECK_ONLY ? path.join(TMP, 'check-dist') : DIST;
 
+// File vendor không cần cho runtime: sourcemap (.map), khai báo kiểu (.d.ts).
+// Cùng quy tắc với scripts/sync-web-assets.js để dist/ và APK không bị phình.
+const ASSET_JUNK_RE = /\.(?:map|d\.ts)$/i;
+const dirSize = dir =>
+  fs.readdirSync(dir, { withFileTypes: true }).reduce((sum, e) => {
+    const p = path.join(dir, e.name);
+    return sum + (e.isDirectory() ? dirSize(p) : fs.statSync(p).size);
+  }, 0);
+
 // Script cổ điển trước module: gộp theo đúng thứ tự thành classic.bundle.min.js
 const CLASSIC_PRE = [
   'perf-marks.js',
@@ -240,13 +249,22 @@ async function main() {
     const assetsSrc = path.join(ROOT, 'assets');
     if (fs.existsSync(assetsSrc)) {
       let vendorBytes = 0;
+      let skippedBytes = 0;
       const walk = (src, dest) => {
         for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
           const s = path.join(src, entry.name);
           const d = path.join(dest, entry.name);
           if (entry.isDirectory()) {
+            // Thư mục test/ của vendor (wa-sqlite) không dùng lúc chạy -> khỏi ship.
+            if (entry.name === 'test') {
+              skippedBytes += dirSize(s);
+              continue;
+            }
             fs.mkdirSync(d, { recursive: true });
             walk(s, d);
+          } else if (ASSET_JUNK_RE.test(entry.name)) {
+            // Sourcemap (~1.15MB hnswlib) và khai báo kiểu .d.ts: không ai fetch lúc chạy.
+            skippedBytes += fs.statSync(s).size;
           } else {
             fs.copyFileSync(s, d);
             vendorBytes += fs.statSync(s).size;
@@ -255,6 +273,7 @@ async function main() {
       };
       walk(assetsSrc, path.join(OUT, 'assets'));
       console.log(`  assets: ${kb(vendorBytes)}`);
+      if (skippedBytes) console.log(`  assets bỏ qua (map/d.ts/test): ${kb(skippedBytes)}`);
     }
     for (const f of fs.readdirSync(ROOT)) {
       if (/^icon-(?:180|192|512)\.(?:png|webp)$/i.test(f))

@@ -1,3 +1,54 @@
+## 2026-12-18 — Sóng A slice 2: sửa VectorIndex.remove (tombstone) + test hồi quy
+
+- **Bug**: `js/rag/vector-index.js` `remove(id)` lọc `this.ids` nhưng đồ thị HNSW vẫn giữ label cũ;
+  `search()` map label qua `this.ids[idx]` nên sau khi xoá trả về id sai (label trỏ sang phần tử
+  khác, hoặc `undefined` nếu lọc hết).
+- **Fix**: giữ `ids[]` ổn định làm nguồn sự thật cho label. `remove()` chỉ xoá `idToIdx`, thêm label
+  vào `deleted` (Set) và gọi `index.markDelete(idx)` (bọc try/catch). `search()` lấy dư
+  `k + deleted.size` để bù tombstone, bỏ qua label đã xoá rồi cắt đúng `k` (trả `[]` khi `k <= 0`
+  hoặc không còn điểm sống). `size()` = `ids.length - deleted.size`. `add()` rollback
+  `ids`/`idToIdx` nếu `addPoint` ném lỗi (trước đây ids bị đẩy trước khi thêm vào đồ thị) và tự
+  `resizeIndex` gấp đôi khi tombstone chiếm hết capacity.
+- **Persistence**: meta localStorage thêm trường `deleted` qua `metaOf()`/`applyMeta()`; `load()`
+  khôi phục tombstone, bỏ id chết khỏi `idToIdx`, lọc chỉ số `deleted` ngoài phạm vi; meta cũ không
+  có `deleted` vẫn đọc được; `maxElements` chỉ nới, không bao giờ thu nhỏ.
+- **Test**: `test/vector-index.test.js` thêm 7 test hồi quy dùng đồ thị HNSW giả lập cố tình trả cả
+  label đã `markDelete` — remove-then-search đúng id và đúng thứ tự, `k` lớn hơn số điểm sống, xoá
+  id lạ/xoá lặp, remove rồi add lại cùng id (chỉ một kết quả, label mới), `size()` + nới capacity,
+  round-trip meta qua JSON rồi search sau reload, meta legacy. WASM không load được trong vitest nên
+  không thể test bằng hnswlib thật; test cũ vẫn skip như trước.
+- **Kiểm chứng**: `npm test` 444/444 pass (52 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 864,2 KB / 900 KB, `npm run sync-assets` (1 file cập nhật),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (218 đường dẫn). Không bump
+  version, không commit/push.
+
+## 2026-12-18 — Sóng A slice 1: bỏ file rác khỏi dist/APK, dọn SW setInterval, fake-indexeddb về devDependencies
+
+- **Không ship file rác trong dist/APK**: `scripts/build-web.mjs` (walk `assets/`) bỏ qua `*.map`,
+  `*.d.ts` và mọi thư mục `test/` (wa-sqlite) khi copy vào dist; log thêm dòng "assets bỏ qua
+  (map/d.ts/test)". Cùng quy tắc được áp vào `scripts/sync-web-assets.js` (`isJunkAsset`) để **APK
+  cũng sạch**: file rác không còn trong danh sách `expected` và bị đếm là orphan →
+  `npm run sync-assets` xoá 25 file (2 map + 8 d.ts + 15 file trong `wa-sqlite/test`) khỏi
+  `android/app/src/main/assets`. File nguồn trong `assets/` gốc giữ nguyên (tsc/editor vẫn đọc được
+  .d.ts). Kiểm tra không có tham chiếu runtime nào tới các file này: `js/storage/sqlite.js` chỉ
+  import `wa-sqlite-async.mjs`, `discoverAssets()` trong sw.js quét `src/href` của index.html (không
+  bao giờ lấy .map/.d.ts), grep toàn repo không thấy ai dùng `wa-sqlite/test`.
+- **Service Worker**: xoá `setInterval(cleanupOldCaches, 24h)` ở 2 chỗ (handler message
+  `START/STOP_CLEANUP_INTERVAL` — không có nơi nào gửi message này — và listener `fetch` phụ cuối
+  file). Thay bằng `maybeCleanupOldCaches()` chạy theo cơ hội trong handler `fetch` chính qua
+  `event.waitUntil`, giới hạn 1 lần/24h bằng mốc `lastCleanupAt` + cờ `cleanupRunning` chống chạy
+  chồng; `activate` vẫn dọn như cũ rồi đánh dấu mốc để fetch không quét lại ngay. Logic dọn cache
+  (`cleanupOldCaches`, xoá cache khác `CACHE_NAME`, giới hạn entry) giữ nguyên.
+- **package.json**: `fake-indexeddb` (chỉ dùng trong test) chuyển `dependencies` →
+  `devDependencies`, giữ nguyên `^6.2.9`; `package-lock.json` cập nhật tay tương ứng (root package
+  - `"dev": true` ở `node_modules/fake-indexeddb`), không nâng cấp gói nào.
+- **Dung lượng dist**: 8.673.600 → 7.261.257 byte (**−1.412.343 byte ≈ −1,35 MB, −16,3%**); riêng
+  `dist/assets` 7.335.399 → 5.922.700 byte. Bundle JS không đổi: **863,1 KB / 900 KB**.
+- **Kiểm chứng**: `npm test` 437/437 pass (52 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  - `npm run check-bundle` OK, `npm run sync-assets` (1 file sw.js cập nhật, 25 file rác xoá),
+    `npm run check-assets` khớp (160 file), `npm run check-map` khớp (218 đường dẫn). Không bump
+    version, không commit/push.
+
 ## 2026-12-18 — P6 slice 3: Trau chuốt thẻ Bento + kiểm tra fast-boot (Home Dashboard)
 
 - **Trau chuốt giao diện thẻ**: `css/style.css` (khối HOME DASHBOARD BENTO) đồng bộ
