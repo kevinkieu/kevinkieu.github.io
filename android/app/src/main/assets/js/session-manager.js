@@ -195,10 +195,10 @@ function renderTabs() {
       if (!s) return '';
       const dot = s.color ? `<span class="color-dot" style="background:${s.color};"></span>` : '';
       const tabName = s.name || `Phiên ${tId.slice(0, 8)}`;
-      return `<div class="tab-item ${tId === activeId ? 'active' : ''}" onclick="window.switchSess('${tId}')" title="${escapeHtml(s.name || '')}">
+      return `<div class="tab-item ${tId === activeId ? 'active' : ''}" data-session-id="${escapeHtml(tId)}" data-action="switch-sess" title="${escapeHtml(s.name || '')}">
         ${dot}
         <span>${escapeHtml(tabName)}</span>
-        <span class="tab-close" onclick="window.closeTab('${tId}', event)" title="Đóng tab">×</span>
+        <span class="tab-close" data-session-id="${escapeHtml(tId)}" data-action="close-tab" title="Đóng tab">×</span>
       </div>`;
     })
     .join('');
@@ -781,3 +781,18 @@ if (typeof newSess !== 'undefined') window.newSess = newSess;
 if (typeof switchSess !== 'undefined') window.switchSess = switchSess;
 if (typeof sessionMatchesFilter !== 'undefined') window.sessionMatchesFilter = sessionMatchesFilter;
 if (typeof renderSel !== 'undefined') window.renderSel = renderSel;
+
+document.addEventListener('click', e => {
+  const closeBtn = e.target.closest('[data-action="close-tab"]');
+  if (closeBtn) {
+    e.stopPropagation();
+    const id = closeBtn.dataset.sessionId;
+    if (typeof window.closeTab === 'function') window.closeTab(id, e);
+    return;
+  }
+  const tab = e.target.closest('[data-action="switch-sess"]');
+  if (tab) {
+    const id = tab.dataset.sessionId;
+    if (typeof window.switchSess === 'function') window.switchSess(id);
+  }
+});

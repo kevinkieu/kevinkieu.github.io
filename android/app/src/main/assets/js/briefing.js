@@ -446,7 +446,7 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
         contentEl.style.display = 'block';
         contentEl.innerHTML = `<div style="color:var(--danger);padding:16px;text-align:center;">
           <strong>Không thể tải bản tin ngày mới:</strong> ${escapeHtml(err.message)}
-          <div style="margin-top:10px;"><button type="button" class="btn" onclick="window.generateDailyBriefing(true)">Thử lại</button></div>
+          <div style="margin-top:10px;"><button type="button" class="btn" data-action="generate-daily-briefing" data-force="true">Thử lại</button></div>
         </div>`;
       }
     }
@@ -595,4 +595,11 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
   // Window exports
   window.generateDailyBriefing = generateDailyBriefing;
   window.openDailyBriefing = openDailyBriefing;
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="generate-daily-briefing"]');
+    if (!btn) return;
+    const force = btn.dataset.force === 'true';
+    if (typeof window.generateDailyBriefing === 'function') window.generateDailyBriefing(force);
+  });
 })();

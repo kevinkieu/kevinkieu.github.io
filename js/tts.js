@@ -691,10 +691,10 @@ async function renderTTSHistory() {
           <div class="tts-hist-meta" style="margin-top:2px;">
             <span style="color:#10b981;font-weight:600;">MP3: ${formatFileSize(item.mp3Size)} ${item.duration ? `• ${item.duration}` : ''}</span>
             <div class="tts-hist-actions">
-              <button class="btn" style="padding:3px 7px;font-size:0.75rem;" onclick="playTTSHistoryItem(${item.id})">▶️ Nghe</button>
-              <button class="btn" style="padding:3px 7px;font-size:0.75rem;color:#10b981;font-weight:600;" onclick="downloadTTSHistoryItem(${item.id}, 'mp3')">📥 MP3</button>
-              <button class="btn" style="padding:3px 7px;font-size:0.75rem;" onclick="downloadTTSHistoryItem(${item.id}, 'wav')">📥 WAV</button>
-              <button class="btn danger" style="padding:3px 7px;font-size:0.75rem;" onclick="deleteTTSHistoryItem(${item.id})">🗑️</button>
+              <button class="btn" style="padding:3px 7px;font-size:0.75rem;" data-id="${item.id}" data-action="tts-play-history">▶️ Nghe</button>
+              <button class="btn" style="padding:3px 7px;font-size:0.75rem;color:#10b981;font-weight:600;" data-id="${item.id}" data-format="mp3" data-action="tts-download-history">📥 MP3</button>
+              <button class="btn" style="padding:3px 7px;font-size:0.75rem;" data-id="${item.id}" data-format="wav" data-action="tts-download-history">📥 WAV</button>
+              <button class="btn danger" style="padding:3px 7px;font-size:0.75rem;" data-id="${item.id}" data-action="tts-delete-history">🗑️</button>
             </div>
           </div>
         </div>
@@ -1343,5 +1343,27 @@ function resumeSpeaking() {
   }
 }
 window.resumeSpeaking = resumeSpeaking;
+
+document.addEventListener('click', e => {
+  const play = e.target.closest('[data-action="tts-play-history"]');
+  if (play) {
+    const id = play.dataset.id;
+    if (typeof window.playTTSHistoryItem === 'function') window.playTTSHistoryItem(id);
+    return;
+  }
+  const dl = e.target.closest('[data-action="tts-download-history"]');
+  if (dl) {
+    const id = dl.dataset.id;
+    const format = dl.dataset.format || 'mp3';
+    if (typeof window.downloadTTSHistoryItem === 'function')
+      window.downloadTTSHistoryItem(id, format);
+    return;
+  }
+  const del = e.target.closest('[data-action="tts-delete-history"]');
+  if (del) {
+    const id = del.dataset.id;
+    if (typeof window.deleteTTSHistoryItem === 'function') window.deleteTTSHistoryItem(id);
+  }
+});
 
 export {};

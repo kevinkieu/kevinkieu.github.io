@@ -716,7 +716,7 @@ const __initSendPipeline = () => {
               }))
             )
           );
-          ragBadge = `<span class="rag-status-badge" onclick="window.JarvisRAG.showRetrievedDetails('${payload}')" title="Trích xuất từ: ${escapeHtml(topTitle)} (${topPct}% khớp). Bấm để xem chi tiết!">🧠 Trí nhớ RAG (${ragMatches.length} mục · ${topPct}%)</span>`;
+          ragBadge = `<span class="rag-status-badge" data-payload="${payload}" data-action="rag-show-retrieved-details" title="Trích xuất từ: ${escapeHtml(topTitle)} (${topPct}% khớp). Bấm để xem chi tiết!">🧠 Trí nhớ RAG (${ragMatches.length} mục · ${topPct}%)</span>`;
         }
         const keyBadge = getKeyBadgeHtml(keyIndexNum, am);
         bD.querySelector('.message-header').innerHTML =
@@ -726,17 +726,17 @@ const __initSendPipeline = () => {
         aDiv.className = 'msg-actions';
         const continueBtn =
           streamFinishReason === 'MAX_TOKENS' || (lastErr && pS)
-            ? `<button class="action-btn" style="color:var(--primary);font-weight:600;" onclick="continueMsg()" title="Yêu cầu AI viết tiếp phần còn lại">▶️ Viết tiếp</button>`
+            ? `<button class="action-btn" style="color:var(--primary);font-weight:600;" data-action="continue-msg" title="Yêu cầu AI viết tiếp phần còn lại">▶️ Viết tiếp</button>`
             : '';
         aDiv.innerHTML = `
             ${continueBtn}
-            <button class="action-btn" onclick="copy(this)">📋 Copy</button>
-            <button class="action-btn" onclick="togglePinMsg(${currentBotIdx})" title="Ghim tin nhắn">📌 Ghim</button>
-            <button class="action-btn" onclick="forkSessionAt(${currentBotIdx})">🌿 Rẽ nhánh</button>
-            <button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${currentBotIdx})" title="Đọc to bằng giọng nói">🔊 Nghe</button>
-            <button class="action-btn" onclick="openMsgInTTSStudio(this, ${currentBotIdx})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>
-            <button class="action-btn" onclick="retryMsg(${currentBotIdx})">🔄 Thử lại</button>
-            <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${currentBotIdx})">🗑️ Xóa</button>
+            <button class="action-btn" data-action="copy-msg">📋 Copy</button>
+            <button class="action-btn" data-idx="${currentBotIdx}" data-action="toggle-pin-msg" title="Ghim tin nhắn">📌 Ghim</button>
+            <button class="action-btn" data-idx="${currentBotIdx}" data-action="fork-session">🌿 Rẽ nhánh</button>
+            <button class="action-btn tts-btn" data-idx="${currentBotIdx}" data-action="toggle-speak-msg" title="Đọc to bằng giọng nói">🔊 Nghe</button>
+            <button class="action-btn" data-idx="${currentBotIdx}" data-action="open-msg-tts-studio" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>
+            <button class="action-btn" data-idx="${currentBotIdx}" data-action="retry-msg">🔄 Thử lại</button>
+            <button class="action-btn" style="color:var(--danger);" data-idx="${currentBotIdx}" data-action="delete-msg">🗑️ Xóa</button>
           `;
         bD.appendChild(aDiv);
 
@@ -2615,3 +2615,58 @@ const __initSendPipeline = () => {
 if (document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', __initSendPipeline);
 else __initSendPipeline();
+
+document.addEventListener('click', e => {
+  const ragBadge = e.target.closest('[data-action="rag-show-retrieved-details"]');
+  if (ragBadge) {
+    const payload = ragBadge.dataset.payload || '';
+    if (window.JarvisRAG && typeof window.JarvisRAG.showRetrievedDetails === 'function')
+      window.JarvisRAG.showRetrievedDetails(payload);
+    return;
+  }
+  const continueBtn = e.target.closest('[data-action="continue-msg"]');
+  if (continueBtn) {
+    if (typeof window.continueMsg === 'function') window.continueMsg();
+    return;
+  }
+  const copyBtn = e.target.closest('[data-action="copy-msg"]');
+  if (copyBtn) {
+    if (typeof window.copy === 'function') window.copy(copyBtn);
+    return;
+  }
+  const pinBtn = e.target.closest('[data-action="toggle-pin-msg"]');
+  if (pinBtn) {
+    const idx = Number(pinBtn.dataset.idx);
+    if (typeof window.togglePinMsg === 'function') window.togglePinMsg(idx);
+    return;
+  }
+  const forkBtn = e.target.closest('[data-action="fork-session"]');
+  if (forkBtn) {
+    const idx = Number(forkBtn.dataset.idx);
+    if (typeof window.forkSessionAt === 'function') window.forkSessionAt(idx);
+    return;
+  }
+  const speakBtn = e.target.closest('[data-action="toggle-speak-msg"]');
+  if (speakBtn) {
+    const idx = Number(speakBtn.dataset.idx);
+    if (typeof window.toggleSpeakMsg === 'function') window.toggleSpeakMsg(speakBtn, idx);
+    return;
+  }
+  const studioBtn = e.target.closest('[data-action="open-msg-tts-studio"]');
+  if (studioBtn) {
+    const idx = Number(studioBtn.dataset.idx);
+    if (typeof window.openMsgInTTSStudio === 'function') window.openMsgInTTSStudio(studioBtn, idx);
+    return;
+  }
+  const retryBtn = e.target.closest('[data-action="retry-msg"]');
+  if (retryBtn) {
+    const idx = Number(retryBtn.dataset.idx);
+    if (typeof window.retryMsg === 'function') window.retryMsg(idx);
+    return;
+  }
+  const delBtn = e.target.closest('[data-action="delete-msg"]');
+  if (delBtn) {
+    const idx = Number(delBtn.dataset.idx);
+    if (typeof window.deleteMsg === 'function') window.deleteMsg(idx);
+  }
+});

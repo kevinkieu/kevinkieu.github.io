@@ -1656,7 +1656,7 @@ async function renderLibrary() {
             <strong>${escapeHtml(f.name)}</strong><br>
             <small style="color:var(--text-muted);">${(f.size / 1024).toFixed(1)} KB • ${new Date(f.added).toLocaleDateString('vi-VN')}</small>
           </div>
-          <button class="btn primary" data-file-id="${encodeURIComponent(f.id)}" onclick="addFileFromLib(decodeURIComponent(this.dataset.fileId))">➕ Đính</button>
+          <button class="btn primary" data-file-id="${encodeURIComponent(f.id)}" data-action="add-file-from-lib">➕ Đính</button>
         </div>
       `
         )
@@ -1672,6 +1672,13 @@ window.addFileFromLib = async id => {
     showToast(`Đã đính: ${f.name}`);
   }
 };
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action="add-file-from-lib"]');
+  if (!btn) return;
+  const id = decodeURIComponent(btn.dataset.fileId || '');
+  if (typeof window.addFileFromLib === 'function') window.addFileFromLib(id);
+});
 
 // --- SESSIONS & TABS CONTROLLER ---
 
@@ -2958,6 +2965,44 @@ if ('launchQueue' in window && typeof window.launchQueue.setConsumer === 'functi
     console.warn('[FileHandling] setConsumer lỗi:', e);
   }
 }
+
+document.addEventListener('click', e => {
+  const toggleDp = e.target.closest('[data-action="toggle-dp-section"]');
+  if (toggleDp) {
+    if (typeof window.toggleDpSection === 'function') window.toggleDpSection();
+    return;
+  }
+  const exportClean = e.target.closest('[data-action="export-clean-article"]');
+  if (exportClean) {
+    if (typeof window.exportCleanArticle === 'function') window.exportCleanArticle();
+    return;
+  }
+  const exportPdf = e.target.closest('[data-action="export-chat-pdf"]');
+  if (exportPdf) {
+    if (typeof window.exportChatPDF === 'function') window.exportChatPDF();
+    return;
+  }
+  const exportDoc = e.target.closest('[data-action="export-chat-doc"]');
+  if (exportDoc) {
+    if (typeof window.exportChatDoc === 'function') window.exportChatDoc();
+    return;
+  }
+  const exportAll = e.target.closest('[data-action="export-all-sessions"]');
+  if (exportAll) {
+    if (typeof window.exportAllSessions === 'function') window.exportAllSessions();
+    return;
+  }
+  const triggerImport = e.target.closest('[data-action="trigger-import-all"]');
+  if (triggerImport) {
+    const input = document.getElementById('import-all-input');
+    if (input) input.click();
+    return;
+  }
+  const clearActive = e.target.closest('[data-action="clear-active-session"]');
+  if (clearActive) {
+    if (typeof window.clearActiveSession === 'function') window.clearActiveSession();
+  }
+});
 
 // Mốc đo: app.js đã chạy xong (handler Gửi, toàn bộ sự kiện UI đã gắn)
 window.JarvisPerf?.mark('app-ready');

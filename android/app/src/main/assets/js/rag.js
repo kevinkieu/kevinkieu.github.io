@@ -1800,10 +1800,10 @@ Nhiệm vụ:
               </span>
               <div style="display:flex;align-items:center;gap:6px;">
                 <span class="memory-tag ${item.category || 'personal'}">${catName}</span>
-                <button class="icon-btn" onclick="window.JarvisRAG.editMemory('${item.id}')" title="Chỉnh sửa mẩu trí nhớ" style="width:24px;height:24px;font-size:0.82rem;">
+                <button class="icon-btn" data-memory-id="${encodeURIComponent(item.id)}" data-action="rag-edit-memory" title="Chỉnh sửa mẩu trí nhớ" style="width:24px;height:24px;font-size:0.82rem;">
                   ✏️
                 </button>
-                <button class="icon-btn" onclick="window.JarvisRAG.deleteMemory('${item.id}')" title="Xóa mẩu trí nhớ" style="width:24px;height:24px;color:var(--danger);font-size:0.82rem;">
+                <button class="icon-btn" data-memory-id="${encodeURIComponent(item.id)}" data-action="rag-delete-memory" title="Xóa mẩu trí nhớ" style="width:24px;height:24px;color:var(--danger);font-size:0.82rem;">
                   🗑️
                 </button>
               </div>
@@ -1845,7 +1845,7 @@ Nhiệm vụ:
         </div>
         <textarea id="edit-text-${id}" class="modern-input" rows="3" style="width:100%;font-size:0.82rem;resize:vertical;" placeholder="Nội dung ghi nhớ...">${escapeHtml(item.text)}</textarea>
         <div style="display:flex;justify-content:flex-end;gap:6px;">
-          <button type="button" class="btn" onclick="window.JarvisRAG.renderMemoryList()" style="font-size:0.75rem;padding:4px 10px;">Hủy</button>
+          <button type="button" class="btn" data-action="rag-render-memory-list" style="font-size:0.75rem;padding:4px 10px;">Hủy</button>
           <button type="button" id="btn-save-edit-${id}" class="btn primary" style="font-size:0.75rem;padding:4px 12px;">💾 Lưu cập nhật</button>
         </div>
       </div>
@@ -2043,7 +2043,7 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
                 <span>📅 ${dateStr}</span>
               </span>
             </div>
-            <button class="btn danger" style="padding:4px 10px;font-size:0.75rem;" data-doc-name="${encodeURIComponent(doc.name)}" onclick="window.JarvisRAG.deleteDoc(decodeURIComponent(this.dataset.docName))">
+            <button class="btn danger" style="padding:4px 10px;font-size:0.75rem;" data-doc-name="${encodeURIComponent(doc.name)}" data-action="rag-delete-doc">
               🗑️ Xóa tệp
             </button>
           </div>
@@ -2691,7 +2691,7 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
           .slice(0, 30)
           .map(
             item => `
-      <div onclick="window.switchSess('${item.session.id}'); document.querySelectorAll('.modal-box, #command-palette-modal').forEach(m => m.style.display='none'); document.getElementById('modal-overlay').style.display='none';" style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-main);border-left:3px solid var(--primary);cursor:pointer;font-size:0.82rem;transition:all 0.15s ease;">
+      <div data-session-id="${encodeURIComponent(item.session.id)}" data-action="rag-open-session" style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-main);border-left:3px solid var(--primary);cursor:pointer;font-size:0.82rem;transition:all 0.15s ease;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <strong style="color:var(--primary);">${escapeHtml(item.session.name)} (${item.role === 'user' ? 'Bạn' : 'Jarvis'} - ${item.time || ''})</strong>
           <span style="font-size:0.7rem;color:var(--text-muted);background:var(--bg-card);padding:2px 6px;border-radius:4px;">Từ khóa</span>
@@ -2758,8 +2758,8 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
           const pct = Math.round(item.similarity * 100);
           const badgeClass = pct >= 80 ? 'high' : pct >= 65 ? 'medium' : 'low';
           const clickAction = item.sessionId
-            ? `onclick="window.switchSess('${item.sessionId}'); document.querySelectorAll('.modal-box').forEach(m => m.style.display='none'); document.getElementById('modal-overlay').style.display='none';"`
-            : `onclick="window.JarvisRAG.openModal('${item.type === 'doc' ? 'docs' : 'memory'}')"`;
+            ? `data-session-id="${encodeURIComponent(item.sessionId)}" data-action="rag-open-session-semantic"`
+            : `data-open-modal="${item.type === 'doc' ? 'docs' : 'memory'}" data-action="rag-open-modal"`;
 
           return `
           <div ${clickAction} style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-main);border-left:3px solid #10b981;cursor:pointer;font-size:0.82rem;transition:all 0.15s ease;">
@@ -3232,6 +3232,67 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
   };
   window.closeKnowledgeModal = closeKnowledgeModal;
   window.openSearchModalWithQuery = openSearchModalWithQuery;
+
+  document.addEventListener('click', e => {
+    const editMem = e.target.closest('[data-action="rag-edit-memory"]');
+    if (editMem) {
+      const id = decodeURIComponent(editMem.dataset.memoryId || '');
+      if (window.JarvisRAG && typeof window.JarvisRAG.editMemory === 'function')
+        window.JarvisRAG.editMemory(id);
+      return;
+    }
+    const delMem = e.target.closest('[data-action="rag-delete-memory"]');
+    if (delMem) {
+      const id = decodeURIComponent(delMem.dataset.memoryId || '');
+      if (window.JarvisRAG && typeof window.JarvisRAG.deleteMemory === 'function')
+        window.JarvisRAG.deleteMemory(id);
+      return;
+    }
+    const renderMem = e.target.closest('[data-action="rag-render-memory-list"]');
+    if (renderMem) {
+      if (window.JarvisRAG && typeof window.JarvisRAG.renderMemoryList === 'function')
+        window.JarvisRAG.renderMemoryList();
+      return;
+    }
+    const delDoc = e.target.closest('[data-action="rag-delete-doc"]');
+    if (delDoc) {
+      const name = decodeURIComponent(delDoc.dataset.docName || '');
+      if (window.JarvisRAG && typeof window.JarvisRAG.deleteDoc === 'function')
+        window.JarvisRAG.deleteDoc(name);
+      return;
+    }
+    const openSess = e.target.closest('[data-action="rag-open-session"]');
+    if (openSess) {
+      const id = decodeURIComponent(openSess.dataset.sessionId || '');
+      if (typeof window.switchSess === 'function') window.switchSess(id);
+      document
+        .querySelectorAll('.modal-box, #command-palette-modal')
+        .forEach(m => (m.style.display = 'none'));
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay) overlay.style.display = 'none';
+      return;
+    }
+    const openSessSem = e.target.closest('[data-action="rag-open-session-semantic"]');
+    if (openSessSem) {
+      const id = decodeURIComponent(openSessSem.dataset.sessionId || '');
+      if (typeof window.switchSess === 'function') window.switchSess(id);
+      document.querySelectorAll('.modal-box').forEach(m => (m.style.display = 'none'));
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay) overlay.style.display = 'none';
+      return;
+    }
+    const openModal = e.target.closest('[data-action="rag-open-modal"]');
+    if (openModal) {
+      const tab = openModal.dataset.openModal || 'memory';
+      if (window.JarvisRAG && typeof window.JarvisRAG.openModal === 'function')
+        window.JarvisRAG.openModal(tab);
+    }
+    const closePersona = e.target.closest('[data-action="close-persona-summary"]');
+    if (closePersona) {
+      const box = document.getElementById('persona-summary-box');
+      if (box) box.style.display = 'none';
+    }
+  });
 
   // Auto initialize on DOM ready
   if (document.readyState === 'loading') {

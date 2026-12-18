@@ -491,7 +491,7 @@
             <span title="Hạn ngạch 3.8 Flash (20 RPD)" style="font-size:0.68rem;padding:2px 5px;border-radius:4px;${badge38Style}">
               3.8: ${u38}/20
             </span>
-            ${isCurrent ? '<span style="font-size:0.7rem;color:var(--primary);font-weight:700;margin-left:2px;">●</span>' : `<button class="btn" onclick="window.selectKeySlotQuick(${i})" style="padding:2px 6px;font-size:0.7rem;margin-left:2px;">Chọn</button>`}
+            ${isCurrent ? '<span style="font-size:0.7rem;color:var(--primary);font-weight:700;margin-left:2px;">●</span>' : `<button class="btn" data-slot="${i}" data-action="select-key-slot-quick" style="padding:2px 6px;font-size:0.7rem;margin-left:2px;">Chọn</button>`}
           </div>
         </div>
       `;
@@ -964,4 +964,11 @@
   window.setExplabsUsageData = setExplabsUsageData;
   window.mergeRemoteExplabsUsage = mergeRemoteExplabsUsage;
   window.isLocalExplabsUsageAhead = isLocalExplabsUsageAhead;
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action="select-key-slot-quick"]');
+    if (!btn) return;
+    const slot = Number(btn.dataset.slot || 0);
+    if (typeof window.selectKeySlotQuick === 'function') window.selectKeySlotQuick(slot);
+  });
 })();

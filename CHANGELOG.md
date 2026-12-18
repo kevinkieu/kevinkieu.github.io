@@ -1,3 +1,20 @@
+## 2026-12-18 — Sóng B slice 1: gỡ toàn bộ inline onclick= (CSP unsafe-inline)
+
+- **Mục tiêu**: chuẩn bị bỏ `'unsafe-inline'` khỏi CSP (chưa đổi CSP). Thay 62 handler `onclick=`
+  inline trong `index.html`, `partials/` (rag, settings) và chuỗi template JS (app, briefing,
+  chat-render, commands, medication, offline-queue-ui, quota, rag, send-pipeline, session-manager,
+  tts, uploads, web-share-target) bằng `data-action` + `data-*` và delegation.
+- **Cách làm**: mỗi khu vực có một listener `click` được uỷ quyền (delegated) đọc `data-action` và
+  `data-*` (id/index/slot/payload...), gọi đúng hàm toàn cục với argument khôi phục; giữ nguyên hành
+  vi, kể cả `event.stopPropagation()` ở nút đóng tab và truyền element cho
+  `copy()`/`toggleSpeakMsg()`/`openMsgInTTSStudio()`.
+- **An toàn**: không còn string-built JS; giá trị động được encode qua `encodeURIComponent` trong
+  `data-*`. `node --check` tất cả file chạm vào đều OK.
+- **Kiểm chứng**: `npm test` 446/446 pass (53 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 875.5 KB / 900 KB, `npm run sync-assets` (16 file),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (219 đường dẫn). Grep `onclick=`
+  trong `index.html`, `partials/`, `js/` = 0. Không bump version, không commit/push.
+
 ## 2026-12-18 — Sửa bug model picker hiển thị stale model khi chuyển phiên
 
 - **Bug**: người dùng chọn model khác Hydrogen ở một phiên, sau đó TẤT CẢ phiên đều hiện model đó

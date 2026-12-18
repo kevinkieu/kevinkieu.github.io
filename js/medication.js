@@ -357,11 +357,11 @@
               <div class="max-badge-taken">
                 ✓ Đã uống (${takenTimeDisplay})
               </div>
-              <button class="max-btn-undo-pill" title="Hoàn tác (chưa uống)" data-med-id="${encodeURIComponent(m.id)}" data-time-str="${encodeURIComponent(item.timeStr)}" onclick="window.maxUndoTaken(decodeURIComponent(this.dataset.medId), decodeURIComponent(this.dataset.timeStr))">↩️ Hoàn tác</button>
+              <button class="max-btn-undo-pill" title="Hoàn tác (chưa uống)" data-med-id="${encodeURIComponent(m.id)}" data-time-str="${encodeURIComponent(item.timeStr)}" data-action="max-undo-taken">↩️ Hoàn tác</button>
           `;
         } else {
           html += `
-              <button class="max-btn-taken" data-med-id="${encodeURIComponent(m.id)}" data-time-str="${encodeURIComponent(item.timeStr)}" onclick="window.maxMarkTaken(decodeURIComponent(this.dataset.medId), decodeURIComponent(this.dataset.timeStr))">
+              <button class="max-btn-taken" data-med-id="${encodeURIComponent(m.id)}" data-time-str="${encodeURIComponent(item.timeStr)}" data-action="max-mark-taken">
                 ✅ Đã uống cữ này
               </button>
           `;
@@ -419,8 +419,8 @@
               <input type="checkbox" ${m.active ? 'checked' : ''} data-med-id="${encodeURIComponent(m.id)}" onchange="window.maxToggleActive(decodeURIComponent(this.dataset.medId), this.checked)">
               <span class="max-slider"></span>
             </label>
-            <button class="max-icon-btn" title="Chỉnh sửa thuốc" data-med-id="${encodeURIComponent(m.id)}" onclick="window.maxEditMedicine(decodeURIComponent(this.dataset.medId))">✏️</button>
-            <button class="max-icon-btn" title="Xóa thuốc khỏi tủ" data-med-id="${encodeURIComponent(m.id)}" onclick="window.maxDeleteMedicine(decodeURIComponent(this.dataset.medId))">🗑️</button>
+            <button class="max-icon-btn" title="Chỉnh sửa thuốc" data-med-id="${encodeURIComponent(m.id)}" data-action="max-edit-medicine">✏️</button>
+            <button class="max-icon-btn" title="Xóa thuốc khỏi tủ" data-med-id="${encodeURIComponent(m.id)}" data-action="max-delete-medicine">🗑️</button>
           </div>
         </div>
       `;
@@ -476,7 +476,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
             <span class="max-hist-status">✓ Đã uống</span>
-            <button class="max-hist-delete-btn" title="Xóa cữ này khỏi lịch sử" data-hist-id="${encodeURIComponent(h.id || '')}" data-med-id="${encodeURIComponent(h.medId || '')}" data-ts="${h.timestamp || 0}" onclick="window.maxDeleteHistoryItem(decodeURIComponent(this.dataset.histId), decodeURIComponent(this.dataset.medId), Number(this.dataset.ts))">🗑️</button>
+            <button class="max-hist-delete-btn" title="Xóa cữ này khỏi lịch sử" data-hist-id="${encodeURIComponent(h.id || '')}" data-med-id="${encodeURIComponent(h.medId || '')}" data-ts="${h.timestamp || 0}" data-action="max-delete-history">🗑️</button>
           </div>
         </div>
       `;
@@ -540,7 +540,7 @@
       html += `
         <span class="max-time-pill">
           ⏰ ${t}
-          <span class="max-time-pill-del" onclick="window.maxRemoveFormTime(${i})" title="Bỏ giờ này">&times;</span>
+          <span class="max-time-pill-del" data-index="${i}" data-action="max-remove-form-time" title="Bỏ giờ này">&times;</span>
         </span>
       `;
     });
@@ -933,4 +933,47 @@
   } else {
     initMaxMedicationReminder();
   }
+
+  document.addEventListener('click', e => {
+    const undo = e.target.closest('[data-action="max-undo-taken"]');
+    if (undo) {
+      const medId = decodeURIComponent(undo.dataset.medId || '');
+      const timeStr = decodeURIComponent(undo.dataset.timeStr || '');
+      if (typeof window.maxUndoTaken === 'function') window.maxUndoTaken(medId, timeStr);
+      return;
+    }
+    const taken = e.target.closest('[data-action="max-mark-taken"]');
+    if (taken) {
+      const medId = decodeURIComponent(taken.dataset.medId || '');
+      const timeStr = decodeURIComponent(taken.dataset.timeStr || '');
+      if (typeof window.maxMarkTaken === 'function') window.maxMarkTaken(medId, timeStr);
+      return;
+    }
+    const edit = e.target.closest('[data-action="max-edit-medicine"]');
+    if (edit) {
+      const medId = decodeURIComponent(edit.dataset.medId || '');
+      if (typeof window.maxEditMedicine === 'function') window.maxEditMedicine(medId);
+      return;
+    }
+    const del = e.target.closest('[data-action="max-delete-medicine"]');
+    if (del) {
+      const medId = decodeURIComponent(del.dataset.medId || '');
+      if (typeof window.maxDeleteMedicine === 'function') window.maxDeleteMedicine(medId);
+      return;
+    }
+    const delHist = e.target.closest('[data-action="max-delete-history"]');
+    if (delHist) {
+      const histId = decodeURIComponent(delHist.dataset.histId || '');
+      const medId = decodeURIComponent(delHist.dataset.medId || '');
+      const ts = Number(delHist.dataset.ts || 0);
+      if (typeof window.maxDeleteHistoryItem === 'function')
+        window.maxDeleteHistoryItem(histId, medId, ts);
+      return;
+    }
+    const rmTime = e.target.closest('[data-action="max-remove-form-time"]');
+    if (rmTime) {
+      const idx = Number(rmTime.dataset.index || 0);
+      if (typeof window.maxRemoveFormTime === 'function') window.maxRemoveFormTime(idx);
+    }
+  });
 })();

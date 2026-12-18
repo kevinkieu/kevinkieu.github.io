@@ -75,7 +75,7 @@
     container.innerHTML = list
       .map(
         p => `
-      <div class="snippet-chip" data-prompt="${encodeURIComponent(p.text || '')}" onclick="if(typeof window.applySnippet==='function') window.applySnippet(decodeURIComponent(this.dataset.prompt))">${escapeHtml(p.title)}</div>
+      <div class="snippet-chip" data-prompt="${encodeURIComponent(p.text || '')}" data-action="apply-snippet">${escapeHtml(p.title)}</div>
     `
       )
       .join('');
@@ -94,8 +94,8 @@
           <p style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;">${escapeHtml(p.text)}</p>
         </div>
         <div style="display:flex;gap:4px;">
-          <button class="btn" style="padding:4px 8px;font-size:0.72rem;" data-prompt="${encodeURIComponent(p.text || '')}" onclick="if(typeof window.applySnippet==='function') window.applySnippet(decodeURIComponent(this.dataset.prompt)); if(typeof window.closeModals==='function') window.closeModals();">Dùng</button>
-          <button class="btn danger" style="padding:4px 8px;font-size:0.72rem;" data-id="${encodeURIComponent(p.id || '')}" onclick="window.removeCustomPrompt(decodeURIComponent(this.dataset.id))">Xóa</button>
+          <button class="btn" style="padding:4px 8px;font-size:0.72rem;" data-prompt="${encodeURIComponent(p.text || '')}" data-action="apply-snippet-close">Dùng</button>
+          <button class="btn danger" style="padding:4px 8px;font-size:0.72rem;" data-id="${encodeURIComponent(p.id || '')}" data-action="remove-custom-prompt">Xóa</button>
         </div>
       </div>
     `
@@ -533,4 +533,25 @@
   window.jarvisQuickRemember = quickRemember;
   window.renderSnippets = renderSnippets;
   window.renderPromptList = renderPromptList;
+
+  document.addEventListener('click', e => {
+    const applyBtn = e.target.closest(
+      '[data-action="apply-snippet"], [data-action="apply-snippet-close"]'
+    );
+    if (applyBtn) {
+      const p = decodeURIComponent(applyBtn.dataset.prompt || '');
+      if (typeof window.applySnippet === 'function') window.applySnippet(p);
+      if (
+        applyBtn.dataset.action === 'apply-snippet-close' &&
+        typeof window.closeModals === 'function'
+      )
+        window.closeModals();
+      return;
+    }
+    const removeBtn = e.target.closest('[data-action="remove-custom-prompt"]');
+    if (removeBtn) {
+      const id = decodeURIComponent(removeBtn.dataset.id || '');
+      if (typeof window.removeCustomPrompt === 'function') window.removeCustomPrompt(id);
+    }
+  });
 })();

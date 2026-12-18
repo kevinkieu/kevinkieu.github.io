@@ -133,7 +133,7 @@ function renderFiles() {
       (f, i) => `
         <div style="position:relative;width:50px;height:50px;background:#1e293b;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;overflow:hidden;border:1px solid var(--border);">
           ${f.type.startsWith('image') ? `<img src="${previewUrlFor(f, i)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">` : f.type.startsWith('video') ? '🎬 VIDEO' : f.type.startsWith('audio') ? '🎵 AUDIO' : '📄 FILE'}
-          <button onclick="rmImg(${i})" style="position:absolute;top:2px;right:2px;background:rgba(239,68,68,0.9);color:white;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;">×</button>
+          <button data-index="${i}" data-action="rm-img" style="position:absolute;top:2px;right:2px;background:rgba(239,68,68,0.9);color:white;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;">×</button>
         </div>
       `
     )
@@ -151,3 +151,10 @@ window.readPDF = readPDF;
 window.compressImageIfNeeded = compressImageIfNeeded;
 window.processUploadFiles = processUploadFiles;
 window.renderFiles = renderFiles;
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action="rm-img"]');
+  if (!btn) return;
+  const i = Number(btn.dataset.index || 0);
+  if (typeof window.rmImg === 'function') window.rmImg(i);
+});

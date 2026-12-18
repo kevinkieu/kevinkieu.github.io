@@ -28,8 +28,8 @@ function renderPendingQueue() {
           <div class="pending-queue-head">
             <span style="color:${tone};font-weight:700;">${failed ? '⚠️ Gửi lỗi' : '🕓 Chờ gửi'}</span>
             <span class="pending-queue-actions">
-              <button type="button" onclick="sendQueuedNow('${it.id}')">Gửi ngay</button>
-              <button type="button" onclick="dropQueuedItem('${it.id}')">Xóa</button>
+              <button type="button" data-id="${encodeURIComponent(it.id)}" data-action="send-queued-now">Gửi ngay</button>
+              <button type="button" data-id="${encodeURIComponent(it.id)}" data-action="drop-queued-item">Xóa</button>
             </span>
           </div>
           <div class="pending-queue-text">${escapeHtml(it.text).slice(0, 500)}</div>
@@ -140,3 +140,17 @@ setTimeout(() => {
 
 if (typeof renderPendingQueue !== 'undefined') window.renderPendingQueue = renderPendingQueue;
 if (typeof flushOfflineQueue !== 'undefined') window.flushOfflineQueue = flushOfflineQueue;
+
+document.addEventListener('click', e => {
+  const send = e.target.closest('[data-action="send-queued-now"]');
+  if (send) {
+    const id = decodeURIComponent(send.dataset.id || '');
+    if (typeof window.sendQueuedNow === 'function') window.sendQueuedNow(id);
+    return;
+  }
+  const drop = e.target.closest('[data-action="drop-queued-item"]');
+  if (drop) {
+    const id = decodeURIComponent(drop.dataset.id || '');
+    if (typeof window.dropQueuedItem === 'function') window.dropQueuedItem(id);
+  }
+});

@@ -30,8 +30,9 @@
 
 ## Sóng B — Bảo mật nền
 
-- Gỡ dần `onclick=` inline + modal `<dialog>` để tiến tới bỏ `'unsafe-inline'` trong CSP. Làm theo
-  từng modal, không làm một lượt.
+- ~~Gỡ dần `onclick=` inline~~ **XONG slice 1 2026-12-18** (62 handler trong `index.html`,
+  `partials/`, `js/` → `data-action` + delegation; grep = 0). Còn modal `<dialog>` và DOMPurify cho
+  các slice sau.
 - DOMPurify thay sanitizer tự viết, hoặc Sanitizer API khi WebView hỗ trợ.
 - Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.
 

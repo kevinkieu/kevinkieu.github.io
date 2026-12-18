@@ -500,15 +500,15 @@
     a.className = 'msg-actions';
     const previewArtifact = sd !== 'user' ? extractArtifactFromMarkdown(t) : null;
     a.innerHTML = `
-      <button class="action-btn" onclick="copy(this)" title="Sao chép toàn bộ">📋 Copy</button>
-      <button class="action-btn ${isPinned ? 'pinned-active' : ''}" onclick="togglePinMsg(${i})" title="${isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn này để AI luôn nhớ'}">${isPinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
-      <button class="action-btn" onclick="forkSessionAt(${i})" title="Rẽ nhánh tạo phiên mới từ điểm này">🌿 Rẽ nhánh</button>
-      ${sd !== 'user' ? `<button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${i})" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" onclick="openMsgInTTSStudio(this, ${i})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
-      ${sd === 'user' ? `<button class="action-btn" onclick="editMsg(${i})" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" onclick="retryMsg(${i})" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" onclick="factCheckMsg(${i})" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
-      ${previewArtifact ? `<button class="action-btn artifact-btn" onclick="previewMsg(${i})" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
-      ${sd !== 'user' ? `<button class="action-btn" onclick="openReaderMode(${i})" title="Mở chế độ đọc toàn chiều rộng">📖 Đọc</button>` : ''}
+      <button class="action-btn" data-action="copy-msg" title="Sao chép toàn bộ">📋 Copy</button>
+      <button class="action-btn ${isPinned ? 'pinned-active' : ''}" data-idx="${i}" data-action="toggle-pin-msg" title="${isPinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn này để AI luôn nhớ'}">${isPinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
+      <button class="action-btn" data-idx="${i}" data-action="fork-session" title="Rẽ nhánh tạo phiên mới từ điểm này">🌿 Rẽ nhánh</button>
+      ${sd !== 'user' ? `<button class="action-btn tts-btn" data-idx="${i}" data-action="toggle-speak-msg" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" data-idx="${i}" data-action="open-msg-tts-studio" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
+      ${sd === 'user' ? `<button class="action-btn" data-idx="${i}" data-action="edit-msg" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" data-idx="${i}" data-action="retry-msg" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" data-idx="${i}" data-action="fact-check-msg" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
+      ${previewArtifact ? `<button class="action-btn artifact-btn" data-idx="${i}" data-action="preview-msg" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
+      ${sd !== 'user' ? `<button class="action-btn" data-idx="${i}" data-action="open-reader-mode" title="Mở chế độ đọc toàn chiều rộng">📖 Đọc</button>` : ''}
 
-      <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${i})" title="Xóa tin nhắn này">🗑️ Xóa</button>
+      <button class="action-btn" style="color:var(--danger);" data-idx="${i}" data-action="delete-msg" title="Xóa tin nhắn này">🗑️ Xóa</button>
     `;
 
     c.append(m, a);
@@ -636,15 +636,15 @@
       const previewArtifact =
         msg.role === 'model' ? extractArtifactFromMarkdown(msg.text || '') : null;
       a.innerHTML = `
-        <button class="action-btn" onclick="copy(this)" title="Sao chép toàn bộ">📋 Copy</button>
-        <button class="action-btn ${msg.pinned ? 'pinned-active' : ''}" onclick="togglePinMsg(${i})" title="${msg.pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn này để AI luôn nhớ'}">${msg.pinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
-        <button class="action-btn" onclick="forkSessionAt(${i})" title="Rẽ nhánh tạo phiên mới từ điểm này">🌿 Rẽ nhánh</button>
-        ${msg.role === 'model' ? `<button class="action-btn tts-btn" onclick="toggleSpeakMsg(this, ${i})" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" onclick="openMsgInTTSStudio(this, ${i})" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
-        ${msg.role === 'user' ? `<button class="action-btn" onclick="editMsg(${i})" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" onclick="retryMsg(${i})" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" onclick="factCheckMsg(${i})" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
-        ${previewArtifact ? `<button class="action-btn artifact-btn" onclick="previewMsg(${i})" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
-        ${msg.role !== 'user' ? `<button class="action-btn" onclick="openReaderMode(${i})" title="Mở chế độ đọc toàn chiều rộng">📖 Đọc</button>` : ''}
+        <button class="action-btn" data-action="copy-msg" title="Sao chép toàn bộ">📋 Copy</button>
+        <button class="action-btn ${msg.pinned ? 'pinned-active' : ''}" data-idx="${i}" data-action="toggle-pin-msg" title="${msg.pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn này để AI luôn nhớ'}">${msg.pinned ? '📌 Bỏ ghim' : '📌 Ghim'}</button>
+        <button class="action-btn" data-idx="${i}" data-action="fork-session" title="Rẽ nhánh tạo phiên mới từ điểm này">🌿 Rẽ nhánh</button>
+        ${msg.role === 'model' ? `<button class="action-btn tts-btn" data-idx="${i}" data-action="toggle-speak-msg" title="Đọc to bằng giọng nói">🔊 Nghe</button><button class="action-btn" data-idx="${i}" data-action="open-msg-tts-studio" title="Chuyển nội dung vào Gemini TTS Studio">🎙️ Studio</button>` : ''}
+        ${msg.role === 'user' ? `<button class="action-btn" data-idx="${i}" data-action="edit-msg" title="Chỉnh sửa câu hỏi này">✏️ Sửa</button>` : `<button class="action-btn" data-idx="${i}" data-action="retry-msg" title="Tạo lại câu trả lời này">🔄 Thử lại</button><button class="action-btn" data-idx="${i}" data-action="fact-check-msg" title="Kiểm chứng thông tin trong câu trả lời">✅ Kiểm chứng</button>`}
+        ${previewArtifact ? `<button class="action-btn artifact-btn" data-idx="${i}" data-action="preview-msg" title="Xem trước HTML/SVG trong panel bên phải">👁️ Xem trước</button>` : ''}
+        ${msg.role !== 'user' ? `<button class="action-btn" data-idx="${i}" data-action="open-reader-mode" title="Mở chế độ đọc toàn chiều rộng">📖 Đọc</button>` : ''}
 
-        <button class="action-btn" style="color:var(--danger);" onclick="deleteMsg(${i})" title="Xóa tin nhắn này">🗑️ Xóa</button>
+        <button class="action-btn" style="color:var(--danger);" data-idx="${i}" data-action="delete-msg" title="Xóa tin nhắn này">🗑️ Xóa</button>
       `;
 
       c.append(m, a);
@@ -819,4 +819,72 @@
   window.setVirtualScrollEnabled = v => {
     virtualScrollEnabled = !!v;
   };
+
+  document.addEventListener('click', e => {
+    const copyBtn = e.target.closest('[data-action="copy-msg"]');
+    if (copyBtn) {
+      if (typeof window.copy === 'function') window.copy(copyBtn);
+      return;
+    }
+    const pinBtn = e.target.closest('[data-action="toggle-pin-msg"]');
+    if (pinBtn) {
+      const idx = Number(pinBtn.dataset.idx);
+      if (typeof window.togglePinMsg === 'function') window.togglePinMsg(idx);
+      return;
+    }
+    const forkBtn = e.target.closest('[data-action="fork-session"]');
+    if (forkBtn) {
+      const idx = Number(forkBtn.dataset.idx);
+      if (typeof window.forkSessionAt === 'function') window.forkSessionAt(idx);
+      return;
+    }
+    const speakBtn = e.target.closest('[data-action="toggle-speak-msg"]');
+    if (speakBtn) {
+      const idx = Number(speakBtn.dataset.idx);
+      if (typeof window.toggleSpeakMsg === 'function') window.toggleSpeakMsg(speakBtn, idx);
+      return;
+    }
+    const studioBtn = e.target.closest('[data-action="open-msg-tts-studio"]');
+    if (studioBtn) {
+      const idx = Number(studioBtn.dataset.idx);
+      if (typeof window.openMsgInTTSStudio === 'function')
+        window.openMsgInTTSStudio(studioBtn, idx);
+      return;
+    }
+    const editBtn = e.target.closest('[data-action="edit-msg"]');
+    if (editBtn) {
+      const idx = Number(editBtn.dataset.idx);
+      if (typeof window.editMsg === 'function') window.editMsg(idx);
+      return;
+    }
+    const retryBtn = e.target.closest('[data-action="retry-msg"]');
+    if (retryBtn) {
+      const idx = Number(retryBtn.dataset.idx);
+      if (typeof window.retryMsg === 'function') window.retryMsg(idx);
+      return;
+    }
+    const factBtn = e.target.closest('[data-action="fact-check-msg"]');
+    if (factBtn) {
+      const idx = Number(factBtn.dataset.idx);
+      if (typeof window.factCheckMsg === 'function') window.factCheckMsg(idx);
+      return;
+    }
+    const previewBtn = e.target.closest('[data-action="preview-msg"]');
+    if (previewBtn) {
+      const idx = Number(previewBtn.dataset.idx);
+      if (typeof window.previewMsg === 'function') window.previewMsg(idx);
+      return;
+    }
+    const readerBtn = e.target.closest('[data-action="open-reader-mode"]');
+    if (readerBtn) {
+      const idx = Number(readerBtn.dataset.idx);
+      if (typeof window.openReaderMode === 'function') window.openReaderMode(idx);
+      return;
+    }
+    const delBtn = e.target.closest('[data-action="delete-msg"]');
+    if (delBtn) {
+      const idx = Number(delBtn.dataset.idx);
+      if (typeof window.deleteMsg === 'function') window.deleteMsg(idx);
+    }
+  });
 })();

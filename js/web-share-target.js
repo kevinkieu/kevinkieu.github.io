@@ -179,4 +179,12 @@
   window.openShareTargetModal = openShareTargetModal;
   window.processSharedUrl = processSharedUrl;
   window.handleIncomingWebShare = handleIncomingWebShare;
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-action="close-share-target-modal"]')) return;
+    const modal = $('share-target-modal');
+    if (modal) modal.style.display = 'none';
+    const overlay = $('modal-overlay');
+    if (overlay) overlay.style.display = 'none';
+  });
 })();
