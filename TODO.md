@@ -7,8 +7,8 @@
 
 - [x] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
 - [x] P4 — Voice & Motion (giọng TTS theo ngữ cảnh, sound pack, rung, animation level).
-- [ ] P5 — Quick Actions & chế độ phiên (ghim lệnh, session mode chips). GÁC, làm sau P6.
-- [ ] P7 — AI tự học gu trả lời: GÁC LẠI, chỉ xét sau P1–P6 + trí nhớ test dữ liệu thật.
+- P5 Quick Actions và P7 AI tự học gu: ĐÓNG HẲN 2026-12-18 theo quyết định sếp (không thích), không
+  làm, không đề xuất lại.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)
 

@@ -693,7 +693,7 @@ nếu ưu tiên web-only.
       dùng lại `js/view-transitions.js`.
 - Effort thấp, rủi ro thấp: nhiều setting đã có sẵn, chủ yếu gom vào một object prefs.
 
-### P5 — Quick Actions & chế độ phiên (ưu tiên 5)
+### P5 — Quick Actions & chế độ phiên ❌ ĐÓNG HẲN 2026-12-18 (sếp không thích, không làm)
 
 - [ ] Ghim lệnh yêu thích vào composer/command palette (`/tomtat`, `/dich`, `/nhac`, prompt library,
       macro tự định nghĩa).
@@ -721,7 +721,7 @@ nếu ưu tiên web-only.
       ro; vanilla giữ fast-boot, không tăng `dist/js` budget (classic bundle).
 - Effort trung bình–cao, rủi ro trung bình: thêm UI lớn nhất trong roadmap này.
 
-### P7 — AI tự học gu trả lời ⏸ GÁC LẠI
+### P7 — AI tự học gu trả lời ❌ ĐÓNG HẲN 2026-12-18 (sếp không thích, không làm)
 
 - Lưu sở thích phong cách ("thích trả lời ngắn", "gọi tôi là sếp") vào memory tiers, tự tiêm vào
   system instruction, có nút chỉnh/xoá trong Kho tri thức.
