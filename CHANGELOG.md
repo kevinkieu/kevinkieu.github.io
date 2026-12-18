@@ -1,3 +1,22 @@
+## 2026-12-18 — Sóng B slice 2: migrate modal Nhân vật sang native <dialog>
+
+- **Mục tiêu**: tiếp nối Sóng B (chuẩn bị bỏ `'unsafe-inline'`/cải thiện a11y). Chuyển một nhóm
+  modal tự chứa (quản lý Nhân vật: `personas-modal` và `persona-edit-modal` trong
+  `js/persona-store.js`) từ overlay `div` + `#modal-overlay` thủ công sang native `<dialog>` +
+  `showModal()` (focus trap, ESC, backdrop tích hợp sẵn), tái dùng pattern của
+  `js/confirm-modal.js`.
+- **Cách làm**: `document.createElement('dialog')` thay `'div'`; mở bằng `showModal()` (fallback
+  `setAttribute('open')` khi không hỗ trợ, ví dụ jsdom/WebView cũ); đóng bằng `close()`; backdrop
+  click (`e.target === dialog`) và ESC (`cancel` event, `preventDefault` + close); bỏ toggle
+  `#modal-overlay`; CSS `dialog.modal-box[open] { display: flex; }` và `::backdrop` để giữ giao
+  diện/blur; top-layer đảm bảo xếp lớp.
+- **Hành vi giữ nguyên**: mở/đóng trigger, render danh sách, populate form, lưu/xoá persona, đóng
+  khi click backdrop, phím Esc; trả focus về nút đóng khi mở.
+- **Kiểm chứng**: `npm test` 446/446 pass (53 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 875.8 KB / 900 KB, `npm run sync-assets` (2 file),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (219 đường dẫn). Không bump
+  version, không commit/push.
+
 ## 2026-12-18 — Sóng B slice 1: gỡ toàn bộ inline onclick= (CSP unsafe-inline)
 
 - **Mục tiêu**: chuẩn bị bỏ `'unsafe-inline'` khỏi CSP (chưa đổi CSP). Thay 62 handler `onclick=`

@@ -31,8 +31,12 @@
 ## Sóng B — Bảo mật nền
 
 - ~~Gỡ dần `onclick=` inline~~ **XONG slice 1 2026-12-18** (62 handler trong `index.html`,
-  `partials/`, `js/` → `data-action` + delegation; grep = 0). Còn modal `<dialog>` và DOMPurify cho
-  các slice sau.
+  `partials/`, `js/` → `data-action` + delegation; grep = 0).
+- ~~Modal thủ công → native `<dialog>` + `showModal()`~~ **XONG slice 2 2026-12-18** (nhóm modal
+  quản lý Nhân vật: `personas-modal` + `persona-edit-modal` trong `js/persona-store.js` → native
+  `<dialog>`, backdrop `::backdrop`, ESC qua `cancel`, click backdrop đóng, fallback khi `showModal`
+  không hỗ trợ; giữ nguyên hành vi mở/đóng và z-index top-layer). Còn DOMPurify và các modal khác
+  cho slice sau.
 - DOMPurify thay sanitizer tự viết, hoặc Sanitizer API khi WebView hỗ trợ.
 - Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.
 

@@ -395,7 +395,7 @@
     if (!p) return;
 
     if (!editModal) {
-      editModal = document.createElement('div');
+      editModal = document.createElement('dialog');
       editModal.id = 'persona-edit-modal';
       editModal.className = 'modal-box';
       editModal.innerHTML = `
@@ -460,9 +460,14 @@
       $('persona-edit-save').onclick = saveEditModal;
       $('persona-edit-avatar-file').onchange = handleAvatarFileSelect;
       $('persona-edit-avatar-remove').onclick = removeEditAvatar;
-      // Close on overlay click
+      // Close on backdrop click
       editModal.addEventListener('click', e => {
         if (e.target === editModal) closeEditModal();
+      });
+      // ESC -> close (native dialog)
+      editModal.addEventListener('cancel', e => {
+        e.preventDefault();
+        closeEditModal();
       });
     }
 
@@ -500,15 +505,33 @@
     // Disable name edit for default
     $('persona-edit-name').disabled = p.id === 'default';
 
-    editModal.style.display = 'flex';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'block';
+    if (editModal) {
+      if (!editModal.open) {
+        try {
+          editModal.showModal();
+        } catch (_) {
+          editModal.setAttribute('open', '');
+        }
+      }
+      setTimeout(() => {
+        try {
+          editModal.querySelector('.close-btn')?.focus();
+        } catch (_) {}
+      }, 0);
+    }
   }
 
   function closeEditModal() {
-    if (editModal) editModal.style.display = 'none';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'none';
+    if (!editModal) return;
+    if (editModal.open) {
+      try {
+        editModal.close();
+      } catch (_) {
+        editModal.removeAttribute('open');
+      }
+    } else {
+      editModal.removeAttribute('open');
+    }
   }
 
   function populateVoiceSelect(selectedValue) {
@@ -629,7 +652,7 @@
 
   function openCreateModal() {
     if (!personasModal) {
-      personasModal = document.createElement('div');
+      personasModal = document.createElement('dialog');
       personasModal.id = 'personas-modal';
       personasModal.className = 'modal-box';
       personasModal.style.maxWidth = '520px';
@@ -651,21 +674,44 @@
       document.body.appendChild(personasModal);
       personasModal.querySelector('.close-btn').onclick = closePersonasModal;
       $('persona-add-new').onclick = openNewPersonaForm;
-      // Close on overlay click
+      // Close on backdrop click
       personasModal.addEventListener('click', e => {
         if (e.target === personasModal) closePersonasModal();
       });
+      // ESC -> close (native dialog)
+      personasModal.addEventListener('cancel', e => {
+        e.preventDefault();
+        closePersonasModal();
+      });
     }
     renderPersonaList();
-    personasModal.style.display = 'flex';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'block';
+    if (personasModal) {
+      if (!personasModal.open) {
+        try {
+          personasModal.showModal();
+        } catch (_) {
+          personasModal.setAttribute('open', '');
+        }
+      }
+      setTimeout(() => {
+        try {
+          personasModal.querySelector('.close-btn')?.focus();
+        } catch (_) {}
+      }, 0);
+    }
   }
 
   function closePersonasModal() {
-    if (personasModal) personasModal.style.display = 'none';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'none';
+    if (!personasModal) return;
+    if (personasModal.open) {
+      try {
+        personasModal.close();
+      } catch (_) {
+        personasModal.removeAttribute('open');
+      }
+    } else {
+      personasModal.removeAttribute('open');
+    }
   }
 
   function openNewPersonaForm() {
