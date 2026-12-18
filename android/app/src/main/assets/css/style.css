@@ -1080,6 +1080,31 @@ textarea:focus-visible {
   font-weight: 600;
   font-size: 0.85rem;
   color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.home-card-drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  user-select: none;
+  touch-action: none;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+.home-card-drag-handle:active {
+  cursor: grabbing;
+}
+.home-card-dragging {
+  opacity: 0.55;
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  z-index: 5;
+}
+.home-card-drop-target {
+  outline: 2px dashed var(--primary, #4f46e5);
+  outline-offset: 2px;
 }
 .home-card-body {
   font-size: 0.82rem;

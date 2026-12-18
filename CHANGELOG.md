@@ -1,3 +1,23 @@
+## 2026-12-18 — P6 slice 2: Kéo thả sắp xếp thẻ Bento (Home Dashboard)
+
+- **Kéo thả sắp xếp thẻ**: `js/home-dashboard.js` thêm drag-reorder cho lưới `.home-bento`: hỗ trợ
+  mouse (drag handle ⋮⋮) và touch (long-press 450ms trên thẻ hoặc kéo handle). Trong lúc kéo có lớp
+  `.home-card-dragging` / `.home-card-drop-target`; thả chuột/tay để chốt vị trí. Tap vào nút thẻ
+  (gợi ý nhanh, mở bản tin) và cuộn trang vẫn hoạt động: long-press bị huỷ nếu di chuyển >8px trước
+  450ms, và drag không kích hoạt trên button/input.
+- **Thứ tự lưu**: `jarvis_home_layout_v1` mở rộng thêm trường `order` (mảng id thẻ) nhưng vẫn giữ
+  các key boolean bật/tắt; `normalizeLayout` chấp nhận shape cũ (chỉ boolean) và suy ra thứ tự mặc
+  định, hỗ trợ cả shorthand mảng. `render()` dựng thẻ theo `layout.order`. API mới: `getOrder()`,
+  `reorderCards()`, `moveCard()` trên `window.JarvisHomeDashboard`.
+- **Đồng bộ/backup**: không thêm sync code — `homeLayout` trong `js/sync.js` đã lưu/đẩy/khôi phục
+  toàn bộ JSON `jarvis_home_layout_v1` (gồm `order`), `js/export.js` xuất nguyên chuỗi.
+- **CSS**: `.home-card-drag-handle`, `.home-card-dragging`, `.home-card-drop-target` trong
+  `css/style.css`; đồng bộ Android assets.
+- **Kiểm chứng**: `npm test` 437/437 pass (52 file), `npm run typecheck` 0 lỗi,
+  `npm run sync-assets` (185 file), `npm run check-assets` khớp, `npm run check-map` khớp (218 đường
+  dẫn), `npm run build:web` + `npm run check-bundle` OK — dist JS **863.0 KB / 900 KB**. Không bump
+  version, không commit/push.
+
 ## 2026-12-18 — P6 slice 1: Home Dashboard Bento (màn hình phiên mới)
 
 - **Bento grid ở màn hình phiên mới**: `renderEmptyState()` trong `js/session-manager.js` giờ dựng

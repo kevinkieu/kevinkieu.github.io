@@ -708,6 +708,9 @@ nếu ưu tiên web-only.
       trí nhớ nổi bật (facts), nhắc việc, quick prompts. Không gọi API lúc boot.
 - [x] Slice 1 (2026-12-18): Bật/tắt từng thẻ; lưu layout `jarvis_home_layout_v1`; đồng bộ
       backup/Gist (settings.homeLayout). Sắp xếp (drag-reorder) để slice 2.
+- [x] Slice 2 (2026-12-18): Kéo thả sắp xếp thẻ (mouse + touch, long-press 450ms hoặc drag handle),
+      lưu thứ tự vào `jarvis_home_layout_v1.order` (mở rộng shape backward-compat), đồng bộ/backup
+      qua settings.homeLayout không cần sync code mới.
 - [x] Slice 1 (2026-12-18): Dùng **vanilla module** `js/home-dashboard.js` thay vì Svelte island:
       empty-state đã do `renderEmptyState()` trong `session-manager.js` sở hữu DOM trong
       `#chat-container`; Svelte island mount/unmount + fast-boot double render sẽ phức tạp và rủi
