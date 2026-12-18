@@ -1,0 +1,50 @@
+# Roadmap cải tiến kỹ thuật 2026 — Jarvis AI
+
+> Lập 2026-12-18 từ đánh giá độc lập của Gemini Web (đọc qua MCP Jarvis-Mint), Tony kiểm chứng từng
+> điểm. Đây là kế hoạch chuẩn bị, chưa cam kết làm. Nguyên tắc: việc rẻ ít rủi ro trước, lỗi thật
+> sửa trước nợ dài hạn, không đề xuất lại thứ sếp đã đóng (P5, P7, native tool-calling, Smart
+> Router).
+
+## Kiểm chứng 3 điểm nghi lỗi thật (Tony, 18/12)
+
+1. **Passphrase cạnh dữ liệu mã hóa — ĐÚNG nhưng chưa kích hoạt.** `js/crypto/key-storage.js` lưu
+   `jarvis_keystore_passphrase` vào localStorage; mặc định không có passphrase thì passthrough
+   plain. Nếu sau này bật mã hóa at-rest mà giữ nguyên cách này thì vô tác dụng. Việc cần làm khi
+   bật: passphrase chỉ giữ trong bộ nhớ phiên hoặc Android Keystore, không lưu cạnh.
+2. **VectorIndex.remove lệch chỉ số — LỖI THẬT.** `js/rag/vector-index.js:111` lọc `this.ids` nhưng
+   đồ thị HNSW vẫn giữ chỉ số cũ; `search()` map neighbor idx qua `this.ids[idx]` nên sau khi xóa,
+   kết quả trả về sai id. Cần tombstone + rebuild, hoặc giữ nguyên mảng và đánh dấu đã xóa.
+3. **SQL nối chuỗi — ĐÚNG nhưng rủi ro thấp.** `js/storage/migration-importer.js` nối chuỗi có hàm
+   `esc()` thoát ký tự, chỉ chạy lúc nhập dữ liệu một lần, dữ liệu của chính người dùng. Nên chuyển
+   sang bind parameter khi đụng vào, không khẩn.
+
+## Sóng A — Rẻ, ít rủi ro (làm trước)
+
+- Bỏ `.map`, `.d.ts`, thư mục `test/` của thư viện khỏi dist/APK (build-web copy nguyên assets/).
+  Giảm dung lượng ship, không đụng runtime.
+- Service Worker: bỏ `setInterval` 24h (không bao giờ chạy đúng), dọn cache theo sự kiện
+  activate/fetch.
+- `fake-indexeddb` chuyển sang devDependencies.
+- Sửa VectorIndex.remove (tombstone + rebuild) kèm test hồi quy.
+
+## Sóng B — Bảo mật nền
+
+- Gỡ dần `onclick=` inline + modal `<dialog>` để tiến tới bỏ `'unsafe-inline'` trong CSP. Làm theo
+  từng modal, không làm một lượt.
+- DOMPurify thay sanitizer tự viết, hoặc Sanitizer API khi WebView hỗ trợ.
+- Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.
+
+## Sóng C — Hiện đại hóa dần
+
+- MCP client lên Streamable HTTP (header Accept, Mcp-Session-Id, SSE).
+- CSS: `@layer`, `@container`, `oklch()/color-mix()` cho Theme Studio.
+- Android: Kotlin 2.x, Gradle/AGP mới, OnBackPressedDispatcher, Activity Result API, edge-to-edge.
+  Chỉ làm khi có nhu cầu thật, tránh phá cầu nối Live.
+- Tiếp tục Svelte island cho modal lớn khi sửa tới đâu tách tới đó (strangler), không viết lại toàn
+  bộ. God files tách dần theo cùng nguyên tắc.
+
+## Không làm
+
+- Native tool-calling, Smart Model Router, P5, P7: sếp đã đóng.
+- Nâng target es2018: giữ để chạy WebView cũ, chỉ xét khi bỏ hỗ trợ máy cũ.
+- Thống nhất build Vite toàn bộ: chỉ khi build-web tự chế gây lỗi thật lặp lại.
