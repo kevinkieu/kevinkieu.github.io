@@ -521,6 +521,17 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     setGoogleKeySlot(s.keySel || 'auto');
     // Menu key dùng chung phải theo model của phiên vừa mở (không có sự kiện change)
     if (typeof window.renderKeyPoolMenu === 'function') window.renderKeyPoolMenu();
+    // Làm mới nhãn model picker Svelte (không phát 'change' để tránh ghi đè thk/global)
+    if (typeof window.__jarvisRefreshModelPicker === 'function') {
+      window.__jarvisRefreshModelPicker();
+    } else {
+      try {
+        const sel = document.getElementById('model-select');
+        const lbl = document.querySelector('.model-picker-label');
+        const opt = sel && sel.options ? sel.options[sel.selectedIndex] : null;
+        if (lbl && opt) lbl.textContent = (opt.textContent || '').trim();
+      } catch (_) {}
+    }
     updateThinkingVisibility();
     // s.thk luôn tương ứng với s.mod; thkMap chỉ dùng khi chuyển model trong cùng phiên
     if (DOM.thinking)

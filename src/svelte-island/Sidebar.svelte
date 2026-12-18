@@ -186,6 +186,16 @@
     if (el && id && el.value !== id) el.value = id;
   });
 
+  // Expose a hook so vanilla session switching can refresh the model picker
+  // label immediately (switchSessImpl sets #model-select.selectedIndex without
+  // dispatching 'change', so the Svelte label would otherwise stay stale).
+  $effect(() => {
+    (window as any).__jarvisRefreshModelPicker = snapshotTrigger;
+    return () => {
+      delete (window as any).__jarvisRefreshModelPicker;
+    };
+  });
+
   function selectModel(value: string, provider: string) {
     const sel = modelSelect;
     if (!sel) return;

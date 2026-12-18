@@ -1,3 +1,18 @@
+## 2026-12-18 — Sửa bug model picker hiển thị stale model khi chuyển phiên
+
+- **Bug**: người dùng chọn model khác Hydrogen ở một phiên, sau đó TẤT CẢ phiên đều hiện model đó
+  trong nhãn picker. Nguyên nhân: Svelte Sidebar chỉ làm mới `triggerLabel` khi `#model-select` phát
+  sự kiện `change` hoặc MutationObserver `childList`; `switchSessImpl` đặt `selectedIndex`
+  programmatically (qua `DynamicProviders.selectModelOption`) mà không phát `change`, nên nhãn giữ
+  stale. Dữ liệu `s.mod`/`s.modProvider` của từng phiên vẫn đúng; chỉ nhãn UI stale.
+- **Fix**: Sidebar expose hook `window.__jarvisRefreshModelPicker` (gọi `snapshotTrigger`) và
+  `switchSessImpl` gọi hook này sau khi khôi phục model của phiên (không phát `change`, tránh ghi đè
+  thk/global default). Nhãn picker cập nhật ngay theo model của phiên đang mở.
+- **Kiểm chứng**: `npm test` 446/446 pass (53 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 865.5 KB / 900 KB, `npm run sync-assets` (2 file),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (219 đường dẫn). Không bump
+  version, không commit/push.
+
 ## 2026-12-18 — Sửa bug model select bị kéo về Gemini 4 Hydrogen khi mở phiên
 
 - **Bug**: mỗi phiên mở lại đều hiện Gemini 4 Hydrogen trong `#model-select`, bất kể model đã chọn

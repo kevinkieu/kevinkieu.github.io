@@ -212,11 +212,11 @@ function bo() {
   for (; pn.length > 0; ) Rl();
 }
 var yo = ~(It | Je | Pt);
-function De(e, t) {
+function Ge(e, t) {
   e.f = e.f & yo | t;
 }
 function gr(e) {
-  (e.f & 512) !== 0 || e.edges === null ? De(e, Pt) : De(e, Je);
+  (e.f & 512) !== 0 || e.edges === null ? Ge(e, Pt) : Ge(e, Je);
 }
 var Te = null;
 function zn(e) {
@@ -657,14 +657,14 @@ var vn = null, pi = 0, Co = 1, jr = null, Gi = /* @__PURE__ */ new WeakMap(), _i
         if (!(!s && o === te)) {
           var v = (c & It) === 0;
           if (Qs && (c & 131072) !== 0)
-            this.is_fork || (v && De(o, n), vr.add(o));
+            this.is_fork || (v && Ge(o, n), vr.add(o));
           else if ((c & 2) !== 0) {
-            v && De(o, n);
+            v && Ge(o, n);
             var p = o;
             Se == null || Se.delete(p), this.mark(p, Je, r);
           } else if (v) {
             var h = o;
-            (c & 16) !== 0 && tt !== null && (De(h, n), tt.add(h)), r !== null ? (De(h, n), r.push(h)) : this.schedule(h, n);
+            (c & 16) !== 0 && tt !== null && (Ge(h, n), tt.add(h)), r !== null ? (Ge(h, n), r.push(h)) : this.schedule(h, n);
           }
         }
       }
@@ -796,7 +796,7 @@ function Fl(e) {
         for (const l of r) {
           var i = l.f;
           if ((i & 2) !== 0) {
-            (i & 1024) !== 0 && De(l, Je), t.add(l);
+            (i & 1024) !== 0 && Ge(l, Je), t.add(l);
             continue;
           }
           var s = l;
@@ -878,7 +878,7 @@ function Kr(e, t) {
 function On(e) {
   for (var t = 0; t < e.length; t += 1) {
     var n = e[t], r = n.f & (It | Je);
-    r !== 0 && (P(W, this, Kr).call(this, n, n.dv === null ? Je : r), De(n, Pt));
+    r !== 0 && (P(W, this, Kr).call(this, n, n.dv === null ? Je : r), Ge(n, Pt));
   }
 }
 function Oo() {
@@ -923,7 +923,7 @@ function Ul(e) {
   }), e.clear();
 }
 function Xl(e, t) {
-  (e.f & 2048) === 0 && De(e, t), f(Gt, this).push(e);
+  (e.f & 2048) === 0 && Ge(e, t), f(Gt, this).push(e);
 }
 function Yl(e = !1) {
   var t = this.records;
@@ -1053,7 +1053,7 @@ function Do(e) {
 }
 function Wi(e, t = !1) {
   if (!(!t && (e.f & 32) !== 0 && (e.f & 1024) !== 0)) {
-    De(e, Pt);
+    Ge(e, Pt);
     for (var n = e.first; n !== null; )
       Wi(n, t), n = n.next;
   }
@@ -1122,7 +1122,7 @@ function Jo() {
 }
 function zo() {
   for (const e of vr) {
-    (e.f & 1024) !== 0 && De(e, Je);
+    (e.f & 1024) !== 0 && Ge(e, Je);
     let t;
     try {
       t = ai(e);
@@ -1562,9 +1562,9 @@ function cu() {
 }
 function ks(e) {
   const t = Lt(8, null);
-  return De(t, Pt), t.teardown = e, t;
+  return Ge(t, Pt), t.teardown = e, t;
 }
-function We(e) {
+function De(e) {
   ou("$effect");
   var t = te.f;
   if (!Z && (t & 32) !== 0 && Te !== null && !Te.i) {
@@ -1876,7 +1876,7 @@ function ai(e) {
       s && (t & 514) === 2 && a === hr && (Pe == null || Pe.set(e, null));
     } else if (!Hr(r, i)) return !0;
   }
-  return (t & 512) !== 0 && De(e, Pt), !1;
+  return (t & 512) !== 0 && Ge(e, Pt), !1;
 }
 function pa(e, t, n) {
   var r = e.reactions;
@@ -2139,7 +2139,7 @@ function Vr(e, t) {
     var s = t;
     if ((s.f & 512) !== 0 && (s.f ^= 512, Se == null || Se.delete(s)), s.v !== Ae && gr(s), yt && As(s)) {
       var a;
-      li(), De(s, It), s.dv = null;
+      li(), Ge(s, It), s.dv = null;
       for (var l = qe; l !== null; l = l.next) (a = l.records) === null || a === void 0 || a.delete(s);
       Se == null || Se.delete(s);
     }
@@ -2154,7 +2154,7 @@ function Cs(e) {
 function Hn(e) {
   var t = e.f;
   if ((t & 16384) === 0) {
-    De(e, Pt);
+    Ge(e, Pt);
     var n = te;
     te = e;
     var r = ke ? Ut(e.r) : null;
@@ -2530,7 +2530,7 @@ var ju = Qr | Vn, Ea = !1, Mt = /* @__PURE__ */ new WeakMap(), Vi = /* @__PURE__
   }
   queue_effects(e) {
     for (const t of f($r, this))
-      De(t, It), e.push(t);
+      Ge(t, It), e.push(t);
     f($r, this).length = 0;
   }
   update_effect_pending(e) {
@@ -3615,7 +3615,7 @@ function Sc(e, t) {
     }
     d(n) && (g.key === "Escape" ? (g.preventDefault(), o()) : g.key === "ArrowDown" ? (g.preventDefault(), I(i, (d(i) + 1) % Math.max(d(a).length, 1))) : g.key === "ArrowUp" ? (g.preventDefault(), I(i, (d(i) - 1 + Math.max(d(a).length, 1)) % Math.max(d(a).length, 1))) : g.key === "Enter" && (g.preventDefault(), c(d(i))));
   }
-  We(() => (window.addEventListener("keydown", v), () => window.removeEventListener("keydown", v)));
+  De(() => (window.addEventListener("keydown", v), () => window.removeEventListener("keydown", v)));
   var p = ui(), h = sn(p), _ = (g) => {
     var w = kc(), u = C(w), m = k(u, 2), b = C(m);
     _r(b), ci(b, ($) => I(s, $), () => d(s));
@@ -3672,7 +3672,7 @@ function Mc(e, t) {
     var u;
     return ((u = d(l)) === null || u === void 0 ? void 0 : u.type) === "prompt";
   });
-  We(() => {
+  De(() => {
     if (d(l) && d(l).type === "prompt") {
       var u;
       I(s, (u = d(l).defaultValue) !== null && u !== void 0 ? u : "", !0), queueMicrotask(() => {
@@ -3974,7 +3974,7 @@ function Vc(e, t) {
   function o() {
     window.dispatchEvent(new CustomEvent("jarvis:composer-send"));
   }
-  We(() => {
+  De(() => {
     var u, m;
     if (d(n)) {
       try {
@@ -3983,13 +3983,13 @@ function Vc(e, t) {
       }
       i(), (u = (m = window).updateTokenCount) === null || u === void 0 || u.call(m);
     }
-  }), We(() => {
+  }), De(() => {
     const u = (m) => {
       const b = m.detail;
       typeof b != "string" || !d(n) || (d(n).value = b, d(n).focus(), s());
     };
     return window.addEventListener("jarvis:composer-set-text", u), () => window.removeEventListener("jarvis:composer-set-text", u);
-  }), We(() => {
+  }), De(() => {
     const u = () => {
       var m, b;
       if (d(n)) {
@@ -4035,7 +4035,7 @@ function vv(e, t) {
     const j = String(M || "").trim();
     return j ? /^<!doctype\s+html/i.test(j) || /^<html[\s>]/i.test(j) ? j : '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}</style></head><body>' + j.replace(/^\s*<\?xml[^>]*\?>\s*/i, "") + "</body></html>" : "";
   }
-  We(() => {
+  De(() => {
     const M = () => {
       try {
         var j, K;
@@ -4051,7 +4051,7 @@ function vv(e, t) {
     const Me = M.currentTarget.checked;
     (j = window.JarvisAgentChat) === null || j === void 0 || (K = j.setEnabled) === null || K === void 0 || K.call(j, Me), I(p, !!(!((ge = window.JarvisAgentChat) === null || ge === void 0 || (Be = ge.isEnabled) === null || Be === void 0) && Be.call(ge)));
   }
-  We(() => {
+  De(() => {
     try {
       I(i, localStorage.getItem(n) || "", !0);
     } catch (M) {
@@ -4076,13 +4076,13 @@ function vv(e, t) {
     } catch (M) {
     }
   }
-  We(() => {
+  De(() => {
     try {
       const M = localStorage.getItem(r) || "";
       M && (I(h, M, !0), I(_, M, !0));
     } catch (M) {
     }
-  }), We(() => {
+  }), De(() => {
     const M = (j) => {
       const K = j.detail, ge = typeof K == "string" ? K : K && typeof K == "object" && (K.html || K.code) || "";
       if (!(typeof ge != "string" || !ge.trim())) {
@@ -4095,7 +4095,7 @@ function vv(e, t) {
       }
     };
     return window.addEventListener("jarvis:artifact-open", M), () => window.removeEventListener("jarvis:artifact-open", M);
-  }), We(() => {
+  }), De(() => {
     const M = (j) => {
       const K = j.detail;
       !K || typeof K != "object" || (I(w, {
@@ -4146,7 +4146,7 @@ function vv(e, t) {
       I(l, [], !0), I(c, 0);
     }
   }
-  We(() => {
+  De(() => {
     d(u) === "agent" && X();
   });
   async function S() {
@@ -4196,14 +4196,14 @@ function vv(e, t) {
   var vi = k(In, 2), fi = (M) => {
     var j = Uc(), K = sn(j);
     Zs(K);
-    var ge = k(K, 2), Be = C(ge), Me = we(Be), Ne = k(Be, 2), Ge = C(Ne), Qe = k(Ge, 2);
+    var ge = k(K, 2), Be = C(ge), Me = we(Be), Ne = k(Be, 2), We = C(Ne), Qe = k(We, 2);
     A(Ne), A(ge), me(() => {
       var Fe;
       Ei(K, d(i)), de(Me, `${(Fe = d(q)) !== null && Fe !== void 0 ? Fe : ""} từ`);
-    }), L("input", K, H), L("click", Ge, z), L("click", Qe, F), J(M, j);
+    }), L("input", K, H), L("click", We, z), L("click", Qe, F), J(M, j);
   }, Qn = (M) => {
     var j = ui(), K = sn(j), ge = (Me) => {
-      var Ne = tv(), Ge = C(Ne), Qe = C(Ge), Fe = we(Qe), qt = k(Qe, 2), Ze = C(qt), kt = (ie) => {
+      var Ne = tv(), We = C(Ne), Qe = C(We), Fe = we(Qe), qt = k(Qe, 2), Ze = C(qt), kt = (ie) => {
         var ue = Xc();
         me(() => Ve(ue, "href", d(w).url)), J(ie, ue);
       };
@@ -4211,8 +4211,8 @@ function vv(e, t) {
         d(w).url && ie(kt);
       });
       var jt = k(Ze, 2);
-      A(qt), A(Ge);
-      var et = k(Ge, 2), Ee = C(et), St = we(Ee, !0), y = k(Ee, 2), E = (ie) => {
+      A(qt), A(We);
+      var et = k(We, 2), Ee = C(et), St = we(Ee, !0), y = k(Ee, 2), E = (ie) => {
         var ue = Yc(), Le = we(ue, !0);
         me(() => de(Le, d(w).source)), J(ie, ue);
       };
@@ -4242,9 +4242,9 @@ function vv(e, t) {
         de(Fe, `🔗 Nguồn [${(ie = d(w).index) !== null && ie !== void 0 ? ie : ""}]`), de(St, d(w).title);
       }), L("click", jt, he), J(Me, Ne);
     }, Be = (Me) => {
-      var Ne = iv(), Ge = C(Ne), Qe = k(C(Ge), 2), Fe = C(Qe), qt = k(Fe, 2);
-      A(Qe), A(Ge);
-      var Ze = k(Ge, 2);
+      var Ne = iv(), We = C(Ne), Qe = k(C(We), 2), Fe = C(Qe), qt = k(Fe, 2);
+      A(Qe), A(We);
+      var Ze = k(We, 2);
       Zs(Ze);
       var kt = k(Ze, 2), jt = (Ee) => {
         var St = nv(), y = we(St);
@@ -4267,7 +4267,7 @@ function vv(e, t) {
   }, kr = (M) => {
     var j = uv(), K = C(j), ge = C(K), Be = C(ge);
     _r(Be), nt(2), A(ge), nt(2), A(K);
-    var Me = k(K, 2), Ne = C(Me), Ge = we(Ne), Qe = k(Ne, 2), Fe = C(Qe);
+    var Me = k(K, 2), Ne = C(Me), We = we(Ne), Qe = k(Ne, 2), Fe = C(Qe);
     gn(Fe, 17, () => d(l), (Y) => Y.name, (Y, pe) => {
       var je = yl(), Qt = C(je), lt = we(Qt, !0), Nn = k(Qt);
       A(je), me(() => {
@@ -4317,7 +4317,7 @@ function vv(e, t) {
       d(m).length === 0 && Y(Le);
     }), A(Oe), A(E), A(j), me(() => {
       var Y, pe, je;
-      rc(Be, d(p)), de(Ge, `Tool đã đăng ký (${(Y = d(l).length) !== null && Y !== void 0 ? Y : ""}) · MCP server: ${(pe = d(c)) !== null && pe !== void 0 ? pe : ""}`), Ei(et, d(o)), de(O, `Trace (${(je = d(m).length) !== null && je !== void 0 ? je : ""}) `);
+      rc(Be, d(p)), de(We, `Tool đã đăng ký (${(Y = d(l).length) !== null && Y !== void 0 ? Y : ""}) · MCP server: ${(pe = d(c)) !== null && pe !== void 0 ? pe : ""}`), Ei(et, d(o)), de(O, `Trace (${(je = d(m).length) !== null && je !== void 0 ? je : ""}) `);
     }), L("change", Be, $), L("input", et, (Y) => I(o, Y.currentTarget.value, !0)), L("keydown", et, (Y) => Y.key === "Enter" && S()), L("click", Ee, S), J(M, j);
   };
   Ce(vi, (M) => {
@@ -4491,10 +4491,12 @@ function Sv(e, t) {
     const y = Ke.sessions.find((O) => O.id === Ke.activeId), E = window.apiKeys, G = (y == null ? void 0 : y.engine) === "interactions" && (y != null && y.assignedApiKey) ? ` • 🔒 Ghim Key ${(Array.isArray(E) ? E.indexOf(y.assignedApiKey) : -1) + 1}` : "";
     return `${Ke.chatHistory.length} tin nhắn${G}`;
   });
-  We(() => {
+  De(() => {
     const y = Ke.activeId, E = document.getElementById("session-select");
     E && y && E.value !== y && (E.value = y);
-  });
+  }), De(() => (window.__jarvisRefreshModelPicker = c, () => {
+    delete window.__jarvisRefreshModelPicker;
+  }));
   function w(y, E) {
     const G = d(n);
     if (!G) return;
@@ -4516,7 +4518,7 @@ function Sv(e, t) {
   function T(y) {
     y.key === "Escape" && (y.preventDefault(), m());
   }
-  We(() => {
+  De(() => {
     let y = null, E = 0, G = !1;
     const O = () => {
       if (G) return;
@@ -4535,7 +4537,7 @@ function Sv(e, t) {
       const D = document.getElementById("model-select");
       D && D.removeEventListener("change", c);
     };
-  }), We(() => {
+  }), De(() => {
     if (!d(r)) return;
     const y = (E) => {
       const G = document.getElementById("model-picker");
@@ -4612,8 +4614,8 @@ function Sv(e, t) {
   Me.value = Me.__value = "low";
   var Ne = k(Me);
   Ne.value = Ne.__value = "medium";
-  var Ge = k(Ne);
-  Ge.value = Ge.__value = "high", A(ge), A(K);
+  var We = k(Ne);
+  We.value = We.__value = "high", A(ge), A(K);
   var Qe = k(K, 2), Fe = k(C(Qe), 2), qt = C(Fe);
   qt.value = qt.__value = "auto", A(Fe), nt(2), A(Qe), nt(6), A(H), A(q);
   var Ze = k(q, 2), kt = C(Ze), jt = we(kt, !0), et = k(kt, 2), Ee = C(et), St = k(Ee, 2);
@@ -4634,7 +4636,7 @@ var xv = /* @__PURE__ */ ne('<header class="main-header"><div class="header-left
 function $v(e, t) {
   En(t, !0);
   let n = /* @__PURE__ */ oe("…");
-  We(() => {
+  De(() => {
     const S = document.querySelector('meta[name="jarvis-app-version"]');
     S && I(n, S.getAttribute("content") || "…", !0);
   });
