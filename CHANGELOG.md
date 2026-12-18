@@ -1,3 +1,25 @@
+## 2026-12-18 — Fix CI Deploy Pages: bỏ file JS chết `send-pipeline.min.js` khỏi dist
+
+- **Triệu chứng**: từ P4 (e28362a) GitHub Actions `Deploy Pages` + `Tests` fail ở
+  `npm run check-bundle` — dist JS **915.6 KB** > ngân sách 900 KB, nên bản web không deploy được và
+  điện thoại chạy cache cũ/lẫn (treo ở splash).
+- **Nguyên nhân thật**: `scripts/build-web.mjs` vẫn giữ `CLASSIC_POST = ['send-pipeline.js']`. Từ
+  khi `send-pipeline.js` chuyển thành module trong `index.html`, esbuild đã gộp nó vào
+  `app.bundle.min.js`; bước CLASSIC_POST lại minify **lần thứ hai** ra
+  `dist/js/send-pipeline.min.js` (65.3 KB) mà `dist/index.html` **không hề tham chiếu** (bước thay
+  `<script>` của CLASSIC_POST không khớp gì). Tức 65 KB JS chết vẫn bị tính vào ngân sách và bị
+  Service Worker precache vô ích.
+- **Fix**: xoá `CLASSIC_POST` khỏi `scripts/build-web.mjs` (khai báo, vòng minify, vòng thay thẻ
+  script); `CLASSIC = CLASSIC_PRE` (23 script cổ điển -> 1 `classic.bundle.min.js`). Không nâng ngân
+  sách, không loại trừ file nào khỏi `check-bundle-size.js`, không đụng runtime.
+- **Kết quả**: dist JS **915.6 KB → 850.6 KB** (28 file JS), `check-bundle` OK (ngân sách 900 KB).
+  Hành vi boot không đổi: `send-pipeline.js` vẫn chạy trong `app.bundle.min.js` như trước, chỉ hết
+  file trùng; splash/theme/persona/reading-prefs giữ nguyên đường nạp.
+- **Kiểm chứng**: `npm run build:web`, `npm run check-bundle` OK, `npm test` **437/437 pass (52
+  file)**, `npm run typecheck` 0 lỗi, `npm run sync-assets` (184 file, 0 lệch),
+  `npm run check-assets` khớp, `npm run check-map` khớp (217 đường dẫn). Không bump version, không
+  commit.
+
 ## 2026-12-18 — P4 Fix: dropdown giọng TTS chỉ hiện Charon (single source of truth)
 
 - **Nguyên nhân**: danh sách giọng Gemini TTS/Live (20 giọng, 11 nam/9 nữ) nằm trong `js/tts.js` —

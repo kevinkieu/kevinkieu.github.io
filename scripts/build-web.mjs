@@ -54,9 +54,11 @@ const CLASSIC_PRE = [
   'modal-loader.js',
   'module-loader.js',
 ];
-// Script cổ điển sau module (cần DOM/state từ app.js đã chạy xong)
-const CLASSIC_POST = ['send-pipeline.js'];
-const CLASSIC = [...CLASSIC_PRE, ...CLASSIC_POST];
+// send-pipeline.js KHÔNG còn là script riêng: nó là module trong index.html nên đã
+// được esbuild gộp vào app.bundle.min.js. Bản dist cũ vẫn sinh thêm
+// send-pipeline.min.js (65 KB) nhưng dist/index.html không bao giờ tham chiếu file
+// đó -> JS ship bị phình vô ích. Đã bỏ hẳn (2026-12-18).
+const CLASSIC = [...CLASSIC_PRE];
 // Module nạp theo nhu cầu: chép + minify thành file riêng
 const LAZY = [
   'tts-voices.js',
@@ -188,11 +190,7 @@ async function main() {
     fs.writeFileSync(path.join(OUT, 'js', 'classic.bundle.min.js'), classicBundle);
     classicBytes += classicBundle.length;
 
-    for (const name of CLASSIC_POST) {
-      const out = path.join(OUT, 'js', name.replace(/\.js$/, '.min.js'));
-      classicBytes += await minifyJs(path.join(ROOT, 'js', name), out, { keepNames: true });
-    }
-    console.log(`  script cổ điển: ${CLASSIC.length} file -> 2 file (${kb(classicBytes)})`);
+    console.log(`  script cổ điển: ${CLASSIC.length} file -> 1 file (${kb(classicBytes)})`);
 
     for (const name of [...LAZY, ...EXTRA]) {
       const src = path.join(ROOT, 'js', name);
@@ -342,16 +340,6 @@ async function main() {
         firstClassicPre = false;
         return '    <script defer src="./js/classic.bundle.min.js?v=1"></script>\n';
       });
-    }
-    for (const name of CLASSIC_POST) {
-      const re = new RegExp(
-        `<script (defer )?src="\\./js/${name.replace('.', '\\.')}(\\?v=[^"]*)?"></script>`
-      );
-      out = out.replace(
-        re,
-        (m, defer) =>
-          `<script ${defer || ''}src="./js/${name.replace(/\.js$/, '.min.js')}?v=1"></script>`
-      );
     }
     let firstModule = true;
     out = out.replace(
