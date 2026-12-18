@@ -1,3 +1,24 @@
+## 2026-12-18 — P6 slice 3: Trau chuốt thẻ Bento + kiểm tra fast-boot (Home Dashboard)
+
+- **Trau chuốt giao diện thẻ**: `css/style.css` (khối HOME DASHBOARD BENTO) đồng bộ
+  spacing/typography với theme packs (light/dark/AMOLED): card padding 14px, radius 16px, gap 12px,
+  title 0.875rem, body 0.85rem, shadow-xs; empty state có nền hover + radius để nhìn có chủ đích;
+  text dài được `overflow-wrap` và giới hạn 4 dòng cho trí nhớ. Thẻ giữ `min-height` để không bị
+  nhảy layout khi đọc dữ liệu local.
+- **Mobile ≤768px**: grid minmax(140px), gap 10px, padding/radius/font co lại vừa phải; ≤480px về 1
+  cột; mọi nút trong thẻ + nút "⚙️ Tùy chỉnh thẻ" có `min-height: 44px` và
+  `touch-action: manipulation`; drag handle mở rộng vùng chạm ≥44px trên phone. Không bật
+  `backdrop-filter` thêm (tuân glass rule mobile).
+- **Fast-boot**: không thêm API/lazy data read mới; `home-dashboard.js` chỉ đọc `localStorage` đồng
+  bộ trong `render()` (gọi từ `renderEmptyState()` khi phiên rỗng). Kiểm tra Playwright:
+  `#user-input` xuất hiện ~234–242ms sau navigation (3 lần), splash ẩn (`display:none`), lưới
+  `.home-bento` render 1 lần; code-path audit xác nhận không `fetch`/network trong module. Bundle JS
+  863.1 KB / 900 KB.
+- **Kiểm chứng**: `npm test` 437/437 pass (52 file), `npm run typecheck` 0 lỗi,
+  `npm run sync-assets` (1 file css cập nhật), `npm run check-assets` khớp, `npm run check-map` khớp
+  (218 đường dẫn), `npm run build:web` + `npm run check-bundle` OK — dist JS **863.1 KB / 900 KB**.
+  Không bump version, không commit/push.
+
 ## 2026-12-18 — P6 slice 2: Kéo thả sắp xếp thẻ Bento (Home Dashboard)
 
 - **Kéo thả sắp xếp thẻ**: `js/home-dashboard.js` thêm drag-reorder cho lưới `.home-bento`: hỗ trợ

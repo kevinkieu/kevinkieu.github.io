@@ -711,6 +711,10 @@ nếu ưu tiên web-only.
 - [x] Slice 2 (2026-12-18): Kéo thả sắp xếp thẻ (mouse + touch, long-press 450ms hoặc drag handle),
       lưu thứ tự vào `jarvis_home_layout_v1.order` (mở rộng shape backward-compat), đồng bộ/backup
       qua settings.homeLayout không cần sync code mới.
+- [x] Slice 3 (2026-12-18): Trau chuốt thẻ Bento: spacing/typography đồng bộ theme packs
+      light/dark/AMOLED, mobile ≤768px đọc tốt, touch target ≥44px, min-height chống nhảy layout,
+      empty state có chủ đích. Fast-boot kiểm tra: ~234–242ms tới `#user-input`, splash ẩn, không
+      API/lazy read mới; bundle JS 863.1 KB / 900 KB.
 - [x] Slice 1 (2026-12-18): Dùng **vanilla module** `js/home-dashboard.js` thay vì Svelte island:
       empty-state đã do `renderEmptyState()` trong `session-manager.js` sở hữu DOM trong
       `#chat-container`; Svelte island mount/unmount + fast-boot double render sẽ phức tạp và rủi
