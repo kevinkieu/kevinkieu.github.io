@@ -397,41 +397,20 @@ function renderEmptyState() {
   if (existing) existing.remove();
   const box = document.createElement('div');
   box.id = 'chat-empty-state';
-  box.style.cssText =
-    'display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:10px;color:var(--text-muted);font-size:0.86rem;text-align:center;padding:0 12px;';
-  box.innerHTML =
-    '<div style="font-size:2rem;line-height:1">💬</div>' +
-    '<div style="font-weight:600;color:var(--text-main);">Chưa có tin nhắn nào</div>' +
-    '<div style="font-size:0.78rem;max-width:260px;">Nhấn một gợi ý bên dưới hoặc gõ câu hỏi của bạn.</div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px"></div>';
-  const chipsBox = box.querySelector('div:last-child');
-  const suggestions = [
-    { icon: '📰', text: 'Tóm tắt tin hôm nay' },
-    { icon: '💊', text: 'Nhắc uống thuốc' },
-    { icon: '🌐', text: 'Dịch câu này sang tiếng Anh' },
-    { icon: '💡', text: 'Gợi ý việc cần làm hôm nay' },
-  ];
-  suggestions.forEach(s => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn';
-    btn.style.cssText =
-      'display:inline-flex;align-items:center;gap:6px;padding:8px 12px;font-size:0.82rem;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-main);cursor:pointer;white-space:nowrap;';
-    btn.title = s.text;
-    btn.innerHTML = '<span style="font-size:1rem">' + s.icon + '</span>' + s.text;
-    btn.onclick = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const input = $('user-input');
-      if (input) {
-        input.value = s.text;
-        input.dispatchEvent(new Event('input'));
-        input.focus();
-      }
-      window.dispatchEvent(new CustomEvent('jarvis:composer-send'));
-    };
-    chipsBox.appendChild(btn);
-  });
+  box.style.cssText = 'padding:12px;';
+  // Bento home dashboard (P6 slice 1) — đọc dữ liệu local, không gọi API lúc boot.
+  if (window.JarvisHomeDashboard && typeof window.JarvisHomeDashboard.render === 'function') {
+    try {
+      window.JarvisHomeDashboard.render(box);
+    } catch (e) {
+      console.warn('[HomeDashboard] render failed:', e);
+      box.innerHTML =
+        '<div style="text-align:center;color:var(--text-muted);padding:24px 0;">💬 Chưa có tin nhắn nào. Gõ câu hỏi bên dưới.</div>';
+    }
+  } else {
+    box.innerHTML =
+      '<div style="text-align:center;color:var(--text-muted);padding:24px 0;">💬 Chưa có tin nhắn nào. Gõ câu hỏi bên dưới.</div>';
+  }
   DOM.chat.appendChild(box);
 }
 

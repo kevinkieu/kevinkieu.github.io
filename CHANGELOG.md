@@ -1,3 +1,29 @@
+## 2026-12-18 — P6 slice 1: Home Dashboard Bento (màn hình phiên mới)
+
+- **Bento grid ở màn hình phiên mới**: `renderEmptyState()` trong `js/session-manager.js` giờ dựng
+  `#chat-empty-state` chứa lưới thẻ (`js/home-dashboard.js` + CSS `.home-bento`/`.home-card`): lời
+  chào theo giờ (kèm tên người dùng từ hồ sơ/persona), thời tiết placeholder (không gọi API), bản
+  tin ngày mới đọc cache `jarvis_briefing_<today>` (không gọi API), thuốc sắp uống đọc
+  `jarvis_medications` (tính liều kế tiếp trong ngày), trí nhớ nổi bật từ `jarvis_facts`, nhắc việc
+  từ `jarvis_reminders`, gợi ý nhanh (điền ô nhập + gửi).
+- **Bật/tắt từng thẻ**: nút "⚙️ Tùy chỉnh thẻ" mở panel checkbox; trạng thái lưu
+  `localStorage jarvis_home_layout_v1` (normalize + mặc định tất cả bật). Không làm drag-reorder
+  (slice 2).
+- **Đồng bộ/backup**: thêm `homeLayout` vào `SETTINGS_SYNC_KEYS`, `collectSettingsSnapshot`,
+  `applySyncedSetting`, luồng push thứ hai, khôi phục "Ghi đè Máy" trong `js/sync.js`;
+  `js/export.js` xuất `jarvis_home_layout_v1`. Đồng bộ Android assets.
+- **Kiến trúc**: chọn **vanilla module** (`js/home-dashboard.js`, classic script nạp trước
+  `session-manager.js`) thay vì Svelte island `HomeDashboard.svelte` — `#chat-empty-state` đã do
+  `renderEmptyState()` sở hữu trong `#chat-container`, Svelte island mount/unmount + fast-boot
+  double render sẽ phức tạp/rủi ro; vanilla giữ fast-boot, không tăng `dist/js` budget. Dữ liệu đọc
+  local/idle, không gọi API lúc boot.
+- **Build**: thêm `home-dashboard.js` vào `CLASSIC_PRE` (`scripts/build-web.mjs`) và thẻ script
+  trong `index.html`; đăng ký `boicanhduan.json`.
+- **Kiểm chứng**: `npm test` 437/437 pass (52 file), `npm run typecheck` 0 lỗi,
+  `npm run sync-assets` (185 file), `npm run check-assets` khớp, `npm run check-map` khớp (218 đường
+  dẫn), `npm run build:web` + `npm run check-bundle` OK — dist JS **858.6 KB / 900 KB**. Không bump
+  version, không commit/push.
+
 ## 2026-12-18 — Rework Settings (slice 1): gom 4 bảng key OpenRouter/Experiential Labs/NVIDIA/Cohere vào mục "Quản lý Provider & Model"
 
 - **Di chuyển UI (không đổi logic)**: xoá 4 fieldset API key rời (OpenRouter 5, Experiential Labs 5,

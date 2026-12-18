@@ -703,11 +703,15 @@ nếu ưu tiên web-only.
 
 ### P6 — Trang chủ Bento cá nhân hóa (ưu tiên 6, làm sau cùng trong nhóm P1–P6)
 
-- [ ] Màn hình phiên mới thành lưới thẻ (bento grid): lời chào theo giờ, thời tiết, bản tin ngày
-      (`briefing.js`), thuốc sắp uống (`medication.js`), trí nhớ nổi bật, nhắc việc, quick prompts.
-- [ ] Bật/tắt + sắp xếp từng thẻ; lưu layout `jarvis_home_layout_v1`.
-- [ ] Svelte island mới `HomeDashboard.svelte`; không gọi API lúc boot, nạp lười lúc rảnh để giữ
-      fast-boot.
+- [x] Slice 1 (2026-12-18): Màn hình phiên mới thành lưới thẻ (bento grid): lời chào theo giờ, thời
+      tiết (placeholder), bản tin ngày từ cache (`briefing.js`), thuốc sắp uống (`medication.js`),
+      trí nhớ nổi bật (facts), nhắc việc, quick prompts. Không gọi API lúc boot.
+- [x] Slice 1 (2026-12-18): Bật/tắt từng thẻ; lưu layout `jarvis_home_layout_v1`; đồng bộ
+      backup/Gist (settings.homeLayout). Sắp xếp (drag-reorder) để slice 2.
+- [x] Slice 1 (2026-12-18): Dùng **vanilla module** `js/home-dashboard.js` thay vì Svelte island:
+      empty-state đã do `renderEmptyState()` trong `session-manager.js` sở hữu DOM trong
+      `#chat-container`; Svelte island mount/unmount + fast-boot double render sẽ phức tạp và rủi
+      ro; vanilla giữ fast-boot, không tăng `dist/js` budget (classic bundle).
 - Effort trung bình–cao, rủi ro trung bình: thêm UI lớn nhất trong roadmap này.
 
 ### P7 — AI tự học gu trả lời ⏸ GÁC LẠI

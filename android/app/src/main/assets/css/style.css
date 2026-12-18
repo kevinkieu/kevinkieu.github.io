@@ -1058,6 +1058,104 @@ textarea:focus-visible {
 }
 
 /* ==========================================================================
+   HOME DASHBOARD BENTO (P6 slice 1)
+   ========================================================================== */
+.home-bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+.home-card {
+  background: var(--bg-card, var(--bg-elevated));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 90px;
+}
+.home-card-head {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+.home-card-body {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.home-greeting {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.home-date {
+  font-size: 0.75rem;
+}
+.home-weather-placeholder,
+.home-empty-hint {
+  font-style: italic;
+}
+.home-med-name {
+  font-weight: 600;
+  color: var(--text-main);
+}
+.home-med-time {
+  font-size: 0.9rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+.home-memory-text {
+  color: var(--text-main);
+}
+.home-reminders-list {
+  margin: 0;
+  padding-left: 16px;
+}
+.home-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.home-qp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  cursor: pointer;
+}
+.home-customize {
+  margin-top: 8px;
+}
+.home-customize-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.home-toggle {
+  font-size: 0.8rem;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 480px) {
+  .home-bento {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
    FOCUS MODE (P2 remainder)
    ========================================================================== */
 html.focus-mode body.focus-mode {

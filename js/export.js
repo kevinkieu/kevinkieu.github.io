@@ -228,6 +228,7 @@
     cfgs['jarvis_medications'] = ls.getItem('jarvis_medications') || '[]';
     cfgs['jarvis_med_history'] = ls.getItem('jarvis_med_history') || '[]';
     cfgs['jarvis_voice_motion_prefs'] = ls.getItem('jarvis_voice_motion_prefs') || '';
+    cfgs['jarvis_home_layout_v1'] = ls.getItem('jarvis_home_layout_v1') || '';
 
     let rawSessions = [];
     if (typeof window.getAllFromDB === 'function') {

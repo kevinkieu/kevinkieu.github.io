@@ -268,6 +268,7 @@
     'ragEnabled',
     'autoLearnMemory',
     'voiceMotionPrefs', // P4: Voice & Motion
+    'homeLayout', // P6: Home dashboard layout
   ];
   const collectSettingsSnapshot = () => {
     const d = getDOM();
@@ -291,6 +292,7 @@
       ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
       autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
       voiceMotionPrefs: ls.getItem('jarvis_voice_motion_prefs') || '',
+      homeLayout: ls.getItem('jarvis_home_layout_v1') || '',
     };
   };
   function applySyncedSetting(key, value) {
@@ -400,6 +402,10 @@
             console.warn('[Sync] import voiceMotionPrefs lỗi:', e);
           }
         }
+        return true;
+      case 'homeLayout':
+        if (!v) return false;
+        ls.setItem('jarvis_home_layout_v1', v);
         return true;
     }
     return false;
@@ -1811,6 +1817,7 @@
             bubbleStyle: ls.getItem('jarvis_bubble_style') || '',
             focusMode: ls.getItem('jarvis_focus_mode') || '',
             themePack: ls.getItem('jarvis_theme_pack_v1') || 'default',
+            homeLayout: ls.getItem('jarvis_home_layout_v1') || '',
             model: getDOM().model?.value || 'gemini-3.6-flash',
             // Provider đã chọn (model id có thể trùng giữa nhiều provider)
             modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
@@ -2386,6 +2393,9 @@
               typeof window.JarvisThemePack.applyPack === 'function'
             )
               window.JarvisThemePack.applyPack(parsed.settings.themePack, false);
+          }
+          if (parsed.settings.homeLayout) {
+            ls.setItem('jarvis_home_layout_v1', parsed.settings.homeLayout);
           }
           if (parsed.settings.model && getDOM().model) {
             // Khôi phục theo cả provider để không chọn nhầm option trùng model id

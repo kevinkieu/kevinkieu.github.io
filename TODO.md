@@ -7,8 +7,9 @@
 
 - [x] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
 - [x] P4 — Voice & Motion (giọng TTS theo ngữ cảnh, sound pack, rung, animation level).
-- [ ] P5 — Quick Actions & chế độ phiên (ghim lệnh, session mode chips).
-- [ ] P6 — Trang chủ Bento (lưới thẻ widget ở màn hình phiên mới, nạp lười giữ fast-boot).
+- [ ] P5 — Quick Actions & chế độ phiên (ghim lệnh, session mode chips). GÁC, làm sau P6.
+- [ ] P6 — Trang chủ Bento: slice 1 xong (lưới thẻ + bật/tắt), còn slice 2 kéo thả + slice 3 trau
+      chuốt.
 - [ ] P7 — AI tự học gu trả lời: GÁC LẠI, chỉ xét sau P1–P6 + trí nhớ test dữ liệu thật.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)

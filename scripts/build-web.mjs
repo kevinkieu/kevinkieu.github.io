@@ -43,6 +43,7 @@ const CLASSIC_PRE = [
   'globals.js',
   'chat-ui-helpers.js',
   'ui-notify.js',
+  'home-dashboard.js',
   'session-manager.js',
   'hands-free.js',
   'tts-voices.js',
