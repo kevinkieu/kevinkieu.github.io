@@ -1,3 +1,27 @@
+## 2026-12-18 — Rework Settings (slice 1): gom 4 bảng key OpenRouter/Experiential Labs/NVIDIA/Cohere vào mục "Quản lý Provider & Model"
+
+- **Di chuyển UI (không đổi logic)**: xoá 4 fieldset API key rời (OpenRouter 5, Experiential Labs 5,
+  NVIDIA 3, Cohere 3) trong modal Cài đặt; chèn khối mới `dp-shared-keys-block` "🔑 API Keys —
+  OpenRouter · Experiential Labs · NVIDIA · Cohere" vào cuối dp-collapsible-content của mục "Quản lý
+  Provider & Model", gồm 4 dp-form-group theo provider giữ **nguyên toàn bộ element ID**
+  (#openrouter/explabs/nvidia/cohere-key-select-settings, #_-keys-container,
+  #btn-check-_-duplicates, #btn-test-nvidia, #nvidia-proxy-url, #*-key-status-msg) → không sửa
+  js/api-keys.js, không đụng js/send-pipeline.js, không đổi khoá localStorage. Bảng 10 key Google
+  vẫn ở nguyên vị trí cũ. Nút placeholder trong form provider (renderProviderKeyInputs,
+  js/dynamic-providers.js ~d934) đổi "phía dưới" → "bảng 🔑 API Keys ngay bên dưới". Sidebar
+  key-pool menu không đổi (vẫn copy từ slot select, giờ nằm trong dp-section).
+- **Nền opaque cho modal Cài đặt** (css/style.css ~d2090): .modal-box nền `var(--bg-glass-strong)` →
+  `var(--bg-elevated)` (sáng #ffffff, tối #141f3d), bỏ backdrop-filter: blur(14px) ở base; thêm
+  override
+  `#settings-modal { background: var(--bg-elevated); backdrop-filter: none; -webkit-backdrop-filter: none; }`
+  — modal Cài đặt không còn xuyên thấu (trắng/sáng) ở cả hai theme. Các modal khác (Export, Import,
+  Knowledge, Sync…) giữ glass blur như cũ.
+- **Kết quả**: 4 section key rời biến mất khỏi Cài đặt, key vẫn chỉnh sửa được bên trong "Quản lý
+  Provider & Model"; tìm kiếm Cài đặt vẫn khớp (dp-section là .settings-group, label provider còn
+  trong DOM); test 437/437 (52 file) + typecheck + build OK; bundle JS 850.6 KB (ngân sách 900 KB).
+- **Không commit/push.** Slice 2 (danh mục style điện thoại trong Cài đặt) chưa làm.
+</dcp-user-content>
+
 ## 2026-12-18 — Fix CI Deploy Pages: bỏ file JS chết `send-pipeline.min.js` khỏi dist
 
 - **Triệu chứng**: từ P4 (e28362a) GitHub Actions `Deploy Pages` + `Tests` fail ở

@@ -931,7 +931,7 @@
     // NVIDIA/OpenRouter/Cohere: key nhập ở bảng riêng bên dưới, không hiện ô trùng ở đây
     if (isSharedKeyProvider(providerId)) {
       const p = (window.PROVIDER_REGISTRY || {})[providerId] || {};
-      box.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;padding:6px 2px;">🔑 Key của <strong>${escapeHtml(p.label || providerId)}</strong> được nhập ở bảng <strong>${escapeHtml(p.label || providerId)} API Keys</strong> phía dưới (dùng chung một kho key), không nhập trùng ở đây.</div>`;
+      box.innerHTML = `<div style="font-size:0.78rem;color:var(--text-muted);line-height:1.45;padding:6px 2px;">🔑 Key của <strong>${escapeHtml(p.label || providerId)}</strong> được nhập trong bảng <strong>🔑 API Keys</strong> ngay bên dưới (dùng chung một kho key), không nhập trùng ở đây.</div>`;
       return;
     }
     count = Math.max(1, Math.min(20, parseInt(count, 10) || 5));

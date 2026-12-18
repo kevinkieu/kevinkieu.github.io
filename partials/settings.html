@@ -31,1077 +31,1290 @@
         Không tìm thấy
       </div>
     </div>
-    <!-- READING PREFS (P2): font size + density, one compact group -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🔤 Hiển thị tin nhắn</legend>
-      <div style="display: flex; align-items: center; gap: 8px">
-        <span style="flex: 0 0 auto; font-size: 0.9em">Cỡ chữ</span>
-        <button
-          id="btn-font-dec"
-          class="btn"
-          aria-label="Giảm cỡ chữ"
-          style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px"
-        >
-          −
-        </button>
-        <input
-          type="range"
-          id="chat-font-size-slider"
-          min="14"
-          max="20"
-          step="1"
-          value="16"
-          style="flex: 1 1 auto; min-width: 0"
-        />
-        <button
-          id="btn-font-inc"
-          class="btn"
-          aria-label="Tăng cỡ chữ"
-          style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px"
-        >
-          +
-        </button>
-        <span id="font-size-label" style="flex: 0 0 44px; text-align: center; font-weight: 600">16px</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px">
-        <span style="flex: 0 0 auto; font-size: 0.9em">Mật độ</span>
-        <select id="reading-density" class="modern-select" style="flex: 1 1 auto; min-width: 0">
-          <option value="comfortable">Thoải mái (mặc định)</option>
-          <option value="compact">Gọn</option>
-        </select>
-        <button
-          id="btn-font-reset"
-          class="btn"
-          style="flex: 0 0 auto; height: 38px; padding: 0 12px; border-radius: 10px; font-size: 0.85em"
-        >
-          Đặt lại
-        </button>
-      </div>
 
-      <!-- Bubble style (P2 remainder) -->
-      <div style="margin-top: 14px">
-        <span style="font-size: 0.9em; display: block; margin-bottom: 6px">Kiểu bong bóng</span>
-        <div
-          style="display: flex; gap: 8px; flex-wrap: wrap"
-          id="bubble-style-group"
-          role="group"
-          aria-label="Kiểu bong bóng"
-        >
-          <button
-            type="button"
-            class="btn bubble-style-option"
-            data-bubble-style-option="default"
-            aria-pressed="true"
-            style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
-          >
-            <span
-              style="
-                display: inline-block;
-                width: 22px;
-                height: 14px;
-                border-radius: 8px;
-                background: var(--primary, #2563eb);
-                vertical-align: middle;
-                margin-right: 6px;
-              "
-            ></span>
-            Mặc định
-          </button>
-          <button
-            type="button"
-            class="btn bubble-style-option"
-            data-bubble-style-option="round"
-            aria-pressed="false"
-            style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
-          >
-            <span
-              style="
-                display: inline-block;
-                width: 22px;
-                height: 14px;
-                border-radius: 14px;
-                background: var(--primary, #2563eb);
-                vertical-align: middle;
-                margin-right: 6px;
-              "
-            ></span>
-            Bo tròn nhiều
-          </button>
-          <button
-            type="button"
-            class="btn bubble-style-option"
-            data-bubble-style-option="sharp"
-            aria-pressed="false"
-            style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
-          >
-            <span
-              style="
-                display: inline-block;
-                width: 22px;
-                height: 14px;
-                border-radius: 4px;
-                background: var(--primary, #2563eb);
-                vertical-align: middle;
-                margin-right: 6px;
-              "
-            ></span>
-            Vuông/gọn
-          </button>
-        </div>
-      </div>
-    </fieldset>
+    <!-- CATEGORY LIST VIEW (shown when Settings opens) -->
+    <div id="settings-category-list" class="settings-category-list">
+      <button type="button" class="settings-category-item" data-category="giao-dien" aria-label="Mở mục Giao diện">
+        <span class="settings-category-icon">🎨</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Giao diện</span>
+          <span class="settings-category-subtitle">Cỡ chữ, màu nhấn, theme, ảnh nền</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+      <button
+        type="button"
+        class="settings-category-item"
+        data-category="nhan-vat-giong"
+        aria-label="Mở mục Nhân vật & Giọng"
+      >
+        <span class="settings-category-icon">🎭</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Nhân vật & Giọng</span>
+          <span class="settings-category-subtitle">Tính cách, danh tính, giọng đọc</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+      <button
+        type="button"
+        class="settings-category-item"
+        data-category="model-api-key"
+        aria-label="Mở mục Model & API Key"
+      >
+        <span class="settings-category-icon">⚙️</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Model & API Key</span>
+          <span class="settings-category-subtitle">Google keys, provider, mã hoá</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+      <button type="button" class="settings-category-item" data-category="chat-live" aria-label="Mở mục Chat & Live">
+        <span class="settings-category-icon">📞</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Chat & Live</span>
+          <span class="settings-category-subtitle">Cuộc gọi, system prompt, nén</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+      <button type="button" class="settings-category-item" data-category="cong-cu" aria-label="Mở mục Công cụ">
+        <span class="settings-category-icon">🌐</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Công cụ</span>
+          <span class="settings-category-subtitle">Tìm kiếm & đọc link web</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+      <button
+        type="button"
+        class="settings-category-item"
+        data-category="bo-nho-du-lieu"
+        aria-label="Mở mục Bộ nhớ & Dữ liệu"
+      >
+        <span class="settings-category-icon">💾</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Bộ nhớ & Dữ liệu</span>
+          <span class="settings-category-subtitle">Lưu trữ, SQLite, xuất file</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+      <button type="button" class="settings-category-item" data-category="he-thong" aria-label="Mở mục Hệ thống">
+        <span class="settings-category-icon">🔧</span>
+        <span class="settings-category-content">
+          <span class="settings-category-name">Hệ thống</span>
+          <span class="settings-category-subtitle">Hiệu năng, observability, phiên bản</span>
+        </span>
+        <span class="settings-category-chevron">›</span>
+      </button>
+    </div>
 
-    <!-- FOCUS MODE (P2 remainder) -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🎯 Chế độ tập trung (Focus mode)</legend>
-      <label style="display: flex; align-items: center; gap: 10px; min-height: 44px">
-        <input type="checkbox" id="focus-mode-toggle" />
-        <span
-          >Ẩn thanh bên, nút header và công cụ soạn tin phụ; chỉ giữ hội thoại, ô nhập và nút gửi. Thoát bằng nút "✕
-          Thoát tập trung" hoặc phím Esc.</span
-        >
-      </label>
-    </fieldset>
+    <!-- CATEGORY SUB-PAGES (hidden by default, shown when category tapped) -->
 
-    <!-- ACCENT COLOR PICKER (Wave 3A) -->
-    <fieldset class="settings-group collapsible-section" id="accent-settings">
-      <legend>🎨 Màu nhấn giao diện (Accent Color)</legend>
-      <div class="accent-picker" id="accent-picker" role="group" aria-label="Chọn màu nhấn">
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-default"
-          data-accent-option="default"
-          aria-pressed="true"
-          title="Mặc định theo theme"
-        >
-          <span class="accent-dot"></span><span>Mặc định</span>
-        </button>
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-cyan"
-          data-accent-option="cyan"
-          aria-pressed="false"
-          title="Cyan"
-        >
-          <span class="accent-dot"></span><span>Cyan</span>
-        </button>
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-violet"
-          data-accent-option="violet"
-          aria-pressed="false"
-          title="Tím"
-        >
-          <span class="accent-dot"></span><span>Tím</span>
-        </button>
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-emerald"
-          data-accent-option="emerald"
-          aria-pressed="false"
-          title="Lục bảo"
-        >
-          <span class="accent-dot"></span><span>Lục bảo</span>
-        </button>
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-rose"
-          data-accent-option="rose"
-          aria-pressed="false"
-          title="Hồng"
-        >
-          <span class="accent-dot"></span><span>Hồng</span>
-        </button>
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-amber"
-          data-accent-option="amber"
-          aria-pressed="false"
-          title="Hổ phách"
-        >
-          <span class="accent-dot"></span><span>Hổ phách</span>
-        </button>
-        <button
-          type="button"
-          class="accent-swatch accent-swatch-indigo"
-          data-accent-option="indigo"
-          aria-pressed="false"
-          title="Chàm"
-        >
-          <span class="accent-dot"></span><span>Chàm</span>
+    <!-- Giao diện -->
+    <div
+      id="settings-category-giao-dien"
+      class="settings-category-page"
+      role="region"
+      aria-label="Giao diện"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Giao diện</span>
         </button>
       </div>
-      <div class="accent-custom-row">
-        <label for="accent-custom-color">Màu tùy chỉnh:</label>
-        <input type="color" id="accent-custom-color" value="#2563eb" aria-label="Chọn màu nhấn tùy chỉnh" />
-        <span class="accent-current">Đang dùng: <strong id="accent-current-label">Mặc định</strong></span>
-      </div>
-      <p class="accent-hint">
-        Màu được lưu cục bộ trên thiết bị và áp dụng qua design tokens cho cả Light, Dark, AMOLED và Sepia.
-      </p>
-    </fieldset>
-
-    <!-- THEME STUDIO PRESET PACKS (P1 slice 1) -->
-    <fieldset class="settings-group collapsible-section" id="theme-pack-settings">
-      <legend>🎨 Gói giao diện (Theme Studio) — preset theme pack</legend>
-      <div class="theme-pack-grid" role="group" aria-label="Chọn gói giao diện">
-        <button type="button" class="theme-pack-card" data-theme-pack-option="default" aria-pressed="true">
-          <span class="theme-pack-preview" style="background: #f5f8fd">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #2563eb"></span>
-              <span class="theme-pack-dot" style="background: #0f172a"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Mặc định</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="minimal" aria-pressed="false">
-          <span class="theme-pack-preview" style="background: #fafafa">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #18181b"></span>
-              <span class="theme-pack-dot" style="background: #71717a"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Minimal</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="cyberpunk" aria-pressed="false">
-          <span class="theme-pack-preview" style="background: #050816">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #00ffff"></span>
-              <span class="theme-pack-dot" style="background: #ff00ff"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Cyberpunk</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="nature" aria-pressed="false">
-          <span class="theme-pack-preview" style="background: #f0fdf4">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #16a34a"></span>
-              <span class="theme-pack-dot" style="background: #84cc16"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Nature</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="pastel" aria-pressed="false">
-          <span class="theme-pack-preview" style="background: #fdf2f8">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #ec4899"></span>
-              <span class="theme-pack-dot" style="background: #a78bfa"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Pastel</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="amoled" aria-pressed="false">
-          <span class="theme-pack-preview" style="background: #000000">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #4f8cff"></span>
-              <span class="theme-pack-dot" style="background: #f8fafc"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">AMOLED</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="sepia" aria-pressed="false">
-          <span class="theme-pack-preview" style="background: #fdf6e3">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" style="background: #b8860b"></span>
-              <span class="theme-pack-dot" style="background: #3d2b1f"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Sepia</span>
-        </button>
-        <button type="button" class="theme-pack-card" data-theme-pack-option="dynamic" aria-pressed="false">
-          <span class="theme-pack-preview" id="dynamic-preview-bg" style="background: #f5f8fd">
-            <span class="theme-pack-dots">
-              <span class="theme-pack-dot" data-dynamic-swatch style="background: #2563eb"></span>
-              <span class="theme-pack-dot" data-dynamic-swatch style="background: #06b6d4"></span>
-              <span class="theme-pack-dot" data-dynamic-swatch style="background: #0f172a"></span>
-            </span>
-          </span>
-          <span class="theme-pack-name">Theo ảnh nền</span>
-        </button>
-      </div>
-      <p class="theme-pack-hint">
-        Chạm để áp dụng ngay (xem trước trực tiếp). Lưu cục bộ và đồng bộ qua Gist/backup.
-        <strong id="theme-pack-current-label">Mặc định</strong>
-      </p>
-    </fieldset>
-
-    <!-- PERSONAL WALLPAPER + DYNAMIC COLOR (P1 slice 2) -->
-    <fieldset class="settings-group collapsible-section" id="wallpaper-settings">
-      <legend>🖼️ Ảnh nền cá nhân (Wallpaper) — Dynamic Color</legend>
-      <div class="wallpaper-panel">
-        <div class="wallpaper-preview-row">
-          <div class="wallpaper-preview" id="wallpaper-preview" aria-label="Xem trước ảnh nền">
-            <span>Chưa có ảnh</span>
+      <div class="settings-category-page-content">
+        <!-- 🔤 Hiển thị tin nhắn -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🔤 Hiển thị tin nhắn</legend>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="flex: 0 0 auto; font-size: 0.9em">Cỡ chữ</span>
+            <button
+              id="btn-font-dec"
+              class="btn"
+              aria-label="Giảm cỡ chữ"
+              style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              id="chat-font-size-slider"
+              min="14"
+              max="20"
+              step="1"
+              value="16"
+              style="flex: 1 1 auto; min-width: 0"
+            />
+            <button
+              id="btn-font-inc"
+              class="btn"
+              aria-label="Tăng cỡ chữ"
+              style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px"
+            >
+              +
+            </button>
+            <span id="font-size-label" style="flex: 0 0 44px; text-align: center; font-weight: 600">16px</span>
           </div>
-          <div class="wallpaper-controls">
-            <div class="wallpaper-row">
-              <label class="wallpaper-file-label" for="wallpaper-file-input">
-                📁 Chọn ảnh nền
-                <input
-                  type="file"
-                  id="wallpaper-file-input"
-                  class="wallpaper-file-input"
-                  accept="image/*"
-                  aria-label="Chọn ảnh nền cá nhân"
-                />
-              </label>
-              <button type="button" class="wallpaper-btn wallpaper-btn-danger" id="wallpaper-remove-btn">
-                Xoá ảnh nền
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px">
+            <span style="flex: 0 0 auto; font-size: 0.9em">Mật độ</span>
+            <select id="reading-density" class="modern-select" style="flex: 1 1 auto; min-width: 0">
+              <option value="comfortable">Thoải mái (mặc định)</option>
+              <option value="compact">Gọn</option>
+            </select>
+            <button
+              id="btn-font-reset"
+              class="btn"
+              style="flex: 0 0 auto; height: 38px; padding: 0 12px; border-radius: 10px; font-size: 0.85em"
+            >
+              Đặt lại
+            </button>
+          </div>
+
+          <!-- Bubble styles (P2 remainder) -->
+          <div style="margin-top: 14px">
+            <span style="font-size: 0.9em; display: block; margin-bottom: 6px">Kiểu bong bóng</span>
+            <div
+              style="display: flex; gap: 8px; flex-wrap: wrap"
+              id="bubble-style-group"
+              role="group"
+              aria-label="Kiểu bong bóng"
+            >
+              <button
+                type="button"
+                class="btn bubble-style-option"
+                data-bubble-style-option="default"
+                aria-pressed="true"
+                style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
+              >
+                <span
+                  style="
+                    display: inline-block;
+                    width: 22px;
+                    height: 14px;
+                    border-radius: 8px;
+                    background: var(--primary, #2563eb);
+                    vertical-align: middle;
+                    margin-right: 6px;
+                  "
+                ></span>
+                Mặc định
+              </button>
+              <button
+                type="button"
+                class="btn bubble-style-option"
+                data-bubble-style-option="round"
+                aria-pressed="false"
+                style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
+              >
+                <span
+                  style="
+                    display: inline-block;
+                    width: 22px;
+                    height: 14px;
+                    border-radius: 14px;
+                    background: var(--primary, #2563eb);
+                    vertical-align: middle;
+                    margin-right: 6px;
+                  "
+                ></span>
+                Bo tròn nhiều
+              </button>
+              <button
+                type="button"
+                class="btn bubble-style-option"
+                data-bubble-style-option="sharp"
+                aria-pressed="false"
+                style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"
+              >
+                <span
+                  style="
+                    display: inline-block;
+                    width: 22px;
+                    height: 14px;
+                    border-radius: 4px;
+                    background: var(--primary, #2563eb);
+                    vertical-align: middle;
+                    margin-right: 6px;
+                  "
+                ></span>
+                Vuông/gọn
               </button>
             </div>
-            <label class="wallpaper-option">
-              <input type="checkbox" id="wallpaper-enabled" checked />
-              Hiển thị ảnh nền sau chat
-            </label>
-            <div class="wallpaper-slider-row">
-              <label for="wallpaper-blur-slider">Độ mờ nền</label>
-              <input type="range" id="wallpaper-blur-slider" min="0" max="24" step="1" value="8" />
-              <span class="wallpaper-slider-value" id="wallpaper-blur-value">8px</span>
-            </div>
-            <div class="wallpaper-slider-row">
-              <label for="wallpaper-dim-slider">Độ tối</label>
-              <input type="range" id="wallpaper-dim-slider" min="0" max="80" step="1" value="35" />
-              <span class="wallpaper-slider-value" id="wallpaper-dim-value">35%</span>
-            </div>
           </div>
-        </div>
-        <div class="wallpaper-status" id="wallpaper-status" role="status" aria-live="polite">
-          Ảnh chỉ lưu trên thiết bị này (IndexedDB), không tải lên máy chủ.
-        </div>
-        <p class="wallpaper-hint">
-          Ảnh được nén cục bộ (tối đa ~1600px, &lt;600KB). <strong>Ảnh gốc không đồng bộ Gist/backup</strong>; chỉ bảng
-          màu Dynamic Color và thiết lập độ mờ/độ tối được đồng bộ. Trên mobile ≤768px chỉ phủ lớp tối, không blur thật
-          để tiết kiệm GPU. Chọn “Theo ảnh nền” ở Theme Studio để áp dụng màu từ ảnh.
-        </p>
-      </div>
-    </fieldset>
+        </fieldset>
 
-    <!-- LIVE CALL SETTINGS -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>📞 Cấu hình Cuộc gọi Live AI</legend>
-      <div class="u-d0e1026d">
-        💡 <b>Live 3.8 + Tavily:</b> Tự động gọi Tavily Search để tra cứu thông tin Internet ngay trong khi nói chuyện.
-      </div>
-      <div class="slider-row">
-        <label>Sáng tạo thoại (Temp: <strong id="live-temp-val">0.7</strong>):</label>
-        <input type="range" id="live-temperature" min="0" max="2" step="0.1" value="0.7" />
-      </div>
-      <div style="display: flex" class="u-e90bb98e">
-        <label style="display: flex" class="u-c3ac8668">
-          <input type="checkbox" id="live-toggle-search" checked="" /> 🌐 Tự động tra cứu Tavily &amp; Đọc Link trong
-          cuộc gọi
-        </label>
-        <label style="display: flex" class="u-c3ac8668">
-          <input type="checkbox" id="live-toggle-context" checked="" /> 🧠 Kế thừa 10 tin nhắn gần nhất
-        </label>
-      </div>
-    </fieldset>
-
-    <!-- SYSTEM INSTRUCTIONS -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>⚙️ Ngữ cảnh Phiên Chat &amp; Live (System Prompt)</legend>
-      <div style="display: flex" class="u-19bf5e30">
-        <div>
-          <label class="field-label">System Instruction riêng phiên:</label>
-          <textarea
-            id="system-instruction-input"
-            rows="2"
-            class="modern-textarea"
-            placeholder="Nhập chỉ thị riêng cho phiên hiện tại..."
-          ></textarea>
-        </div>
-        <div>
-          <label class="field-label">🌍 Ngữ cảnh Toàn cục (Tự động lưu vĩnh viễn):</label>
-          <textarea
-            id="global-context-input"
-            rows="2"
-            class="modern-textarea"
-            placeholder="Nhập ngữ cảnh dùng chung cho tất cả các phiên..."
-          ></textarea>
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- PERSONA & RULES (Tính cách của Jarvis) -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🎭 Tính cách &amp; Quy tắc của Jarvis</legend>
-      <div style="display: flex" class="u-19bf5e30">
-        <div>
-          <label class="field-label" for="persona-identity-input"
-            >Danh tính mặc định (dùng khi phiên không có System Instruction):</label
-          >
-          <textarea
-            id="persona-identity-input"
-            rows="2"
-            class="modern-textarea"
-            placeholder="Bạn là Jarvis AI - trợ lý thông minh, chuẩn xác và thân thiện."
-          ></textarea>
-        </div>
-        <div>
-          <label class="field-label" for="persona-tone-input">Phong cách &amp; cách xưng hô:</label>
-          <textarea
-            id="persona-tone-input"
-            rows="2"
-            class="modern-textarea"
-            placeholder="Ví dụ: Xưng 'tôi' - gọi 'anh', trả lời ngắn gọn, đi thẳng vào ý chính, hạn chế lan man."
-          ></textarea>
-        </div>
-        <div style="display: flex" class="u-c0340b43">
-          <label style="display: flex" class="u-c3ac8668">
-            <input type="checkbox" id="persona-rule-time" checked="" /> ⏱️ Luôn nhắc mốc thời gian thực tế (tránh tính
-            sai tuổi/năm)
+        <!-- 🎯 Chế độ tập trung -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🎯 Chế độ tập trung (Focus mode)</legend>
+          <label style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+            <input type="checkbox" id="focus-mode-toggle" />
+            <span
+              >Ẩn thanh bên, nút header và công cụ soạn tin phụ; chỉ giữ hội thoại, ô nhập và nút gửi. Thoát bằng nút "✕
+              Thoát tập trung" hoặc phím Esc.</span
+            >
           </label>
-          <label style="display: flex" class="u-c3ac8668">
-            <input type="checkbox" id="persona-rule-privacy" checked="" /> 🔒 Không tự nhắc chuyện gia đình / đời tư khi
-            không được hỏi
-          </label>
-          <label style="display: flex" class="u-c3ac8668">
-            <input type="checkbox" id="persona-rule-thinking" checked="" /> 🧠 Buộc viết câu trả lời hoàn chỉnh sau khi
-            suy luận
-          </label>
-          <label style="display: flex" class="u-c3ac8668">
-            <input type="checkbox" id="persona-card-inject" checked="" /> 💉 Tự chèn thẻ tính cách ngắn vào đầu mỗi lượt
-            chat (kể cả model local)
-          </label>
-        </div>
-        <div class="u-9f2997a4">
-          Cấu hình này lưu vào backup JSON và đồng bộ Gist, không còn viết cứng trong source code.
-        </div>
-        <button id="btn-persona-reset" class="btn u-ad5b1cfb">🔄 Khôi phục mặc định</button>
-      </div>
-    </fieldset>
+        </fieldset>
 
-    <!-- PERSONA & IDENTITY (P3) - Quản lý nhiều nhân vật -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🎭 Nhân vật &amp; Danh tính (Persona & Identity)</legend>
-      <div style="margin-bottom: 12px">
-        <button id="btn-open-personas" class="btn primary" style="width: 100%" aria-label="Mở quản lý nhân vật">
-          🎭 Quản lý nhân vật (tạo/sửa/xoá/chuyển đổi)
-        </button>
-        <p class="settings-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted)">
-          Mỗi nhân vật có tên, avatar (emoji/ảnh), system prompt, giọng nói ưu tiên và các quy tắc.
-          <strong>Ảnh avatar được nén và lưu cục bộ (IndexedDB), không đồng bộ qua Gist/backup.</strong>
-          Chỉ định danh, prompt, giọng nói và quy tắc được đồng bộ.
-          <br />Tìm kiếm: "nhân vật", "persona", "tính cách", "avatar", "danh tính"
-        </p>
-        <div
-          id="active-persona-display"
-          style="margin-top: 10px; padding: 10px; background: var(--bg-card); border-radius: 8px; display: none"
-        >
-          <strong>Đang hoạt động:</strong> <span id="active-persona-name"></span>
-          <span id="active-persona-avatar" style="margin-left: 8px"></span>
-        </div>
-      </div>
-    </fieldset>
+        <!-- 🎨 Màu nhấn -->
+        <fieldset class="settings-group collapsible-section" id="accent-settings">
+          <legend>🎨 Màu nhấn giao diện (Accent Color)</legend>
+          <div class="accent-picker" id="accent-picker" role="group" aria-label="Chọn màu nhấn">
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-default"
+              data-accent-option="default"
+              aria-pressed="true"
+              title="Mặc định theo theme"
+            >
+              <span class="accent-dot"></span><span>Mặc định</span>
+            </button>
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-cyan"
+              data-accent-option="cyan"
+              aria-pressed="false"
+              title="Cyan"
+            >
+              <span class="accent-dot"></span><span>Cyan</span>
+            </button>
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-violet"
+              data-accent-option="violet"
+              aria-pressed="false"
+              title="Tím"
+            >
+              <span class="accent-dot"></span><span>Tím</span>
+            </button>
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-emerald"
+              data-accent-option="emerald"
+              aria-pressed="false"
+              title="Lục bảo"
+            >
+              <span class="accent-dot"></span><span>Lục bảo</span>
+            </button>
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-rose"
+              data-accent-option="rose"
+              aria-pressed="false"
+              title="Hồng"
+            >
+              <span class="accent-dot"></span><span>Hồng</span>
+            </button>
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-amber"
+              data-accent-option="amber"
+              aria-pressed="false"
+              title="Hổ phách"
+            >
+              <span class="accent-dot"></span><span>Hổ phách</span>
+            </button>
+            <button
+              type="button"
+              class="accent-swatch accent-swatch-indigo"
+              data-accent-option="indigo"
+              aria-pressed="false"
+              title="Chàm"
+            >
+              <span class="accent-dot"></span><span>Chàm</span>
+            </button>
+          </div>
+          <div class="accent-custom-row">
+            <label for="accent-custom-color">Màu tùy chỉnh:</label>
+            <input type="color" id="accent-custom-color" value="#2563eb" aria-label="Chọn màu nhấn tùy chỉnh" />
+            <span class="accent-current">Đang dùng: <strong id="accent-current-label">Mặc định</strong></span>
+          </div>
+          <p class="accent-hint">
+            Màu được lưu cục bộ trên thiết bị và áp dụng qua design tokens cho cả Light, Dark, AMOLED và Sepia.
+          </p>
+        </fieldset>
 
-    <!-- LONG CONTEXT COMPACTION (NÉN NGỔI CẢNH) -->
-    <fieldset class="settings-group collapsible-section u-ed0fa2d7">
-      <legend class="u-ac6b6ac9">🗜️ Nén ngữ cảnh dài hạn (Compact)</legend>
-      <div style="display: flex" class="u-19bf5e30">
-        <div>
-          <label class="field-label" for="compact-message-threshold">🧬 Số tin nhắn trong phiên để tự động nén:</label>
-          <input
-            type="number"
-            id="compact-message-threshold"
-            class="modern-input"
-            min="6"
-            max="200"
-            step="1"
-            value="16"
-          />
-          <div class="u-5430f8c7">
-            Khi phiên vượt quá số tin nhắn này (và đang bật “Nén trí nhớ dài hạn”), app tự cô đọng các tin cũ thành bộ
-            nhớ tóm tắt. Tối thiểu 6, tối đa 200.
+        <!-- 🎨 Gói giao diện -->
+        <fieldset class="settings-group collapsible-section" id="theme-pack-settings">
+          <legend>🎨 Gói giao diện (Theme Studio) — preset theme pack</legend>
+          <div class="theme-pack-grid" role="group" aria-label="Chọn gói giao diện">
+            <button type="button" class="theme-pack-card" data-theme-pack-option="default" aria-pressed="true">
+              <span class="theme-pack-preview" style="background: #f5f8fd">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #2563eb"></span>
+                  <span class="theme-pack-dot" style="background: #0f172a"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Mặc định</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="minimal" aria-pressed="false">
+              <span class="theme-pack-preview" style="background: #fafafa">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #18181b"></span>
+                  <span class="theme-pack-dot" style="background: #71717a"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Minimal</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="cyberpunk" aria-pressed="false">
+              <span class="theme-pack-preview" style="background: #050816">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #00ffff"></span>
+                  <span class="theme-pack-dot" style="background: #ff00ff"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Cyberpunk</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="nature" aria-pressed="false">
+              <span class="theme-pack-preview" style="background: #f0fdf4">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #16a34a"></span>
+                  <span class="theme-pack-dot" style="background: #84cc16"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Nature</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="pastel" aria-pressed="false">
+              <span class="theme-pack-preview" style="background: #fdf2f8">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #ec4899"></span>
+                  <span class="theme-pack-dot" style="background: #a78bfa"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Pastel</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="amoled" aria-pressed="false">
+              <span class="theme-pack-preview" style="background: #000000">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #4f8cff"></span>
+                  <span class="theme-pack-dot" style="background: #f8fafc"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">AMOLED</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="sepia" aria-pressed="false">
+              <span class="theme-pack-preview" style="background: #fdf6e3">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" style="background: #b8860b"></span>
+                  <span class="theme-pack-dot" style="background: #3d2b1f"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Sepia</span>
+            </button>
+            <button type="button" class="theme-pack-card" data-theme-pack-option="dynamic" aria-pressed="false">
+              <span class="theme-pack-preview" id="dynamic-preview-bg" style="background: #f5f8fd">
+                <span class="theme-pack-dots">
+                  <span class="theme-pack-dot" data-dynamic-swatch style="background: #2563eb"></span>
+                  <span class="theme-pack-dot" data-dynamic-swatch style="background: #06b6d4"></span>
+                  <span class="theme-pack-dot" data-dynamic-swatch style="background: #0f172a"></span>
+                </span>
+              </span>
+              <span class="theme-pack-name">Theo ảnh nền</span>
+            </button>
           </div>
-        </div>
-        <button id="btn-manual-compact" class="btn u-6236447a">🗜️ Nén ngữ cảnh ngay (Manual Compact)</button>
-        <div>
-          <div class="u-4ee12c1b">🧠 Bộ nhớ tóm tắt hiện tại của phiên:</div>
-          <div id="compact-summary-preview" class="u-d870ab4b">Chưa có bộ nhớ tóm tắt cho phiên này.</div>
-          <div style="display: flex" class="u-da39f193">
-            <button id="btn-resummarize-compact" class="btn u-758b6663">🔄 Tóm tắt lại</button>
-            <button id="btn-clear-compact" class="btn danger u-758b6663">🗑️ Xoá bộ nhớ tóm tắt</button>
-          </div>
-        </div>
-        <div id="compact-status-msg" role="status" aria-live="polite" class="u-ca49777d"></div>
-      </div>
-    </fieldset>
+          <p class="theme-pack-hint">
+            Chạm để áp dụng ngay (xem trước trực tiếp). Lưu cục bộ và đồng bộ qua Gist/backup.
+            <strong id="theme-pack-current-label">Mặc định</strong>
+          </p>
+        </fieldset>
 
-    <!-- EXTERNAL SEARCH ENGINES -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🌐 Công cụ Tìm kiếm &amp; Đọc Link Web</legend>
-      <div style="display: flex" class="u-19bf5e30">
-        <div>
-          <label class="field-label">Công cụ mặc định cho Tự Động (Auto-Search):</label>
-          <select id="auto-search-engine-input" class="modern-select">
-            <option value="tavily" selected="">⚡ Tavily AI Search (Tối ưu cho LLM)</option>
-            <option value="serper">🔎 Serper.dev Google (Chuẩn Google)</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">Tavily API Key (Dùng cho Web Search &amp; Trích xuất):</label>
-          <input type="password" id="tavily-key-input" placeholder="tvly-..." class="modern-input" />
-        </div>
-        <div>
-          <label class="field-label">Serper API Key (Dùng cho Google Search):</label>
-          <input type="password" id="serper-key-input" placeholder="Nhập Serper key..." class="modern-input" />
-        </div>
-        <div class="u-812f45fb">
-          <label style="display: flex" class="u-0e901d4b">
-            <input type="checkbox" id="hide-deepseek-thinking-checkbox" /> 🙈 Ẩn hoàn toàn khối suy luận (DeepSeek &amp;
-            Gemini - chỉ hiện kết quả)
-          </label>
-          <div class="u-dc708f9d">
-            Mặc định: Phần suy luận được thu gọn thành thanh bấm mở rộng (có đếm từ &amp; ký tự). Đánh dấu nếu muốn ẩn
-            vĩnh viễn khỏi màn hình.
-          </div>
-        </div>
-        <div class="u-b3d3cd3d">
-          <label style="display: flex" class="u-4802071e">
-            <input type="checkbox" id="hide-thinking-checkbox" /> 🙈 Ẩn khối suy luận cho TẤT CẢ model (Gemini, NVIDIA,
-            OpenRouter, dynamic...)
-          </label>
-          <div class="u-dc708f9d">
-            Khi bật: chỉ hiện kết quả cuối cùng, không hiện thanh suy luận (có bộ đếm token) hay khối thinking.
-          </div>
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- DYNAMIC PROVIDER / MODEL MANAGEMENT -->
-    <div class="settings-group dp-section u-d1249007">
-      <div class="dp-section-header u-2bf4e75a" style="display: flex" onclick="toggleDpSection()">
-        <div>
-          <div class="dp-section-title">⚙️ Quản lý Provider &amp; Model động (không cần sửa code)</div>
-          <div class="dp-section-desc">
-            Thêm/sửa/xoá provider (NVIDIA, OpenRouter, Cohere, ...) và model tương ứng. Dữ liệu lưu localStorage, đồng
-            bộ qua Gist/backup. Google và Experiential Labs là built-in, không được xoá.
-          </div>
-        </div>
-        <span id="dp-toggle-icon" class="dp-toggle-icon u-75e42141">▼</span>
-      </div>
-
-      <div id="dp-collapsible-content" class="dp-collapsible-content u-9d4c7be6">
-        <div id="dp-status-msg" class="dp-status" role="status" aria-live="polite"></div>
-
-        <!-- ============ PROVIDER FORM ============ -->
-        <div class="dp-block">
-          <div class="dp-block-header">
-            <span class="dp-block-title">🔧 Thêm / Sửa Provider</span>
-          </div>
-          <div class="dp-form-group">
-            <label class="dp-label">ID provider <span class="dp-hint">(ví dụ: openrouter)</span></label>
-            <input type="text" id="dp-provider-id" class="modern-input" placeholder="openrouter" />
-          </div>
-          <div class="dp-form-group">
-            <label class="dp-label">Nhãn hiển thị</label>
-            <input type="text" id="dp-provider-label" class="modern-input" placeholder="OpenRouter" />
-          </div>
-          <div class="dp-form-group">
-            <label class="dp-label">Base URL</label>
-            <input
-              type="text"
-              id="dp-provider-baseurl"
-              class="modern-input"
-              placeholder="https://openrouter.ai/api/v1"
-            />
-          </div>
-          <div class="dp-form-group dp-row-inline">
-            <div class="dp-form-half">
-              <label class="dp-label">Số API Key (1-20)</label>
-              <input type="number" id="dp-provider-keycount" class="modern-input" value="5" min="1" max="20" />
+        <!-- 🖼️ Ảnh nền -->
+        <fieldset class="settings-group collapsible-section" id="wallpaper-settings">
+          <legend>🖼️ Ảnh nền cá nhân (Wallpaper) — Dynamic Color</legend>
+          <div class="wallpaper-panel">
+            <div class="wallpaper-preview-row">
+              <div class="wallpaper-preview" id="wallpaper-preview" aria-label="Xem trước ảnh nền">
+                <span>Chưa có ảnh</span>
+              </div>
+              <div class="wallpaper-controls">
+                <div class="wallpaper-row">
+                  <label class="wallpaper-file-label" for="wallpaper-file-input">
+                    📁 Chọn ảnh nền
+                    <input
+                      type="file"
+                      id="wallpaper-file-input"
+                      class="wallpaper-file-input"
+                      accept="image/*"
+                      aria-label="Chọn ảnh nền cá nhân"
+                    />
+                  </label>
+                  <button type="button" class="wallpaper-btn wallpaper-btn-danger" id="wallpaper-remove-btn">
+                    Xoá ảnh nền
+                  </button>
+                </div>
+                <label class="wallpaper-option">
+                  <input type="checkbox" id="wallpaper-enabled" checked />
+                  Hiển thị ảnh nền sau chat
+                </label>
+                <div class="wallpaper-slider-row">
+                  <label for="wallpaper-blur-slider">Độ mờ nền</label>
+                  <input type="range" id="wallpaper-blur-slider" min="0" max="24" step="1" value="8" />
+                  <span class="wallpaper-slider-value" id="wallpaper-blur-value">8px</span>
+                </div>
+                <div class="wallpaper-slider-row">
+                  <label for="wallpaper-dim-slider">Độ tối</label>
+                  <input type="range" id="wallpaper-dim-slider" min="0" max="80" step="1" value="35" />
+                  <span class="wallpaper-slider-value" id="wallpaper-dim-value">35%</span>
+                </div>
+              </div>
             </div>
-            <div class="dp-form-half">
-              <label class="dp-label">Key prefix</label>
-              <input
-                type="text"
-                id="dp-provider-keyprefix"
-                class="modern-input"
-                placeholder="jarvis_provider_openrouter_api"
-              />
+            <div class="wallpaper-status" id="wallpaper-status" role="status" aria-live="polite">
+              Ảnh chỉ lưu trên thiết bị này (IndexedDB), không tải lên máy chủ.
             </div>
+            <p class="wallpaper-hint">
+              Ảnh được nén cục bộ (tối đa ~1600px, &lt;600KB). <strong>Ảnh gốc không đồng bộ Gist/backup</strong>; chỉ
+              bảng màu Dynamic Color và thiết lập độ mờ/độ tối được đồng bộ. Trên mobile ≤768px chỉ phủ lớp tối, không
+              blur thật để tiết kiệm GPU. Chọn "Theo ảnh nền" ở Theme Studio để áp dụng màu từ ảnh.
+            </p>
           </div>
-          <div class="dp-form-group">
-            <label class="dp-label">Danh sách Key</label>
-            <div id="dp-provider-keys" class="dp-key-inputs"></div>
-            <div id="dp-provider-msg" class="dp-msg"></div>
-          </div>
-          <div class="dp-actions dp-actions-stack">
-            <button id="dp-save-provider" class="btn dp-btn-primary">Lưu provider</button>
-            <button id="dp-clear-provider" class="btn dp-btn-secondary">Nhập lại</button>
-          </div>
-        </div>
-
-        <!-- ============ MODEL FORM ============ -->
-        <div class="dp-block">
-          <div class="dp-block-header">
-            <span class="dp-block-title">🤖 Thêm / Sửa Model</span>
-          </div>
-          <div class="dp-form-group">
-            <label class="dp-label">ID model</label>
-            <input type="text" id="dp-model-id" class="modern-input" placeholder="nvidia/nemotron-3.5-lightning" />
-          </div>
-          <div class="dp-form-group">
-            <label class="dp-label">Nhãn model</label>
-            <input type="text" id="dp-model-label" class="modern-input" placeholder="Nemotron Lightning" />
-          </div>
-          <div class="dp-form-group">
-            <label class="dp-label">Provider</label>
-            <select id="dp-model-provider" class="modern-select"></select>
-          </div>
-          <div class="dp-form-group dp-row-inline">
-            <div class="dp-form-half">
-              <label class="dp-label">Max input (context)</label>
-              <input type="number" id="dp-model-maxin" class="modern-input" placeholder="ví dụ: 128000" />
-            </div>
-            <div class="dp-form-half">
-              <label class="dp-label">Max output</label>
-              <input type="number" id="dp-model-maxout" class="modern-input" placeholder="ví dụ: 8192" />
-            </div>
-          </div>
-          <div id="dp-model-msg" class="dp-msg"></div>
-          <div class="dp-actions dp-actions-stack">
-            <button id="dp-save-model" class="btn dp-btn-primary">Lưu model</button>
-            <button id="dp-clear-model" class="btn dp-btn-secondary">Nhập lại</button>
-          </div>
-        </div>
-
-        <!-- ============ PROVIDER LIST ============ -->
-        <div class="dp-block dp-list-block">
-          <div class="dp-block-header">
-            <span class="dp-block-title">📋 Danh sách provider</span>
-          </div>
-          <div class="dp-list-scroll" id="dp-provider-list-wrapper">
-            <div id="dp-provider-list" class="dp-list"></div>
-          </div>
-        </div>
-
-        <!-- ============ MODEL LIST ============ -->
-        <div class="dp-block dp-list-block">
-          <div class="dp-block-header">
-            <span class="dp-block-title">📋 Danh sách model</span>
-          </div>
-          <div class="dp-list-scroll" id="dp-model-list-wrapper">
-            <div id="dp-model-list" class="dp-list"></div>
-          </div>
-          <div class="dp-list-footer">
-            <button id="dp-rebuild-select" class="btn dp-btn-outline">🔄 Cập nhật dropdown model trong chat</button>
-          </div>
-        </div>
+        </fieldset>
       </div>
     </div>
-    <!-- STORAGE & MEMORY MANAGEMENT -->
-    <fieldset class="settings-group collapsible-section u-368d59b9">
-      <legend class="u-9355a46c">💾 Bộ nhớ &amp; Trạng thái Lưu trữ (IndexedDB)</legend>
-      <div class="u-f6672dbf">
-        Toàn bộ lịch sử trò chuyện và tài liệu được lưu trong IndexedDB dung lượng lớn trên thiết bị của bạn.
-      </div>
 
-      <div class="u-524e4004">
-        <div style="display: flex" class="u-995a7e52">
-          <span>Dung lượng đã dùng: <strong id="storage-used-txt">Đang tính...</strong></span>
-          <span id="storage-quota-txt">Khả dụng: ...</span>
-        </div>
-        <div class="u-484fd58e">
-          <div id="storage-bar-progress" class="u-0f32d35c"></div>
-        </div>
-      </div>
-
-      <div style="display: flex" class="u-9b6e5a1c">
-        <div>
-          <span class="u-1c3c9d1d">Bảo vệ vĩnh viễn (Persistent):</span>
-          <span id="storage-persist-status" class="u-543246b8">Kiểm tra...</span>
-        </div>
-        <button id="btn-request-persist" class="btn u-e20d058d">🛡️ Kích hoạt</button>
-      </div>
-
-      <div style="display: flex" class="u-b5852128">
-        <button id="btn-refresh-storage" class="btn u-ed979277">🔄 Kiểm tra lại</button>
-        <button
-          id="btn-clear-temp-cache"
-          class="btn u-ed979277"
-          title="Xóa cache tìm kiếm web &amp; dữ liệu tạm, giữ nguyên lịch sử chat"
-        >
-          🧹 Dọn Cache Tạm
+    <!-- Nhân vật & Giọng -->
+    <div
+      id="settings-category-nhan-vat-giong"
+      class="settings-category-page"
+      role="region"
+      aria-label="Nhân vật & Giọng"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Nhân vật & Giọng</span>
         </button>
       </div>
-    </fieldset>
-
-    <!-- PERFORMANCE & AUTO MAINTENANCE -->
-    <fieldset class="settings-group collapsible-section u-ed0fa2d7">
-      <legend class="u-ac6b6ac9">⚡ Hiệu năng &amp; Tự bảo trì</legend>
-      <div style="display: flex" class="u-19bf5e30">
-        <div>
-          <label class="field-label" for="stall-timeout-input">⏱️ Watchdog chờ phản hồi đầu tiên (giây, 10–180):</label>
-          <input type="number" id="stall-timeout-input" class="modern-input" min="10" max="180" step="5" value="45" />
-          <div class="u-5430f8c7">
-            Nếu Google không trả về chữ nào trong khoảng này, app tự hạ cấu hình suy luận rồi thử lại thay vì treo.
+      <div class="settings-category-page-content">
+        <!-- 🎭 Tính cách & Quy tắc -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🎭 Tính cách &amp; Quy tắc của Jarvis</legend>
+          <div style="display: flex" class="u-19bf5e30">
+            <div>
+              <label class="field-label" for="persona-identity-input"
+                >Danh tính mặc định (dùng khi phiên không có System Instruction):</label
+              >
+              <textarea
+                id="persona-identity-input"
+                rows="2"
+                class="modern-textarea"
+                placeholder="Bạn là Jarvis AI - trợ lý thông minh, chuẩn xác và thân thiện."
+              ></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="persona-tone-input">Phong cách &amp; cách xưng hô:</label>
+              <textarea
+                id="persona-tone-input"
+                rows="2"
+                class="modern-textarea"
+                placeholder="Ví dụ: Xưng 'tôi' - gọi 'anh', trả lời ngắn gọn, đi thẳng vào ý chính, hạn chế lan man."
+              ></textarea>
+            </div>
+            <div style="display: flex" class="u-c0340b43">
+              <label style="display: flex" class="u-c3ac8668">
+                <input type="checkbox" id="persona-rule-time" checked="" /> ⏱️ Luôn nhắc mốc thời gian thực tế (tránh
+                tính sai tuổi/năm)
+              </label>
+              <label style="display: flex" class="u-c3ac8668">
+                <input type="checkbox" id="persona-rule-privacy" checked="" /> 🔒 Không tự nhắc chuyện gia đình / đời tư
+                khi không được hỏi
+              </label>
+              <label style="display: flex" class="u-c3ac8668">
+                <input type="checkbox" id="persona-rule-thinking" checked="" /> 🧠 Buộc viết câu trả lời hoàn chỉnh sau
+                khi suy luận
+              </label>
+              <label style="display: flex" class="u-c3ac8668">
+                <input type="checkbox" id="persona-card-inject" checked="" /> 💉 Tự chèn thẻ tính cách ngắn vào đầu mỗi
+                lượt chat (kể cả model local)
+              </label>
+            </div>
+            <div class="u-9f2997a4">
+              Cấu hình này lưu vào backup JSON và đồng bộ Gist, không còn viết cứng trong source code.
+            </div>
+            <button id="btn-persona-reset" class="btn u-ad5b1cfb">🔄 Khôi phục mặc định</button>
           </div>
-        </div>
-        <div>
-          <label style="display: flex" class="u-cee52dd6">
-            <input type="checkbox" id="lite-fallback-enabled" checked="" /> ⚡ Tự chuyển sang Gemini 3.5 Flash Lite khi
-            chờ quá lâu
-          </label>
-          <label class="field-label u-b3351c73" for="lite-fallback-input" style="display: block"
-            >⏳ Ngưỡng chờ phản hồi đầu tiên trước khi đổi model (giây, 3–60):</label
-          >
-          <input type="number" id="lite-fallback-input" class="modern-input" min="3" max="60" step="1" value="8" />
-          <div class="u-5430f8c7">
-            Đo thực tế Gemini 3.6/3.8 có lúc giữ 23–33 giây mới nhả byte đầu. Quá ngưỡng này mà chưa có chữ, app huỷ
-            lượt đang chờ, chạy lại bằng Flash Lite và báo trên bong bóng tin nhắn.
+        </fieldset>
+
+        <!-- 🎭 Nhân vật & Danh tính -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🎭 Nhân vật &amp; Danh tính (Persona & Identity)</legend>
+          <div style="margin-bottom: 12px">
+            <button id="btn-open-personas" class="btn primary" style="width: 100%" aria-label="Mở quản lý nhân vật">
+              🎭 Quản lý nhân vật (tạo/sửa/xoá/chuyển đổi)
+            </button>
+            <p class="settings-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted)">
+              Mỗi nhân vật có tên, avatar (emoji/ảnh), system prompt, giọng nói ưu tiên và các quy tắc.
+              <strong>Ảnh avatar được nén và lưu cục bộ (IndexedDB), không đồng bộ qua Gist/backup.</strong>
+              Chỉ định danh, prompt, giọng nói và quy tắc được đồng bộ.
+              <br />Tìm kiếm: "nhân vật", "persona", "tính cách", "avatar", "danh tính"
+            </p>
+            <div
+              id="active-persona-display"
+              style="margin-top: 10px; padding: 10px; background: var(--bg-card); border-radius: 8px; display: none"
+            >
+              <strong>Đang hoạt động:</strong> <span id="active-persona-name"></span>
+              <span id="active-persona-avatar" style="margin-left: 8px"></span>
+            </div>
           </div>
-        </div>
-        <label style="display: flex" class="u-cee52dd6">
-          <input type="checkbox" id="toggle-auto-cleanup" checked="" /> 🧹 Tự dọn phiên trống (0 tin nhắn) khi mở app
-        </label>
-        <label style="display: flex" class="u-cee52dd6">
-          <input
-            type="checkbox"
-            id="toggle-auto-cleanup-old"
-            title="Chỉ xoá phiên có tin nhắn cũ hơn số ngày cấu hình, KHÔNG bao giờ xoá phiên đang mở"
-          />
-          🗑️ Dọn phiên có tin nhắn cũ hơn (ngày):
-        </label>
-        <input
-          type="number"
-          id="auto-cleanup-old-days"
-          class="modern-input u-f5b798ed"
-          min="1"
-          max="365"
-          step="1"
-          value="30"
-          style="display: none"
-          placeholder="ngày"
-        />
-        <div style="display: flex" class="u-67306efe">
-          <button
-            id="btn-restore-session-backup"
-            class="btn u-ed979277"
-            title="Khôi phục hội thoại từ bản sao lưu IndexedDB"
-          >
-            ♻️ Phục hồi từ bản sao lưu
-          </button>
-          <span id="session-backup-status" role="status" aria-live="polite" class="u-99d030e8"></span>
-        </div>
-      </div>
-    </fieldset>
+        </fieldset>
 
-    <!-- OBSERVABILITY DASHBOARD (Wave 3A: local-only metrics) -->
-    <fieldset class="settings-group collapsible-section" id="observability-settings">
-      <legend>📊 Observability Dashboard (cục bộ)</legend>
-      <div id="observability-dashboard" class="obs-dashboard">
-        <div class="obs-hint">Đang tải số liệu cục bộ…</div>
+        <!-- 🎤 Giọng & Chuyển động -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🎤 Giọng &amp; Chuyển động (Voice &amp; Motion)</legend>
+          <div class="voice-motion-panel">
+            <div class="vm-subsection">
+              <h4 class="vm-subtitle">🗣️ Giọng đọc TTS theo ngữ cảnh</h4>
+              <div class="vm-grid">
+                <div class="vm-field">
+                  <label class="vm-label" for="tts-voice-chat">Chat:</label>
+                  <select id="tts-voice-chat" class="modern-select"></select>
+                  <label class="vm-label" for="tts-speed-chat">Tốc độ:</label>
+                  <input
+                    type="number"
+                    id="tts-speed-chat"
+                    class="modern-input"
+                    min="0.5"
+                    max="2.0"
+                    step="0.1"
+                    value="1.0"
+                  />
+                </div>
+                <div class="vm-field">
+                  <label class="vm-label" for="tts-voice-briefing">Bản tin:</label>
+                  <select id="tts-voice-briefing" class="modern-select"></select>
+                  <label class="vm-label" for="tts-speed-briefing">Tốc độ:</label>
+                  <input
+                    type="number"
+                    id="tts-speed-briefing"
+                    class="modern-input"
+                    min="0.5"
+                    max="2.0"
+                    step="0.1"
+                    value="1.0"
+                  />
+                </div>
+                <div class="vm-field">
+                  <label class="vm-label" for="tts-voice-translate">Phiên dịch:</label>
+                  <select id="tts-voice-translate" class="modern-select"></select>
+                  <label class="vm-label" for="tts-speed-translate">Tốc độ:</label>
+                  <input
+                    type="number"
+                    id="tts-speed-translate"
+                    class="modern-input"
+                    min="0.5"
+                    max="2.0"
+                    step="0.1"
+                    value="1.0"
+                  />
+                </div>
+              </div>
+              <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
+                Tìm: "giong doc", "toc do", "tts voice"
+              </p>
+            </div>
+            <div class="vm-subsection">
+              <h4 class="vm-subtitle">🔔 Âm thanh &amp; Rung</h4>
+              <div class="vm-row">
+                <label class="vm-checkbox-label">
+                  <input type="checkbox" id="send-sound-enabled" checked />
+                  🔊 Âm thanh gửi tin nhắn
+                </label>
+              </div>
+              <div class="vm-row">
+                <label class="vm-label" for="sound-pack-select">Gói âm thanh:</label>
+                <select id="sound-pack-select" class="modern-select">
+                  <option value="light">Nhẹ</option>
+                  <option value="minimal">Tối giản</option>
+                  <option value="none">Tắt</option>
+                </select>
+              </div>
+              <div class="vm-row">
+                <label class="vm-label" for="med-chime-select">Chuông nhắc thuốc:</label>
+                <select id="med-chime-select" class="modern-select">
+                  <option value="gentle">Nhẹ nhàng</option>
+                  <option value="bright">Tươi sáng</option>
+                  <option value="silent">Im lặng</option>
+                </select>
+              </div>
+              <div class="vm-row">
+                <label class="vm-label" for="vibration-level-select">Mức rung:</label>
+                <select id="vibration-level-select" class="modern-select">
+                  <option value="off">Tắt</option>
+                  <option value="light">Nhẹ</option>
+                  <option value="strong">Mạnh</option>
+                </select>
+              </div>
+              <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
+                Tìm: "am thanh", "rung", "vibration"
+              </p>
+            </div>
+            <div class="vm-subsection">
+              <h4 class="vm-subtitle">✨ Mức độ chuyển động</h4>
+              <div class="vm-row">
+                <label class="vm-label" for="animation-level-select">Animation:</label>
+                <select id="animation-level-select" class="modern-select">
+                  <option value="full">Đầy đủ</option>
+                  <option value="subtle">Tinh tế</option>
+                  <option value="off">Tắt</option>
+                </select>
+              </div>
+              <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
+                Tôn trọng prefers-reduced-motion. Tự giảm trên máy yếu.
+                <br />Tìm: "chuyen dong", "animation"
+              </p>
+            </div>
+          </div>
+        </fieldset>
       </div>
-    </fieldset>
+    </div>
 
-    <!-- SQLITE MIGRATION (Phase 1.3) -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🗄️ SQLite / OPFS (thử nghiệm)</legend>
-      <div style="display: flex" class="u-7ecd4568">
-        <button id="btn-migrate-sqlite" class="btn primary">🗄️ Migrate IDB → SQLite</button>
-        <button id="btn-sqlite-status" class="btn">📊 Trạng thái SQLite</button>
-        <span id="sqlite-migration-status" role="status" aria-live="polite" class="u-6ca1df54"></span>
-      </div>
-      <p class="u-85baa836">
-        One-shot, idempotent. Dữ liệu IndexedDB vẫn giữ nguyên (shim). OPFS chỉ khả dụng trên trình duyệt hỗ trợ.
-      </p>
-      <label style="display: flex" class="u-4c9d9324">
-        <input type="checkbox" id="toggle-use-sqlite" />
-        <span class="u-e32c846f">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span>
-      </label>
-      <!-- Trạng thái feature flag (thay cho thanh nổi "Svelte / SQLite off" ở góc màn hình) -->
-      <p id="sqlite-flag-status" role="status" aria-live="polite" class="u-e028e81d">
-        SQLite: đang tắt — phiên chat đọc/ghi bằng IndexedDB (feature flag
-        <code>jarvis_use_sqlite</code>).
-      </p>
-    </fieldset>
-
-    <!-- DATA EXPORT & BACKUP -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>💾 Dữ liệu &amp; Xuất tệp</legend>
-      <div style="display: flex" class="u-684c1cbe">
-        <button class="btn" onclick="exportCleanArticle()">📝 Bài sạch (MD)</button>
-        <button class="btn" onclick="exportChatPDF()">📄 Xuất PDF</button>
-        <button class="btn" onclick="exportChatDoc()">📄 Xuất Word</button>
-        <button class="btn primary" onclick="exportAllSessions()">📥 Sao lưu JSON</button>
-        <button class="btn warning" onclick="document.getElementById('import-all-input').click()">
-          📤 Khôi phục JSON
+    <!-- Model & API Key -->
+    <div
+      id="settings-category-model-api-key"
+      class="settings-category-page"
+      role="region"
+      aria-label="Model & API Key"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Model & API Key</span>
         </button>
-        <button class="btn danger" onclick="clearActiveSession()">🗑️ Xóa phiên này</button>
-        <input type="file" id="import-all-input" accept=".json" style="display: none" />
       </div>
-    </fieldset>
+      <div class="settings-category-page-content">
+        <!-- 🔑 10 Google API Keys -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🔑 10 Google API Keys</legend>
+          <div class="api-keys-grid u-31a7911a" id="api-keys-container"></div>
+          <div style="display: flex" class="u-67306efe">
+            <button id="btn-save-keys" class="btn primary">💾 Lưu Cấu Hình</button>
+            <button id="btn-check-keys" class="btn">🔍 Kiểm tra Keys</button>
+            <button id="btn-check-duplicates" class="btn">👯 Kiểm tra Trùng</button>
+            <span id="key-status-msg" class="u-6ca1df54"></span>
+          </div>
+        </fieldset>
 
-    <!-- ENCRYPTED KEY STORAGE (Phase 1.1) -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🔐 Mã hoá Key At-Rest (tuỳ chọn)</legend>
-      <div style="display: flex" class="u-7ecd4568">
-        <input
-          type="password"
-          id="keystore-passphrase-input"
-          placeholder="Passphrase (để trống = không mã hoá)"
-          class="modern-input u-9d7f4ef7"
-        />
-        <button id="btn-set-passphrase" class="btn primary">🔐 Đặt Passphrase</button>
-        <button id="btn-migrate-encrypted" class="btn">🔄 Migrate Plain→Encrypted</button>
-        <button id="btn-clear-passphrase" class="btn danger">🗑️ Tắt Mã Hoá</button>
-        <span id="keystore-status-msg" class="u-6ca1df54"></span>
-      </div>
-      <p class="u-85baa836">
-        Khi đặt passphrase, key sẽ được mã hoá AES-GCM (JVKS_) trong localStorage. Cần cùng passphrase trên mọi thiết bị
-        để giải mã. Mất passphrase = mất key.
-      </p>
-    </fieldset>
-
-    <!-- 10 GOOGLE API KEYS -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🔑 10 Google API Keys</legend>
-      <div class="api-keys-grid u-31a7911a" id="api-keys-container"></div>
-      <div style="display: flex" class="u-67306efe">
-        <button id="btn-save-keys" class="btn primary">💾 Lưu Cấu Hình</button>
-        <button id="btn-check-keys" class="btn">🔍 Kiểm tra Keys</button>
-        <button id="btn-check-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="key-status-msg" class="u-6ca1df54"></span>
-      </div>
-    </fieldset>
-
-    <!-- 5 OPENROUTER API KEYS -->
-    <fieldset class="settings-group collapsible-section u-aef89ede">
-      <legend class="u-c915b082">🛰️ 5 OpenRouter API Keys</legend>
-      <div class="settings-inline-row">
-        <span class="field-label">🔑 OpenRouter API Key (xoay tua):</span>
-        <select id="openrouter-key-select-settings" class="modern-select">
-          <option value="auto">🔄 Tự động xoay tua</option>
-        </select>
-      </div>
-      <div class="api-keys-grid u-31a7911a" id="openrouter-keys-container"></div>
-      <div style="display: flex" class="u-67306efe">
-        <button id="btn-check-openrouter-keys" class="btn">🔍 Kiểm tra OpenRouter</button>
-        <button id="btn-check-openrouter-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="openrouter-key-status-msg" class="u-6ca1df54"></span>
-      </div>
-    </fieldset>
-
-    <!-- 5 EXPERIENTIAL LABS API KEYS -->
-    <fieldset class="settings-group collapsible-section u-88bcbc38">
-      <legend class="u-0cb600cc">⚡ 5 Experiential Labs API Keys</legend>
-      <div class="settings-inline-row">
-        <span class="field-label">⚡ Experiential Labs Key (xoay tua):</span>
-        <select id="explabs-key-select-settings" class="modern-select">
-          <option value="auto">🔄 Tự động xoay tua</option>
-        </select>
-      </div>
-      <div class="api-keys-grid u-31a7911a" id="explabs-keys-container"></div>
-      <div style="display: flex" class="u-67306efe">
-        <button id="btn-check-explabs-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="explabs-key-status-msg" class="u-6ca1df54"></span>
-      </div>
-      <div class="u-390a1d8a">
-        Dùng chung cho gpt-6-luna, gpt-6.2-astra:free, deepseek-v4.1-flash, qwen4-max:free và clef. Mỗi request tự
-        chuyển sang key kế tiếp và ghi bộ đếm riêng cho từng ô.
-      </div>
-    </fieldset>
-
-    <!-- 3 NVIDIA API KEYS -->
-    <fieldset class="settings-group collapsible-section u-e2ab3ad2">
-      <legend class="u-13ef9e83">🟢 3 NVIDIA API Keys</legend>
-      <div class="settings-inline-row">
-        <span class="field-label">🟢 NVIDIA API Key (xoay tua):</span>
-        <select id="nvidia-key-select-settings" class="modern-select">
-          <option value="auto">🔄 Tự động xoay tua</option>
-        </select>
-      </div>
-      <div class="api-keys-grid u-31a7911a" id="nvidia-keys-container"></div>
-      <div class="u-3fe10881">
-        <span class="field-label">🔀 NVIDIA Proxy URL (bắt buộc khi chạy trên trình duyệt):</span>
-        <input
-          type="text"
-          id="nvidia-proxy-url"
-          class="modern-input"
-          placeholder="Để trống = dùng proxy mặc định"
-          title="Để trống sẽ dùng proxy mặc định https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1; nhập URL khác để ghi đè"
-        />
-      </div>
-      <div style="display: flex" class="u-67306efe">
-        <button id="btn-check-nvidia-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <button id="btn-test-nvidia" class="btn">🔌 Kiểm tra kết nối</button>
-        <span id="nvidia-key-status-msg" class="u-6ca1df54"></span>
-      </div>
-      <div class="u-390a1d8a">
-        Base URL: https://integrate.api.nvidia.com/v1 — dùng cho nvidia/nemotron-3.5-lightning-30b-a3b,
-        nvidia/nemotron-3.5-bolt-e4b, nvidia/nemotron-3.5-super-vl-120b-a12b, nvidia/nemotron-3-ultra-550b-a55b và
-        nvidia/nemotron-3-nano-omni-30b-a3b-reasoning. NVIDIA không trả header CORS cho trình duyệt nên app đi qua proxy
-        chuyển tiếp; để trống ô Proxy URL sẽ tự dùng proxy mặc định
-        https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1, nhập URL khác để ghi đè. Mỗi request tự chuyển sang
-        key kế tiếp và ghi bộ đếm riêng cho từng ô.
-      </div>
-    </fieldset>
-
-    <!-- 3 COHERE API KEYS -->
-    <fieldset class="settings-group collapsible-section u-c3772798">
-      <legend class="u-36e32c05">🤝 3 Cohere API Keys</legend>
-      <div class="settings-inline-row">
-        <span class="field-label">🤝 Cohere API Key (xoay tua):</span>
-        <select id="cohere-key-select-settings" class="modern-select">
-          <option value="auto">🔄 Tự động xoay tua</option>
-        </select>
-      </div>
-      <div class="api-keys-grid u-31a7911a" id="cohere-keys-container"></div>
-      <div style="display: flex" class="u-67306efe">
-        <button id="btn-check-cohere-duplicates" class="btn">👯 Kiểm tra Trùng</button>
-        <span id="cohere-key-status-msg" class="u-6ca1df54"></span>
-      </div>
-      <div class="u-390a1d8a">
-        Base URL: https://api.cohere.ai/compatibility/v1 — dùng cho command-a-plus-05-2026 và
-        command-a-reasoning-08-2025. Model Cohere native API. Mỗi request tự chuyển sang key kế tiếp và ghi bộ đếm riêng
-        cho từng ô.
-      </div>
-    </fieldset>
-
-    <!-- PHIÊN BẢN & CHẨN ĐOÁN (hiển thị trên điện thoại, không cần máy tính) -->
-    <fieldset class="settings-group collapsible-section u-160ac168">
-      <legend class="u-b8f68fb8">📋 Phiên bản &amp; Chẩn đoán Trí nhớ</legend>
-      <div style="display: flex" class="u-22f8e8c6">
-        <span id="diag-app-version" class="u-5abe871b">Phiên bản: …</span>
-        <span id="diag-ci-build" class="u-5abe871b">CI: …</span>
-      </div>
-      <div class="u-abce9a55">
-        Trạng thái nạp Trí nhớ RAG, lỗi chi tiết (nếu có), sự tồn tại của window.JarvisRAG, phần tử #knowledge-modal
-        trong DOM và tên cache Service Worker đang hoạt động.
-      </div>
-      <div style="display: grid" class="u-21f2dbc4">
-        <div class="u-e1a3cdf5">
-          <div class="u-46c49372">Trạng thái RAG</div>
-          <div id="diag-rag-state" class="u-1c3c9d1d">…</div>
-        </div>
-        <div class="u-e1a3cdf5">
-          <div class="u-46c49372">Lỗi tải file</div>
-          <div id="diag-rag-error" class="u-05f9ac94">—</div>
-        </div>
-        <div class="u-e1a3cdf5">
-          <div class="u-46c49372">window.JarvisRAG</div>
-          <div id="diag-jarvis-rag" class="u-1c3c9d1d">…</div>
-        </div>
-        <div class="u-e1a3cdf5">
-          <div class="u-46c49372">#knowledge-modal trong DOM</div>
-          <div id="diag-knowledge-modal" class="u-1c3c9d1d">…</div>
-        </div>
-        <div class="u-e1a3cdf5">
-          <div class="u-46c49372">Cache SW đang hoạt động</div>
-          <div id="diag-sw-cache" class="u-1c3c9d1d">…</div>
-        </div>
-        <div class="u-45ee4595">
-          <div class="u-46c49372">Nút kiểm tra</div>
-          <button id="btn-diag-refresh" class="btn u-9352b613">🔄 Làm mới chẩn đoán</button>
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- P4: VOICE & MOTION SETTINGS -->
-    <fieldset class="settings-group collapsible-section">
-      <legend>🎤 Giọng &amp; Chuyển động (Voice &amp; Motion)</legend>
-      <div class="voice-motion-panel">
-        <div class="vm-subsection">
-          <h4 class="vm-subtitle">🗣️ Giọng đọc TTS theo ngữ cảnh</h4>
-          <div class="vm-grid">
-            <div class="vm-field">
-              <label class="vm-label" for="tts-voice-chat">Chat:</label>
-              <select id="tts-voice-chat" class="modern-select"></select>
-              <label class="vm-label" for="tts-speed-chat">Tốc độ:</label>
-              <input
-                type="number"
-                id="tts-speed-chat"
-                class="modern-input"
-                min="0.5"
-                max="2.0"
-                step="0.1"
-                value="1.0"
-              />
+        <!-- ⚙️ Quản lý Provider & Model -->
+        <div class="settings-group dp-section u-d1249007">
+          <div class="dp-section-header u-2bf4e75a" style="display: flex" onclick="toggleDpSection()">
+            <div>
+              <div class="dp-section-title">⚙️ Quản lý Provider &amp; Model động (không cần sửa code)</div>
+              <div class="dp-section-desc">
+                Thêm/sửa/xoá provider (NVIDIA, OpenRouter, Cohere, ...) và model tương ứng. Dữ liệu lưu localStorage,
+                đồng bộ qua Gist/backup. Google và Experiential Labs là built-in, không được xoá.
+              </div>
             </div>
-            <div class="vm-field">
-              <label class="vm-label" for="tts-voice-briefing">Bản tin:</label>
-              <select id="tts-voice-briefing" class="modern-select"></select>
-              <label class="vm-label" for="tts-speed-briefing">Tốc độ:</label>
-              <input
-                type="number"
-                id="tts-speed-briefing"
-                class="modern-input"
-                min="0.5"
-                max="2.0"
-                step="0.1"
-                value="1.0"
-              />
+            <span id="dp-toggle-icon" class="dp-toggle-icon u-75e42141">▼</span>
+          </div>
+
+          <div id="dp-collapsible-content" class="dp-collapsible-content u-9d4c7be6">
+            <div id="dp-status-msg" class="dp-status" role="status" aria-live="polite"></div>
+
+            <!-- ============ PROVIDER FORM ============ -->
+            <div class="dp-block">
+              <div class="dp-block-header">
+                <span class="dp-block-title">🔧 Thêm / Sửa Provider</span>
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">ID provider <span class="dp-hint">(ví dụ: openrouter)</span></label>
+                <input type="text" id="dp-provider-id" class="modern-input" placeholder="openrouter" />
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">Nhãn hiển thị</label>
+                <input type="text" id="dp-provider-label" class="modern-input" placeholder="OpenRouter" />
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">Base URL</label>
+                <input
+                  type="text"
+                  id="dp-provider-baseurl"
+                  class="modern-input"
+                  placeholder="https://openrouter.ai/api/v1"
+                />
+              </div>
+              <div class="dp-form-group dp-row-inline">
+                <div class="dp-form-half">
+                  <label class="dp-label">Số API Key (1-20)</label>
+                  <input type="number" id="dp-provider-keycount" class="modern-input" value="5" min="1" max="20" />
+                </div>
+                <div class="dp-form-half">
+                  <label class="dp-label">Key prefix</label>
+                  <input
+                    type="text"
+                    id="dp-provider-keyprefix"
+                    class="modern-input"
+                    placeholder="jarvis_provider_openrouter_api"
+                  />
+                </div>
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">Danh sách Key</label>
+                <div id="dp-provider-keys" class="dp-key-inputs"></div>
+                <div id="dp-provider-msg" class="dp-msg"></div>
+              </div>
+              <div class="dp-actions dp-actions-stack">
+                <button id="dp-save-provider" class="btn dp-btn-primary">Lưu provider</button>
+                <button id="dp-clear-provider" class="btn dp-btn-secondary">Nhập lại</button>
+              </div>
             </div>
-            <div class="vm-field">
-              <label class="vm-label" for="tts-voice-translate">Phiên dịch:</label>
-              <select id="tts-voice-translate" class="modern-select"></select>
-              <label class="vm-label" for="tts-speed-translate">Tốc độ:</label>
-              <input
-                type="number"
-                id="tts-speed-translate"
-                class="modern-input"
-                min="0.5"
-                max="2.0"
-                step="0.1"
-                value="1.0"
-              />
+
+            <!-- ============ MODEL FORM ============ -->
+            <div class="dp-block">
+              <div class="dp-block-header">
+                <span class="dp-block-title">🤖 Thêm / Sửa Model</span>
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">ID model</label>
+                <input type="text" id="dp-model-id" class="modern-input" placeholder="nvidia/nemotron-3.5-lightning" />
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">Nhãn model</label>
+                <input type="text" id="dp-model-label" class="modern-input" placeholder="Nemotron Lightning" />
+              </div>
+              <div class="dp-form-group">
+                <label class="dp-label">Provider</label>
+                <select id="dp-model-provider" class="modern-select"></select>
+              </div>
+              <div class="dp-form-group dp-row-inline">
+                <div class="dp-form-half">
+                  <label class="dp-label">Max input (context)</label>
+                  <input type="number" id="dp-model-maxin" class="modern-input" placeholder="ví dụ: 128000" />
+                </div>
+                <div class="dp-form-half">
+                  <label class="dp-label">Max output</label>
+                  <input type="number" id="dp-model-maxout" class="modern-input" placeholder="ví dụ: 8192" />
+                </div>
+              </div>
+              <div id="dp-model-msg" class="dp-msg"></div>
+              <div class="dp-actions dp-actions-stack">
+                <button id="dp-save-model" class="btn dp-btn-primary">Lưu model</button>
+                <button id="dp-clear-model" class="btn dp-btn-secondary">Nhập lại</button>
+              </div>
+            </div>
+
+            <!-- ============ PROVIDER LIST ============ -->
+            <div class="dp-block dp-list-block">
+              <div class="dp-block-header">
+                <span class="dp-block-title">📋 Danh sách provider</span>
+              </div>
+              <div class="dp-list-scroll" id="dp-provider-list-wrapper">
+                <div id="dp-provider-list" class="dp-list"></div>
+              </div>
+            </div>
+
+            <!-- ============ MODEL LIST ============ -->
+            <div class="dp-block dp-list-block">
+              <div class="dp-block-header">
+                <span class="dp-block-title">📋 Danh sách model</span>
+              </div>
+              <div class="dp-list-scroll" id="dp-model-list-wrapper">
+                <div id="dp-model-list" class="dp-list"></div>
+              </div>
+              <div class="dp-list-footer">
+                <button id="dp-rebuild-select" class="btn dp-btn-outline">🔄 Cập nhật dropdown model trong chat</button>
+              </div>
+            </div>
+
+            <!-- ============ SHARED-KEY PROVIDER PANELS ============ -->
+            <div class="dp-block dp-shared-keys-block">
+              <div class="dp-block-header">
+                <span class="dp-block-title">🔑 API Keys — OpenRouter · Experiential Labs · NVIDIA · Cohere</span>
+              </div>
+
+              <div class="dp-form-group">
+                <div class="settings-inline-row">
+                  <span class="field-label">🛰️ OpenRouter API Key (xoay tua):</span>
+                  <select id="openrouter-key-select-settings" class="modern-select">
+                    <option value="auto">🔄 Tự động xoay tua</option>
+                  </select>
+                </div>
+                <div class="api-keys-grid u-31a7911a" id="openrouter-keys-container"></div>
+                <div style="display: flex" class="u-67306efe">
+                  <button id="btn-check-openrouter-keys" class="btn">🔍 Kiểm tra OpenRouter</button>
+                  <button id="btn-check-openrouter-duplicates" class="btn">👯 Kiểm tra Trùng</button>
+                  <span id="openrouter-key-status-msg" class="u-6ca1df54"></span>
+                </div>
+              </div>
+
+              <div class="dp-form-group">
+                <div class="settings-inline-row">
+                  <span class="field-label">⚡ Experiential Labs Key (xoay tua):</span>
+                  <select id="explabs-key-select-settings" class="modern-select">
+                    <option value="auto">🔄 Tự động xoay tua</option>
+                  </select>
+                </div>
+                <div class="api-keys-grid u-31a7911a" id="explabs-keys-container"></div>
+                <div style="display: flex" class="u-67306efe">
+                  <button id="btn-check-explabs-duplicates" class="btn">👯 Kiểm tra Trùng</button>
+                  <span id="explabs-key-status-msg" class="u-6ca1df54"></span>
+                </div>
+                <div class="u-390a1d8a">
+                  Dùng chung cho gpt-6-luna, gpt-6.2-astra:free, deepseek-v4.1-flash, qwen4-max:free và clef. Mỗi
+                  request tự chuyển sang key kế tiếp và ghi bộ đếm riêng cho từng ô.
+                </div>
+              </div>
+
+              <div class="dp-form-group">
+                <div class="settings-inline-row">
+                  <span class="field-label">🟢 NVIDIA API Key (xoay tua):</span>
+                  <select id="nvidia-key-select-settings" class="modern-select">
+                    <option value="auto">🔄 Tự động xoay tua</option>
+                  </select>
+                </div>
+                <div class="api-keys-grid u-31a7911a" id="nvidia-keys-container"></div>
+                <div class="u-3fe10881">
+                  <span class="field-label">🔀 NVIDIA Proxy URL (bắt buộc khi chạy trên trình duyệt):</span>
+                  <input
+                    type="text"
+                    id="nvidia-proxy-url"
+                    class="modern-input"
+                    placeholder="Để trống = dùng proxy mặc định"
+                    title="Để trống sẽ dùng proxy mặc định https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1; nhập URL khác để ghi đè"
+                  />
+                </div>
+                <div style="display: flex" class="u-67306efe">
+                  <button id="btn-check-nvidia-duplicates" class="btn">👯 Kiểm tra Trùng</button>
+                  <button id="btn-test-nvidia" class="btn">🔌 Kiểm tra kết nối</button>
+                  <span id="nvidia-key-status-msg" class="u-6ca1df54"></span>
+                </div>
+                <div class="u-390a1d8a">
+                  Base URL: https://integrate.api.nvidia.com/v1 — dùng cho nvidia/nemotron-3.5-lightning-30b-a3b,
+                  nvidia/nemotron-3.5-bolt-e4b, nvidia/nemotron-3.5-super-vl-120b-a12b,
+                  nvidia/nemotron-3-ultra-550b-a55b và nvidia/nemotron-3-nano-omni-30b-a3b-reasoning. NVIDIA không trả
+                  header CORS cho trình duyệt nên app đi qua proxy chuyển tiếp; để trống ô Proxy URL sẽ tự dùng proxy
+                  mặc định https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1, nhập URL khác để ghi đè. Mỗi
+                  request tự chuyển sang key kế tiếp và ghi bộ đếm riêng cho từng ô.
+                </div>
+              </div>
+
+              <div class="dp-form-group">
+                <div class="settings-inline-row">
+                  <span class="field-label">🤝 Cohere API Key (xoay tua):</span>
+                  <select id="cohere-key-select-settings" class="modern-select">
+                    <option value="auto">🔄 Tự động xoay tua</option>
+                  </select>
+                </div>
+                <div class="api-keys-grid u-31a7911a" id="cohere-keys-container"></div>
+                <div style="display: flex" class="u-67306efe">
+                  <button id="btn-check-cohere-duplicates" class="btn">👯 Kiểm tra Trùng</button>
+                  <span id="cohere-key-status-msg" class="u-6ca1df54"></span>
+                </div>
+                <div class="u-390a1d8a">
+                  Base URL: https://api.cohere.ai/compatibility/v1 — dùng cho command-a-plus-05-2026 và
+                  command-a-reasoning-08-2025. Model Cohere native API. Mỗi request tự chuyển sang key kế tiếp và ghi bộ
+                  đếm riêng cho từng ô.
+                </div>
+              </div>
             </div>
           </div>
-          <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
-            Tìm: "giong doc", "toc do", "tts voice"
+        </div>
+
+        <!-- 🔐 Mã hoá Key At-Rest -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🔐 Mã hoá Key At-Rest (tuỳ chọn)</legend>
+          <div style="display: flex" class="u-7ecd4568">
+            <input
+              type="password"
+              id="keystore-passphrase-input"
+              placeholder="Passphrase (để trống = không mã hoá)"
+              class="modern-input u-9d7f4ef7"
+            />
+            <button id="btn-set-passphrase" class="btn primary">🔐 Đặt Passphrase</button>
+            <button id="btn-migrate-encrypted" class="btn">🔄 Migrate Plain→Encrypted</button>
+            <button id="btn-clear-passphrase" class="btn danger">🗑️ Tắt Mã Hoá</button>
+            <span id="keystore-status-msg" class="u-6ca1df54"></span>
+          </div>
+          <p class="u-85baa836">
+            Khi đặt passphrase, key sẽ được mã hoá AES-GCM (JVKS_) trong localStorage. Cần cùng passphrase trên mọi
+            thiết bị để giải mã. Mất passphrase = mất key.
           </p>
-        </div>
-        <div class="vm-subsection">
-          <h4 class="vm-subtitle">🔔 Âm thanh &amp; Rung</h4>
-          <div class="vm-row">
-            <label class="vm-checkbox-label">
-              <input type="checkbox" id="send-sound-enabled" checked />
-              🔊 Âm thanh gửi tin nhắn
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- Chat & Live -->
+    <div
+      id="settings-category-chat-live"
+      class="settings-category-page"
+      role="region"
+      aria-label="Chat & Live"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Chat & Live</span>
+        </button>
+      </div>
+      <div class="settings-category-page-content">
+        <!-- 📞 Cấu hình Cuộc gọi Live -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>📞 Cấu hình Cuộc gọi Live AI</legend>
+          <div class="u-d0e1026d">
+            💡 <b>Live 3.8 + Tavily:</b> Tự động gọi Tavily Search để tra cứu thông tin Internet ngay trong khi nói
+            chuyện.
+          </div>
+          <div class="slider-row">
+            <label>Sáng tạo thoại (Temp: <strong id="live-temp-val">0.7</strong>):</label>
+            <input type="range" id="live-temperature" min="0" max="2" step="0.1" value="0.7" />
+          </div>
+          <div style="display: flex" class="u-e90bb98e">
+            <label style="display: flex" class="u-c3ac8668">
+              <input type="checkbox" id="live-toggle-search" checked="" /> 🌐 Tự động tra cứu Tavily &amp; Đọc Link
+              trong cuộc gọi
+            </label>
+            <label style="display: flex" class="u-c3ac8668">
+              <input type="checkbox" id="live-toggle-context" checked="" /> 🧠 Kế thừa 10 tin nhắn gần nhất
             </label>
           </div>
-          <div class="vm-row">
-            <label class="vm-label" for="sound-pack-select">Gói âm thanh:</label>
-            <select id="sound-pack-select" class="modern-select">
-              <option value="light">Nhẹ</option>
-              <option value="minimal">Tối giản</option>
-              <option value="none">Tắt</option>
-            </select>
+        </fieldset>
+
+        <!-- ⚙️ Ngữ cảnh Phiên Chat & Live -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>⚙️ Ngữ cảnh Phiên Chat &amp; Live (System Prompt)</legend>
+          <div style="display: flex" class="u-19bf5e30">
+            <div>
+              <label class="field-label">System Instruction riêng phiên:</label>
+              <textarea
+                id="system-instruction-input"
+                rows="2"
+                class="modern-textarea"
+                placeholder="Nhập chỉ thị riêng cho phiên hiện tại..."
+              ></textarea>
+            </div>
+            <div>
+              <label class="field-label">🌍 Ngữ cảnh Toàn cục (Tự động lưu vĩnh viễn):</label>
+              <textarea
+                id="global-context-input"
+                rows="2"
+                class="modern-textarea"
+                placeholder="Nhập ngữ cảnh dùng chung cho tất cả các phiên..."
+              ></textarea>
+            </div>
           </div>
-          <div class="vm-row">
-            <label class="vm-label" for="med-chime-select">Chuông nhắc thuốc:</label>
-            <select id="med-chime-select" class="modern-select">
-              <option value="gentle">Nhẹ nhàng</option>
-              <option value="bright">Tươi sáng</option>
-              <option value="silent">Im lặng</option>
-            </select>
+        </fieldset>
+
+        <!-- 🗜️ Nén ngữ cảnh dài hạn -->
+        <fieldset class="settings-group collapsible-section u-ed0fa2d7">
+          <legend class="u-ac6b6ac9">🗜️ Nén ngữ cảnh dài hạn (Compact)</legend>
+          <div style="display: flex" class="u-19bf5e30">
+            <div>
+              <label class="field-label" for="compact-message-threshold"
+                >🧬 Số tin nhắn trong phiên để tự động nén:</label
+              >
+              <input
+                type="number"
+                id="compact-message-threshold"
+                class="modern-input"
+                min="6"
+                max="200"
+                step="1"
+                value="16"
+              />
+              <div class="u-5430f8c7">
+                Khi phiên vượt quá số tin nhắn này (và đang bật "Nén trí nhớ dài hạn"), app tự cô đọng các tin cũ thành
+                bộ nhớ tóm tắt. Tối thiểu 6, tối đa 200.
+              </div>
+            </div>
+            <button id="btn-manual-compact" class="btn u-6236447a">🗜️ Nén ngữ cảnh ngay (Manual Compact)</button>
+            <div>
+              <div class="u-4ee12c1b">🧠 Bộ nhớ tóm tắt hiện tại của phiên:</div>
+              <div id="compact-summary-preview" class="u-d870ab4b">Chưa có bộ nhớ tóm tắt cho phiên này.</div>
+              <div style="display: flex" class="u-da39f193">
+                <button id="btn-resummarize-compact" class="btn u-758b6663">🔄 Tóm tắt lại</button>
+                <button id="btn-clear-compact" class="btn danger u-758b6663">🗑️ Xoá bộ nhớ tóm tắt</button>
+              </div>
+            </div>
+            <div id="compact-status-msg" role="status" aria-live="polite" class="u-ca49777d"></div>
           </div>
-          <div class="vm-row">
-            <label class="vm-label" for="vibration-level-select">Mức rung:</label>
-            <select id="vibration-level-select" class="modern-select">
-              <option value="off">Tắt</option>
-              <option value="light">Nhẹ</option>
-              <option value="strong">Mạnh</option>
-            </select>
-          </div>
-          <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tìm: "am thanh", "rung", "vibration"</p>
-        </div>
-        <div class="vm-subsection">
-          <h4 class="vm-subtitle">✨ Mức độ chuyển động</h4>
-          <div class="vm-row">
-            <label class="vm-label" for="animation-level-select">Animation:</label>
-            <select id="animation-level-select" class="modern-select">
-              <option value="full">Đầy đủ</option>
-              <option value="subtle">Tinh tế</option>
-              <option value="off">Tắt</option>
-            </select>
-          </div>
-          <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">
-            Tôn trọng prefers-reduced-motion. Tự giảm trên máy yếu.
-            <br />Tìm: "chuyen dong", "animation"
-          </p>
-        </div>
+        </fieldset>
       </div>
-    </fieldset>
+    </div>
+
+    <!-- Công cụ -->
+    <div
+      id="settings-category-cong-cu"
+      class="settings-category-page"
+      role="region"
+      aria-label="Công cụ"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Công cụ</span>
+        </button>
+      </div>
+      <div class="settings-category-page-content">
+        <!-- 🌐 Công cụ Tìm kiếm & Đọc Link Web -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🌐 Công cụ Tìm kiếm &amp; Đọc Link Web</legend>
+          <div style="display: flex" class="u-19bf5e30">
+            <div>
+              <label class="field-label">Công cụ mặc định cho Tự Động (Auto-Search):</label>
+              <select id="auto-search-engine-input" class="modern-select">
+                <option value="tavily" selected="">⚡ Tavily AI Search (Tối ưu cho LLM)</option>
+                <option value="serper">🔎 Serper.dev Google (Chuẩn Google)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Tavily API Key (Dùng cho Web Search &amp; Trích xuất):</label>
+              <input type="password" id="tavily-key-input" placeholder="tvly-..." class="modern-input" />
+            </div>
+            <div>
+              <label class="field-label">Serper API Key (Dùng cho Google Search):</label>
+              <input type="password" id="serper-key-input" placeholder="Nhập Serper key..." class="modern-input" />
+            </div>
+            <div class="u-812f45fb">
+              <label style="display: flex" class="u-0e901d4b">
+                <input type="checkbox" id="hide-deepseek-thinking-checkbox" /> 🙈 Ẩn hoàn toàn khối suy luận (DeepSeek
+                &amp; Gemini - chỉ hiện kết quả)
+              </label>
+              <div class="u-dc708f9d">
+                Mặc định: Phần suy luận được thu gọn thành thanh bấm mở rộng (có đếm từ &amp; ký tự). Đánh dấu nếu muốn
+                ẩn vĩnh viễn khỏi màn hình.
+              </div>
+            </div>
+            <div class="u-b3d3cd3d">
+              <label style="display: flex" class="u-4802071e">
+                <input type="checkbox" id="hide-thinking-checkbox" /> 🙈 Ẩn khối suy luận cho TẤT CẢ model (Gemini,
+                NVIDIA, OpenRouter, dynamic...)
+              </label>
+              <div class="u-dc708f9d">
+                Khi bật: chỉ hiện kết quả cuối cùng, không hiện thanh suy luận (có bộ đếm token) hay khối thinking.
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- Bộ nhớ & Dữ liệu -->
+    <div
+      id="settings-category-bo-nho-du-lieu"
+      class="settings-category-page"
+      role="region"
+      aria-label="Bộ nhớ & Dữ liệu"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Bộ nhớ & Dữ liệu</span>
+        </button>
+      </div>
+      <div class="settings-category-page-content">
+        <!-- 💾 Bộ nhớ & Trạng thái Lưu trữ -->
+        <fieldset class="settings-group collapsible-section u-368d59b9">
+          <legend class="u-9355a46c">💾 Bộ nhớ &amp; Trạng thái Lưu trữ (IndexedDB)</legend>
+          <div class="u-f6672dbf">
+            Toàn bộ lịch sử trò chuyện và tài liệu được lưu trong IndexedDB dung lượng lớn trên thiết bị của bạn.
+          </div>
+
+          <div class="u-524e4004">
+            <div style="display: flex" class="u-995a7e52">
+              <span>Dung lượng đã dùng: <strong id="storage-used-txt">Đang tính...</strong></span>
+              <span id="storage-quota-txt">Khả dụng: ...</span>
+            </div>
+            <div class="u-484fd58e">
+              <div id="storage-bar-progress" class="u-0f32d35c"></div>
+            </div>
+          </div>
+
+          <div style="display: flex" class="u-9b6e5a1c">
+            <div>
+              <span class="u-1c3c9d1d">Bảo vệ vĩnh viễn (Persistent):</span>
+              <span id="storage-persist-status" class="u-543246b8">Kiểm tra...</span>
+            </div>
+            <button id="btn-request-persist" class="btn u-e20d058d">🛡️ Kích hoạt</button>
+          </div>
+
+          <div style="display: flex" class="u-b5852128">
+            <button id="btn-refresh-storage" class="btn u-ed979277">🔄 Kiểm tra lại</button>
+            <button
+              id="btn-clear-temp-cache"
+              class="btn u-ed979277"
+              title="Xóa cache tìm kiếm web &amp; dữ liệu tạm, giữ nguyên lịch sử chat"
+            >
+              🧹 Dọn Cache Tạm
+            </button>
+          </div>
+        </fieldset>
+
+        <!-- 🗄️ SQLite / OPFS -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🗄️ SQLite / OPFS (thử nghiệm)</legend>
+          <div style="display: flex" class="u-7ecd4568">
+            <button id="btn-migrate-sqlite" class="btn primary">🗄️ Migrate IDB → SQLite</button>
+            <button id="btn-sqlite-status" class="btn">📊 Trạng thái SQLite</button>
+            <span id="sqlite-migration-status" role="status" aria-live="polite" class="u-6ca1df54"></span>
+          </div>
+          <p class="u-85baa836">
+            One-shot, idempotent. Dữ liệu IndexedDB vẫn giữ nguyên (shim). OPFS chỉ khả dụng trên trình duyệt hỗ trợ.
+          </p>
+          <label style="display: flex" class="u-4c9d9324">
+            <input type="checkbox" id="toggle-use-sqlite" />
+            <span class="u-e32c846f">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span>
+          </label>
+          <!-- Trạng thái feature flag -->
+          <p id="sqlite-flag-status" role="status" aria-live="polite" class="u-e028e81d">
+            SQLite: đang tắt — phiên chat đọc/ghi bằng IndexedDB (feature flag
+            <code>jarvis_use_sqlite</code>).
+          </p>
+        </fieldset>
+
+        <!-- 💾 Dữ liệu & Xuất tệp -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>💾 Dữ liệu &amp; Xuất tệp</legend>
+          <div style="display: flex" class="u-684c1cbe">
+            <button class="btn" onclick="exportCleanArticle()">📝 Bài sạch (MD)</button>
+            <button class="btn" onclick="exportChatPDF()">📄 Xuất PDF</button>
+            <button class="btn" onclick="exportChatDoc()">📄 Xuất Word</button>
+            <button class="btn primary" onclick="exportAllSessions()">📥 Sao lưu JSON</button>
+            <button class="btn warning" onclick="document.getElementById('import-all-input').click()">
+              📤 Khôi phục JSON
+            </button>
+            <button class="btn danger" onclick="clearActiveSession()">🗑️ Xóa phiên này</button>
+            <input type="file" id="import-all-input" accept=".json" style="display: none" />
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- Hệ thống -->
+    <div
+      id="settings-category-he-thong"
+      class="settings-category-page"
+      role="region"
+      aria-label="Hệ thống"
+      style="display: none"
+    >
+      <div class="settings-category-page-header">
+        <button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục">
+          <span class="settings-back-arrow">‹</span>
+          <span>Hệ thống</span>
+        </button>
+      </div>
+      <div class="settings-category-page-content">
+        <!-- ⚡ Hiệu năng & Tự bảo trì -->
+        <fieldset class="settings-group collapsible-section u-ed0fa2d7">
+          <legend class="u-ac6b6ac9">⚡ Hiệu năng &amp; Tự bảo trì</legend>
+          <div style="display: flex" class="u-19bf5e30">
+            <div>
+              <label class="field-label" for="stall-timeout-input"
+                >⏱️ Watchdog chờ phản hồi đầu tiên (giây, 10–180):</label
+              >
+              <input
+                type="number"
+                id="stall-timeout-input"
+                class="modern-input"
+                min="10"
+                max="180"
+                step="5"
+                value="45"
+              />
+              <div class="u-5430f8c7">
+                Nếu Google không trả về chữ nào trong khoảng này, app tự hạ cấu hình suy luận rồi thử lại thay vì treo.
+              </div>
+            </div>
+            <div>
+              <label style="display: flex" class="u-cee52dd6">
+                <input type="checkbox" id="lite-fallback-enabled" checked="" /> ⚡ Tự chuyển sang Gemini 3.5 Flash Lite
+                khi chờ quá lâu
+              </label>
+              <label class="field-label u-b3351c73" for="lite-fallback-input" style="display: block"
+                >⏳ Ngưỡng chờ phản hồi đầu tiên trước khi đổi model (giây, 3–60):</label
+              >
+              <input type="number" id="lite-fallback-input" class="modern-input" min="3" max="60" step="1" value="8" />
+              <div class="u-5430f8c7">
+                Đo thực tế Gemini 3.6/3.8 có lúc giữ 23–33 giây mới nhả byte đầu. Quá ngưỡng này mà chưa có chữ, app huỷ
+                lượt đang chờ, chạy lại bằng Flash Lite và báo trên bong bóng tin nhắn.
+              </div>
+            </div>
+            <label style="display: flex" class="u-cee52dd6">
+              <input type="checkbox" id="toggle-auto-cleanup" checked="" /> 🧹 Tự dọn phiên trống (0 tin nhắn) khi mở
+              app
+            </label>
+            <label style="display: flex" class="u-cee52dd6">
+              <input
+                type="checkbox"
+                id="toggle-auto-cleanup-old"
+                title="Chỉ xoá phiên có tin nhắn cũ hơn số ngày cấu hình, KHÔNG bao giờ xoá phiên đang mở"
+              />
+              🗑️ Dọn phiên có tin nhắn cũ hơn (ngày):
+            </label>
+            <input
+              type="number"
+              id="auto-cleanup-old-days"
+              class="modern-input u-f5b798ed"
+              min="1"
+              max="365"
+              step="1"
+              value="30"
+              style="display: none"
+              placeholder="ngày"
+            />
+            <div style="display: flex" class="u-67306efe">
+              <button
+                id="btn-restore-session-backup"
+                class="btn u-ed979277"
+                title="Khôi phục hội thoại từ bản sao lưu IndexedDB"
+              >
+                ♻️ Phục hồi từ bản sao lưu
+              </button>
+              <span id="session-backup-status" role="status" aria-live="polite" class="u-99d030e8"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 📊 Observability Dashboard -->
+        <fieldset class="settings-group collapsible-section" id="observability-settings">
+          <legend>📊 Observability Dashboard (cục bộ)</legend>
+          <div id="observability-dashboard" class="obs-dashboard">
+            <div class="obs-hint">Đang tải số liệu cục bộ…</div>
+          </div>
+        </fieldset>
+
+        <!-- 📋 Phiên bản & Chẩn đoán Trí nhớ -->
+        <fieldset class="settings-group collapsible-section u-160ac168">
+          <legend class="u-b8f68fb8">📋 Phiên bản &amp; Chẩn đoán Trí nhớ</legend>
+          <div style="display: flex" class="u-22f8e8c6">
+            <span id="diag-app-version" class="u-5abe871b">Phiên bản: …</span>
+            <span id="diag-ci-build" class="u-5abe871b">CI: …</span>
+          </div>
+          <div class="u-abce9a55">
+            Trạng thái nạp Trí nhớ RAG, lỗi chi tiết (nếu có), sự tồn tại của window.JarvisRAG, phần tử #knowledge-modal
+            trong DOM và tên cache Service Worker đang hoạt động.
+          </div>
+          <div style="display: grid" class="u-21f2dbc4">
+            <div class="u-e1a3cdf5">
+              <div class="u-46c49372">Trạng thái RAG</div>
+              <div id="diag-rag-state" class="u-1c3c9d1d">…</div>
+            </div>
+            <div class="u-e1a3cdf5">
+              <div class="u-46c49372">Lỗi tải file</div>
+              <div id="diag-rag-error" class="u-05f9ac94">—</div>
+            </div>
+            <div class="u-e1a3cdf5">
+              <div class="u-46c49372">window.JarvisRAG</div>
+              <div id="diag-jarvis-rag" class="u-1c3c9d1d">…</div>
+            </div>
+            <div class="u-e1a3cdf5">
+              <div class="u-46c49372">#knowledge-modal trong DOM</div>
+              <div id="diag-knowledge-modal" class="u-1c3c9d1d">…</div>
+            </div>
+            <div class="u-e1a3cdf5">
+              <div class="u-46c49372">Cache SW đang hoạt động</div>
+              <div id="diag-sw-cache" class="u-1c3c9d1d">…</div>
+            </div>
+            <div class="u-45ee4595">
+              <div class="u-46c49372">Nút kiểm tra</div>
+              <button id="btn-diag-refresh" class="btn u-9352b613">🔄 Làm mới chẩn đoán</button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </div>
   </div>
 </div>

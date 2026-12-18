@@ -2095,7 +2095,7 @@ think {
   transform: translate(-50%, -50%);
   width: 92%;
   max-width: 640px;
-  background: var(--bg-glass-strong);
+  background: var(--bg-elevated);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xl), var(--glass-highlight);
   border: 1px solid var(--border-glass);
@@ -2104,9 +2104,13 @@ think {
   max-height: 85vh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   animation: modalRise 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Nền Cài đặt & modal opaque — không cho thấy nền sau (blur + nền trong suốt) */
+#settings-modal {
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 @keyframes modalRise {
   from {
@@ -2246,6 +2250,163 @@ think {
   font-size: 0.85rem;
   color: var(--text-muted);
   text-align: center;
+}
+
+/* ==========================================================================
+   SETTINGS CATEGORY LIST (phone-style navigation)
+   ========================================================================== */
+.settings-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 16px;
+}
+
+.settings-category-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.settings-category-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--primary);
+}
+
+.settings-category-item:active {
+  background: var(--bg-active);
+}
+
+.settings-category-icon {
+  font-size: 1.5rem;
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-category-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-category-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.settings-category-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-category-chevron {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+/* CATEGORY SUB-PAGE */
+.settings-category-page {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 16px;
+}
+
+.settings-category-page[role='region'] {
+  display: flex;
+}
+
+.settings-category-page-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.settings-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.settings-back-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--primary);
+}
+
+.settings-back-arrow {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.settings-category-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Hide category list when a sub-page is shown */
+.settings-category-list.hidden {
+  display: none;
+}
+
+/* Reduced motion for category navigation */
+@media (prefers-reduced-motion: reduce) {
+  .settings-category-item {
+    transition: none;
+  }
+  .settings-back-btn {
+    transition: none;
+  }
+}
+
+/* Mobile: ensure tap targets >= 44px */
+@media (max-width: 768px) {
+  .settings-category-item {
+    min-height: 64px;
+    padding: 14px 12px;
+  }
+  .settings-back-btn {
+    min-height: 48px;
+    padding: 10px 14px;
+  }
 }
 
 .dp-collapsible-content.collapsed {

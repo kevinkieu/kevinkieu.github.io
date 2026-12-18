@@ -1068,6 +1068,8 @@ window.openSettingsModal = async scrollTargetId => {
       if (empty) empty.style.display = 'none';
     }
   } catch (_) {}
+  // Reset to category list when Settings opens
+  showSettingsCategoryList();
   appRenderCompactSummary();
   refreshDiagnostics();
   try {
@@ -1086,7 +1088,61 @@ window.openSettingsModal = async scrollTargetId => {
       document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' })
     );
   }
+  // Wire category navigation (only once)
+  wireSettingsCategoryNavigation();
 };
+
+// Settings category navigation (phone-style: list -> sub-page -> back)
+function wireSettingsCategoryNavigation() {
+  if (window.__settingsCategoryWired) return;
+  window.__settingsCategoryWired = true;
+
+  const categoryList = document.getElementById('settings-category-list');
+  if (!categoryList) return;
+
+  // Category item clicks: open sub-page
+  categoryList.addEventListener('click', function (e) {
+    const item = e.target.closest('.settings-category-item');
+    if (!item) return;
+    const category = item.dataset.category;
+    if (!category) return;
+    openSettingsCategory(category);
+  });
+
+  // Back button clicks: return to category list
+  document.addEventListener('click', function (e) {
+    const backBtn = e.target.closest('.settings-back-btn');
+    if (!backBtn) return;
+    const backTo = backBtn.dataset.backTo;
+    if (backTo === 'category-list') {
+      showSettingsCategoryList();
+    }
+  });
+}
+
+function openSettingsCategory(category) {
+  const categoryList = document.getElementById('settings-category-list');
+  const categoryPage = document.getElementById('settings-category-' + category);
+  if (!categoryList || !categoryPage) return;
+
+  // Hide category list, show sub-page
+  categoryList.classList.add('hidden');
+  categoryPage.style.display = 'flex';
+
+  // Scroll to top of sub-page
+  categoryPage.scrollTop = 0;
+}
+
+function showSettingsCategoryList() {
+  const categoryList = document.getElementById('settings-category-list');
+  if (!categoryList) return;
+
+  // Hide all category pages, show list
+  document.querySelectorAll('.settings-category-page').forEach(page => {
+    page.style.display = 'none';
+  });
+  categoryList.classList.remove('hidden');
+}
 
 // Điền phiên bản + chẩn đoán Trí nhớ vào modal Cài đặt (hiện trên điện thoại).
 function refreshDiagnostics() {
@@ -2054,6 +2110,8 @@ function wireSettingsSearch() {
     const nq = _settingsNorm(q);
     const sections = Array.from(document.querySelectorAll('#settings-modal .settings-group'));
     let anyVisible = false;
+    let firstMatchCategory = null;
+
     sections.forEach(sec => {
       const desc = sectionDescriptor(sec);
       let match = true;
@@ -2068,7 +2126,16 @@ function wireSettingsSearch() {
       sec.style.display = match ? '' : 'none';
       if (match) {
         anyVisible = true;
-        if (nq) autoOpen(sec);
+        if (nq) {
+          autoOpen(sec);
+          // Find which category page contains this section
+          if (!firstMatchCategory) {
+            const categoryPage = sec.closest('.settings-category-page');
+            if (categoryPage) {
+              firstMatchCategory = categoryPage.id.replace('settings-category-', '');
+            }
+          }
+        }
       }
     });
     if (empty) {
@@ -2077,6 +2144,11 @@ function wireSettingsSearch() {
     if (!nq) {
       if (typeof window.restoreSettingsAccordion === 'function') window.restoreSettingsAccordion();
       if (typeof window.restoreDpCollapseState === 'function') window.restoreDpCollapseState();
+      // Return to category list when search is cleared
+      showSettingsCategoryList();
+    } else if (anyVisible && firstMatchCategory) {
+      // Open the category containing the first match
+      openSettingsCategory(firstMatchCategory);
     }
   }
 
