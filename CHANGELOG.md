@@ -1,3 +1,23 @@
+## 2026-12-18 — Hotfix: hoàn nguyên modal Nhân vật về div+overlay (Wave B slice 2 regression)
+
+- **Bug**: Sau Wave B slice 2, chạm Cài đặt → Nhân vật → Quản lý Nhân vật làm đơ toàn app: native
+  `<dialog>` mở ở top-layer làm mọi thứ khác `inert`, nhưng CSS `.modal-box` (mobile full-screen,
+  `position: fixed; top/left 50%; transform: translate`, UA `dialog:modal` `inset:0/margin:auto`)
+  khiến hộp thoại phủ kín màn hình/ lệch, nút × không xử lý được do delegation toàn cục
+  `closeModals` ẩn cả settings; ESC gọi `closeActiveModal()` đóng settings trước nên personas dialog
+  còn treo top-layer.
+- **Cách sửa**: Hoàn nguyên `personas-modal` và `persona-edit-modal` trong `js/persona-store.js` về
+  `div` + `#modal-overlay` (overlay toggle, `style.display`), tái dùng pattern cũ đã ổn định; thêm
+  `openEditModal`/`close*` vào public API, bổ sung xử lý trong `closeActiveModal()` (app.js) để ESC
+  đóng đúng modal đang mở; nút × gọi `stopPropagation()` để không kích hoạt `closeModals` toàn cục;
+  giữ backdrop click và ESC. CSS `dialog.modal-box` không còn được dùng bởi hai modal này.
+- **Kiểm chứng**: `npm test` 446/446 pass (53 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 876.2 KB / 900 KB, `npm run sync-assets` (2 file),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (219 đường dẫn); Playwright
+  `e2e/persona-modal.spec.js` pass. Không bump version, không commit/push.
+- **Bước trên điện thoại**: mở Cài đặt → Nhân vật → Quản lý Nhân vật; hộp thoại hiện đúng, đóng được
+  bằng ×/backdrop/ESC, app phản hồi sau khi đóng; dialog sửa nhân vật tương tự.
+
 ## 2026-12-18 — Sóng B slice 2: migrate modal Nhân vật sang native <dialog>
 
 - **Mục tiêu**: tiếp nối Sóng B (chuẩn bị bỏ `'unsafe-inline'`/cải thiện a11y). Chuyển một nhóm

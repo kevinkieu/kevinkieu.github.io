@@ -395,7 +395,7 @@
     if (!p) return;
 
     if (!editModal) {
-      editModal = document.createElement('dialog');
+      editModal = document.createElement('div');
       editModal.id = 'persona-edit-modal';
       editModal.className = 'modal-box';
       editModal.innerHTML = `
@@ -455,19 +455,17 @@
           </div>
         </div>`;
       document.body.appendChild(editModal);
-      editModal.querySelector('.close-btn').onclick = closeEditModal;
+      editModal.querySelector('.close-btn').onclick = e => {
+        e.stopPropagation();
+        closeEditModal();
+      };
       $('persona-edit-cancel').onclick = closeEditModal;
       $('persona-edit-save').onclick = saveEditModal;
       $('persona-edit-avatar-file').onchange = handleAvatarFileSelect;
       $('persona-edit-avatar-remove').onclick = removeEditAvatar;
-      // Close on backdrop click
+      // Close on overlay click
       editModal.addEventListener('click', e => {
         if (e.target === editModal) closeEditModal();
-      });
-      // ESC -> close (native dialog)
-      editModal.addEventListener('cancel', e => {
-        e.preventDefault();
-        closeEditModal();
       });
     }
 
@@ -505,33 +503,15 @@
     // Disable name edit for default
     $('persona-edit-name').disabled = p.id === 'default';
 
-    if (editModal) {
-      if (!editModal.open) {
-        try {
-          editModal.showModal();
-        } catch (_) {
-          editModal.setAttribute('open', '');
-        }
-      }
-      setTimeout(() => {
-        try {
-          editModal.querySelector('.close-btn')?.focus();
-        } catch (_) {}
-      }, 0);
-    }
+    editModal.style.display = 'flex';
+    const overlay = $('modal-overlay');
+    if (overlay) overlay.style.display = 'block';
   }
 
   function closeEditModal() {
-    if (!editModal) return;
-    if (editModal.open) {
-      try {
-        editModal.close();
-      } catch (_) {
-        editModal.removeAttribute('open');
-      }
-    } else {
-      editModal.removeAttribute('open');
-    }
+    if (editModal) editModal.style.display = 'none';
+    const overlay = $('modal-overlay');
+    if (overlay) overlay.style.display = 'none';
   }
 
   function populateVoiceSelect(selectedValue) {
@@ -652,7 +632,7 @@
 
   function openCreateModal() {
     if (!personasModal) {
-      personasModal = document.createElement('dialog');
+      personasModal = document.createElement('div');
       personasModal.id = 'personas-modal';
       personasModal.className = 'modal-box';
       personasModal.style.maxWidth = '520px';
@@ -672,46 +652,26 @@
           </p>
         </div>`;
       document.body.appendChild(personasModal);
-      personasModal.querySelector('.close-btn').onclick = closePersonasModal;
+      personasModal.querySelector('.close-btn').onclick = e => {
+        e.stopPropagation();
+        closePersonasModal();
+      };
       $('persona-add-new').onclick = openNewPersonaForm;
-      // Close on backdrop click
+      // Close on overlay click
       personasModal.addEventListener('click', e => {
         if (e.target === personasModal) closePersonasModal();
       });
-      // ESC -> close (native dialog)
-      personasModal.addEventListener('cancel', e => {
-        e.preventDefault();
-        closePersonasModal();
-      });
     }
     renderPersonaList();
-    if (personasModal) {
-      if (!personasModal.open) {
-        try {
-          personasModal.showModal();
-        } catch (_) {
-          personasModal.setAttribute('open', '');
-        }
-      }
-      setTimeout(() => {
-        try {
-          personasModal.querySelector('.close-btn')?.focus();
-        } catch (_) {}
-      }, 0);
-    }
+    personasModal.style.display = 'flex';
+    const overlay = $('modal-overlay');
+    if (overlay) overlay.style.display = 'block';
   }
 
   function closePersonasModal() {
-    if (!personasModal) return;
-    if (personasModal.open) {
-      try {
-        personasModal.close();
-      } catch (_) {
-        personasModal.removeAttribute('open');
-      }
-    } else {
-      personasModal.removeAttribute('open');
-    }
+    if (personasModal) personasModal.style.display = 'none';
+    const overlay = $('modal-overlay');
+    if (overlay) overlay.style.display = 'none';
   }
 
   function openNewPersonaForm() {
@@ -787,6 +747,9 @@
     getPersonaAvatar,
     buildSystemPromptFromPersona,
     openCreateModal,
+    openEditModal,
+    closePersonasModal,
+    closeEditModal,
     applyActivePersonaToUI,
     initSettingsUI,
   };

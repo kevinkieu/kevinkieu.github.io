@@ -2738,6 +2738,35 @@ if (document.readyState === 'loading') {
 
 // Đóng Modal đang mở khi nhấn phím Back phần cứng Android
 window.closeActiveModal = function () {
+  // Persona modals (div+overlay) — đóng trước settings vì chúng mở chồng lên.
+  const editPersona = $('persona-edit-modal');
+  if (editPersona && editPersona.style.display === 'flex') {
+    if (
+      window.JarvisPersonaStore &&
+      typeof window.JarvisPersonaStore.closeEditModal === 'function'
+    ) {
+      window.JarvisPersonaStore.closeEditModal();
+    } else {
+      editPersona.style.display = 'none';
+      const ov = $('modal-overlay');
+      if (ov) ov.style.display = 'none';
+    }
+    return true;
+  }
+  const personas = $('personas-modal');
+  if (personas && personas.style.display === 'flex') {
+    if (
+      window.JarvisPersonaStore &&
+      typeof window.JarvisPersonaStore.closePersonasModal === 'function'
+    ) {
+      window.JarvisPersonaStore.closePersonasModal();
+    } else {
+      personas.style.display = 'none';
+      const ov = $('modal-overlay');
+      if (ov) ov.style.display = 'none';
+    }
+    return true;
+  }
   if ($('max-form-modal') && $('max-form-modal').style.display !== 'none') {
     if (typeof window.closeMaxFormModal === 'function') window.closeMaxFormModal();
     return true;
