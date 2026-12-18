@@ -3328,6 +3328,15 @@ dialog.modal-box::backdrop {
   background: var(--primary);
   color: var(--primary-text);
 }
+.persona-avatar-img,
+.persona-header-avatar-img,
+.persona-chat-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
 .persona-info {
   flex: 1;
   min-width: 0;

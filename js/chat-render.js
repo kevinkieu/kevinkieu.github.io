@@ -482,11 +482,18 @@
         ? window.JarvisPersonaStore.getActive()
         : { name: 'Jarvis AI', avatarEmoji: '✨' };
     const botLabel = activePersona?.name || 'Jarvis AI';
-    const botAvatar = activePersona?.avatarEmoji || '✨';
+    const botAvatarSrc = activePersona?.avatarImage;
+    const botAvatarHtml =
+      typeof botAvatarSrc === 'string' &&
+      (botAvatarSrc.startsWith('data:') ||
+        botAvatarSrc.startsWith('http') ||
+        botAvatarSrc.startsWith('blob:'))
+        ? `<img src="${escapeHtml(botAvatarSrc)}" alt="" class="persona-chat-avatar-img" />`
+        : escapeHtml(activePersona?.avatarEmoji || '✨');
 
     m.innerHTML = `
       <div class="message-header">
-        <span>${sd === 'user' ? '👤 Bạn' : escapeHtml(botAvatar) + ' ' + escapeHtml(botLabel)}</span>
+        <span>${sd === 'user' ? '👤 Bạn' : botAvatarHtml + ' ' + escapeHtml(botLabel)}</span>
         <span style="font-size:0.72rem;opacity:0.75;margin-left:4px;">🕒 ${escapeHtml(chatHistory()[i]?.time || getNowTime24h())}</span>
         ${keyBadge}
         ${liveBadge}
@@ -617,11 +624,18 @@
           ? window.JarvisPersonaStore.getActive()
           : { name: 'Jarvis AI', avatarEmoji: '✨' };
       const botLabel = activePersona?.name || 'Jarvis AI';
-      const botAvatar = activePersona?.avatarEmoji || '✨';
+      const botAvatarSrc = activePersona?.avatarImage;
+      const botAvatarHtml =
+        typeof botAvatarSrc === 'string' &&
+        (botAvatarSrc.startsWith('data:') ||
+          botAvatarSrc.startsWith('http') ||
+          botAvatarSrc.startsWith('blob:'))
+          ? `<img src="${escapeHtml(botAvatarSrc)}" alt="" class="persona-chat-avatar-img" />`
+          : escapeHtml(activePersona?.avatarEmoji || '✨');
 
       m.innerHTML = `
         <div class="message-header">
-          <span>${msg.role === 'model' ? escapeHtml(botAvatar) + ' ' + escapeHtml(botLabel) : '👤 Bạn'}</span>
+          <span>${msg.role === 'model' ? botAvatarHtml + ' ' + escapeHtml(botLabel) : '👤 Bạn'}</span>
           <span style="font-size:0.72rem;opacity:0.75;margin-left:4px;">🕒 ${escapeHtml(msg.time || getNowTime24h())}</span>
           ${keyBadge}
           ${liveBadge}

@@ -1,3 +1,23 @@
+## 2026-12-18 — Hotfix: avatar nhân vật hiện trong danh sách Quản lý Nhân vật (list)
+
+- **Bug**: Trong modal Quản lý Nhân vật, nhân vật có ảnh upload (Batman) hiển thị emoji robot thay
+  vì ảnh, dù form Sửa hiển thị đúng. `renderPersonaList()` chỉ render `avatarEmoji`, bỏ qua
+  `avatarImage` (và không tải từ IndexedDB avatar store).
+- **Cách sửa**: `renderPersonaList()` giờ render `<img>` khi có `avatarImage` (cache từ
+  localStorage) hoặc tải bất đồng bộ từ IndexedDB avatar store (`getAvatarFromDb`) và patch từng
+  card tại chỗ; fallback emoji (vòng tròn placeholder) nếu không có ảnh. Mở rộng
+  `getPersonaAvatar()` để tải từ IndexedDB cho mọi persona (không chỉ default). Cập nhật
+  `applyActivePersonaToUI()` và chat-render để hiển thị ảnh avatar khi có. Thêm CSS
+  `.persona-avatar-img` / `.persona-header-avatar-img` / `.persona-chat-avatar-img`. Revoke object
+  URL không tạo mới (ảnh là data URL).
+- **Kiểm chứng**: `npm test` 450/450 pass (54 file), `npm run typecheck` 0 lỗi, `npm run build:web`
+  OK, `npm run check-bundle` 877.4 KB / 900 KB, `npm run sync-assets` (3 file),
+  `npm run check-assets` khớp (160 file), `npm run check-map` khớp (219 đường dẫn). Không bump
+  version, không commit/push.
+- **Bước trên điện thoại**: mở Cài đặt → Nhân vật → Quản lý Nhân vật; nhân vật Batman hiện ảnh đã
+  upload; nhân vật không có ảnh vẫn hiện emoji; header/chat hiển thị ảnh nếu persona đang dùng có
+  ảnh.
+
 ## 2026-12-18 — Hotfix: hoàn nguyên modal Nhân vật về div+overlay (Wave B slice 2 regression)
 
 - **Bug**: Sau Wave B slice 2, chạm Cài đặt → Nhân vật → Quản lý Nhân vật làm đơ toàn app: native

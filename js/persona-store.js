@@ -254,17 +254,28 @@
   }
 
   // Get avatar for display (emoji or image data URL)
+  // Loads from IndexedDB avatar store for ANY persona (not only default),
+  // so an uploaded avatar survives a reload even when localStorage was stripped.
   async function getPersonaAvatar(persona) {
+    if (!persona) return '✨';
     if (persona.avatarImage) return persona.avatarImage;
-    // Try load from IndexedDB (for default persona after reload)
-    if (persona.id === 'default') {
-      const dbAvatar = await getAvatarFromDb('default');
+    try {
+      const dbAvatar = await getAvatarFromDb(persona.id);
       if (dbAvatar) {
         persona.avatarImage = dbAvatar;
         return dbAvatar;
       }
+    } catch (e) {
+      // IndexedDB unavailable: fall back to emoji
     }
     return persona.avatarEmoji || '✨';
+  }
+
+  function isAvatarImage(src) {
+    return (
+      typeof src === 'string' &&
+      (src.startsWith('data:') || src.startsWith('http') || src.startsWith('blob:'))
+    );
   }
 
   // Build system prompt from persona (compatible with PersonaConfig.get())
@@ -337,17 +348,22 @@
 
   function renderPersonaList() {
     const container = $('persona-list-container');
-    if (!container) return;
+    if (!container) return Promise.resolve();
     const all = getAll();
     const activeId = getActiveId();
-    container.innerHTML = Object.values(all)
-      .sort((a, b) => (a.id === 'default' ? -1 : 1) || a.name.localeCompare(b.name))
+    const personas = Object.values(all).sort(
+      (a, b) => (a.id === 'default' ? -1 : 1) || a.name.localeCompare(b.name)
+    );
+    container.innerHTML = personas
       .map(p => {
         const isActive = p.id === activeId;
+        const avatarInner = isAvatarImage(p.avatarImage)
+          ? `<img src="${escapeHtml(p.avatarImage)}" alt="" class="persona-avatar-img" />`
+          : escapeHtml(p.avatarEmoji || '🤖');
         return `
         <div class="persona-card${isActive ? ' active' : ''}" data-id="${escapeHtml(p.id)}">
-          <div class="persona-avatar" style="background:${isActive ? 'var(--primary)' : 'var(--bg-card)'}">
-            ${p.avatarEmoji || '🤖'}
+          <div class="persona-avatar" data-persona-id="${escapeHtml(p.id)}" style="background:${isActive ? 'var(--primary)' : 'var(--bg-card)'}">
+            ${avatarInner}
           </div>
           <div class="persona-info">
             <div class="persona-name-row">
@@ -387,6 +403,22 @@
       else if (delBtn) confirmDelete(delBtn.dataset.id);
       else if (actBtn) activatePersona(actBtn.dataset.id);
     };
+
+    const loads = personas
+      .filter(p => !isAvatarImage(p.avatarImage))
+      .map(p =>
+        getAvatarFromDb(p.id)
+          .then(src => {
+            if (!isAvatarImage(src)) return;
+            p.avatarImage = src;
+            const avatarEl = container.querySelector(`.persona-avatar[data-persona-id="${p.id}"]`);
+            if (avatarEl) {
+              avatarEl.innerHTML = `<img src="${escapeHtml(src)}" alt="" class="persona-avatar-img" />`;
+            }
+          })
+          .catch(() => {})
+      );
+    return Promise.all(loads);
   }
 
   function openEditModal(id) {
@@ -689,10 +721,26 @@
     const headerAvatar = $('header-assistant-avatar');
     const headerName = $('header-assistant-name');
     if (headerAvatar) {
-      headerAvatar.textContent = persona.avatarEmoji || '✨';
+      const src = persona.avatarImage;
+      if (isAvatarImage(src)) {
+        headerAvatar.innerHTML = `<img src="${escapeHtml(src)}" alt="" class="persona-header-avatar-img" />`;
+      } else {
+        headerAvatar.textContent = persona.avatarEmoji || '✨';
+      }
       headerAvatar.style.background = 'transparent';
     }
     if (headerName) headerName.textContent = persona.name;
+
+    // Ensure avatar is loaded from IndexedDB even if localStorage cache missed.
+    getPersonaAvatar(persona)
+      .then(src => {
+        if (!isAvatarImage(src)) return;
+        const ha = $('header-assistant-avatar');
+        if (ha && ha.querySelector('img') === null) {
+          ha.innerHTML = `<img src="${escapeHtml(src)}" alt="" class="persona-header-avatar-img" />`;
+        }
+      })
+      .catch(() => {});
 
     // Update chat message headers will use getActive() at render time
     // Force re-render of visible messages if needed
@@ -745,11 +793,13 @@
     setPersonaAvatar,
     removePersonaAvatar,
     getPersonaAvatar,
+    getAvatarFromDb,
     buildSystemPromptFromPersona,
     openCreateModal,
     openEditModal,
     closePersonasModal,
     closeEditModal,
+    renderPersonaList,
     applyActivePersonaToUI,
     initSettingsUI,
   };

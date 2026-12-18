@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -285,5 +286,66 @@ describe('persona-store.js - Persona Store', () => {
       expect(all[p.id].name).toBe('Persistent');
       expect(window.JarvisPersonaStore.getActiveId()).toBe(p.id);
     });
+  });
+});
+
+describe('persona-store.js - persona list avatar rendering', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.body.innerHTML = '';
+    window.JarvisPersonaStore = undefined;
+    loadPersonaStore();
+    loadPersonaConfig();
+  });
+
+  it('renders uploaded avatar image in list when present', async () => {
+    const container = document.createElement('div');
+    container.id = 'persona-list-container';
+    document.body.appendChild(container);
+
+    const p = window.JarvisPersonaStore.createPersona({ name: 'Batman' });
+    window.JarvisPersonaStore.setPersonaAvatar(p.id, 'data:image/png;base64,BATMAN');
+
+    await window.JarvisPersonaStore.renderPersonaList();
+
+    expect(container.innerHTML).toContain('<img');
+    expect(container.innerHTML).toContain('data:image/png;base64,BATMAN');
+    expect(container.querySelector('.persona-avatar img')).not.toBeNull();
+  });
+
+  it('falls back to emoji when no avatar image', async () => {
+    const container = document.createElement('div');
+    container.id = 'persona-list-container';
+    document.body.appendChild(container);
+
+    window.JarvisPersonaStore.createPersona({ name: 'NoImg', avatarEmoji: '🤖' });
+
+    await window.JarvisPersonaStore.renderPersonaList();
+
+    const img = container.querySelector('.persona-avatar img');
+    expect(img).toBeNull();
+    expect(container.textContent).toContain('🤖');
+  });
+
+  it('loads avatar from IndexedDB when not cached in localStorage', async () => {
+    const p = window.JarvisPersonaStore.createPersona({ name: 'DbAvatar' });
+    // Simulate local-only: store in IndexedDB but clear localStorage avatarImage
+    window.JarvisPersonaStore.setPersonaAvatar(p.id, 'data:image/png;base64,DBIMG');
+    await new Promise(r => setTimeout(r, 50));
+    const all = window.JarvisPersonaStore.getAll();
+    all[p.id].avatarImage = null;
+    localStorage.setItem('jarvis_personas_v1', JSON.stringify(all));
+
+    // reload store (IndexedDB persists)
+    window.JarvisPersonaStore = undefined;
+    loadPersonaStore();
+    loadPersonaConfig();
+
+    const container2 = document.createElement('div');
+    container2.id = 'persona-list-container';
+    document.body.appendChild(container2);
+
+    await window.JarvisPersonaStore.renderPersonaList();
+    expect(container2.innerHTML).toContain('data:image/png;base64,DBIMG');
   });
 });
