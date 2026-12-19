@@ -1,14 +1,15 @@
-# TODO — Jarvis AI (bản rút gọn, cập nhật 2026-12-16)
+# TODO — Jarvis AI (cập nhật 2026-12-19)
 
-> Lịch sử mục đã xong: `docs/archive/TODO-2026-12-16.md` + `CHANGELOG.md`. Đừng ghi lại việc đã xong
-> vào file này; xong việc thì ghi CHANGELOG và xoá dòng ở đây.
+> Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
+> MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
-## Roadmap cá nhân hóa hiện đại (chi tiết: MODERNIZATION-PLAN.md mục 11)
+## Đang làm — Wave B dialog chuẩn
 
-- [x] P3 — Persona & Identity (tên/avatar trợ lý, persona preset, cách xưng hô).
-- [x] P4 — Voice & Motion (giọng TTS theo ngữ cảnh, sound pack, rung, animation level).
-- P5 Quick Actions và P7 AI tự học gu: ĐÓNG HẲN 2026-12-18 theo quyết định sếp (không thích), không
-  làm, không đề xuất lại.
+- [ ] Chuyển 14 hộp thoại còn lại sang native dialog theo stack helper js/globals.js: bulk-edit,
+      camera, command-palette, daily-briefing, file-library, key-quota, live-call, live-translate,
+      max-form, max-medication, prompt-library, search, share-target, tts-studio. Kèm Playwright khổ
+      điện thoại từng nhóm.
+- [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)
 
@@ -16,8 +17,3 @@
 - [ ] Persist HNSW index; vendor wa-sqlite + hnswlib-wasm; SQLite/OPFS cho sessions/messages;
       encrypted keystore wire vào api-keys.js.
 - [ ] Tailwind v4 thật; svelte-check; Web Vitals vào IndexedDB; Storybook/ADRs; Lighthouse CI.
-
-## Đã ngừng hẳn (không làm, không phải nợ)
-
-Phase 4 Voice local, Phase 5 sync backend/Wave 4, Phase 6 Capacitor/Tauri, Smart Model Router
-`/auto`, native tool calling/MCP Streamable HTTP, Pyodide. Gist sync là cơ chế đồng bộ.
