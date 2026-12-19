@@ -1,3 +1,25 @@
+## 2026-12-19 — Hotfix: avatar Nhân vật trong chat hiển thị nhỏ thay vì ảnh tròn full-width
+
+- **Bug**: Sau commit 6d3c996, ảnh avatar nhân vật trong chat dùng CSS
+  `.persona-chat-avatar-img { width: 100%; height: 100%; }` nhưng không có container kích thước cố
+  định, nên ảnh giãn toàn chiều rộng khung tin nhắn và render thành vòng tròn khổng lồ. Header
+  avatar và avatar danh sách cũng dùng chung rule 100% nên dễ bị phóng to nếu cha không có kích
+  thước cố định.
+- **Cách sửa**: Tách CSS theo từng ngữ cảnh với kích thước cố định: `.persona-avatar-img` 44×44
+  (danh sách), `.persona-header-avatar-img` 32×32 (header), `.persona-chat-avatar-img` 20×20 (chat),
+  đều `object-fit: cover`, `border-radius: 50%`, `flex-shrink: 0`, không layout shift. Đồng bộ
+  Android assets (1 file).
+- **Kiểm chứng**: thêm E2E `e2e/persona-avatar-size.spec.js` seed persona có ảnh avatar và tiêm tin
+  nhắn model, đo `.persona-chat-avatar-img` ≤24×24px ở 390×844, screenshot
+  `test-results/.../persona-chat-avatar-small-mobile.png`. `npm test` 453/453 (53 file),
+  `npm run typecheck` 0 lỗi, `npm run build:web` OK, `npm run check-bundle` JS 886.3 KB / 900 KB,
+  `npm run sync-assets`, `npm run check-assets` khớp 162 file, `npm run check-map` khớp 222 đường
+  dẫn. Không bump version, không commit/push.
+- **Bước trên điện thoại**: mở Cài đặt → Nhân vật → chọn/ tạo nhân vật có ảnh avatar → gửi một tin
+  nhắn; avatar bên cạnh tên nhân vật trong bong bóng chat phải là vòng tròn nhỏ ~20px, không còn ảnh
+  tròn full-width; kiểm tra header và danh sách Quản lý Nhân vật cũng hiển thị avatar nhỏ/đúng kích
+  thước.
+
 ## 2026-12-19 — Wave B: native dialog stack cho Knowledge/RAG + Cloud Sync
 
 - **Cách làm**: migrate `#knowledge-modal`, `#rag-details-modal` (partials/rag.html) và
