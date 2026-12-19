@@ -49,7 +49,10 @@
 ## Sóng C — Hiện đại hóa dần
 
 - MCP client lên Streamable HTTP (header Accept, Mcp-Session-Id, SSE).
-- CSS: `@layer`, `@container`, `oklch()/color-mix()` cho Theme Studio.
+- CSS: `@layer` ✅ (2026-12-19, slice 1: base/components/theme), `color-mix()` ✅ (2026-12-19, slice
+  1: secondary decls cho token glow/shadow/gradient), `@container` — bỏ qua: không component nào
+  switch layout theo container width (mọi rule width-based là `@media` viewport, `.theme-pack-grid`
+  đã auto-fill minmax tự thích ứng).
 - Android: Kotlin 2.x, Gradle/AGP mới, OnBackPressedDispatcher, Activity Result API, edge-to-edge.
   Chỉ làm khi có nhu cầu thật, tránh phá cầu nối Live.
 - Tiếp tục Svelte island cho modal lớn khi sửa tới đâu tách tới đó (strangler), không viết lại toàn

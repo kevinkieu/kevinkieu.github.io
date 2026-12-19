@@ -1,3 +1,32 @@
+## 2026-12-19 — Wave C slice 1: `@layer` + `color-mix()` cho Theme Studio (không đổi visual)
+
+- **Cách làm**: khai báo thứ tự layer `@layer base, components, theme;` ở đầu `css/tokens.css`; gói
+  toàn bộ nội dung 4 file CSS load chính vào đúng layer của chúng: `css/tokens.css` → `@layer base`,
+  `css/style.css` + `css/inline-migrated.css` → `@layer components`, `css/theme-packs.css` →
+  `@layer theme` (mỗi file 1 khối `@layer` duy nhất, `@media`/`@keyframes`/`@supports` giữ trong
+  layer — cascade nội bộ giữ nguyên thứ tự source, không đổi visual). Thêm khai báo
+  `color-mix(in srgb, var(--primary) N%, transparent)` làm dòng thứ hai (sau khai báo rgba cũ) cho
+  các token `--primary-glow`, `--shadow-glow`, `--brand-gradient-soft` trong `css/tokens.css` (4
+  theme) và `css/theme-packs.css` (12 pack), plus `#drop-overlay` (`css/style.css`) và `.u-311fa757`
+  (`css/inline-migrated.css`) — giá trị resolve y hệt rgba gốc khi theme mặc định (light); engine
+  không hỗ trợ `color-mix()` sẽ bỏ qua dòng thứ hai (khai báo property thông thường) hoặc tính
+  guaranteed-invalid cho custom property (đưa vào báo cáo rủi ro, không thay đổi hành vi trên
+  WebView hiện đại vì Chrome 111+ hỗ trợ). Bỏ qua `@container`: không component nào đổi layout theo
+  container width — mọi rule width-based đều là `@media` viewport (max-width 390/480/768);
+  `.theme-pack-grid` đã dùng `auto-fill minmax(108px,1fr)` tự thích ứng. Không đổi thiết kế, không
+  đổi màu, không đổi thứ tự selector.
+- **Kiểm chứng**: Playwright Chromium 390×844 spec `e2e/wave-c-theme-studio.spec.js` so sánh
+  screenshot Settings > Giao diện (Theme Studio) trước/sau: `toHaveScreenshot` pixel-identical
+  (maxDiffPixelRatio 0.001) PASS. `npm test` 453/453 (53 file), `npm run typecheck` 0 lỗi,
+  `npm run build:web` OK, `npm run check-bundle` JS 894.3 KB / ngưỡng 1100 KB,
+  `npm run sync-assets` + `npm run check-assets` khớp 162 file. Không bump version, không
+  commit/push.
+- **Lưu ý (rủi ro cũ WebView)**: `color-mix()` trong khai báo custom property (`--*`) không được
+  engine cũ validate khi parse — dòng thứ hai ghi đè dòng thứ nhất (last-wins), giá trị raw
+  `color-mix(...)` lưu vào property; khi consume trong context màu → guaranteed-invalid → cả
+  declaration bị drop. Trên Chrome-based WebView hiện đại (Android 11+) không ảnh hưởng. Có thể bọc
+  `@supports (color: color-mix(in srgb, red, blue))` nếu cần tương thích WebView < 111.
+
 ## 2026-12-19 — Wave B: native dialog stack nhóm cuối (Live Call, Phiên dịch, Max Care, TTS Studio)
 
 - **Cách làm**: migrate 5 modal thủ công cuối sang `<dialog>`/`showModal()` bằng stack helper
