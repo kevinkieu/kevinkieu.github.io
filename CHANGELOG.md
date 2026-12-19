@@ -1,3 +1,26 @@
+## 2026-12-19 — Wave C god-file split slice 2: tách Reader Mode (P2) ra lazy module `js/reader-mode.js`
+
+- **Cách làm**: trích xuất toàn bộ khối Reader Mode (`window.openReaderMode`, `closeReaderMode` +
+  Esc keydown handler, lines ~100-167) từ `js/app.js` vào ES module mới `js/reader-mode.js`, đăng ký
+  là lazy module trong `js/module-loader.js` (MODULES `readerMode` + STUBS
+  `openReaderMode`/`closeReaderMode`), thêm vào LAZY list trong `scripts/build-web.mjs`. Pure move,
+  zero behavior change. `window.openReaderMode` tiếp tục hoạt động cho `js/chat-render.js` (stub
+  module-loader nạp module khi gọi lần đầu).
+
+- **File mới**: `js/reader-mode.js` — overlay "Chế độ đọc" (P2): mở bằng `window.openReaderMode(i)`,
+  đóng bằng `window.closeReaderMode()` / Esc / bấm ✕ / backdrop; dùng `window.escapeHtml` +
+  `window.renderMsgContent` (không import tĩnh, an toàn khi lazy-load).
+
+- **File sửa**: `js/app.js` — bỏ khối Reader Mode (~67 dòng), thay bằng một dòng chú thích;
+  `js/module-loader.js` — thêm module `readerMode` + stubs + cập nhật JSDoc `ensureModule`;
+  `scripts/build-web.mjs` — thêm `reader-mode.js` vào LAZY list; `boicanhduan.json` — thêm mục
+  `js/reader-mode.js`.
+
+- **Xác minh**: `npm test` 459/459, `npm run typecheck` 0 lỗi, `npm run build:web` OK (bundle 393.9
+  KB), `npm run check-bundle` JS 895.5 KB / ngưỡng 1100 KB, `npm run sync-assets` 3 file cập nhật
+  (164 file tổng), `npm run check-assets` khớp, `npm run check-map` khớp boicanhduan.json (226 đường
+  dẫn). Không bump version, không commit/push.
+
 ## 2026-12-19 — Wave C god-file split slice 1: tách extractCompatDelta + extractGenAIChunkParts ra module riêng
 
 - **Cách làm**: trích xuất `extractCompatDelta` và `extractGenAIChunkParts` từ `js/send-pipeline.js`

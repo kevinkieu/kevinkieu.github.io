@@ -93,6 +93,11 @@
       label: 'Giọng & Chuyển động',
       silent: true,
     },
+    readerMode: {
+      files: ['./js/reader-mode.js?v=1'],
+      label: 'Chế độ đọc',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -131,6 +136,7 @@
     ],
     persona: ['openCreateModal'],
     voiceMotion: ['initVoiceMotionPrefs', 'initVoiceMotionSettings'],
+    readerMode: ['openReaderMode', 'closeReaderMode'],
   };
 
   const loaded = Object.create(null);
@@ -209,7 +215,7 @@
 
   /**
    * Bảo đảm module đã nạp. Gọi nhiều lần chỉ tải một lần.
-   * @param {'sanitizer'|'tts'|'translate'|'rag'|'sync'|'factcheck'|'medication'|'live'|'briefing'|'export'|'wallpaper'|'persona'|'voiceMotion'} name
+   * @param {'sanitizer'|'tts'|'translate'|'rag'|'sync'|'factcheck'|'medication'|'live'|'briefing'|'export'|'wallpaper'|'persona'|'voiceMotion'|'readerMode'} name
    */
   function ensureModule(name, userInitiated = false) {
     const mod = MODULES[name];

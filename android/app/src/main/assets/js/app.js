@@ -97,73 +97,7 @@ try {
   applyFontSize(currentFontSize);
 } catch (_) {}
 
-// --- READER MODE (P2) ---
-window.openReaderMode = function (i) {
-  const chatHistoryAny = /** @type {any} */ (window.chatHistory);
-  const history =
-    typeof chatHistoryAny === 'function'
-      ? chatHistoryAny()
-      : Array.isArray(chatHistoryAny)
-        ? chatHistoryAny
-        : [];
-  const msg = history && history[i];
-  if (!msg || msg.role !== 'model') return;
-  let overlay = document.getElementById('reader-mode-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'reader-mode-overlay';
-    overlay.className = 'reader-overlay';
-    overlay.innerHTML = `
-      <div class="reader-backdrop" data-close="1"></div>
-      <div class="reader-panel" role="dialog" aria-modal="true" aria-label="Chế độ đọc">
-        <div class="reader-toolbar">
-          <span class="reader-title">📖 Chế độ đọc</span>
-          <button class="reader-close" aria-label="Đóng" title="Đóng (Esc)">✕</button>
-        </div>
-        <div class="reader-content"></div>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-    const closeBtn = overlay.querySelector('.reader-close');
-    if (closeBtn) closeBtn.onclick = closeReaderMode;
-    const backdrop = overlay.querySelector('.reader-backdrop');
-    if (backdrop) backdrop.onclick = closeReaderMode;
-  }
-  const contentEl = overlay.querySelector('.reader-content');
-  if (contentEl) {
-    contentEl.innerHTML = '';
-    const text = msg.text || '';
-    if (typeof window.renderMsgContent === 'function') {
-      window.renderMsgContent(contentEl, text).catch(() => {
-        contentEl.innerHTML =
-          typeof escapeHtml === 'function' ? escapeHtml(text).replace(/\n/g, '<br>') : text;
-      });
-    } else {
-      contentEl.innerHTML =
-        typeof escapeHtml === 'function' ? escapeHtml(text).replace(/\n/g, '<br>') : text;
-    }
-  }
-  overlay.style.display = 'flex';
-  document.body.classList.add('reader-open');
-  setTimeout(() => {
-    const cb = overlay.querySelector('.reader-close');
-    if (cb) cb.focus();
-  }, 0);
-};
-
-function closeReaderMode() {
-  const overlay = document.getElementById('reader-mode-overlay');
-  if (overlay) overlay.style.display = 'none';
-  document.body.classList.remove('reader-open');
-}
-window.closeReaderMode = closeReaderMode;
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    const overlay = document.getElementById('reader-mode-overlay');
-    if (overlay && overlay.style.display !== 'none') closeReaderMode();
-  }
-});
+// --- READER MODE (P2): đã tách sang js/reader-mode.js (lazy module, module-loader stub) ---
 
 // --- STREAM RENDERER WITH REQUEST ANIMATION FRAME ---
 // --- REASONING ACCORDION & THINKING FORMATTER (GEMINI & DEEPSEEK) ---
