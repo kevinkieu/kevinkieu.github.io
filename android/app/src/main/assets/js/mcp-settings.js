@@ -220,7 +220,7 @@ function handleServerAction(e) {
 
   switch (action) {
     case 'toggle':
-      server.enabled = server.enabled !== false;
+      server.enabled = server.enabled === false;
       if (saveMcpServers(servers)) {
         renderServerList();
         updateServerCount();
