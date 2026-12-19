@@ -655,13 +655,13 @@
       <!-- MODAL DAILY BRIEFING: nạp theo nhu cầu từ partials/briefing.html (js/modal-loader.js) -->
 
       <!-- MODAL WEB SHARE TARGET PROMPT -->
-      <div
+      <dialog
         id="share-target-modal"
         class="modal-box"
         role="dialog"
         aria-modal="true"
         aria-label="Nhận nội dung chia sẻ từ thiết bị"
-        style="max-width: 540px; display: none"
+        style="max-width: 540px"
       >
         <div
           class="modal-header"
@@ -710,7 +710,7 @@
             </button>
           </div>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL COMMAND PALETTE (CTRL+K) -->
       <dialog id="command-palette-modal" class="modal-box">
@@ -1028,7 +1028,7 @@
       </dialog>
 
       <!-- MODAL CAMERA -->
-      <div id="camera-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Chụp ảnh từ camera">
+      <dialog id="camera-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Chụp ảnh từ camera">
         <div class="modal-header">
           <h3>📷 Chụp ảnh từ Camera</h3>
           <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -1042,10 +1042,16 @@
           ></video>
           <button id="btn-take-photo" class="btn primary" style="padding: 10px">📸 Bấm để Chụp</button>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL BULK EDIT MESSAGES -->
-      <div id="bulk-edit-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Quản lý lịch sử tin nhắn">
+      <dialog
+        id="bulk-edit-modal"
+        class="modal-box"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quản lý lịch sử tin nhắn"
+      >
         <div class="modal-header">
           <h3>🛠️ Quản lý Lịch sử Tin nhắn</h3>
           <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -1068,7 +1074,7 @@
             "
           ></div>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL CLOUD SYNC: nạp theo nhu cầu từ partials/sync.html (js/modal-loader.js) -->
 

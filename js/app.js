@@ -1609,14 +1609,34 @@ window.addEventListener('paste', async e => {
 });
 
 // CAMERA SNAP: TOUCH OPENS NATIVE CAMERA, PC OPENS MODAL
+function openCameraModal() {
+  const modal = $('camera-modal');
+  if (!modal) return;
+  if (!modal.__jarvisDialogEventsBound) {
+    modal.__jarvisDialogEventsBound = true;
+    modal.addEventListener('click', e => {
+      if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) {
+        window.__jarvisCloseModalDialog?.(modal);
+      }
+    });
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (window.__jarvisTopModalDialog?.() === modal) {
+        window.__jarvisCloseModalDialog?.(modal);
+      }
+    });
+  }
+  window.__jarvisOpenModalDialog?.(modal);
+}
+window.openCameraModal = openCameraModal;
+
 if ($('btn-camera-snap'))
   $('btn-camera-snap').onclick = async () => {
     const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     if (isTouch && $('camera-file-input')) {
       $('camera-file-input').click();
     } else {
-      $('camera-modal').style.display = 'flex';
-      oLay.style.display = 'block';
+      openCameraModal();
       try {
         $('camera-preview').srcObject = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment' },
@@ -1837,10 +1857,30 @@ if ($('btn-move-down'))
     }
   };
 
+function openBulkEditModal() {
+  const modal = $('bulk-edit-modal');
+  if (!modal) return;
+  if (!modal.__jarvisDialogEventsBound) {
+    modal.__jarvisDialogEventsBound = true;
+    modal.addEventListener('click', e => {
+      if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) {
+        window.__jarvisCloseModalDialog?.(modal);
+      }
+    });
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (window.__jarvisTopModalDialog?.() === modal) {
+        window.__jarvisCloseModalDialog?.(modal);
+      }
+    });
+  }
+  window.__jarvisOpenModalDialog?.(modal);
+}
+window.openBulkEditModal = openBulkEditModal;
+
 if ($('btn-bulk-edit'))
   $('btn-bulk-edit').onclick = () => {
-    const modal = $('bulk-edit-modal'),
-      list = $('bulk-edit-list');
+    const list = $('bulk-edit-list');
     if (!chatHistory.length) return showToast('Phiên này chưa có tin nhắn nào!', 'warning');
     list.innerHTML = chatHistory
       .map(
@@ -1855,8 +1895,7 @@ if ($('btn-bulk-edit'))
       `
       )
       .join('');
-    modal.style.display = 'flex';
-    oLay.style.display = 'block';
+    openBulkEditModal();
   };
 
 let allChecked = false;
@@ -2921,9 +2960,16 @@ window.closeActiveModal = function () {
     }
     return true;
   }
-  if ($('share-target-modal') && $('share-target-modal').style.display === 'block') {
-    $('share-target-modal').style.display = 'none';
-    $('modal-overlay').style.display = 'none';
+  const shareTargetModalEl = $('share-target-modal');
+  if (
+    shareTargetModalEl &&
+    (shareTargetModalEl.open || shareTargetModalEl.style.display === 'block')
+  ) {
+    if (shareTargetModalEl.open) window.__jarvisCloseModalDialog?.(shareTargetModalEl);
+    else {
+      shareTargetModalEl.style.display = 'none';
+      $('modal-overlay').style.display = 'none';
+    }
     return true;
   }
   if ($('command-palette-modal') && $('command-palette-modal').style.display === 'block') {

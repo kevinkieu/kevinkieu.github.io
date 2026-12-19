@@ -8,6 +8,35 @@
   const $ = id => document.getElementById(id);
 
   // --- WEB SHARE TARGET MODAL ---
+  function closeShareTargetModal() {
+    const modal = $('share-target-modal');
+    if (!modal) return false;
+    if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+    return window.__jarvisCloseModalDialog?.(modal) || false;
+  }
+
+  function bindShareTargetDialogEvents(modal) {
+    if (modal.__jarvisDialogEventsBound) return;
+    modal.__jarvisDialogEventsBound = true;
+    modal.addEventListener('click', e => {
+      if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) {
+        closeShareTargetModal();
+      }
+    });
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (window.__jarvisTopModalDialog?.() === modal) closeShareTargetModal();
+    });
+    const closeBtn = modal.querySelector('.close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.__jarvisTopModalDialog?.() === modal) closeShareTargetModal();
+      });
+    }
+  }
+
   function openShareTargetModal(content, detectedUrl) {
     const modal = $('share-target-modal');
     const prevBox = $('share-preview-content');
@@ -15,10 +44,10 @@
     const urlTxt = $('share-detected-url');
     const btnExtract = $('btn-share-extract-now');
     const btnInsert = $('btn-share-insert-input');
-    const oLay = $('modal-overlay');
     const showToast = window.showToast;
 
     if (!modal) return;
+    bindShareTargetDialogEvents(modal);
     prevBox.innerText = content;
 
     if (detectedUrl) {
@@ -26,8 +55,7 @@
       urlTxt.innerText = detectedUrl;
       btnExtract.style.display = 'block';
       btnExtract.onclick = async () => {
-        modal.style.display = 'none';
-        if (oLay) oLay.style.display = 'none';
+        closeShareTargetModal();
         await processSharedUrl(detectedUrl);
       };
     } else {
@@ -36,8 +64,7 @@
     }
 
     btnInsert.onclick = () => {
-      modal.style.display = 'none';
-      if (oLay) oLay.style.display = 'none';
+      closeShareTargetModal();
       const input = $('user-input');
       if (input) {
         input.value = (input.value ? input.value + '\n\n' : '') + content;
@@ -46,8 +73,7 @@
       if (showToast) showToast('💬 Đã đưa nội dung vào ô nhập liệu!');
     };
 
-    modal.style.display = 'block';
-    if (oLay) oLay.style.display = 'block';
+    window.__jarvisOpenModalDialog?.(modal);
   }
 
   // --- PROCESS SHARED URL ---
@@ -183,8 +209,6 @@
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-action="close-share-target-modal"]')) return;
     const modal = $('share-target-modal');
-    if (modal) modal.style.display = 'none';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'none';
+    if (modal && window.__jarvisTopModalDialog?.() === modal) closeShareTargetModal();
   });
 })();

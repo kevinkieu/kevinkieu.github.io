@@ -1,3 +1,25 @@
+## 2026-12-19 — Wave B: native dialog stack cho Bulk Edit + Camera + Share Target
+
+- **Cách làm**: migrate `#bulk-edit-modal`, `#camera-modal` (index.html, js/app.js) và
+  `#share-target-modal` (index.html, js/web-share-target.js) sang `<dialog>`/`showModal()`; đổi cả
+  thẻ mở và thẻ đóng, bỏ `style="display: none/block/flex"` trực tiếp. Dùng chung stack helper trong
+  `js/globals.js` (`__jarvisOpenModalDialog`/`__jarvisCloseModalDialog`/ `__jarvisTopModalDialog`)
+  để ×/backdrop/ESC chỉ đóng dialog trên cùng, giữ thứ tự top-layer, phục hồi focus và fallback
+  Android WebView thiếu `showModal()`. Thêm `window.openBulkEditModal`, `window.openCameraModal`;
+  giữ nguyên điều kiện mở camera (touch dùng file input, PC mở modal) và hành vi nút Chèn/Bóc tách
+  của share target. Cập nhật nhánh fallback `share-target-modal` trong `closeActiveModal()` (app.js)
+  và ghi chú còn lại trong docs/ROADMAP-2026.md, TODO.md, boicanhduan.json.
+- **Kiểm chứng**: Playwright Chromium mobile 390×844 spec
+  `e2e/wave-b-bulk-camera-share-modals.spec.js` cho 3 modal, mở/đóng từng modal bằng ×/backdrop/ESC,
+  kiểm tra full-screen, responsive sau mỗi lần đóng và không lỗi pageerror. `npm test` 453/453 (53
+  file), `npm run typecheck` 0 lỗi, `npm run build:web` OK, `npm run check-bundle` JS 891.0 KB /
+  ngưỡng 1100 KB, `npm run sync-assets`, `npm run check-assets` khớp 162 file, `npm run check-map`
+  khớp 222 đường dẫn. Không bump version, không commit/push.
+- **Bước trên điện thoại**: kiểm tra trực tiếp Android WebView: mở Quản lý Lịch sử Tin nhắn
+  (`#bulk-edit-modal`), Chụp ảnh từ Camera (PC hoặc nút chụp ảnh) và luồng nhận chia sẻ
+  (`#share-target-modal`); đóng từng modal bằng ×/backdrop/ESC, xác nhận focus trở lại và app vẫn
+  responsive; thử fallback khi WebView thiếu `showModal()`.
+
 ## 2026-12-19 — Wave B: native dialog stack cho Command Palette + Daily Briefing + Key Quota
 
 - **Cách làm**: migrate `#command-palette-modal` (index.html, js/commands.js),
