@@ -37,10 +37,11 @@
   `#rag-details-modal`) và Đồng bộ Cloud (`#cloud-sync-modal`) cùng một stack; ESC/×/backdrop chỉ
   đóng dialog trên cùng, trả focus, bố cục mobile toàn màn hình, fallback WebView khi thiếu
   `showModal()`. Playwright mobile 390×844 bao phủ stacking, responsive sau mỗi lần đóng và ảnh chụp
-  bằng chứng. Còn lại: `#bulk-edit-modal`, `#camera-modal`, `#command-palette-modal`,
-  `#daily-briefing-modal`, `#file-library-modal`, `#key-quota-modal`, `#live-call-modal`,
-  `#live-translate-modal`, `#max-form-modal`, `#max-medication-modal`, `#prompt-library-modal`,
-  `#search-modal`, `#share-target-modal`, `#tts-studio-modal`.
+  bằng chứng. Đã migrate thêm slice này: `#file-library-modal`, `#prompt-library-modal`,
+  `#search-modal` (Wave B group 3). Còn lại: `#bulk-edit-modal`, `#camera-modal`,
+  `#command-palette-modal`, `#daily-briefing-modal`, `#key-quota-modal`, `#live-call-modal`,
+  `#live-translate-modal`, `#max-form-modal`, `#max-medication-modal`, `#share-target-modal`,
+  `#tts-studio-modal`.
 - ~~DOMPurify thay sanitizer tự viết~~ **XONG slice 3 2026-12-19**: DOMPurify local, lazy-load qua
   module-loader, allowlist tường minh và regression tests XSS.
 - Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.

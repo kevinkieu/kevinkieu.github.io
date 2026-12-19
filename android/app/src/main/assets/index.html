@@ -730,7 +730,7 @@
       </div>
 
       <!-- MODAL PROMPT LIBRARY (KHO PROMPT CÁ NHÂN) -->
-      <div
+      <dialog
         id="prompt-library-modal"
         class="modal-box"
         role="dialog"
@@ -772,7 +772,7 @@
             style="display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto"
           ></div>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL LIVE CALL (REALTIME VOICE & CAM) -->
       <div id="live-call-modal" style="display: none">
@@ -905,13 +905,12 @@
       <!-- MODAL SETTINGS: nạp theo nhu cầu từ partials/settings.html (js/modal-loader.js) -->
 
       <!-- MODAL GLOBAL & SEMANTIC SEARCH -->
-      <div
+      <dialog
         id="search-modal"
         class="modal-box"
         role="dialog"
         aria-modal="true"
         aria-label="Tìm kiếm nâng cao và ngữ nghĩa"
-        style="max-width: 620px; width: 92%"
       >
         <div class="modal-header">
           <div style="display: flex; align-items: center; gap: 8px">
@@ -1005,12 +1004,12 @@
             style="max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px"
           ></div>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL KNOWLEDGE / RAG STUDIO + RAG DETAILS: nạp theo nhu cầu từ partials/rag.html (js/modal-loader.js) -->
 
       <!-- MODAL FILE LIBRARY -->
-      <div id="file-library-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Thư viện tài liệu">
+      <dialog id="file-library-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Thư viện tài liệu">
         <div class="modal-header">
           <h3>🗄️ Thư viện Tài liệu</h3>
           <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
@@ -1025,7 +1024,7 @@
             style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto"
           ></div>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL CAMERA -->
       <div id="camera-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Chụp ảnh từ camera">

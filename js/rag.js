@@ -2839,7 +2839,6 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
   // --- UNIFIED MODAL OPENER WITH QUERY ---
   function openSearchModalWithQuery(query = '', mode = null) {
     const sModal = document.getElementById('search-modal');
-    const oLay = document.getElementById('modal-overlay');
     const sInput = document.getElementById('global-search-input');
     if (!sModal) return;
 
@@ -2853,8 +2852,32 @@ Giọng văn ấm áp, thông minh, tôn trọng, đúng chuẩn Jarvis. Không 
       }
     }
 
-    sModal.style.display = 'flex';
-    if (oLay) oLay.style.display = 'block';
+    const closeBtn = sModal.querySelector('.close-btn');
+    if (!sModal.__jarvisDialogEventsBound) {
+      sModal.__jarvisDialogEventsBound = true;
+      sModal.addEventListener('click', e => {
+        if (e.target === sModal && window.__jarvisTopModalDialog?.() === sModal) {
+          window.__jarvisCloseModalDialog?.(sModal);
+        }
+      });
+      sModal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === sModal) {
+          window.__jarvisCloseModalDialog?.(sModal);
+        }
+      });
+      if (closeBtn) {
+        closeBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.__jarvisTopModalDialog?.() === sModal) {
+            window.__jarvisCloseModalDialog?.(sModal);
+          }
+        });
+      }
+    }
+
+    window.__jarvisOpenModalDialog?.(sModal);
 
     if (sInput) {
       if (query) sInput.value = query;

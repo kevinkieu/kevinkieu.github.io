@@ -1,3 +1,22 @@
+## 2026-12-19 — Wave B: native dialog stack cho Search + File Library + Prompt Library
+
+- **Cách làm**: migrate `#search-modal` (index.html, js/rag.js), `#file-library-modal` (index.html,
+  js/app.js) và `#prompt-library-modal` (index.html, js/commands.js) sang `<dialog>`/ `showModal()`;
+  dùng chung stack helper trong `js/globals.js` để ×/backdrop/ESC chỉ đóng dialog trên cùng, phục
+  hồi focus và giữ đúng thứ tự top-layer. Sửa lại phần còn dang dở từ worker trước: đóng thẻ
+  `</dialog>` (worker trước chỉ đổi thẻ mở), khôi phục đầy đủ wiring (mở/đóng, backdrop, cancel, ×),
+  và cập nhật các nhánh mở modal khác (`/search`, thanh tìm kiếm header) để dùng helper thay vì
+  `style.display`. CSS giữ modal toàn màn hình trên mobile; helper có fallback `open` + overlay cho
+  Android WebView thiếu `showModal()`. Đã cập nhật docs/ROADMAP-2026.md và TODO.md (còn 11 modal).
+- **Kiểm chứng**: Playwright Chromium mobile 390×844 spec `e2e/wave-b-search-library-modals.spec.js`
+  cho 3 modal, đóng từng tầng bằng ×/backdrop/ESC, kiểm tra responsive/focus và fallback, không lỗi
+  console. `npm test` 453/453, `npm run typecheck` 0 lỗi, `npm run build:web` OK,
+  `npm run check-bundle` JS 889.3 KB / 900 KB, `npm run sync-assets`, `npm run check-assets` khớp
+  162 file, `npm run check-map` khớp 222 đường dẫn. Không bump version, không commit/push.
+- **Bước trên điện thoại**: kiểm tra trực tiếp Android WebView: mở Tìm kiếm nâng cao, Thư viện tài
+  liệu và Kho Prompt; đóng từng modal bằng ×/backdrop/ESC, xác nhận focus và nội dung vẫn hoạt động
+  sau khi đóng; thử fallback khi WebView thiếu `showModal()`.
+
 ## 2026-12-19 — Thêm 2 model free-tier Google: Gemini Helium + Gemini Live 1
 
 - **Gemini Helium (`gemini-helium`)**: thêm vào danh sách model Google trong

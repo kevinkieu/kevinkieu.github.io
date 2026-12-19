@@ -1659,12 +1659,39 @@ if (btnTakePhoto) {
   };
 }
 
-if (DOM.btnFileLibrary)
-  DOM.btnFileLibrary.onclick = () => {
-    $('file-library-modal').style.display = 'flex';
-    oLay.style.display = 'block';
-    renderLibrary();
-  };
+function openFileLibraryModal() {
+  const modal = $('file-library-modal');
+  if (!modal) return;
+  renderLibrary();
+  const closeBtn = modal.querySelector('.close-btn');
+  if (!modal.__jarvisDialogEventsBound) {
+    modal.__jarvisDialogEventsBound = true;
+    modal.addEventListener('click', e => {
+      if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) {
+        window.__jarvisCloseModalDialog?.(modal);
+      }
+    });
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (window.__jarvisTopModalDialog?.() === modal) {
+        window.__jarvisCloseModalDialog?.(modal);
+      }
+    });
+    if (closeBtn) {
+      closeBtn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.__jarvisTopModalDialog?.() === modal) {
+          window.__jarvisCloseModalDialog?.(modal);
+        }
+      });
+    }
+  }
+  window.__jarvisOpenModalDialog?.(modal);
+}
+window.openFileLibraryModal = openFileLibraryModal;
+
+if (DOM.btnFileLibrary) DOM.btnFileLibrary.onclick = openFileLibraryModal;
 
 const libraryUploadInput = $('library-upload-input');
 if (libraryUploadInput) {
@@ -2264,9 +2291,8 @@ if ($('btn-global-search'))
     if (window.innerWidth <= 768) {
       if (typeof window.openSearchModalWithQuery === 'function') {
         window.openSearchModalWithQuery(currentVal);
-      } else {
-        $('search-modal').style.display = 'flex';
-        oLay.style.display = 'block';
+      } else if ($('search-modal')) {
+        window.__jarvisOpenModalDialog?.($('search-modal'));
       }
       return;
     }
@@ -2278,17 +2304,15 @@ if ($('btn-global-search'))
       if (typeof window.openSearchModalWithQuery === 'function') {
         window.openSearchModalWithQuery(currentVal);
       } else {
-        $('search-modal').style.display = 'flex';
-        oLay.style.display = 'block';
+        window.__jarvisOpenModalDialog?.($('search-modal'));
         $('global-search-input').value = currentVal;
         $('global-search-input').dispatchEvent(new Event('input'));
       }
     } else {
       if (typeof window.openSearchModalWithQuery === 'function') {
         window.openSearchModalWithQuery('');
-      } else {
-        $('search-modal').style.display = 'flex';
-        oLay.style.display = 'block';
+      } else if ($('search-modal')) {
+        window.__jarvisOpenModalDialog?.($('search-modal'));
       }
     }
   };
@@ -2301,8 +2325,7 @@ if (DOM.searchInput)
       if (typeof window.openSearchModalWithQuery === 'function') {
         window.openSearchModalWithQuery(currentVal);
       } else {
-        $('search-modal').style.display = 'flex';
-        oLay.style.display = 'block';
+        window.__jarvisOpenModalDialog?.($('search-modal'));
         $('global-search-input').value = currentVal;
         $('global-search-input').dispatchEvent(new Event('input'));
       }
@@ -2856,9 +2879,25 @@ window.closeActiveModal = function () {
     closeKeyQuotaModal();
     return true;
   }
-  if ($('search-modal') && $('search-modal').style.display === 'flex') {
-    $('search-modal').style.display = 'none';
-    $('modal-overlay').style.display = 'none';
+  const fileLibraryModalEl = $('file-library-modal');
+  if (
+    fileLibraryModalEl &&
+    (fileLibraryModalEl.open || fileLibraryModalEl.style.display === 'flex')
+  ) {
+    if (fileLibraryModalEl.open) window.__jarvisCloseModalDialog?.(fileLibraryModalEl);
+    else {
+      fileLibraryModalEl.style.display = 'none';
+      $('modal-overlay').style.display = 'none';
+    }
+    return true;
+  }
+  const searchModalEl = $('search-modal');
+  if (searchModalEl && (searchModalEl.open || searchModalEl.style.display === 'flex')) {
+    if (searchModalEl.open) window.__jarvisCloseModalDialog?.(searchModalEl);
+    else {
+      searchModalEl.style.display = 'none';
+      $('modal-overlay').style.display = 'none';
+    }
     return true;
   }
   if (
@@ -2870,9 +2909,16 @@ window.closeActiveModal = function () {
     $('modal-overlay').style.display = 'none';
     return true;
   }
-  if ($('prompt-library-modal') && $('prompt-library-modal').style.display === 'flex') {
-    $('prompt-library-modal').style.display = 'none';
-    $('modal-overlay').style.display = 'none';
+  const promptLibraryModalEl = $('prompt-library-modal');
+  if (
+    promptLibraryModalEl &&
+    (promptLibraryModalEl.open || promptLibraryModalEl.style.display === 'flex')
+  ) {
+    if (promptLibraryModalEl.open) window.__jarvisCloseModalDialog?.(promptLibraryModalEl);
+    else {
+      promptLibraryModalEl.style.display = 'none';
+      $('modal-overlay').style.display = 'none';
+    }
     return true;
   }
   if ($('share-target-modal') && $('share-target-modal').style.display === 'block') {

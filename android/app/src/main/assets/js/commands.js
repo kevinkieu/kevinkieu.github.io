@@ -111,10 +111,33 @@
 
   function openPromptLibraryModal() {
     const modal = $('prompt-library-modal');
-    const oLay = $('modal-overlay');
-    if (modal) modal.style.display = 'flex';
-    if (oLay) oLay.style.display = 'block';
+    if (!modal) return;
     renderPromptList();
+    const closeBtn = modal.querySelector('.close-btn');
+    if (!modal.__jarvisDialogEventsBound) {
+      modal.__jarvisDialogEventsBound = true;
+      modal.addEventListener('click', e => {
+        if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) {
+          window.__jarvisCloseModalDialog?.(modal);
+        }
+      });
+      modal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === modal) {
+          window.__jarvisCloseModalDialog?.(modal);
+        }
+      });
+      if (closeBtn) {
+        closeBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.__jarvisTopModalDialog?.() === modal) {
+            window.__jarvisCloseModalDialog?.(modal);
+          }
+        });
+      }
+    }
+    window.__jarvisOpenModalDialog?.(modal);
   }
 
   // --- QUICK CAPTURE: /remember <nội dung> → lưu thẳng vào Trí nhớ cá nhân (Second Brain) ---
@@ -268,10 +291,14 @@
       shortcut: '/search',
       icon: '🔍',
       run: () => {
-        const m = $('search-modal');
-        if (m) m.style.display = 'flex';
-        const o = $('modal-overlay');
-        if (o) o.style.display = 'block';
+        if (typeof window.openSearchModalWithQuery === 'function') {
+          window.openSearchModalWithQuery('');
+        } else {
+          const m = $('search-modal');
+          if (m) window.__jarvisOpenModalDialog?.(m);
+          const o = $('modal-overlay');
+          if (o && m?.dataset?.jarvisDialogFallback === 'true') o.style.display = 'block';
+        }
       },
     },
     {
