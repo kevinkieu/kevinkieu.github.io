@@ -3,10 +3,10 @@
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
-## Đang làm — Wave B dialog chuẩn
+## Đang làm — Wave C hiện đại hoá dần
 
-- [x] Chuyển 3 hộp thoại native dialog: command-palette, daily-briefing, key-quota kèm Playwright
       spec
+
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)
