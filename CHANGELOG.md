@@ -1,3 +1,23 @@
+## 2026-12-19 — MCP Servers settings UI: dialog quản lý server thêm/sửa/xoá/kiểm tra kết nối
+
+- **Cách làm**: thêm `js/mcp-settings.js` (ES module) cung cấp `openMcpServersModal()` /
+  `closeMcpServersModal()` / `loadMcpServers()` / `saveMcpServers()`. Lưu cấu hình vào localStorage
+  `jarvis_mcp_servers` mảng `{name, url, headers, enabled, addedAt}`. Mỗi server có nút "Test" gọi
+  `McpClient.listTools()` và hiện số tool hoặc lỗi. Đăng ký module trong `js/module-loader.js`
+  (MODULES `mcpSettings` + STUBS `openMcpServersModal`/`closeMcpServersModal`), thêm vào LAZY list
+  trong `scripts/build-web.mjs`, thêm entry `js/mcp-settings.js` vào `boicanhduan.json`.
+
+- **UI**: thêm section "🔌 MCP Servers" vào Settings > Công cụ (`partials/settings.html`), nút mở
+  dialog native `<dialog id="mcp-servers-modal">` theo pattern established (backdrop click, ESC,
+  close button). Dialog có form thêm server (tên + URL + headers JSON tuỳ chọn) và danh sách server
+  đã cấu hình với nút bật/tắt, test connection, xoá. CSS thêm vào `css/style.css`
+  (`.mcp-servers-panel`, `.mcp-form-grid`, `.mcp-server-list`, `.mcp-server-item`, `.mcp-status`).
+
+- **Xác minh**: `npm test` 459/459, `npm run typecheck` 0 lỗi, `npm run build:web` OK (bundle 393.9
+  KB), `npm run check-bundle` JS 900.6 KB / ngưỡng 1100 KB, `npm run sync-assets` 4 file cập nhật
+  (165 file tổng), `npm run check-assets` khớp, `npm run check-map` khớp boicanhduan.json (227 đường
+  dẫn). Không bump version, không commit/push.
+
 ## 2026-12-19 — Wave C god-file split slice 2: tách Reader Mode (P2) ra lazy module `js/reader-mode.js`
 
 - **Cách làm**: trích xuất toàn bộ khối Reader Mode (`window.openReaderMode`, `closeReaderMode` +

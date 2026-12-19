@@ -1087,6 +1087,32 @@
             </div>
           </div>
         </fieldset>
+
+        <!-- 🔌 MCP Servers -->
+        <fieldset class="settings-group collapsible-section">
+          <legend>🔌 MCP Servers (Model Context Protocol)</legend>
+          <div style="margin-bottom: 12px">
+            <button
+              id="btn-open-mcp-servers"
+              class="btn primary"
+              style="width: 100%"
+              aria-label="Mở quản lý MCP Servers"
+              onclick="window.openMcpServersModal()"
+            >
+              🔌 Quản lý MCP Servers (thêm/sửa/xoá/kiểm tra kết nối)
+            </button>
+            <p class="settings-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted)">
+              Cấu hình các MCP server để Jarvis AI gọi tool từ xa. Dữ liệu lưu localStorage, không đồng bộ Gist/backup.
+              <br />Tìm kiếm: "mcp", "server", "tool", "context protocol"
+            </p>
+            <div
+              id="mcp-server-count-display"
+              style="margin-top: 10px; padding: 10px; background: var(--bg-card); border-radius: 8px; display: none"
+            >
+              <strong>Đã cấu hình:</strong> <span id="mcp-server-count">0</span> server
+            </div>
+          </div>
+        </fieldset>
       </div>
     </div>
 
@@ -1313,6 +1339,63 @@
           </div>
         </fieldset>
       </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- MCP Servers Dialog -->
+<dialog id="mcp-servers-modal" class="modal-box" role="dialog" aria-modal="true" aria-label="Quản lý MCP Servers">
+  <div class="modal-header">
+    <h3>
+      <svg class="icon" viewBox="0 0 24 24">
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+        ></path>
+      </svg>
+      Quản lý MCP Servers
+    </h3>
+    <button class="close-btn icon-btn" aria-label="Đóng" title="Đóng">×</button>
+  </div>
+  <div class="modal-scroll-body">
+    <div class="mcp-servers-panel">
+      <!-- Add Server Form -->
+      <fieldset class="settings-group">
+        <legend>➕ Thêm MCP Server</legend>
+        <div class="mcp-form-grid">
+          <div>
+            <label class="field-label" for="mcp-server-name">Tên server (hiển thị)</label>
+            <input type="text" id="mcp-server-name" class="modern-input" placeholder="Ví dụ: Tavily MCP, GitHub MCP" />
+          </div>
+          <div>
+            <label class="field-label" for="mcp-server-url">URL (Streamable HTTP)</label>
+            <input type="url" id="mcp-server-url" class="modern-input" placeholder="https://example.com/mcp" />
+          </div>
+          <div>
+            <label class="field-label" for="mcp-server-headers">Headers (JSON, tuỳ chọn)</label>
+            <textarea
+              id="mcp-server-headers"
+              class="modern-textarea"
+              rows="2"
+              placeholder='{"Authorization": "Bearer token"}'
+            ></textarea>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <button id="mcp-add-server-btn" class="btn primary">➕ Thêm server</button>
+          <button id="mcp-clear-form-btn" class="btn">Nhập lại</button>
+        </div>
+      </fieldset>
+
+      <!-- Server List -->
+      <fieldset class="settings-group">
+        <legend>📋 Danh sách server đã cấu hình</legend>
+        <div id="mcp-server-list" class="mcp-server-list">
+          <p class="settings-hint">Chưa có server nào. Thêm server ở form trên.</p>
+        </div>
+      </fieldset>
+
+      <!-- Status -->
+      <div id="mcp-status-msg" class="mcp-status" role="status" aria-live="polite" style="display: none"></div>
     </div>
   </div>
 </dialog>

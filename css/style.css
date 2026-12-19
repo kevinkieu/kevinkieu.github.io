@@ -5099,6 +5099,94 @@
     animation-duration: var(--view-transition-duration);
     animation-timing-function: ease;
   }
+
+  /* ==========================================================================
+     MCP Servers Dialog
+     ========================================================================== */
+  .mcp-servers-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 4px;
+  }
+  .mcp-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .mcp-form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .mcp-form-grid > div:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  .mcp-server-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .mcp-server-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+    transition: box-shadow 0.15s ease;
+  }
+  .mcp-server-item:hover {
+    box-shadow: var(--shadow-sm);
+  }
+  .mcp-server-item.mcp-disabled {
+    opacity: 0.6;
+    background: var(--bg-subtle, #f1f5f9);
+  }
+  .mcp-server-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .mcp-server-name {
+    font-weight: 600;
+    color: var(--text-main, #0f172a);
+    margin-bottom: 4px;
+  }
+  .mcp-server-url {
+    font-size: 0.8rem;
+    color: var(--text-muted, #64748b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mcp-server-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mcp-server-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    height: 34px;
+  }
+  .mcp-status {
+    padding: 10px 14px;
+    border-radius: var(--radius-md, 8px);
+    font-size: 0.85rem;
+    background: var(--bg-subtle, #f1f5f9);
+    color: var(--text-main, #0f172a);
+  }
+  .mcp-status.mcp-success {
+    background: var(--success-bg, #dcfce7);
+    color: var(--success-text, #166534);
+  }
+  .mcp-status.mcp-error {
+    background: var(--error-bg, #fee2e2);
+    color: var(--error-text, #991b1b);
+  }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*),
     ::view-transition-old(*),

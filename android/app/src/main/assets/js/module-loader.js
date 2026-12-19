@@ -98,6 +98,11 @@
       label: 'Chế độ đọc',
       silent: true,
     },
+    mcpSettings: {
+      files: ['./js/mcp-settings.js?v=1'],
+      label: 'Quản lý MCP Servers',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -137,6 +142,7 @@
     persona: ['openCreateModal'],
     voiceMotion: ['initVoiceMotionPrefs', 'initVoiceMotionSettings'],
     readerMode: ['openReaderMode', 'closeReaderMode'],
+    mcpSettings: ['openMcpServersModal', 'closeMcpServersModal'],
   };
 
   const loaded = Object.create(null);
