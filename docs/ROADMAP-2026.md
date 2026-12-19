@@ -48,7 +48,10 @@
 
 ## Sóng C — Hiện đại hóa dần
 
-- MCP client lên Streamable HTTP (header Accept, Mcp-Session-Id, SSE).
+- ~~MCP client lên Streamable HTTP (header Accept, Mcp-Session-Id, SSE).~~ **XONG slice 2
+  2026-12-19**: `js/mcp-client.js` nhận `Accept: application/json, text/event-stream`, bắt/echo
+  `Mcp-Session-Id`, parse SSE `data:` lines, fallback 406/plain JSON, giữ backward compatibility.
+  Unit tests session ID + SSE.
 - CSS: `@layer` ✅ (2026-12-19, slice 1: base/components/theme), `color-mix()` ✅ (2026-12-19, slice
   1: secondary decls cho token glow/shadow/gradient), `@container` — bỏ qua: không component nào
   switch layout theo container width (mọi rule width-based là `@media` viewport, `.theme-pack-grid`

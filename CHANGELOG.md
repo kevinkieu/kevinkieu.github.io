@@ -1,3 +1,19 @@
+## 2026-12-19 — Wave C slice 2: MCP client nâng cấp lên Streamable HTTP transport
+
+- **Cách làm**: nâng cấp `js/mcp-client.js` lên Streamable HTTP spec:
+  - Header `Accept: application/json, text/event-stream` trên mọi request
+  - Bắt `Mcp-Session-Id` từ response header của `initialize` và echo trên các call sau
+  - Parse SSE response (`data:` lines) bằng async generator `parseSSE`, fallback JSON thường
+  - Backward compatibility: retry không SSE nếu server trả 406 Not Acceptable hoặc parse lỗi
+  - Không đổi hành vi từ góc nhìn người dùng: `listTools`, `callTool`, `listResources`,
+    `readResource` giữ nguyên API
+- **Kiểm chứng**: `npm test` 462/462 (54 file), `npm run typecheck` 0 lỗi, `npm run build:web` OK,
+  `npm run check-bundle` JS 896.1 KB / ngưỡng 1100 KB, `npm run sync-assets` +
+  `npm run check-assets` khớp 162 file. Unit tests mới: session ID capture/echo, SSE parsing với
+  `data:`/`event:`, fallback 406, multiple data lines.
+- **Lưu ý**: giữ fallback cho server cũ chưa hỗ trợ SSE; session ID lưu trong memory, không persist
+  qua reload.
+
 ## 2026-12-19 — Wave C slice 1: `@layer` + `color-mix()` cho Theme Studio (không đổi visual)
 
 - **Cách làm**: khai báo thứ tự layer `@layer base, components, theme;` ở đầu `css/tokens.css`; gói
