@@ -21,6 +21,7 @@
   // chuỗi mặc định Gemini Flash Lite trong js/failover.js.
   const FAILOVER_CHAINS = {
     'gemini-4-hydrogen': ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    'gemini-helium': ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
     'gemini-3.8-flash': ['gemini-3.6-flash', 'gemini-3.5-flash-lite'],
     'gemini-3.6-flash': ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
   };
@@ -35,6 +36,7 @@
   // Chỉ được gửi đúng mức model hỗ trợ; mức không hỗ trợ phải hạ về mức thấp nhất model nhận.
   const THINKING_LEVELS_BY_MODEL = [
     [/^gemini-4-hydrogen/, ['low', 'medium', 'high']],
+    [/^gemini-helium/, ['low', 'medium', 'high']],
     [/^gemini-4-/, ['low', 'medium', 'high']],
     [/^gemini-3\.[78]-flash/, ['low', 'medium', 'high']],
     [/^gemini-3\.6-flash/, ['minimal', 'low', 'medium', 'high']],

@@ -51,6 +51,15 @@
           inputModalities: ['text', 'image', 'audio', 'video'],
         },
         {
+          id: 'gemini-helium',
+          label: 'Gemini Helium',
+          thinkingLevels: ['low', 'medium', 'high'],
+          defaultThinking: 'high',
+          contextWindow: 1048576,
+          maxOutputTokens: 65536,
+          inputModalities: ['text', 'image', 'audio', 'video'],
+        },
+        {
           id: 'gemini-3.6-flash',
           label: 'Gemini 3.6 Flash',
           thinkingLevels: ['minimal', 'low', 'medium', 'high'],

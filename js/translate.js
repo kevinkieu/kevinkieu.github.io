@@ -9,6 +9,7 @@
   // --- SUPPORTED MODELS ---
   const MODEL_4_LIVE = 'models/gemini-4-live';
   const MODEL_38_LIVE = 'models/gemini-3.8-live';
+  const MODEL_LIVE_1 = 'models/gemini-live-1';
   const MODEL_35_TRANSLATE = 'models/gemini-3.5-live-translate-preview';
 
   // --- STATE ---
@@ -304,7 +305,9 @@
                 responseModalities: ['AUDIO'],
                 ...(activeEngineModel === MODEL_4_LIVE
                   ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } }
-                  : { temperature: 0.1 }),
+                  : activeEngineModel === MODEL_38_LIVE
+                    ? { temperature: 0.1 }
+                    : {}),
                 speechConfig: {
                   voiceConfig: {
                     prebuiltVoiceConfig: { voiceName: translateVoice },

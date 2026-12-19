@@ -1,3 +1,24 @@
+## 2026-12-19 — Thêm 2 model free-tier Google: Gemini Helium + Gemini Live 1
+
+- **Gemini Helium (`gemini-helium`)**: thêm vào danh sách model Google trong
+  `js/provider-registry.js` theo pattern Hydrogen (thinking levels low/medium/high, mặc định high,
+  1M context, nhận text/image/audio/video). Failover + thinking levels đồng bộ trong
+  `js/model-registry.js`. Tái dùng Google keys hiện có, không thêm provider/key storage. Tuân thủ
+  rule ảnh: images luôn đính kèm trên mọi send path; nếu provider từ chối ảnh thì toast "<model>
+  does not process images (không xử lý ảnh)" và retry không ảnh (helper có sẵn trong send-pipeline).
+- **Gemini Live 1 (`models/gemini-live-1`)**: thêm option vào Live model select (`index.html`,
+  `partials/translate.html`); giữ `models/gemini-4-live` làm mặc định. Dùng BidiGenerateContent như
+  các model hiện tại. Trong `js/live.js` chỉ áp dụng `thinkingConfig.thinkingLevel = MINIMAL` khi
+  model là `models/gemini-4-live`; Live 1 không gửi thinking config (an toàn). Trong
+  `js/translate.js` chỉ gửi thinkingConfig cho 4-live và temperature cho 3.8-live; Live 1 không gửi
+  tham số tuỳ chọn.
+- **Kiểm chứng**: `npm test` 453/453, `npm run typecheck` 0 lỗi, `npm run build:web` OK,
+  `npm run check-bundle` JS 886.6 KB / 900 KB, `npm run sync-assets`, `npm run check-assets` khớp
+  162 file, `npm run check-map` khớp 222 đường dẫn. Không bump version, không commit/push.
+- **Bước trên điện thoại**: Cài đặt → Model chat chính chọn "Gemini Helium" và gửi tin nhắn có ảnh
+  để kiểm tra xử lý ảnh; Live call/Phiên dịch chọn "Gemini Live 1" trong select, giữ mặc định Gemini
+  4 Live; kiểm tra kết nối và trả lời audio.
+
 ## 2026-12-19 — Hotfix: avatar Nhân vật trong chat hiển thị nhỏ thay vì ảnh tròn full-width
 
 - **Bug**: Sau commit 6d3c996, ảnh avatar nhân vật trong chat dùng CSS
