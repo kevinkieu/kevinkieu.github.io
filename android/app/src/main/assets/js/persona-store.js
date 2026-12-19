@@ -427,9 +427,12 @@
     if (!p) return;
 
     if (!editModal) {
-      editModal = document.createElement('div');
+      editModal = document.createElement('dialog');
       editModal.id = 'persona-edit-modal';
       editModal.className = 'modal-box';
+      editModal.setAttribute('role', 'dialog');
+      editModal.setAttribute('aria-modal', 'true');
+      editModal.setAttribute('aria-label', 'Sửa nhân vật');
       editModal.innerHTML = `
         <div class="modal-header">
           <h3 id="persona-edit-title">✏️ Sửa nhân vật</h3>
@@ -489,15 +492,20 @@
       document.body.appendChild(editModal);
       editModal.querySelector('.close-btn').onclick = e => {
         e.stopPropagation();
-        closeEditModal();
+        if (window.__jarvisTopModalDialog?.() === editModal) closeEditModal();
       };
       $('persona-edit-cancel').onclick = closeEditModal;
       $('persona-edit-save').onclick = saveEditModal;
       $('persona-edit-avatar-file').onchange = handleAvatarFileSelect;
       $('persona-edit-avatar-remove').onclick = removeEditAvatar;
-      // Close on overlay click
+      // Click backdrop / ESC: giữ cùng quy tắc với modal Settings.
       editModal.addEventListener('click', e => {
-        if (e.target === editModal) closeEditModal();
+        if (e.target === editModal && window.__jarvisTopModalDialog?.() === editModal)
+          closeEditModal();
+      });
+      editModal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === editModal) closeEditModal();
       });
     }
 
@@ -535,15 +543,12 @@
     // Disable name edit for default
     $('persona-edit-name').disabled = p.id === 'default';
 
-    editModal.style.display = 'flex';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'block';
+    window.__jarvisOpenModalDialog?.(editModal);
   }
 
   function closeEditModal() {
-    if (editModal) editModal.style.display = 'none';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'none';
+    if (editModal && window.__jarvisTopModalDialog?.() !== editModal) return false;
+    return editModal ? window.__jarvisCloseModalDialog?.(editModal) : false;
   }
 
   function populateVoiceSelect(selectedValue) {
@@ -664,9 +669,12 @@
 
   function openCreateModal() {
     if (!personasModal) {
-      personasModal = document.createElement('div');
+      personasModal = document.createElement('dialog');
       personasModal.id = 'personas-modal';
       personasModal.className = 'modal-box';
+      personasModal.setAttribute('role', 'dialog');
+      personasModal.setAttribute('aria-modal', 'true');
+      personasModal.setAttribute('aria-label', 'Quản lý Nhân vật');
       personasModal.style.maxWidth = '520px';
       personasModal.innerHTML = `
         <div class="modal-header">
@@ -686,32 +694,34 @@
       document.body.appendChild(personasModal);
       personasModal.querySelector('.close-btn').onclick = e => {
         e.stopPropagation();
-        closePersonasModal();
+        if (window.__jarvisTopModalDialog?.() === personasModal) closePersonasModal();
       };
       $('persona-add-new').onclick = openNewPersonaForm;
-      // Close on overlay click
+      // Click backdrop / ESC: giữ cùng quy tắc với modal Settings.
       personasModal.addEventListener('click', e => {
-        if (e.target === personasModal) closePersonasModal();
+        if (e.target === personasModal && window.__jarvisTopModalDialog?.() === personasModal)
+          closePersonasModal();
+      });
+      personasModal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === personasModal) closePersonasModal();
       });
     }
     renderPersonaList();
-    personasModal.style.display = 'flex';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'block';
+    window.__jarvisOpenModalDialog?.(personasModal);
   }
 
   function closePersonasModal() {
-    if (personasModal) personasModal.style.display = 'none';
-    const overlay = $('modal-overlay');
-    if (overlay) overlay.style.display = 'none';
+    if (personasModal && window.__jarvisTopModalDialog?.() !== personasModal) return false;
+    return personasModal ? window.__jarvisCloseModalDialog?.(personasModal) : false;
   }
 
   function openNewPersonaForm() {
     const name = prompt('Tên nhân vật mới:', 'Nhân vật mới');
     if (!name?.trim()) return;
     const p = createPersona({ name: name.trim() });
-    openEditModal(p.id);
     closePersonasModal();
+    openEditModal(p.id);
   }
 
   // Apply active persona to UI (header, chat bubbles, etc.)

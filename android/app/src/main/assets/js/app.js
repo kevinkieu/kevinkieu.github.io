@@ -1054,8 +1054,24 @@ if (!window.__jarvisSidebarDelegated) {
 window.openSettingsModal = async scrollTargetId => {
   if (window.ModalLoader) await window.ModalLoader.ensure('settings');
   const modal = $('settings-modal');
-  if (modal) modal.style.display = 'flex';
-  if ($('modal-overlay')) $('modal-overlay').style.display = 'block';
+  if (modal) {
+    if (!modal.__jarvisDialogEventsBound) {
+      modal.__jarvisDialogEventsBound = true;
+      modal.addEventListener('click', e => {
+        if (e.target === modal) window.closeSettingsModal();
+      });
+      modal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === modal) window.closeActiveModal?.();
+      });
+    }
+    window.__jarvisOpenModalDialog?.(modal);
+  }
+  window.closeSettingsModal = () => {
+    const settings = $('settings-modal');
+    if (settings?.open && window.__jarvisTopModalDialog?.() !== settings) return false;
+    return settings ? window.__jarvisCloseModalDialog?.(settings) : false;
+  };
   try {
     const si = $('settings-search-input');
     if (si) {
@@ -1390,15 +1406,36 @@ closeModals = () => {
     .querySelectorAll(
       '.modal-box, #command-palette-modal, #daily-briefing-modal, #share-target-modal'
     )
-    .forEach(m => (m.style.display = 'none'));
+    .forEach(m => {
+      if (m.tagName === 'DIALOG') window.__jarvisCloseModalDialog?.(m);
+      else m.style.display = 'none';
+    });
   if (oLay) oLay.style.display = 'none';
   if (typeof window.closeTTSStudioModal === 'function') window.closeTTSStudioModal();
 };
 document.addEventListener('click', e => {
   const t = /** @type {any} */ (e.target);
-  if (t && typeof t.closest === 'function' && t.closest('.close-btn')) closeModals();
+  const closeButton = t && typeof t.closest === 'function' ? t.closest('.close-btn') : null;
+  if (!closeButton) return;
+  const dialog = closeButton.closest('dialog');
+  if (dialog) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (
+      window.__jarvisTopModalDialog?.() === dialog &&
+      typeof window.closeActiveModal === 'function'
+    ) {
+      window.closeActiveModal();
+    }
+    return;
+  }
+  closeModals();
 });
-if (oLay) oLay.onclick = closeModals;
+if (oLay)
+  oLay.onclick = () => {
+    if (window.__jarvisTopModalDialog?.()) window.closeActiveModal?.();
+    else closeModals();
+  };
 
 // Accessibility (Phase 7): Escape đóng modal đang mở, giống phím Back của Android.
 // closeActiveModal() trả về false khi không có modal nào mở nên không cản trở
@@ -1414,9 +1451,12 @@ document.addEventListener('keydown', e => {
   const dlg = window.__jarvisFindOpenDialog && window.__jarvisFindOpenDialog();
   if (dlg) {
     e.preventDefault();
-    dlg.style.display = 'none';
-    const ov = $('modal-overlay');
-    if (ov) ov.style.display = 'none';
+    if (dlg.tagName === 'DIALOG') window.__jarvisCloseModalDialog?.(dlg);
+    else {
+      dlg.style.display = 'none';
+      const ov = $('modal-overlay');
+      if (ov) ov.style.display = 'none';
+    }
     if (window.__jarvisRefreshDialogTrap) window.__jarvisRefreshDialogTrap();
   }
 });
@@ -1442,6 +1482,9 @@ document.addEventListener('keydown', e => {
   }
 
   function findOpenDialog() {
+    // Ưu tiên dialog cuối cùng trong stack native; các modal cũ giữ focus trap hiện tại.
+    const topModal = window.__jarvisTopModalDialog?.();
+    if (topModal) return topModal;
     // Chỉ trap các modal hệ thống (.modal-box role="dialog"). Các overlay do Svelte
     // quản lý (Command palette .cp-overlay, ConfirmModal .cm-overlay, Model picker
     // popover) tự xử lý focus/Escape của chúng.
@@ -2738,7 +2781,20 @@ if (document.readyState === 'loading') {
 
 // Đóng Modal đang mở khi nhấn phím Back phần cứng Android
 window.closeActiveModal = function () {
-  // Persona modals (div+overlay) — đóng trước settings vì chúng mở chồng lên.
+  // Native dialog stack: chỉ đóng top dialog, không để Settings/cha còn inert.
+  const topDialog = window.__jarvisTopModalDialog?.();
+  if (topDialog) {
+    if (
+      topDialog.classList.contains('jarvis-confirm-dialog') &&
+      typeof window.__jarvisCancelConfirmDialog === 'function'
+    ) {
+      window.__jarvisCancelConfirmDialog();
+    } else {
+      window.__jarvisCloseModalDialog?.(topDialog);
+    }
+    return true;
+  }
+  // Fallback cho DOM cũ trong lúc partial/module chưa được nâng cấp.
   const editPersona = $('persona-edit-modal');
   if (editPersona && editPersona.style.display === 'flex') {
     if (

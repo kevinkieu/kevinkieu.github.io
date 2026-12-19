@@ -2296,9 +2296,16 @@ think {
 
 /* Native <dialog> modal boxes (migrated slices) — keep visual parity with .modal-box divs */
 dialog.modal-box {
-  border: none;
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(92%, 640px);
+  max-width: 640px;
+  max-height: 85vh;
+  margin: 0;
   padding: 0;
-  margin: auto;
+  transform: translate(-50%, -50%);
 }
 dialog.modal-box[open] {
   display: flex;
@@ -3202,6 +3209,19 @@ dialog.modal-box::backdrop {
     left: 0;
     transform: none;
     animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  dialog.modal-box {
+    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    transform: none;
   }
   @keyframes slideUp {
     from {

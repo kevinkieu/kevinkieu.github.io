@@ -105,7 +105,8 @@
 
   function close(value) {
     if (!modal) return;
-    if (modal.open) {
+    if (window.__jarvisCloseModalDialog) window.__jarvisCloseModalDialog(modal);
+    else if (modal.open) {
       try {
         modal.close();
       } catch (_) {}
@@ -115,6 +116,9 @@
     if (typeof r === 'function') r(value);
     pump();
   }
+
+  window.__jarvisCancelConfirmDialog = () =>
+    close(inputWrap && inputWrap.style.display === 'none' ? false : null);
 
   function pump() {
     if (resolver || queue.length === 0) return;
@@ -133,7 +137,8 @@
       okBtn.textContent = 'OK';
     }
     try {
-      modal.showModal();
+      if (window.__jarvisOpenModalDialog) window.__jarvisOpenModalDialog(modal);
+      else modal.showModal();
     } catch (_) {
       // Fallback nếu showModal không hỗ trợ
       modal.setAttribute('open', '');

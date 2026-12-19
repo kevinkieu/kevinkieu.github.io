@@ -32,10 +32,10 @@
 
 - ~~Gỡ dần `onclick=` inline~~ **XONG slice 1 2026-12-18** (62 handler trong `index.html`,
   `partials/`, `js/` → `data-action` + delegation; grep = 0).
-- ~~Modal thủ công → native `<dialog>` + `showModal()`~~ **slice 2 đã revert 2026-12-18**: nhóm
-  modal quản lý Nhân vật (`personas-modal` + `persona-edit-modal`) làm app freeze, nên revert ở
-  commit `95385e8`. Các dialog migration tiếp theo chỉ làm đồng thời với modal Settings đang chứa
-  chúng; không tách từng dialog.
+- ~~Modal thủ công → native `<dialog>` + `showModal()`~~ **XONG Wave B 2026-12-19**: Settings, Quản
+  lý Nhân vật và Sửa Nhân vật được migrate cùng một stack; ESC/×/backdrop chỉ đóng dialog trên cùng,
+  trả focus, bố cục mobile toàn màn hình, fallback WebView khi thiếu `showModal()`. Playwright
+  mobile 390×844 bao phủ stacking, responsive sau mỗi lần đóng và ảnh chụp bằng chứng.
 - ~~DOMPurify thay sanitizer tự viết~~ **XONG slice 3 2026-12-19**: DOMPurify local, lazy-load qua
   module-loader, allowlist tường minh và regression tests XSS.
 - Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.

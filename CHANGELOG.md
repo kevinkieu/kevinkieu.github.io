@@ -1,3 +1,23 @@
+## 2026-12-19 — Wave B: native dialog stack cho Settings + Nhân vật
+
+- **Cách làm**: migrate Settings, Quản lý Nhân vật và Sửa Nhân vật đồng thời sang
+  `<dialog>`/`showModal()`; dùng chung stack để ×/backdrop/ESC chỉ đóng dialog trên cùng, phục hồi
+  focus và giữ đúng thứ tự top-layer. CSS giữ modal toàn màn hình trên mobile; helper có fallback
+  `open` + overlay cho Android WebView thiếu `showModal()`. Confirm modal dùng chung helper để ESC
+  vẫn resolve đúng promise.
+- **Kiểm chứng**: Playwright Chromium 2/2 pass ở 390×844, gồm Settings → persona list → edit, đóng
+  từng tầng bằng ×/backdrop/ESC, kiểm tra responsive/focus và fallback không `showModal`; screenshot
+  attachments tại
+  `test-results/persona-modal-Wave-B-Setti-708f5--stays-responsive-on-mobile-chromium/attachments/`
+  và thư mục fallback cùng cấp. `npm test` 453/453 (53 file), `npm run typecheck` 0 lỗi,
+  `npm run build:web` OK, `npm run check-bundle` JS 883.8 KB / 900 KB, `npm run sync-assets` cập
+  nhật 6 file, `npm run check-assets` khớp 162 file, `npm run check-map` khớp 221 đường dẫn. Build
+  còn 2 cảnh báo accessibility trong `Sidebar.svelte` và `ConfirmModal.svelte` (không thuộc thay đổi
+  này). Không bump version, không commit/push.
+- **Bước trên điện thoại**: kiểm tra trực tiếp Android WebView: mở Settings → Nhân vật → Quản lý →
+  Sửa; đóng từng tầng bằng ×/backdrop/ESC, xác nhận focus và nội dung Settings vẫn hoạt động sau khi
+  đóng.
+
 ## 2026-12-19 — Sóng B slice 3: thay sanitizer tự viết bằng DOMPurify
 
 - **Cách làm**: vendored DOMPurify 3.5.1 (Apache-2.0/MPL-2.0) cùng license; nạp lazy qua

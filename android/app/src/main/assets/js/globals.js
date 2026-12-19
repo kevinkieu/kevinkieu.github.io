@@ -63,6 +63,110 @@ if (typeof window.DOM === 'undefined') window.DOM = {};
 
 let closeModals = null;
 
+// --- NATIVE MODAL DIALOG STACK (Settings + Persona dialogs) ---
+const jarvisModalDialogStack = [];
+window.__jarvisOpenModalDialog = dialog => {
+  if (!dialog) return false;
+  if (dialog.open) {
+    if (!jarvisModalDialogStack.includes(dialog)) jarvisModalDialogStack.push(dialog);
+    return dialog.dataset.jarvisDialogNative === 'true';
+  }
+
+  dialog.__jarvisReturnFocus = document.activeElement;
+  let nativeModal = false;
+  if (typeof dialog.showModal === 'function') {
+    try {
+      dialog.showModal();
+      nativeModal = true;
+    } catch (_) {
+      // Fallback bên dưới cho WebView có API nhưng chưa triển khai đầy đủ.
+    }
+  }
+
+  if (nativeModal) {
+    dialog.dataset.jarvisDialogNative = 'true';
+    dialog.style.removeProperty('display');
+    dialog.style.removeProperty('z-index');
+  } else {
+    dialog.setAttribute('open', '');
+    dialog.dataset.jarvisDialogNative = 'false';
+    dialog.dataset.jarvisDialogFallback = 'true';
+    dialog.style.display = 'flex';
+    const baseZ = Number.parseInt(window.getComputedStyle(dialog).zIndex, 10) || 2005;
+    dialog.style.zIndex = String(Math.max(baseZ, 2005) + jarvisModalDialogStack.length);
+    const overlay = document.getElementById('modal-overlay');
+    if (overlay) overlay.style.display = 'block';
+  }
+
+  jarvisModalDialogStack.push(dialog);
+  if (!dialog.__jarvisDialogCloseBound) {
+    dialog.__jarvisDialogCloseBound = true;
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      const index = jarvisModalDialogStack.indexOf(dialog);
+      if (index >= 0) jarvisModalDialogStack.splice(index, 1);
+      delete dialog.dataset.jarvisDialogNative;
+      if (window.__jarvisRefreshDialogTrap) window.__jarvisRefreshDialogTrap();
+    });
+  }
+  if (window.__jarvisRefreshDialogTrap) window.__jarvisRefreshDialogTrap();
+  return nativeModal;
+};
+window.__jarvisCloseModalDialog = dialog => {
+  if (!dialog) return false;
+  const wasFallback = dialog.dataset.jarvisDialogFallback === 'true';
+  const wasNative = dialog.dataset.jarvisDialogNative === 'true';
+  if (wasNative && dialog.open && typeof dialog.close === 'function') {
+    try {
+      dialog.close();
+    } catch (_) {
+      dialog.removeAttribute('open');
+    }
+  } else {
+    dialog.removeAttribute('open');
+  }
+  dialog.style.display = 'none';
+  dialog.style.removeProperty('z-index');
+  delete dialog.dataset.jarvisDialogNative;
+  delete dialog.dataset.jarvisDialogFallback;
+  const index = jarvisModalDialogStack.indexOf(dialog);
+  if (index >= 0) jarvisModalDialogStack.splice(index, 1);
+  if (wasFallback) {
+    const hasFallback = jarvisModalDialogStack.some(
+      item => item.open && item.dataset.jarvisDialogFallback === 'true'
+    );
+    if (!hasFallback) {
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay) overlay.style.display = 'none';
+    }
+    const previousFocus = dialog.__jarvisReturnFocus;
+    if (
+      previousFocus &&
+      document.contains(previousFocus) &&
+      typeof previousFocus.focus === 'function'
+    ) {
+      try {
+        previousFocus.focus();
+      } catch (_) {}
+    }
+  }
+  if (window.__jarvisRefreshDialogTrap) window.__jarvisRefreshDialogTrap();
+  return true;
+};
+window.__jarvisTopModalDialog = () => {
+  for (let i = jarvisModalDialogStack.length - 1; i >= 0; i--) {
+    const dialog = jarvisModalDialogStack[i];
+    if (dialog.isConnected && dialog.open) return dialog;
+    jarvisModalDialogStack.splice(i, 1);
+  }
+  const active = document.activeElement?.closest?.('dialog[open]');
+  if (active) return active;
+  const nativeDialogs = document.querySelectorAll('dialog:modal');
+  if (nativeDialogs.length) return nativeDialogs[nativeDialogs.length - 1];
+  return null;
+};
+window.__jarvisDialogStack = jarvisModalDialogStack;
+
 // --- EXPOSE GLOBAL STATE VIA Object.defineProperty (for reactivity) ---
 Object.defineProperty(window, 'filesData', {
   get: () => filesData,
