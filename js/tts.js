@@ -1034,6 +1034,26 @@ function getGoogleKeysList() {
 }
 
 // Modal Control & Init
+function bindTTSDialogEvents(modal) {
+  if (!modal || modal.__jarvisDialogEventsBound) return;
+  modal.__jarvisDialogEventsBound = true;
+  modal.addEventListener('click', e => {
+    if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) closeTTSStudioModal();
+  });
+  modal.addEventListener('cancel', e => {
+    e.preventDefault();
+    if (window.__jarvisTopModalDialog?.() === modal) closeTTSStudioModal();
+  });
+  const closeBtn = $('btn-close-tts-studio');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.__jarvisTopModalDialog?.() === modal) closeTTSStudioModal();
+    });
+  }
+}
+
 function openTTSStudioModal(initialText = '') {
   resumeTTSAudioContext();
   const modal = $('tts-studio-modal');
@@ -1041,10 +1061,10 @@ function openTTSStudioModal(initialText = '') {
     console.error('tts-studio-modal not found!');
     return;
   }
-  modal.style.display = 'flex';
+  bindTTSDialogEvents(modal);
+  modal.__jarvisCloseHandler = closeTTSStudioModal;
+  window.__jarvisOpenModalDialog?.(modal);
   document.body.classList.add('tts-modal-open');
-  const oLay = $('modal-overlay');
-  if (oLay) oLay.style.display = 'block';
 
   // 1. Nạp ngay lập tức văn bản ban đầu vào ô soạn thảo
   if (initialText) {
@@ -1100,10 +1120,10 @@ function openTTSStudioModal(initialText = '') {
 
 function closeTTSStudioModal() {
   const modal = $('tts-studio-modal');
-  if (modal) modal.style.display = 'none';
+  if (!modal) return false;
+  if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+  window.__jarvisCloseModalDialog?.(modal);
   document.body.classList.remove('tts-modal-open');
-  const oLay = $('modal-overlay');
-  if (oLay) oLay.style.display = 'none';
   const audioEl = $('tts-audio-element');
   if (audioEl) {
     try {
@@ -1113,6 +1133,7 @@ function closeTTSStudioModal() {
   if (ttsAudioCtx && ttsAudioCtx.state === 'running') {
     ttsAudioCtx.suspend().catch(() => {});
   }
+  return true;
 }
 
 window.openTTSStudioModal = openTTSStudioModal;
@@ -1142,7 +1163,6 @@ function initTTSStudio() {
   // Header and Toolbar buttons
   if ($('btn-tts-studio-header')) $('btn-tts-studio-header').onclick = () => openTTSStudioModal();
   if ($('btn-open-tts-studio')) $('btn-open-tts-studio').onclick = () => openTTSStudioModal();
-  if ($('btn-close-tts-studio')) $('btn-close-tts-studio').onclick = closeTTSStudioModal;
 
   // Mode pills
   if ($('tts-mode-single-btn')) $('tts-mode-single-btn').onclick = () => setTTSStudioMode('single');

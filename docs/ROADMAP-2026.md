@@ -38,9 +38,10 @@
   đóng dialog trên cùng, trả focus, bố cục mobile toàn màn hình, fallback WebView khi thiếu
   `showModal()`. Playwright mobile 390×844 bao phủ stacking, responsive sau mỗi lần đóng và ảnh chụp
   bằng chứng. Đã migrate thêm: `#file-library-modal`, `#prompt-library-modal`, `#search-modal` (Wave
-  B group 3) và `#bulk-edit-modal`, `#camera-modal`, `#share-target-modal` (Wave B group 5). Còn
-  lại: `#live-call-modal`, `#live-translate-modal`, `#max-form-modal`, `#max-medication-modal`,
-  `#tts-studio-modal`.
+  B group 3), `#bulk-edit-modal`, `#camera-modal`, `#share-target-modal` (Wave B group 5), và nhóm
+  cuối `#live-call-modal`, `#live-translate-modal`, `#max-form-modal`, `#max-medication-modal`,
+  `#tts-studio-modal` (Wave B group 6). **Wave B dialog migration hoàn tất 2026-12-19 — không còn
+  modal thủ công nào.**
 - ~~DOMPurify thay sanitizer tự viết~~ **XONG slice 3 2026-12-19**: DOMPurify local, lazy-load qua
   module-loader, allowlist tường minh và regression tests XSS.
 - Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.

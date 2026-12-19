@@ -187,21 +187,47 @@
     }
   }
 
+  function bindMedicationDialogEvents(modal, closeFn, closeSelectors) {
+    if (!modal || modal.__jarvisDialogEventsBound) return;
+    modal.__jarvisDialogEventsBound = true;
+    modal.addEventListener('click', e => {
+      if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) closeFn();
+    });
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (window.__jarvisTopModalDialog?.() === modal) closeFn();
+    });
+    closeSelectors.forEach(sel => {
+      const btn = document.querySelector(sel);
+      if (!btn) return;
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.__jarvisTopModalDialog?.() === modal) closeFn();
+      });
+    });
+  }
+
   function openMedicationModal() {
     const modal = $('max-medication-modal');
     if (!modal) {
       console.warn('Modal #max-medication-modal không tìm thấy trong DOM!');
       return;
     }
+    bindMedicationDialogEvents(modal, closeMedicationModal, ['#btn-close-max-med']);
+    modal.__jarvisCloseHandler = closeMedicationModal;
     loadMedicationData();
-    modal.style.display = 'flex';
+    window.__jarvisOpenModalDialog?.(modal);
     switchMaxTab('today');
   }
 
   function closeMedicationModal() {
     const modal = $('max-medication-modal');
-    if (modal) modal.style.display = 'none';
+    if (!modal) return false;
+    if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+    window.__jarvisCloseModalDialog?.(modal);
     updateMedicationBadge();
+    return true;
   }
 
   function switchMaxTab(tabName) {
@@ -514,13 +540,21 @@
       editMed && editMed.times && editMed.times.length ? [...editMed.times] : ['08:00'];
     renderFormSelectedTimes();
 
-    formModal.style.display = 'flex';
+    bindMedicationDialogEvents(formModal, closeMaxFormModal, [
+      '#btn-close-max-form',
+      '#btn-cancel-max-form',
+    ]);
+    formModal.__jarvisCloseHandler = closeMaxFormModal;
+    window.__jarvisOpenModalDialog?.(formModal);
   }
 
   function closeMaxFormModal() {
     const formModal = $('max-form-modal');
-    if (formModal) formModal.style.display = 'none';
+    if (!formModal) return false;
+    if (formModal.open && window.__jarvisTopModalDialog?.() !== formModal) return false;
+    window.__jarvisCloseModalDialog?.(formModal);
     maxEditingMedId = null;
+    return true;
   }
 
   function renderFormSelectedTimes() {
@@ -631,11 +665,6 @@
       e.preventDefault();
       openMedicationModal();
     });
-
-    // Đóng modal
-    $('btn-close-max-med')?.addEventListener('click', closeMedicationModal);
-    $('btn-close-max-form')?.addEventListener('click', closeMaxFormModal);
-    $('btn-cancel-max-form')?.addEventListener('click', closeMaxFormModal);
 
     // Chuyển tab
     document.querySelectorAll('.max-nav-tab').forEach(btn => {

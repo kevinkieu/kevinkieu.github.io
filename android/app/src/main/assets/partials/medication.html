@@ -3,13 +3,12 @@
        (Mô phỏng app Max Care - com.artifyapp.mcare)
        Chỉ hiển thị khi chạy trong Native Android App
        ========================================== -->
-<div
+<dialog
   id="max-medication-modal"
   class="max-med-overlay"
   role="dialog"
   aria-modal="true"
   aria-label="Nhắc uống thuốc Max Care"
-  style="display: none"
 >
   <div class="max-med-container">
     <!-- HEADER -->
@@ -80,10 +79,10 @@
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- SUB-MODAL: FORM THÊM / SỬA THUỐC -->
-<div id="max-form-modal" class="max-sub-overlay" style="display: none">
+<dialog id="max-form-modal" class="max-sub-overlay" role="dialog" aria-modal="true" aria-label="Thêm hoặc sửa thuốc">
   <div class="max-form-box">
     <div class="max-form-header">
       <h3 id="max-form-title">➕ Thêm thuốc vào Tủ</h3>
@@ -211,4 +210,4 @@
       <button type="button" id="btn-save-max-med" class="btn primary">💾 Lưu vào Tủ thuốc</button>
     </div>
   </div>
-</div>
+</dialog>

@@ -18,6 +18,19 @@
   padding: 24px 18px;
   color: #fff;
 }
+dialog#live-call-modal {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: none;
+}
+dialog#live-call-modal[open] {
+  display: flex;
+}
+dialog#live-call-modal::backdrop {
+  background: transparent;
+}
 .live-orb-container {
   display: flex;
   flex-direction: column;

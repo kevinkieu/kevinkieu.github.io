@@ -20,6 +20,9 @@
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   z-index: 2010;
 }
+dialog#tts-studio-modal[open] {
+  display: flex;
+}
 
 .tts-header-bar {
   padding: 12px 18px;

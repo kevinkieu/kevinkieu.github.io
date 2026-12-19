@@ -13,12 +13,25 @@
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   z-index: 99990;
-  display: flex;
+  display: none;
   justify-content: center;
   align-items: center;
   padding: 12px;
   box-sizing: border-box;
   animation: maxMedFadeIn 0.22s ease-out;
+}
+dialog.max-med-overlay {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: none;
+}
+dialog.max-med-overlay[open] {
+  display: flex;
+}
+dialog.max-med-overlay::backdrop {
+  background: transparent;
 }
 
 @keyframes maxMedFadeIn {
@@ -740,12 +753,25 @@
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(8px);
   z-index: 99995;
-  display: flex;
+  display: none;
   justify-content: center;
   align-items: center;
   padding: 12px;
   box-sizing: border-box;
   animation: maxMedFadeIn 0.2s ease-out;
+}
+dialog.max-sub-overlay {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: none;
+}
+dialog.max-sub-overlay[open] {
+  display: flex;
+}
+dialog.max-sub-overlay::backdrop {
+  background: transparent;
 }
 
 .max-form-box {

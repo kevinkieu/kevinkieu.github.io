@@ -1,3 +1,31 @@
+## 2026-12-19 — Wave B: native dialog stack nhóm cuối (Live Call, Phiên dịch, Max Care, TTS Studio)
+
+- **Cách làm**: migrate 5 modal thủ công cuối sang `<dialog>`/`showModal()` bằng stack helper
+  `js/globals.js` (`__jarvisOpenModalDialog`/`__jarvisCloseModalDialog`/`__jarvisTopModalDialog`):
+  `#live-call-modal` (index.html, js/live.js), `#live-translate-modal` (partials/translate.html,
+  js/translate.js), `#max-medication-modal` + `#max-form-modal` (partials/medication.html,
+  js/medication.js), `#tts-studio-modal` (partials/tts.html, js/tts.js). Đổi cả thẻ mở và thẻ đóng,
+  bỏ `style="display:none/flex"` trực tiếp; gắn backdrop/ESC/nút đóng một lần theo mẫu `js/sync.js`.
+  Giữ nguyên hành vi & dọn dẹp nhạy cảm: Live Call gọi `endLiveCall()` (gỡ handler WebSocket trước
+  khi close, cleanup audio/mic/camera), Phiên dịch gọi `cleanupTranslate()`, TTS Studio dừng audio
+  và gỡ class body `tts-modal-open`; thêm `__jarvisCloseHandler` để nhánh Back/ESC trong
+  `closeActiveModal()` (js/app.js) đi qua đúng hàm dọn dẹp; cập nhật nhánh fallback cũ và
+  `module-loader.js` (stub mở Live Call). CSS thêm reset dialog (`inset:0`, bỏ max-width/height,
+  border, `::backdrop` trong suốt) cho 5 modal, giữ bố cục mobile toàn màn hình, không đổi thiết kế.
+  Cập nhật docs/ROADMAP-2026.md (Wave B dialog hoàn tất, không còn modal thủ công) và TODO.md (xoá
+  việc dialog).
+- **Kiểm chứng**: Playwright Chromium mobile 390×844 spec `e2e/wave-b-live-med-tts-modals.spec.js`
+  cho cả 5 modal, mở/đóng từng modal bằng nút đóng (Live Call dùng nút kết thúc cuộc gọi 🛑 sẵn có
+  vì modal không có nút ×), backdrop, ESC; kiểm tra full-screen, responsive sau mỗi lần đóng, không
+  lỗi pageerror (Playwright 1/1 passed). `npm test` 453/453 (53 file), `npm run typecheck` 0 lỗi,
+  `npm run build:web` OK, `npm run check-bundle` JS 894.3 KB / ngưỡng 1100 KB,
+  `npm run sync-assets`, `npm run check-assets` khớp 162 file, `npm run check-map` khớp 224 đường
+  dẫn. Không bump version, không commit/push.
+- **Bước trên điện thoại**: kiểm tra trực tiếp Android WebView: mở Gọi Live AI (có key), Phiên dịch
+  trực tiếp, Max Care (và form thêm thuốc), TTS Studio; đóng từng modal bằng nút đóng, backdrop, ESC
+  — xác nhận mic/audio/camera tắt sạch, focus trở lại và app vẫn responsive; thử fallback khi
+  WebView thiếu `showModal()`.
+
 ## 2026-12-19 — Wave B: native dialog stack cho Bulk Edit + Camera + Share Target
 
 - **Cách làm**: migrate `#bulk-edit-modal`, `#camera-modal` (index.html, js/app.js) và

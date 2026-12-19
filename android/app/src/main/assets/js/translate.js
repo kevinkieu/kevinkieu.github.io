@@ -733,11 +733,35 @@ YOUR STRICT RULES:
     updateAudioMeters(0);
   }
 
+  function bindTranslateDialogEvents(modal) {
+    if (!modal || modal.__jarvisDialogEventsBound) return;
+    modal.__jarvisDialogEventsBound = true;
+    modal.addEventListener('click', e => {
+      if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) {
+        closeLiveTranslateModal();
+      }
+    });
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      if (window.__jarvisTopModalDialog?.() === modal) closeLiveTranslateModal();
+    });
+    const closeBtn = $('btn-close-live-translate');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.__jarvisTopModalDialog?.() === modal) closeLiveTranslateModal();
+      });
+    }
+  }
+
   // Mở giao diện phiên dịch
   async function openLiveTranslateModal() {
     const modal = $('live-translate-modal');
     if (!modal) return;
-    modal.style.display = 'flex';
+    bindTranslateDialogEvents(modal);
+    modal.__jarvisCloseHandler = closeLiveTranslateModal;
+    window.__jarvisOpenModalDialog?.(modal);
 
     // Populate guest language select nếu chưa có
     const sel = $('translate-guest-lang-select');
@@ -758,17 +782,18 @@ YOUR STRICT RULES:
 
   function closeLiveTranslateModal() {
     const modal = $('live-translate-modal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+      if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+      window.__jarvisCloseModalDialog?.(modal);
+    }
     cleanupTranslate();
+    return true;
   }
 
   // Khởi tạo các sự kiện giao diện
   function initTranslateUI() {
     const openBtn = $('btn-open-live-translate');
     if (openBtn) openBtn.onclick = openLiveTranslateModal;
-
-    const closeBtn = $('btn-close-live-translate');
-    if (closeBtn) closeBtn.onclick = closeLiveTranslateModal;
 
     const userMicBtn = $('btn-translate-user-mic');
     if (userMicBtn) userMicBtn.onclick = () => setSpeaker('user');

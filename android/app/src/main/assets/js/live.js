@@ -286,6 +286,34 @@ function stopLiveSpeechRec() {
   }
 }
 
+function bindLiveCallDialogEvents(modal) {
+  if (!modal || modal.__jarvisDialogEventsBound) return;
+  modal.__jarvisDialogEventsBound = true;
+  modal.addEventListener('click', e => {
+    if (e.target === modal && window.__jarvisTopModalDialog?.() === modal) endLiveCall();
+  });
+  modal.addEventListener('cancel', e => {
+    e.preventDefault();
+    if (window.__jarvisTopModalDialog?.() === modal) endLiveCall();
+  });
+}
+
+function openLiveCallModal() {
+  const modal = $('live-call-modal');
+  if (!modal) return null;
+  bindLiveCallDialogEvents(modal);
+  modal.__jarvisCloseHandler = endLiveCall;
+  window.__jarvisOpenModalDialog?.(modal);
+  return modal;
+}
+
+function closeLiveCallModal() {
+  const modal = $('live-call-modal');
+  if (!modal) return false;
+  if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+  return window.__jarvisCloseModalDialog?.(modal) || false;
+}
+
 async function endLiveCall(reasonNotice = '') {
   resetLiveSilenceTimer();
   if (liveFarewellTimer) {
@@ -306,7 +334,7 @@ async function endLiveCall(reasonNotice = '') {
   }
   cleanupLive();
   const modal = $('live-call-modal');
-  if (modal) modal.style.display = 'none';
+  if (modal) window.__jarvisCloseModalDialog?.(modal);
 
   if (isLiveMiniBar) {
     const banner = $('hands-free-banner');
@@ -743,7 +771,7 @@ async function startLiveVoiceCall(options = {}) {
     tr = $('live-transcript'),
     orb = $('live-orb');
   if (isLiveMiniBar) {
-    if (m) m.style.display = 'none';
+    if (m) window.__jarvisCloseModalDialog?.(m);
     const banner = $('hands-free-banner');
     if (banner) banner.style.display = 'flex';
     $('btn-hands-free-voice')?.classList.add('active');
@@ -754,7 +782,7 @@ async function startLiveVoiceCall(options = {}) {
     const hfPrev = $('hf-transcript-preview');
     if (hfPrev) hfPrev.innerText = '';
   } else {
-    if (m) m.style.display = 'flex';
+    if (m) openLiveCallModal();
   }
   st.innerText = `Đang kết nối [Key ${index + 1}]...`;
   tr.innerHTML = '<i>Đang mở micro & kết nối máy chủ Jarvis Live...</i>';
@@ -1327,6 +1355,8 @@ $('btn-live-cam-toggle').onclick = async () => {
 
 window.startLiveVoiceCall = startLiveVoiceCall;
 window.endLiveCall = endLiveCall;
+window.openLiveCallModal = openLiveCallModal;
+window.closeLiveCallModal = closeLiveCallModal;
 window.isLiveActive = () =>
   !!(
     liveWs &&

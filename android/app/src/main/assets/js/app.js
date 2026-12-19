@@ -2846,7 +2846,9 @@ window.closeActiveModal = function () {
   // Native dialog stack: chỉ đóng top dialog, không để Settings/cha còn inert.
   const topDialog = window.__jarvisTopModalDialog?.();
   if (topDialog) {
-    if (
+    if (typeof topDialog.__jarvisCloseHandler === 'function') {
+      topDialog.__jarvisCloseHandler();
+    } else if (
       topDialog.classList.contains('jarvis-confirm-dialog') &&
       typeof window.__jarvisCancelConfirmDialog === 'function'
     ) {
@@ -2885,18 +2887,27 @@ window.closeActiveModal = function () {
     }
     return true;
   }
-  if ($('max-form-modal') && $('max-form-modal').style.display !== 'none') {
+  const maxFormModalEl = $('max-form-modal');
+  if (maxFormModalEl && (maxFormModalEl.open || maxFormModalEl.style.display === 'flex')) {
     if (typeof window.closeMaxFormModal === 'function') window.closeMaxFormModal();
+    else {
+      window.__jarvisCloseModalDialog?.(maxFormModalEl);
+    }
     return true;
   }
-  if ($('max-medication-modal') && $('max-medication-modal').style.display !== 'none') {
+  const maxMedModalEl = $('max-medication-modal');
+  if (maxMedModalEl && (maxMedModalEl.open || maxMedModalEl.style.display === 'flex')) {
     if (typeof window.closeMedicationModal === 'function') window.closeMedicationModal();
+    else {
+      window.__jarvisCloseModalDialog?.(maxMedModalEl);
+    }
     return true;
   }
-  if ($('tts-studio-modal') && $('tts-studio-modal').style.display === 'flex') {
+  const ttsModalEl = $('tts-studio-modal');
+  if (ttsModalEl && (ttsModalEl.open || ttsModalEl.style.display === 'flex')) {
     if (typeof window.closeTTSStudioModal === 'function') window.closeTTSStudioModal();
     else {
-      $('tts-studio-modal').style.display = 'none';
+      window.__jarvisCloseModalDialog?.(ttsModalEl);
       $('modal-overlay').style.display = 'none';
     }
     return true;
@@ -2977,17 +2988,25 @@ window.closeActiveModal = function () {
     $('modal-overlay').style.display = 'none';
     return true;
   }
-  if ($('live-call-modal') && $('live-call-modal').style.display === 'flex') {
+  const liveCallModalEl = $('live-call-modal');
+  if (liveCallModalEl && (liveCallModalEl.open || liveCallModalEl.style.display === 'flex')) {
     if (typeof window.endLiveCall === 'function') window.endLiveCall();
     else {
-      $('live-call-modal').style.display = 'none';
+      window.__jarvisCloseModalDialog?.(liveCallModalEl);
       $('modal-overlay').style.display = 'none';
     }
     return true;
   }
-  if ($('live-translate-modal') && $('live-translate-modal').style.display === 'flex') {
-    $('live-translate-modal').style.display = 'none';
-    $('modal-overlay').style.display = 'none';
+  const liveTranslateModalEl = $('live-translate-modal');
+  if (
+    liveTranslateModalEl &&
+    (liveTranslateModalEl.open || liveTranslateModalEl.style.display === 'flex')
+  ) {
+    if (typeof window.closeLiveTranslateModal === 'function') window.closeLiveTranslateModal();
+    else {
+      window.__jarvisCloseModalDialog?.(liveTranslateModalEl);
+      $('modal-overlay').style.display = 'none';
+    }
     return true;
   }
   return false;

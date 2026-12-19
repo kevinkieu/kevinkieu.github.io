@@ -17,6 +17,19 @@
   user-select: none;
   font-family: inherit;
 }
+dialog#live-translate-modal {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: none;
+}
+dialog#live-translate-modal[open] {
+  display: flex;
+}
+dialog#live-translate-modal::backdrop {
+  background: transparent;
+}
 
 /* TOP HALF: FACES THE GUEST (INVERTED 180 DEG BY DEFAULT) */
 .translate-half {
