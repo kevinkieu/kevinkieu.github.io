@@ -252,7 +252,8 @@ async function testServerConnection(server, idx) {
   showStatus('🔌 Đang kết nối tới ' + displayName + '...', 'success');
 
   try {
-    const client = new window.McpClient({ url: server.url, headers: server.headers || {} });
+    const { McpClient } = await import('./mcp-client.js');
+    const client = new McpClient({ url: server.url, headers: server.headers || {} });
     const tools = await client.listTools();
     const count = tools?.length ?? 0;
     showStatus(`✅ ${displayName}: kết nối thành công, tìm thấy ${count} tool.`, 'success');

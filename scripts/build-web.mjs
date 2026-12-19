@@ -96,6 +96,7 @@ const LAZY = [
   'voice-motion-prefs.js',
   'voice-motion-settings.js',
   'mcp-settings.js',
+  'mcp-client.js',
 ];
 // File tĩnh khác cần có trong dist
 const EXTRA = ['markdown.worker.js', 'rag.worker.js', 'failover.js', 'offline-queue.js'];
