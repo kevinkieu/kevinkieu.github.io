@@ -10,62 +10,9 @@ import { runTurn as runAgentTurn, formatStepsHtml } from './agent/agent-chat.js'
 // via accessors, so both stay in sync.
 
 // Original send pipeline logic (unchanged, uses window.* which now maps to state)
+import { extractCompatDelta, extractGenAIChunkParts } from './stream-chunk-parsers.js';
+
 const __initSendPipeline = () => {
-  // Helper: trích xuất delta thinking & text từ chunk OpenAI-compat / OpenRouter / NVIDIA / ExLabs
-  const extractCompatDelta = delta => {
-    if (!delta) return { deltaThinking: '', deltaText: '' };
-    let deltaThinking = delta.reasoning_content || delta.reasoning || delta.thought || '';
-    if (!deltaThinking && Array.isArray(delta.reasoning_details)) {
-      deltaThinking = delta.reasoning_details
-        .map(x => (typeof x === 'string' ? x : x?.text || x?.summary || ''))
-        .join('');
-    }
-    let deltaText = '';
-    const rawContent = delta.content;
-    if (Array.isArray(rawContent)) {
-      for (const part of rawContent) {
-        if (typeof part === 'string') {
-          deltaText += part;
-        } else if (part && typeof part === 'object') {
-          if (part.type === 'thinking' || part.type === 'thought' || part.type === 'reasoning') {
-            deltaThinking += part.thinking || part.text || '';
-          } else if (typeof part.text === 'string') {
-            deltaText += part.text;
-          }
-        }
-      }
-    } else if (typeof rawContent === 'string') {
-      deltaText = rawContent;
-    }
-    return { deltaThinking, deltaText };
-  };
-
-  // Helper: trích xuất chunkThinking & chunkContent từ chunk Google GenAI
-  const extractGenAIChunkParts = chunk => {
-    let chunkThinking = '';
-    let chunkContent = '';
-    const parts = chunk?.candidates?.[0]?.content?.parts;
-    if (Array.isArray(parts)) {
-      for (const part of parts) {
-        if (part.thought) {
-          const t =
-            typeof part.thought === 'string'
-              ? part.thought
-              : typeof part.text === 'string'
-                ? part.text
-                : '';
-          if (t) chunkThinking += t;
-        } else if (typeof part.text === 'string') {
-          chunkContent += part.text;
-        }
-      }
-    }
-    if (!chunkContent && chunk?.text) {
-      chunkContent = chunk.text;
-    }
-    return { chunkThinking, chunkContent };
-  };
-
   // Helper: lấy provider cho modelId — dùng ở nhiều nơi (offline queue, image retry, modelLabelOf)
   const getModelProvider = modelId => {
     const mid = String(modelId || '').trim();

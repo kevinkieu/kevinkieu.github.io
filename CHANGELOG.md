@@ -1,3 +1,20 @@
+## 2026-12-19 — Wave C god-file split slice 1: tách extractCompatDelta + extractGenAIChunkParts ra module riêng
+
+- **Cách làm**: trích xuất `extractCompatDelta` và `extractGenAIChunkParts` từ `js/send-pipeline.js`
+  (~lines 8-60) vào ES module mới `js/stream-chunk-parsers.js`, import lại trong `send-pipeline.js`.
+  Pure move, zero behavior change. Cập nhật build LAZY/module-loader lists
+  (`scripts/build-web.mjs`).
+
+- **File mới**: `js/stream-chunk-parsers.js` — xuất hai hàm `extractCompatDelta(delta)` và
+  `extractGenAIChunkParts(chunk)` để tái sử dụng và rõ ràng hơn.
+
+- **File sửa**: `js/send-pipeline.js` — thay thế định nghĩa hàm cục bộ bằng
+  `import { extractCompatDelta, extractGenAIChunkParts } from './stream-chunk-parsers.js'`.
+
+- **Xác minh**: `npm test` 459/459 pass, `npm run typecheck` 0 lỗi, `npm run build:web` OK,
+  `npm run check-bundle` JS 395.5 KB / ngưỡng 1100 KB, `npm run sync-assets` khớp Android assets,
+  `npm run check-assets` khớp 163 file, `npm run check-map` khớp boicanhduan.json.
+
 ## 2026-12-19 — Wave C slice 2: MCP client nâng cấp lên Streamable HTTP transport
 
 - **Cách làm**: nâng cấp `js/mcp-client.js` lên Streamable HTTP spec:

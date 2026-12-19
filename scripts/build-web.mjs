@@ -70,6 +70,7 @@ const CLASSIC_PRE = [
 const CLASSIC = [...CLASSIC_PRE];
 // Module nạp theo nhu cầu: chép + minify thành file riêng
 const LAZY = [
+  'stream-chunk-parsers.js',
   'tts-voices.js',
   'sanitize.js',
   'tts.js',
