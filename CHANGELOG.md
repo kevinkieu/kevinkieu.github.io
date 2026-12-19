@@ -1,3 +1,21 @@
+## 2026-12-19 — Wave B: native dialog stack cho Knowledge/RAG + Cloud Sync
+
+- **Cách làm**: migrate `#knowledge-modal`, `#rag-details-modal` (partials/rag.html) và
+  `#cloud-sync-modal` (partials/sync.html) sang `<dialog>`/`showModal()`; dùng chung stack helper
+  trong `js/globals.js` để ×/backdrop/ESC chỉ đóng dialog trên cùng, phục hồi focus và giữ đúng thứ
+  tự top-layer. `js/rag.js` và `js/sync.js` gọi
+  `__jarvisOpenModalDialog`/`__jarvisCloseModalDialog`, bind backdrop/ESC/× một lần;
+  `wireCloudFromSettings` đóng Settings dialog trước khi mở Cloud Sync. CSS giữ modal toàn màn hình
+  trên mobile; helper có fallback `open` + overlay cho Android WebView thiếu `showModal()`.
+- **Kiểm chứng**: Playwright Chromium mobile 390×844 spec `e2e/wave-b-rag-sync-modals.spec.js` cho 3
+  modal, đóng từng tầng bằng ×/backdrop/ESC, kiểm tra responsive/focus và fallback. `npm test`,
+  `npm run typecheck` 0 lỗi, `npm run build:web` OK, `npm run check-bundle` trong ngưỡng,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-map` khớp. Không bump version, không
+  commit/push.
+- **Bước trên điện thoại**: kiểm tra trực tiếp Android WebView: mở Kho tri thức/RAG, chi tiết RAG và
+  Đồng bộ Cloud; đóng từng modal bằng ×/backdrop/ESC, xác nhận focus và nội dung vẫn hoạt động sau
+  khi đóng; thử fallback khi WebView thiếu `showModal()`.
+
 ## 2026-12-19 — Wave B: native dialog stack cho Settings + Nhân vật
 
 - **Cách làm**: migrate Settings, Quản lý Nhân vật và Sửa Nhân vật đồng thời sang

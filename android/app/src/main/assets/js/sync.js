@@ -2025,10 +2025,37 @@
     mergeDynamicProviders,
   };
 
+  function closeCloudSyncModal() {
+    if (!cloudSyncModal) return false;
+    if (cloudSyncModal.open && window.__jarvisTopModalDialog?.() !== cloudSyncModal) return false;
+    return window.__jarvisCloseModalDialog?.(cloudSyncModal);
+  }
+
   // Khởi tạo trạng thái modal Cloud Sync
   const openCloudSyncModal = () => {
-    cloudSyncModal.style.display = 'flex';
-    oLay.style.display = 'block';
+    if (!cloudSyncModal.__jarvisDialogEventsBound) {
+      cloudSyncModal.__jarvisDialogEventsBound = true;
+      cloudSyncModal.addEventListener('click', e => {
+        if (e.target === cloudSyncModal && window.__jarvisTopModalDialog?.() === cloudSyncModal)
+          closeCloudSyncModal();
+      });
+      cloudSyncModal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === cloudSyncModal) closeCloudSyncModal();
+      });
+      const closeBtn = cloudSyncModal.querySelector('.close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.__jarvisTopModalDialog?.() === cloudSyncModal) closeCloudSyncModal();
+        });
+      }
+    }
+
+    window.__jarvisOpenModalDialog?.(cloudSyncModal);
+    if (oLay && cloudSyncModal.dataset.jarvisDialogFallback === 'true')
+      oLay.style.display = 'block';
     gistPatInput.value = ls.getItem('jarvis_gist_pat') || '';
     gistIdInput.value = ls.getItem('jarvis_gist_id') || '';
 
@@ -2060,6 +2087,7 @@
 
   // Inline onclick (và stub của module-loader) cần hàm này ở phạm vi window
   window.openCloudSyncModal = openCloudSyncModal;
+  window.closeCloudSyncModal = closeCloudSyncModal;
 
   if ($('btn-open-cloud-sync')) $('btn-open-cloud-sync').onclick = openCloudSyncModal;
   if ($('btn-cloud-sync-header')) $('btn-cloud-sync-header').onclick = openCloudSyncModal;
@@ -2068,8 +2096,11 @@
     const btn = $('btn-open-cloud-from-settings');
     if (btn) {
       btn.onclick = () => {
-        const sm = $('settings-modal');
-        if (sm) sm.style.display = 'none';
+        if (typeof window.closeSettingsModal === 'function') window.closeSettingsModal();
+        else {
+          const sm = $('settings-modal');
+          if (sm) sm.style.display = 'none';
+        }
         openCloudSyncModal();
       };
     }

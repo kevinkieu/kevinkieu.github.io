@@ -1383,6 +1383,13 @@
   }
 
   // --- SHOW RETRIEVED RAG DETAILS MODAL ---
+  function closeRagDetailsModal() {
+    const modal = document.getElementById('rag-details-modal');
+    if (!modal) return false;
+    if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+    return window.__jarvisCloseModalDialog?.(modal);
+  }
+
   function showRetrievedDetails(encodedData) {
     const modal = document.getElementById('rag-details-modal');
     const list = document.getElementById('rag-details-list');
@@ -1422,8 +1429,28 @@
       })
       .join('');
 
-    modal.style.display = 'flex';
-    if (overlay) overlay.style.display = 'block';
+    if (!modal.__jarvisDialogEventsBound) {
+      modal.__jarvisDialogEventsBound = true;
+      modal.addEventListener('click', e => {
+        if (e.target === modal && window.__jarvisTopModalDialog?.() === modal)
+          closeRagDetailsModal();
+      });
+      modal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === modal) closeRagDetailsModal();
+      });
+      const closeBtn = modal.querySelector('.close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.__jarvisTopModalDialog?.() === modal) closeRagDetailsModal();
+        });
+      }
+    }
+
+    window.__jarvisOpenModalDialog?.(modal);
+    if (overlay && modal.dataset.jarvisDialogFallback === 'true') overlay.style.display = 'block';
   }
 
   // --- HELPER SAFE JSON PARSER ---
@@ -1679,8 +1706,29 @@ Nhiệm vụ:
       return;
     }
 
-    modal.style.display = 'flex';
-    if (overlay) overlay.style.display = 'block';
+    if (!modal.__jarvisDialogEventsBound) {
+      modal.__jarvisDialogEventsBound = true;
+      modal.addEventListener('click', e => {
+        if (e.target === modal && window.__jarvisTopModalDialog?.() === modal)
+          closeKnowledgeModal();
+      });
+      modal.addEventListener('cancel', e => {
+        e.preventDefault();
+        if (window.__jarvisTopModalDialog?.() === modal) closeKnowledgeModal();
+      });
+      const closeBtn = modal.querySelector('.close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.__jarvisTopModalDialog?.() === modal) closeKnowledgeModal();
+        });
+      }
+    }
+
+    window.__jarvisOpenModalDialog?.(modal);
+    // Fallback overlay handling is done by helper; keep compatibility for old callers.
+    if (overlay && modal.dataset.jarvisDialogFallback === 'true') overlay.style.display = 'block';
 
     switchRagTab(tab);
     renderMemoryList();
@@ -1692,9 +1740,16 @@ Nhiệm vụ:
 
   function closeKnowledgeModal() {
     const modal = document.getElementById('knowledge-modal');
-    const overlay = document.getElementById('modal-overlay');
-    if (modal) modal.style.display = 'none';
-    if (overlay) overlay.style.display = 'none';
+    if (!modal) return false;
+    if (modal.open && window.__jarvisTopModalDialog?.() !== modal) return false;
+    const closed = window.__jarvisCloseModalDialog?.(modal);
+    // Back-compat for non-dialog/fallback paths.
+    if (closed === undefined) {
+      modal.style.display = 'none';
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay) overlay.style.display = 'none';
+    }
+    return closed;
   }
 
   function switchRagTab(tabName) {
