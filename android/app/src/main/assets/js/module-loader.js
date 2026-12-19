@@ -17,6 +17,14 @@
   // này đọc phần tử modal ngay lúc khởi tạo (vd sync.js giữ tham chiếu tới
   // #cloud-sync-modal). js/modal-loader.js chèn partial trước khi chèn <script>.
   const MODULES = {
+    sanitizer: {
+      files: [
+        { src: './assets/vendor/dompurify.min.js?v=1', type: 'classic' },
+        './js/sanitize.js?v=1',
+      ],
+      label: 'HTML sanitizer',
+      silent: true,
+    },
     tts: {
       files: ['./js/tts-voices.js?v=1', './js/tts.js?v=77'],
       css: ['./css/tts.css?v=82'],
@@ -156,7 +164,9 @@
   }
   window.ensureCss = ensureCss;
 
-  function injectScript(src) {
+  function injectScript(file) {
+    const src = typeof file === 'string' ? file : file.src;
+    const type = typeof file === 'string' ? 'module' : file.type || 'module';
     return new Promise((resolve, reject) => {
       const existing = document.querySelector('script[data-module-src="' + src + '"]');
       if (existing) {
@@ -166,7 +176,7 @@
         existing.remove();
       }
       const s = document.createElement('script');
-      s.type = 'module';
+      if (type !== 'classic') s.type = 'module';
       s.src = src;
       s.dataset.moduleSrc = src;
       let settled = false;
@@ -199,7 +209,7 @@
 
   /**
    * Bảo đảm module đã nạp. Gọi nhiều lần chỉ tải một lần.
-   * @param {'tts'|'translate'|'rag'|'sync'} name
+   * @param {'sanitizer'|'tts'|'translate'|'rag'|'sync'|'factcheck'|'medication'|'live'|'briefing'|'export'|'wallpaper'|'persona'|'voiceMotion'} name
    */
   function ensureModule(name, userInitiated = false) {
     const mod = MODULES[name];
@@ -214,9 +224,9 @@
         ? window.ModalLoader.ensure(mod.modal)
         : Promise.resolve(true);
     pending[name] = Promise.all([cssPromise, modalPromise])
-      .then(() =>
-        mod.files.reduce((chain, src) => chain.then(() => injectScript(src)), Promise.resolve())
-      )
+      .then(async () => {
+        for (const file of mod.files) await injectScript(file);
+      })
       .then(() => {
         delete userWaiting[name];
         if (name === 'rag') delete window.__jarvisLastRagError;
@@ -364,6 +374,7 @@
     preloadIdle,
   };
   window.ensureModule = ensureModule;
+  window.ensureSanitizer = () => ensureModule('sanitizer');
 
   if (document.readyState === 'complete') preloadIdle();
   else window.addEventListener('load', preloadIdle, { once: true });

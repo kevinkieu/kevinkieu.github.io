@@ -38,9 +38,14 @@ function createStreamRenderer(targetEl) {
     }
     pending = false;
   };
-  const doRender = () => {
+  const doRender = async () => {
     clearScheduled();
     try {
+      if (typeof window.ensureSanitizer === 'function') await window.ensureSanitizer();
+      if (typeof window.sanitizeHtml !== 'function') {
+        targetEl.textContent = latest;
+        return;
+      }
       let toRender = latest;
       const hideThinking =
         typeof window.isThinkingHidden === 'function' ? window.isThinkingHidden() : false;

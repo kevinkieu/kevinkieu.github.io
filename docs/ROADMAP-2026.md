@@ -32,12 +32,12 @@
 
 - ~~Gỡ dần `onclick=` inline~~ **XONG slice 1 2026-12-18** (62 handler trong `index.html`,
   `partials/`, `js/` → `data-action` + delegation; grep = 0).
-- ~~Modal thủ công → native `<dialog>` + `showModal()`~~ **XONG slice 2 2026-12-18** (nhóm modal
-  quản lý Nhân vật: `personas-modal` + `persona-edit-modal` trong `js/persona-store.js` → native
-  `<dialog>`, backdrop `::backdrop`, ESC qua `cancel`, click backdrop đóng, fallback khi `showModal`
-  không hỗ trợ; giữ nguyên hành vi mở/đóng và z-index top-layer). Còn DOMPurify và các modal khác
-  cho slice sau.
-- DOMPurify thay sanitizer tự viết, hoặc Sanitizer API khi WebView hỗ trợ.
+- ~~Modal thủ công → native `<dialog>` + `showModal()`~~ **slice 2 đã revert 2026-12-18**: nhóm
+  modal quản lý Nhân vật (`personas-modal` + `persona-edit-modal`) làm app freeze, nên revert ở
+  commit `95385e8`. Các dialog migration tiếp theo chỉ làm đồng thời với modal Settings đang chứa
+  chúng; không tách từng dialog.
+- ~~DOMPurify thay sanitizer tự viết~~ **XONG slice 3 2026-12-19**: DOMPurify local, lazy-load qua
+  module-loader, allowlist tường minh và regression tests XSS.
 - Nếu bật mã hóa at-rest: passphrase không lưu localStorage, PBKDF2 nâng vòng lặp.
 
 ## Sóng C — Hiện đại hóa dần

@@ -44,7 +44,6 @@ const CLASSIC_PRE = [
   'observability.js',
   'accent-color.js',
   'view-transitions.js',
-  'sanitize.js',
   'backoff.js',
   'sync-merge.js',
   'citations.js',
@@ -72,6 +71,7 @@ const CLASSIC = [...CLASSIC_PRE];
 // Module nạp theo nhu cầu: chép + minify thành file riêng
 const LAZY = [
   'tts-voices.js',
+  'sanitize.js',
   'tts.js',
   'translate.js',
   'rag-core.js',
@@ -329,6 +329,7 @@ async function main() {
     while ((m = filesRe.exec(modLoaderSrc))) {
       for (const token of m[1].match(/'([^']*)'|"([^"]*)"/g) || []) {
         let file = token.slice(1, -1);
+        if (!file.startsWith('./js/') && !file.startsWith('./assets/')) continue;
         file = file.replace(/^\.\//, ''); // ./js/rag/hybrid-search.js?v=1 -> js/rag/hybrid-search.js?v=1
         file = file.replace(/\?.*$/, ''); // cắt chuỗi ?v=...
         if (file) required.add(file);

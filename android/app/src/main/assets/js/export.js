@@ -27,6 +27,11 @@
         );
 
   // Nội dung hội thoại (kể cả tin nhắn cũ nhập từ backup) là dữ liệu không tin cậy.
+  async function ensureSanitizer() {
+    if (typeof window.ensureSanitizer === 'function') await window.ensureSanitizer();
+    return typeof window.sanitizeHtml === 'function';
+  }
+
   function renderMarkdownSafe(text) {
     const marked = window.marked;
     if (!marked) return escapeHtml(text);
@@ -292,7 +297,12 @@
     } catch {}
   }
 
-  function exportChatDoc() {
+  async function exportChatDoc() {
+    try {
+      await ensureSanitizer();
+    } catch (error) {
+      console.warn('[Export] Không tải được DOMPurify; Markdown sẽ được escape:', error);
+    }
     const history = window.chatHistory || [];
     const h =
       `<html><head><meta charset="utf-8"></head><body><h2>Lịch sử Trò chuyện Jarvis AI</h2>` +
@@ -310,6 +320,11 @@
   }
 
   async function exportChatPDF() {
+    try {
+      await ensureSanitizer();
+    } catch (error) {
+      console.warn('[Export] Không tải được DOMPurify; Markdown sẽ được escape:', error);
+    }
     const history = window.chatHistory || [];
     let html2pdf = window.html2pdf;
     if (!html2pdf && typeof window.ensureLib === 'function') {

@@ -26,6 +26,7 @@ describe('chat-format & thinking stream renderer', () => {
     window.marked = {
       parse: s => String(s || ''),
     };
+    loadBrowserScript('assets/vendor/dompurify.min.js');
     loadBrowserScript('js/sanitize.js');
     loadBrowserScript('js/chat-render.js');
     loadBrowserScript('js/chat-format.js', true);

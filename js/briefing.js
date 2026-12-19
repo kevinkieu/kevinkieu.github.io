@@ -243,6 +243,14 @@
     const statusEl = $('briefing-loading-status');
     const speakBtn = $('btn-speak-briefing');
 
+    if (typeof window.ensureSanitizer === 'function') {
+      try {
+        await window.ensureSanitizer();
+      } catch (error) {
+        // renderBriefingHtml có fallback escapeHtml; vẫn có thể hiển thị nội dung an toàn.
+        console.warn('[Briefing] Không tải được DOMPurify; dùng fallback text an toàn:', error);
+      }
+    }
     if (speakBtn) speakBtn.innerHTML = '<span>🔊 Nghe bản tin (Jarvis TTS)</span>';
 
     const now = new Date();

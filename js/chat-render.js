@@ -332,7 +332,21 @@
 
   // --- MARKDOWN & SYNTAX HIGHLIGHTING RENDERER ---
   async function renderMsgContent(el, t) {
-    t = t || '';
+    const rawText = String(t == null ? '' : t);
+    if (typeof window.ensureSanitizer === 'function') {
+      try {
+        await window.ensureSanitizer();
+      } catch (error) {
+        console.warn('[ChatRenderer] Không tải được DOMPurify; hiển thị dạng text:', error);
+        el.textContent = rawText;
+        return;
+      }
+    }
+    if (typeof window.sanitizeHtml !== 'function') {
+      el.textContent = rawText;
+      return;
+    }
+    t = rawText;
     if (/\$\$?[^\s$]|\\\(/.test(t) && typeof window.ensureLib === 'function') {
       window.ensureLib('katexCss').catch(() => {});
     }

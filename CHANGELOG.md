@@ -1,3 +1,26 @@
+## 2026-12-19 — Sóng B slice 3: thay sanitizer tự viết bằng DOMPurify
+
+- **Cách làm**: vendored DOMPurify 3.5.1 (Apache-2.0/MPL-2.0) cùng license; nạp lazy qua
+  `module-loader.js` theo thứ tự classic vendor → `js/sanitize.js`, giữ offline cho Android và không
+  tăng eager bundle. Xóa static sanitizer khỏi `index.html`, đăng ký module trong build LAZY +
+  guard.
+- **Audit/allowlist**: giữ Markdown, headings, table, code/highlight, details, ảnh raster, link
+  HTTPS/mailto/relative, worker `data-code`, ARIA/data-* đã duyệt; link HTTPS vẫn có
+  `target=_blank` + `rel=noopener noreferrer nofollow`. Chặn script/event handlers, SVG/MathML,
+  style element và mọi inline `style`, unsafe URL/data URL. KaTeX tiếp tục tạo MathML/SVG sau bước
+  sanitize trên nội dung Markdown; sanitizer vendor/load lỗi thì mọi callsite hiển thị text escaped,
+  không chèn HTML thô. Cập nhật roadmap: slice 2 `<dialog>` đã revert (commit `95385e8`, freeze
+  app); dialog tiếp theo chỉ migrate cùng Settings modal chứa chúng.
+- **Kiểm chứng**: `npm test` 453/453 (53 file), `npm run typecheck` 0 lỗi, `npm run build:web` OK,
+  `npm run check-bundle` 878.3 KB / 900 KB (baseline 877.4 KB, tăng 0.9 KB); vendor DOMPurify 31,296
+  B minified / 12,453 B gzip; `npm run sync-assets`, `npm run check-assets` khớp 162 file,
+  `npm run check-map` khớp 221 đường dẫn. `build:web` có 2 cảnh báo accessibility trong
+  `Sidebar.svelte` và `ConfirmModal.svelte` (không thuộc thay đổi slice này). Không bump version,
+  không commit/push.
+- **Bước trên điện thoại**: kiểm tra chat Markdown có code block, bảng, ảnh và link; mở link ngoài
+  đúng target; nội dung thử XSS gồm `<script>`, `onerror`, `javascript:`, SVG/MathML và CSS không
+  thực thi; kiểm tra render toán học KaTeX sau sanitize.
+
 ## 2026-12-18 — Hotfix: avatar nhân vật hiện trong danh sách Quản lý Nhân vật (list)
 
 - **Bug**: Trong modal Quản lý Nhân vật, nhân vật có ảnh upload (Batman) hiển thị emoji robot thay
