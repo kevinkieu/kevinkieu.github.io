@@ -462,11 +462,9 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
 
   function openDailyBriefing() {
     const modal = $('daily-briefing-modal');
-    const oLay = $('modal-overlay');
     if (!modal) return;
-    modal.style.display = 'flex';
-    if (oLay) oLay.style.display = 'block';
     generateDailyBriefing(false);
+    window.__jarvisOpenModalDialog?.(modal);
   }
 
   function initDailyBriefingEvents() {

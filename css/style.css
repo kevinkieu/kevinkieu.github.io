@@ -2669,7 +2669,6 @@ dialog.modal-box::backdrop {
    23. COMMAND PALETTE
    ========================================================================== */
 #command-palette-modal {
-  display: none;
   position: fixed;
   top: 15%;
   left: 50%;

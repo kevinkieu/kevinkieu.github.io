@@ -1,3 +1,22 @@
+## 2026-12-19 — Wave B: native dialog stack cho Command Palette + Daily Briefing + Key Quota
+
+- **Cách làm**: migrate `#command-palette-modal` (index.html, js/commands.js),
+  `#daily-briefing-modal` (partials/briefing.html, js/briefing.js) và `#key-quota-modal`
+  (index.html, js/quota.js) sang `<dialog>`/ `showModal()`; dùng chung stack helper trong
+  `js/globals.js` để ×/backdrop/ESC chỉ đóng dialog trên cùng, phục hồi focus và giữ đúng thứ tự
+  top-layer. Sửa cả hàm mở/đóng trong từng module để gọi
+  `__jarvisOpenModalDialog`/`__jarvisCloseModalDialog` thay vì set `style.display` trực tiếp. CSS
+  giữ modal toàn màn hình trên mobile; helper có fallback `open` + overlay cho Android WebView thiếu
+  `showModal()`.
+- **Kiểm chứng**: Playwright Chromium mobile 390×844 spec `e2e/wave-b-dialog-modals.spec.js` cho 3
+  modal, đóng từng tầng bằng ×/backdrop/ESC, kiểm tra responsive/focus và fallback, không lỗi
+  console. `npm test` x, `npm run typecheck` 0 lỗi, `npm run build:web` OK, `npm run check-bundle`
+  JS trong ngưỡng 1100 KB, `npm run sync-assets`, `npm run check-assets` khớp 162 file,
+  `npm run check-map` khớp 222 đường dẫn. Không bump version, không commit/push.
+- **Bước trên điện thoại**: kiểm tra trực tiếp Android WebView: mở Command Palette (CTRL+K), Bản tin
+  Ngày Mới và Hạn ngạch Key; đóng từng modal bằng ×/backdrop/ESC, xác nhận focus và nội dung vẫn
+  hoạt động sau khi đóng; thử fallback khi WebView thiếu `showModal()`.
+
 ## 2026-12-19 — Wave B: native dialog stack cho Search + File Library + Prompt Library
 
 - **Cách làm**: migrate `#search-modal` (index.html, js/rag.js), `#file-library-modal` (index.html,

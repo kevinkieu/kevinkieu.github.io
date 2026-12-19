@@ -380,15 +380,11 @@
   function openCommandPalette() {
     const cmdModal = $('command-palette-modal');
     const cmdInput = $('cmd-palette-input');
-    const oLay = $('modal-overlay');
     if (!cmdModal) return;
-    cmdModal.style.display = 'flex';
-    if (oLay) oLay.style.display = 'block';
-    if (cmdInput) {
-      cmdInput.value = '';
-      renderCommandItems('');
-      setTimeout(() => cmdInput.focus(), 50);
-    }
+    cmdInput.value = '';
+    renderCommandItems('');
+    setTimeout(() => cmdInput.focus(), 50);
+    window.__jarvisOpenModalDialog?.(cmdModal);
   }
 
   function closeCommandPalette() {

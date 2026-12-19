@@ -713,7 +713,7 @@
       </div>
 
       <!-- MODAL COMMAND PALETTE (CTRL+K) -->
-      <div id="command-palette-modal">
+      <dialog id="command-palette-modal" class="modal-box">
         <div class="cmd-header">
           <svg class="icon icon-sm" style="color: var(--primary)" viewBox="0 0 24 24">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -725,9 +725,10 @@
             placeholder="Gõ lệnh hoặc hành động nhanh (/new, /live, /clear, /compare, /theme)..."
           />
           <span class="cmd-badge">ESC</span>
+          <button class="close-btn icon-btn" aria-label="Đóng">&times;</button>
         </div>
         <div class="cmd-list" id="cmd-palette-list"></div>
-      </div>
+      </dialog>
 
       <!-- MODAL PROMPT LIBRARY (KHO PROMPT CÁ NHÂN) -->
       <dialog
@@ -1074,13 +1075,12 @@
       <!-- MODAL TTS STUDIO: nạp theo nhu cầu từ partials/tts.html (js/modal-loader.js) -->
 
       <!-- MODAL KEY QUOTA DETAILS (10 KEYS - 20 RPD) -->
-      <div
+      <dialog
         id="key-quota-modal"
         class="modal-box"
         role="dialog"
         aria-modal="true"
         aria-label="Hạn ngạch Key Google AI Studio"
-        style="max-width: 440px; width: 92%; display: none; z-index: 2150"
       >
         <div
           class="modal-header"
@@ -1189,7 +1189,7 @@
             </button>
           </div>
         </div>
-      </div>
+      </dialog>
 
       <div id="modal-overlay" class="modal-overlay-bg"></div>
     </div>

@@ -538,16 +538,12 @@
   function openKeyQuotaModal() {
     updateKeyQuotaUI();
     const modal = $('key-quota-modal');
-    const overlay = $('modal-overlay');
-    if (modal) modal.style.display = 'flex';
-    if (overlay) overlay.style.display = 'block';
+    window.__jarvisOpenModalDialog?.(modal);
   }
 
   function closeKeyQuotaModal() {
     const modal = $('key-quota-modal');
-    const overlay = $('modal-overlay');
-    if (modal) modal.style.display = 'none';
-    if (overlay) overlay.style.display = 'none';
+    window.__jarvisCloseModalDialog?.(modal);
   }
 
   function initQuotaEvents() {
