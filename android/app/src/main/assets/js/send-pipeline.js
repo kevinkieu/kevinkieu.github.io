@@ -11,8 +11,13 @@ import { runTurn as runAgentTurn, formatStepsHtml } from './agent/agent-chat.js'
 
 // Original send pipeline logic (unchanged, uses window.* which now maps to state)
 import { extractCompatDelta, extractGenAIChunkParts } from './stream-chunk-parsers.js';
+import { createSendTurnResilience } from './send-turn-resilience.js';
 
 const __initSendPipeline = () => {
+  // Chống double init: nếu module vô tình được nạp/đánh giá 2 lần, không đăng ký
+  // listener 'jarvis:composer-send' lần thứ hai (gây mỗi tin nhắn bị gửi/vẽ 2 lần).
+  if (window.__jarvisSendPipelineInitialized) return;
+  window.__jarvisSendPipelineInitialized = true;
   // Helper: lấy provider cho modelId — dùng ở nhiều nơi (offline queue, image retry, modelLabelOf)
   const getModelProvider = modelId => {
     const mid = String(modelId || '').trim();
@@ -35,10 +40,9 @@ const __initSendPipeline = () => {
   // Phase 2: nút Gửi nay do Composer island sở hữu (src/svelte-island/Composer.svelte).
   // Pipeline lắng ngếtevent 'jarvis:composer-send' thay cho gán DOM.sendBtn.onclick
   // (vì island mount SAU pipeline chạy, element nuôi đã không tồn tại lúc này).
-  const onComposerSend = async () => {
+  const handleComposerSend = async () => {
     // bên dưới đã gọi bD?.remove() trước khi khối let ở cuối handler chạy -> TDZ.
     let bD;
-    if (isProcessing) return abortController?.abort();
     // Bảo đảm thư viện Google GenAI đã nạp (lười từ CDN) trước khi gửi
     if (navigator.onLine && typeof window.ensureGoogleGenAI === 'function') {
       try {
@@ -402,212 +406,38 @@ const __initSendPipeline = () => {
     let turnCitations = null;
     const startTime = performance.now();
     // Wave 3A: observability cục bộ (TTFT theo provider/model, lỗi 429/503, failover)
-    let ttftStart = startTime;
-    let ttftRecorded = false;
-    const providerOfModel = id => {
-      try {
-        const p = getModelProvider(id);
-        return p || 'google';
-      } catch (_) {
-        return 'google';
-      }
-    };
-    const recordTtftOnce = () => {
-      if (ttftRecorded) return;
-      ttftRecorded = true;
-      try {
-        window.JarvisObservability?.recordTtft?.(
-          providerOfModel(am),
-          am,
-          performance.now() - ttftStart
-        );
-      } catch (_) {}
-    };
-    const recordProviderError = errOrStatus => {
-      let rawStatus = errOrStatus;
-      let text = '';
-      if (errOrStatus && typeof errOrStatus === 'object') {
-        rawStatus = errOrStatus.status;
-        text = errOrStatus.message || '';
-      } else if (typeof errOrStatus === 'string') {
-        rawStatus = 0;
-        text = errOrStatus;
-      }
-      const n = Number(rawStatus);
-      let code = n === 429 || n === 503 ? n : 0;
-      if (!code && text) {
-        const m = text.match(/\b(429|503)\b/);
-        if (m) code = Number(m[1]);
-      }
-      if (!code) return;
-      try {
-        window.JarvisObservability?.recordError?.(code, providerOfModel(am), am);
-      } catch (_) {}
-    };
-
-    // --- FAILOVER MODEL DỰ PHÒNG ---------------------------------------------
-    // Provider hết quota / quá tải (429, 503) / không kết nối được thì tự chuyển
-    // sang model kế tiếp (Gemini → Gemini Flash Lite, model gateway → Gemini Flash
-    // Lite) thay vì bỏ cả lượt. Logic chuỗi/ngân sách nằm ở js/failover.js.
-    // forceStreamEngine: khi đã đổi model thì bỏ qua Interactions API cho lượt này,
-    // tránh gửi previous_interaction_id của model cũ sang model mới.
     let forceStreamEngine = false;
-    const failoverState = window.JarvisFailover?.createState
-      ? window.JarvisFailover.createState(am)
-      : { startedAt: Date.now(), budgetMs: 22000, tried: new Set([am]) };
-
-    // Badge nhỏ trên header tin nhắn khi app tự đổi model (dùng cho mọi nhánh gửi).
-    const showTurnModelBadge = (model, tone, title) => {
-      const tones = {
-        amber: ['#f59e0b', 'rgba(245,158,11,.15)', 'rgba(245,158,11,.4)', '🔁'],
-        sky: ['#38bdf8', 'rgba(56,189,248,.15)', 'rgba(56,189,248,.4)', '⚡'],
-      };
-      const [color, bg, border, icon] = tones[tone] || tones.amber;
-      try {
-        const header = bD?.querySelector('.message-header');
-        if (!header || header.querySelector('.model-fallback-badge')) return;
-        const badge = document.createElement('span');
-        badge.className = 'model-fallback-badge';
-        badge.style.cssText = `font-size:.68rem;font-weight:700;padding:2px 6px;border-radius:6px;background:${bg};color:${color};border:1px solid ${border};margin-left:6px;white-space:nowrap;`;
-        badge.title = title;
-        badge.innerText = icon + ' ' + model;
-        header.appendChild(badge);
-      } catch (_) {}
-    };
-
-    // Chuyển sang model dự phòng kế tiếp nếu lỗi thuộc dạng tạm thời và còn ngân sách.
-    // Trả true khi đã đổi model (luồng gửi tiếp tục với model mới).
-    const switchToFailoverModel = (status, message, tone = 'amber') => {
-      const api = window.JarvisFailover;
-      if (!api || typeof api.nextTarget !== 'function') return false;
-      if (abortController?.signal?.aborted) return false;
-      if (!api.isFailoverable(status, message)) return false;
-      if (!api.withinBudget(failoverState)) {
-        console.warn('[Failover] Hết ngân sách chờ, giữ nguyên model hiện tại.');
-        return false;
-      }
-      const next = api.nextTarget(am, failoverState.tried);
-      if (!next) return false;
-      // Chuyển sang Gemini chỉ khả thi khi còn key Google dùng được.
-      const googleKey =
-        (cs?.assignedApiKey && apiKeys.includes(cs.assignedApiKey) && cs.assignedApiKey) ||
-        getSessionApiKey(cs, false) ||
-        apiKeys[0] ||
-        '';
-      if (!googleKey) {
-        console.warn('[Failover] Không có Google API Key để chuyển sang', next);
-        return false;
-      }
-      const fromLabel = modelLabelOf(am);
-      try {
-        window.JarvisObservability?.recordFailover?.(
-          providerOfModel(am),
-          am,
-          providerOfModel(next),
-          next,
-          status
-        );
-      } catch (_) {}
-      failoverState.tried.add(next);
-      ttftStart = performance.now();
-      am = next;
-      effectiveModel = next;
-      gKey = googleKey;
-      keyIndexNum = findSlotIndexForKey(gKey);
-      forceStreamEngine = true;
-      // Dựng lại nhãn chờ (các nhánh gateway/Explabs đã gỡ .typing-bubble của họ)
-      const failoverHeader = bD?.querySelector('.message-header');
-      if (failoverHeader && !failoverHeader.querySelector('.typing-bubble')) {
-        const tb = document.createElement('div');
-        tb.className = 'typing-bubble';
-        tb.innerHTML =
-          '<span class="wait-label">⏳ Đang chờ Google…</span>' +
-          '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
-        failoverHeader.appendChild(tb);
-      }
-      const waitLabel = bD?.querySelector('.wait-label');
-      if (waitLabel) waitLabel.textContent = '⏳ Đang chờ Google…';
-      showTurnModelBadge(
-        next,
-        tone,
-        `Đã tự chuyển sang ${modelLabelOf(next)} vì: ${message || status}`
-      );
-      showToast(
-        `🔁 ${fromLabel} lỗi (${status ? 'HTTP ' + status : 'kết nối'}) — tự chuyển sang ${modelLabelOf(next)}`,
-        'warning'
-      );
-      console.warn('[Failover]', fromLabel, '->', next, '| lý do:', status, message);
-      return true;
-    };
-
-    // Google hay trả 503 "high demand" sau vài chục giây. Không giới hạn thời gian thì
-    // lời gọi treo vô hạn và khung chat đứng ở "⏳ Đang chờ Google…" mãi mãi.
-    // Mỗi lần gọi GenAI vì thế có hạn chờ; quá hạn -> lỗi 504 để chuyển model dự phòng.
-    const GOOGLE_ATTEMPT_TIMEOUT_MS = 20000;
-    const GOOGLE_STREAM_IDLE_TIMEOUT_MS = 25000;
-
-    const googleTimeoutError = (label, ms) =>
-      Object.assign(
-        new Error(
-          `${label} quá ${Math.round(ms / 1000)} giây (Google đang quá tải hoặc phản hồi chậm)`
-        ),
-        { name: 'GoogleTimeoutError', status: 504 }
-      );
-
-    /**
-     * Gọi Google GenAI kèm hạn chờ; hết hạn thì ngắt request của lần gọi đó.
-     * @param {(signal: AbortSignal) => Promise<any>} factory
-     * @param {number} ms
-     * @param {string} label
-     */
-    const withGoogleTimeout = async (factory, ms, label) => {
-      const attempt = new AbortController();
-      const onTurnAbort = () => {
-        try {
-          attempt.abort();
-        } catch (_) {}
-      };
-      if (abortController?.signal?.aborted) onTurnAbort();
-      abortController?.signal?.addEventListener('abort', onTurnAbort, { once: true });
-
-      let timer = null;
-      const dispose = () => {
-        if (timer) clearTimeout(timer);
-        abortController?.signal?.removeEventListener('abort', onTurnAbort);
-      };
-
-      // Lời gọi gốc có thể reject sau khi đã timeout -> nuốt để không unhandled rejection.
-      const pending = Promise.resolve().then(() => factory(attempt.signal));
-      pending.catch(() => {});
-
-      const guard = new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          try {
-            attempt.abort();
-          } catch (_) {}
-          reject(googleTimeoutError(label, ms));
-        }, ms);
-      });
-
-      try {
-        return await Promise.race([pending, guard]);
-      } finally {
-        dispose();
-      }
-    };
-
-    /** Chờ chunk kế tiếp của stream; im lặng quá lâu thì báo lỗi để đổi model. */
-    const nextChunkWithTimeout = iterator => {
-      let timer = null;
-      const guard = new Promise((_, reject) => {
-        timer = setTimeout(
-          () =>
-            reject(googleTimeoutError('Google ngừng gửi dữ liệu', GOOGLE_STREAM_IDLE_TIMEOUT_MS)),
-          GOOGLE_STREAM_IDLE_TIMEOUT_MS
-        );
-      });
-      return Promise.race([iterator.next(), guard]).finally(() => clearTimeout(timer));
-    };
+    const {
+      recordTtftOnce,
+      recordProviderError,
+      switchToFailoverModel,
+      withGoogleTimeout,
+      nextChunkWithTimeout,
+      GOOGLE_ATTEMPT_TIMEOUT_MS,
+    } = createSendTurnResilience({
+      getModel: () => am,
+      getModelProvider: id => getModelProvider(id),
+      initialModel: am,
+      initialTtftStart: startTime,
+      setModel: next => {
+        am = next;
+        effectiveModel = next;
+      },
+      setGoogleKey: key => {
+        gKey = key;
+        keyIndexNum = findSlotIndexForKey(gKey);
+      },
+      setForceStreamEngine: value => {
+        forceStreamEngine = value;
+      },
+      getAbortController: () => abortController,
+      getBubble: () => bD,
+      getSession: () => cs,
+      getApiKeys: () => apiKeys,
+      getSessionApiKey: (sess, strict) => getSessionApiKey(sess, strict),
+      modelLabelOf: id => modelLabelOf(id),
+      showToast: (text, tone) => showToast(text, tone),
+    });
 
     const saveTurn = async (suffix = '') => {
       if (!finalResp.trim()) return bD?.remove();
@@ -2543,6 +2373,20 @@ const __initSendPipeline = () => {
       }
     }
   };
+  // Cổng đồng bộ chống gửi trùng: nếu 2 event 'jarvis:composer-send' tới cùng lúc
+  // trước khi ensureGoogleGenAI() hoàn tất, chỉ lượt đầu được chạy; lượt sau bị bỏ
+  // qua thay vì tạo thêm 1 cặp user+assistant thứ hai (bug nhân đôi tin nhắn).
+  let __composerSendStarting = false;
+  const onComposerSend = async () => {
+    if (isProcessing) return abortController?.abort();
+    if (__composerSendStarting) return;
+    __composerSendStarting = true;
+    try {
+      return await handleComposerSend();
+    } finally {
+      __composerSendStarting = false;
+    }
+  };
   // Ctrl+Enter, click nút Gửi trên island, hoặc DOM.sendBtn.click() từ module
   // legacy đều kết thúc ở đây (click thật trên nút island cũng dispatch event này).
   window.addEventListener('jarvis:composer-send', onComposerSend);
@@ -2568,7 +2412,7 @@ if (document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', __initSendPipeline);
 else __initSendPipeline();
 
-document.addEventListener('click', e => {
+const onPipelineDocClick = e => {
   const ragBadge = e.target.closest('[data-action="rag-show-retrieved-details"]');
   if (ragBadge) {
     const payload = ragBadge.dataset.payload || '';
@@ -2621,4 +2465,8 @@ document.addEventListener('click', e => {
     const idx = Number(delBtn.dataset.idx);
     if (typeof window.deleteMsg === 'function') window.deleteMsg(idx);
   }
-});
+};
+if (!window.__jarvisSendPipelineClickBound) {
+  window.__jarvisSendPipelineClickBound = true;
+  document.addEventListener('click', onPipelineDocClick);
+}

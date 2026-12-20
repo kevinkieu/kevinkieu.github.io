@@ -1,3 +1,50 @@
+## 2026-12-20 — Tối ưu: bỏ bộ lọc model và autofocus trong Sidebar model picker
+
+- **Lý do**: autofocus của input lọc hiện làm bật điện thoại keyboard che phủ danh sách model trên
+  thiết bị Android
+- **Thay đổi**: xóa input `#model-picker-filter` placeholder "Lọc model… (tên hoặc id)", xóa derived
+  `filteredGroups` với logic lọc, hiển thị luôn đầy đủ grouped list model khi popover mở, bỏ
+  `setTimeout` focus autofocus trong `openPicker`
+- **Kết quả**: Popover model picker mở ngay với toàn bộ nhóm model, không che khuất bởi keyboard,
+  trải nghiệm mượt mà trên mobile
+
+## 2026-12-20 — Fix: nhân đôi tin nhắn sau khi tách `js/send-turn-resilience.js`
+
+- **Bug**: sau khi tách helper failover/timeout/observability khỏi `js/send-pipeline.js`, chat có
+  thể vẽ trùng mỗi cặp user+assistant 2 lần. Nguyên nhân: `onComposerSend` kiểm tra `isProcessing`
+  nhưng chỉ set cờ này SAU `await window.ensureGoogleGenAI()`; nếu module bị nạp/đánh giá 2 lần
+  (đăng ký 2 listener `jarvis:composer-send`) hoặc 2 event bắn trong cùng task, cả 2 handler đều lọt
+  qua guard trước khi cờ được bật nên chạy 2 lượt gửi song song, mỗi lượt push + vẽ 1 cặp tin nhắn.
+- **Fix**: trong `js/send-pipeline.js` thêm (1) guard idempotent
+  `window.__jarvisSendPipelineInitialized` chặn double-init/ghi danh listener trùng, (2) cổng đồng
+  bộ `__composerSendStarting` bao `handleComposerSend()` để event thứ hai tới khi lượt đầu còn chuẩn
+  bị bị bỏ qua (abort vẫn giữ nguyên khi `isProcessing` đã true), (3) guard
+  `window.__jarvisSendPipelineClickBound` cho click delegation.
+- **Test**: thêm `e2e/send-no-duplicate.spec.js` (mobile 390×844) chứng minh 1 tap render đúng 1 cặp
+  và 2 event `jarvis:composer-send` cùng task vẫn chỉ 1 cặp, history đúng 2 tin.
+- **Xác minh**: `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle` (ngưỡng
+  1100 KB), `npm run sync-assets`, `npm run check-assets` đều pass; Playwright proof trên pass.
+  Không bump version, không commit/push.
+
+## 2026-12-20 — Wave C god-file split: tách failover/timeout/observability helpers khỏi `js/send-pipeline.js` sang `js/send-turn-resilience.js`
+
+- **Cách làm**: trích xuất khối helper theo lượt gửi (~lines 404-611, ~208 dòng) từ
+  `js/send-pipeline.js` sang module mới `js/send-turn-resilience.js`: `providerOfModel`,
+  `recordTtftOnce`, `recordProviderError`, `showTurnModelBadge`, `switchToFailoverModel`,
+  `GOOGLE_ATTEMPT_TIMEOUT_MS`, `googleTimeoutError`, `withGoogleTimeout`, `nextChunkWithTimeout`
+  (kèm `failoverState`, `ttftStart`, `ttftRecorded` nội bộ). Export duy nhất
+  `createSendTurnResilience({...})` nhận callback getter/setter cho state của lượt (model,
+  gKey/keyIndexNum, forceStreamEngine, abortController, bubble, session, apiKeys, getSessionApiKey,
+  modelLabelOf, showToast) để giữ nguyên hành vi cũ, zero behavior change.
+- **File mới**: `js/send-turn-resilience.js` — import bởi `js/send-pipeline.js`, đăng ký trong
+  `scripts/build-web.mjs` LAZY list; không cần module-loader stub vì send-pipeline import trực tiếp.
+- **File sửa**: `js/send-pipeline.js` — thay khối ~208 dòng bằng lời gọi `createSendTurnResilience`;
+  `scripts/build-web.mjs` — thêm `'send-turn-resilience.js'` vào LAZY; `boicanhduan.json` — thêm mục
+  `js/send-turn-resilience.js`; đồng bộ Android assets.
+- **Xác minh**: `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle` (ngưỡng
+  1100 KB), `npm run sync-assets`, `npm run check-assets`, `npm run check-map` đều pass. Không bump
+  version, không commit/push.
+
 ## 2026-12-20 — Wave C god-file split: tách Modal Lifecycle khỏi `js/app.js` sang `js/modal-lifecycle.js`
 
 - **Cách làm**: trích xuất 2 khối từ `js/app.js` sang module mới `js/modal-lifecycle.js`: (1) khối

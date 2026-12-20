@@ -23,7 +23,6 @@
 
   let modelSelect = $state<HTMLSelectElement | null>(null);
   let pickerOpen = $state(false);
-  let filterText = $state('');
   let groups = $state<PickerGroup[]>([]);
   let triggerLabel = $state('Đang tải…');
 
@@ -120,18 +119,7 @@
     snapshotTrigger();
   }
 
-  const filteredGroups = $derived.by(() => {
-    const q = filterText.trim().toLowerCase();
-    if (!q) return groups;
-    return groups
-      .map(g => ({
-        ...g,
-        items: g.items.filter(
-          it => it.label.toLowerCase().includes(q) || it.value.toLowerCase().includes(q)
-        ),
-      }))
-      .filter(g => g.items.length > 0);
-  });
+
 
   // Wave 3B: danh sách phiên + số tin nhắn reactive thật từ sessionStore ($state/$derived).
   function matchesSessionFilter(s: any, q: string): boolean {
@@ -216,12 +204,7 @@
 
   function openPicker() {
     pickerOpen = true;
-    filterText = '';
     rebuild();
-    setTimeout(() => {
-      const inp = document.getElementById('model-picker-filter') as HTMLInputElement | null;
-      inp?.focus();
-    }, 0);
   }
   function closePicker() {
     pickerOpen = false;
@@ -435,18 +418,10 @@
               >
                 <div class="model-picker-status">
                   <span>Google: {googleKeyCount()} key</span>
-                  <span class="model-picker-count">{filteredGroups.reduce((n, g) => n + g.items.length, 0)} model</span>
+                  <span class="model-picker-count">{groups.reduce((n, g) => n + g.items.length, 0)} model</span>
                 </div>
-                <input
-                  type="text"
-                  id="model-picker-filter"
-                  class="model-picker-filter"
-                  placeholder="Lọc model… (tên hoặc id)"
-                  aria-label="Lọc model"
-                  bind:value={filterText}
-                />
                 <div id="model-picker-list" class="model-picker-list" role="listbox" aria-label="Danh sách model">
-                  {#each filteredGroups as g (g.label)}
+                  {#each groups as g (g.label)}
                     <div class="mp-group-label">{g.label} <span class="mp-group-count">({g.items.length})</span></div>
                     {#each g.items as it (it.provider + '::' + it.value)}
                       <button
@@ -465,7 +440,7 @@
                       </button>
                     {/each}
                   {/each}
-                  {#if filteredGroups.length === 0}
+                  {#if groups.length === 0}
                     <div class="mp-empty">Không có model khớp.</div>
                   {/if}
                 </div>
