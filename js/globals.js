@@ -330,18 +330,6 @@ window.formatGoogleApiError = function (e) {
         : '❌ Lỗi máy chủ Google.';
 };
 
-window.showToast = function (m, t) {
-  if (t === undefined) t = 'success';
-  const toast = $('toast');
-  if (!toast) return console.log('[' + t + '] ' + m);
-  clearTimeout(window._toastTO);
-  toast.innerText = m;
-  toast.className = 'toast ' + t + ' show';
-  window._toastTO = setTimeout(function () {
-    toast.classList.remove('show');
-  }, 3200);
-};
-
 const SETTINGS_LAST_OPEN_KEY = 'jarvis_settings_last_open_section';
 
 // --- COLLAPSIBLE SECTION UTILITY ---

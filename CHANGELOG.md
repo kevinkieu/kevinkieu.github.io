@@ -1,4 +1,37 @@
-## 2026-12-20 — Wave C god-file split: tách 3-way merge cấu hình khỏi `js/sync.js` sang `js/sync-settings-merge.js`
+## 2026-12-20 — Sửa toast hiển thị trên native dialog (đường dẫn thực ui-notify.js)
+
+- **Bug**: `js/ui-notify.js` định nghĩa lại `window.showToast` sau `js/globals.js`, ghi đè bản dùng
+  Popover API nên toast không bao giờ vào top layer và bị ẩn dưới native `<dialog>`; bản globals.js
+  cũng thiếu gán class `show`/màu loại toast nên kiểu toast không áp dụng.
+- **Fix**: Đưa logic Popover API vào đường dẫn thực `js/ui-notify.js` (`showToast`): gán
+  `toast.className = 'toast <loại> show'`, gọi `toast.showPopover()` để leo top layer trên dialog,
+  sau 3200ms xóa `show` và gọi `toast.hidePopover()`; fallback z-index cho trình duyệt không hỗ trợ
+  Popover.
+- **Gỡ trùng**: xóa bản `window.showToast` trùng trong `js/globals.js` (ui-notify.js tải sau và ghi
+  đè ngay, bản globals.js thành mã chết).
+- **File sửa**: `js/ui-notify.js`, `js/globals.js`
+- **Xác minh**: `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle` (1100
+  KB), `npm run sync-assets`, `npm run check-assets`, Playwright mobile: mở dialog, kích toast,
+  assert toast hiển thị trên dialog qua `elementFromPoint`. Không bump version, không commit/push.
+
+## 2026-12-20 — Sửa toast hiện sau native dialog panel
+
+- **Bug**: toast hiển thị UNDER native `<dialog>` panels do layer top native beats z-index, chỉ thấy
+  sau khi đóng panel (video: "Không tìm thấy mục trí nhớ trùng để gộp." toast ẩn sau RAG dialog).
+- **Fix**: Sử dụng Popover API (`popover="manual"` + `showPopover()`) cho toast container, đưa
+  element lên top layer trình duyệt đứng trên dialog native. Fallback về z-index cũ cho browser
+  không hỗ trợ Popover.
+  - Thêm `popover="manual"` vào `#toast` tại `index.html`
+  - Cập nhật `window.showToast` tại `js/globals.js` dùng `toast.showPopover()` /
+    `toast.hidePopover()` kèm fallback
+  - Giữ nguyên CSS z-index như cũ là fallback
+
+- **File sửa**: `index.html`, `js/globals.js`
+- **Xác minh**: `npm test` (459 pass), `npm run typecheck`, `npm run build:web`,
+  `npm run check-bundle` (1100 KB ngưỡng OK), `npm run sync-assets`, `npm run check-assets` đều
+  pass.
+
+## 2026-12-20 — Tách merge cài đặt sang module sync-settings-merge
 
 - **Cách làm**: trích xuất khối 3-way merge cấu hình (~198 dòng, cũ lines ~253-450) từ `js/sync.js`
   sang module mới `js/sync-settings-merge.js`: `SETTINGS_SYNC_KEYS`, `collectSettingsSnapshot`,

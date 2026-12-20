@@ -7,9 +7,19 @@
 
   function showToast(m, t = 'success') {
     clearTimeout(tTO);
-    DOM.toast.innerText = m;
-    DOM.toast.className = `toast ${t} show`;
-    tTO = setTimeout(() => DOM.toast.classList.remove('show'), 3200);
+    const toast = DOM.toast;
+    toast.innerText = m;
+    toast.className = `toast ${t} show`;
+    // Đưa toast về cuối <body>: trong top layer (Popover API) các phần tử xếp
+    // theo thứ tự tài liệu, nên toast cuối cùng sẽ vẽ sau mọi native <dialog>
+    // (bao gồm cả backdrop) thay vì bị ẩn sau panel dialog. z-index allein
+    // không thắng top-layer backdrop của dialog.
+    document.body.appendChild(toast);
+    if (typeof toast.showPopover === 'function') toast.showPopover();
+    tTO = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') toast.hidePopover();
+    }, 3200);
   }
 
   async function notifyUser(title, body, tag) {
