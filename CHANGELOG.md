@@ -1,3 +1,29 @@
+## 2026-12-20 — Wave C god-file split: tách Modal Lifecycle khỏi `js/app.js` sang `js/modal-lifecycle.js`
+
+- **Cách làm**: trích xuất 2 khối từ `js/app.js` sang module mới `js/modal-lifecycle.js`: (1) khối
+  closeModals + close-btn/backdrop/Escape + focus trap IIFE (cũ lines ~1336-1524, ~189 dòng) và (2)
+  `window.closeActiveModal` — phím Back Android (cũ lines ~2779-2947, ~169 dòng). Pure move, zero
+  behavior change. Module tự cài listeners khi load (gọi `setupModalLifecycle()` khi `document.body`
+  đã sẵn, fallback `DOMContentLoaded`), đồng thời gắn `window.closeModals` +
+  `window.closeActiveModal` để các file khác (commands.js, live.js, quota.js…) vẫn dùng được như
+  trước. Sửa một tham chiếu bare `closeKeyQuotaModal()` thành `window.closeKeyQuotaModal()` (guard +
+  fallback ẩn modal) vì module ES scope không có binding đó; `$` vẫn dùng global `window.$` như các
+  module khác.
+- **File mới**: `js/modal-lifecycle.js` (383 dòng) — exports `closeModals`, `setupModalLifecycle`,
+  `closeActiveModal`; tự khởi tạo khi module load.
+- **File sửa**:
+  - `js/app.js` — thay cả 2 khối bằng 2 dòng marker comment (giữ `oLay` defineProperty ở lines
+    ~499-505; app.js không còn gán `oLay` ngoài property setter).
+  - `js/module-loader.js` — thêm `modalLifecycle` vào MODULES (`silent: true`) và thêm
+    `'modalLifecycle'` vào cả 2 mảng IDLE_PRELOAD (native Android + browser) để listeners
+    close/Escape/focus-trap được cài sớm nhất có thể.
+  - `scripts/build-web.mjs` — thêm `'modal-lifecycle.js'` vào LAZY list.
+  - `boicanhduan.json` — thêm mục `js/modal-lifecycle.js`.
+  - Đồng bộ Android assets (không sửa tay file android/).
+- **Xác minh**: `node --check` pass trên app.js + modal-lifecycle.js + module-loader.js; `npm test`
+  pass, `npm run typecheck` 0 lỗi, `npm run build:web`, `npm run check-bundle` (ngưỡng 1100 KB),
+  `npm run sync-assets`, `npm run check-assets` đều khớp. Không bump version, không commit/push.
+
 ## 2026-12-20 — Wave C god-file split: tách Memory Tiers + Knowledge Graph khỏi `js/rag.js` sang `js/memory-tiers.js`
 
 - **Cách làm**: trích xuất khối Phase 3 Memory Tiers + Knowledge Graph (~lines 2889-3246, ~357 dòng)

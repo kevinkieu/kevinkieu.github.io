@@ -104,6 +104,11 @@
       label: 'Quản lý MCP Servers',
       silent: true,
     },
+    modalLifecycle: {
+      files: ['./js/modal-lifecycle.js?v=1'],
+      label: 'Modal lifecycle (close/Escape/focus-trap)',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -323,8 +328,8 @@
   // export). TTS/Phiên dịch/Live/Briefing/Export chỉ tải khi người dùng có ý định mở;
   // `medication` chỉ tải ở nền khi chạy trong Android APK.
   const IDLE_PRELOAD = isNativeAndroid
-    ? ['sync', 'rag', 'medication', 'wallpaper', 'persona']
-    : ['sync', 'rag', 'wallpaper', 'persona'];
+    ? ['sync', 'rag', 'medication', 'wallpaper', 'persona', 'modalLifecycle']
+    : ['sync', 'rag', 'wallpaper', 'persona', 'modalLifecycle'];
   function preloadIdle() {
     IDLE_PRELOAD.forEach((name, idx) => {
       const run = () => ensureModule(/** @type {any} */ (name)).catch(() => {});
