@@ -272,6 +272,7 @@
       "id": "cloud_sync",
       "name": "GitHub Gist 2-way sync và merge đa thiết bị",
       "files": {
+        "js/sync-settings-merge.js": "Wave C god-file split: tách khối 3-way merge cấu hình khỏi js/sync.js (SETTINGS_SYNC_KEYS, collectSettingsSnapshot, applySyncedSetting, mergeRemoteSettings). Classic IIFE expose window.JarvisSyncSettingsMerge, nhận deps qua configure() từ sync.js; model đồng bộ chỉ ghi jarvis_global_model cho phiên mới, không ghi đè #model-select của phiên đang hoạt động. Nạp trước sync.js trong module-loader, build-web LAZY.",
         "js/sync.js": "Đồng bộ Gist 2 chiều: merge thông minh cho phiên, knowledge base, thư mục, prompt, API key/cấu hình ngoài (Google, OpenRouter, Experiential Labs, NVIDIA, Cohere — provider mới phải thêm đủ nhánh get/set/merge/push/pull như các nhóm này), bộ đếm lượt dùng key, thuốc + lịch sử uống thuốc, tombstone, phục hồi khi rate-limit, auto-sync nền, sync lúc khởi động, luồng pull/push restore, trạng thái sync trên header. Provider/model động: đẩy settings.dynamicProviders (định nghĩa + key đã obfuscate + tên + usage) lên Gist ở cả 2 luồng push, nhận về qua importConfig, và coi là 'máy mới hơn' khi bể key/tên/usage provider động khác Cloud (giải mã trước khi so); lưu settings.modelProvider để khôi phục đúng option khi trùng model id. v1.1.176: knowledgeBase merge dùng SyncMerge.mergeKnowledge (tombstone deletedVectorIds + updatedAt), bỏ lọc seenMemTexts âm thầm."
       }
     },

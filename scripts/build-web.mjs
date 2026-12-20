@@ -87,6 +87,7 @@ const LAZY = [
   'fact-check.js',
   'rag/vector-index.js',
   'storage/sqlite.js',
+  'sync-settings-merge.js',
   'sync.js',
   'medication.js',
   'live.js',

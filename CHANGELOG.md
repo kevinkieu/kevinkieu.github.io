@@ -1,3 +1,19 @@
+## 2026-12-20 — Wave C god-file split: tách 3-way merge cấu hình khỏi `js/sync.js` sang `js/sync-settings-merge.js`
+
+- **Cách làm**: trích xuất khối 3-way merge cấu hình (~198 dòng, cũ lines ~253-450) từ `js/sync.js`
+  sang module mới `js/sync-settings-merge.js`: `SETTINGS_SYNC_KEYS`, `collectSettingsSnapshot`,
+  `applySyncedSetting`, `mergeRemoteSettings`. Classic IIFE expose `window.JarvisSyncSettingsMerge`
+  với `configure(deps)` nhận `ls/getDOM/normVal/resolveSyncValue/ readSyncMap/writeSyncMap` từ
+  `sync.js` để giữ nguyên hành vi cũ, pure move zero behavior change. Giữ nguyên bảo vệ model theo
+  phiên: nhánh `model` chỉ ghi `jarvis_global_model` (mặc định cho phiên mới), KHÔNG ghi đè
+  `#model-select` của phiên đang hoạt động. Không động vào code key JVENC_ / Gist backup.
+- **File mới**: `js/sync-settings-merge.js` — nạp trước `sync.js` trong `js/module-loader.js` (bump
+  `sync.js?v=160`), thêm vào LAZY list của `scripts/build-web.mjs`, thêm mục trong
+  `boicanhduan.json`, đồng bộ Android assets.
+- **Xác minh**: `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle` (ngưỡng
+  1100 KB), `npm run sync-assets`, `npm run check-assets`, `npm run check-map` đều pass. Không bump
+  version, không commit/push.
+
 ## 2026-12-20 — Sửa 6 test Playwright lỗi sẵn có + gỡ text model picker thừa
 
 - **Bug app (Escape đóng cả stack dialog)**: sau khi tách `js/modal-lifecycle.js`, module gán sớm

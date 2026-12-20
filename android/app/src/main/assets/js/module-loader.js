@@ -54,7 +54,11 @@
       // Nạp ngầm lúc rảnh: lỗi ở đây không nên bắn toast dọa người dùng.
       silent: true,
     },
-    sync: { files: ['./js/sync.js?v=159'], modal: 'sync', label: 'Đồng bộ Gist' },
+    sync: {
+      files: ['./js/sync-settings-merge.js?v=1', './js/sync.js?v=160'],
+      modal: 'sync',
+      label: 'Đồng bộ Gist',
+    },
     factcheck: {
       files: ['./js/fact-check.js?v=2'],
       label: 'Kiểm chứng',
