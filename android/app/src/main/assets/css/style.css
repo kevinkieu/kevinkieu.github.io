@@ -2758,23 +2758,36 @@
     top: 76px;
     bottom: auto;
     right: 20px;
-    background: rgba(15, 23, 42, 0.78);
+    left: auto;
+    background: rgba(15, 23, 42, 0.82);
     color: #f8fafc;
-    padding: 12px 20px;
-    border-radius: var(--radius-full);
+    padding: 10px 16px;
+    border-radius: 12px; /* sane radius, không bo tròn quá mức/pill */
     box-shadow: var(--shadow-lg), var(--glass-highlight);
     z-index: var(--z-toast);
     opacity: 0;
     pointer-events: none;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
     font-size: 0.875rem;
-    display: flex;
+    line-height: 1.4;
+    display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    max-width: 360px;
+    min-width: 0;
+    max-width: min(92vw, 560px); /* không bao giờ tràn viewport */
+    max-height: 40vh; /* chiều cao tối đa, cuộn nếu nội dung dài */
+    overflow-y: auto;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    text-align: left;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
+    box-decoration-break: clone;
   }
   .toast.show {
     opacity: 1;
@@ -3246,8 +3259,15 @@
       bottom: auto;
       right: 12px;
       left: 12px;
-      max-width: none;
+      max-width: 92vw; /* mobile: gần toàn màn hình, không tràn viewport */
+      max-height: 40vh;
+      overflow-y: auto;
       justify-content: center;
+      border-radius: 12px;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: pre-wrap;
+      padding: 10px 14px;
     }
   }
 

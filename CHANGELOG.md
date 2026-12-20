@@ -1,3 +1,41 @@
+## 2026-12-21 — Mở rộng ánh xạ lỗi API dài: mã lỗi + câu ngắn tiếng Việt
+
+- **Fix**:
+  - `js/ui-notify.js`: `mapFriendlyError()` ánh xạ TẤT CẢ lỗi API dài (>100 ký tự) sang
+    `Lỗi <mã>, <câu ngắn tiếng Việt>.` theo mã HTTP: 400 yêu cầu không hợp lệ; 401/403 key không có
+    quyền; 404 không tìm thấy model; 408/504 hết thời gian chờ; 413 nội dung quá dài; 419/429 quá
+    giới hạn, thử lại sau; 500/502/503 máy chủ lỗi. Mã không rõ hoặc không có mã →
+    `Lỗi <mã hoặc không rõ>, thử lại sau.`; tin nhắn ngắn giữ nguyên. Raw error vẫn ghi
+    `console.error` và toàn bộ văn bản gốc giữ trong `toast.title`; KHÔNG hiển thị raw dài lên UI.
+  - `e2e/toast-mobile-long.spec.js`: bổ sung kiểm tra toast dài 400/429/500 hiển thị mã + câu ngắn,
+    raw giữ nguyên trong `title`.
+- **Xác minh**: `npm test`, `npm run typecheck`, `npm run build:web` (< 1100 KB),
+  `npm run check-bundle`, `npm run sync-assets`, `npm run check-assets`, Playwright 400/429/500 hiển
+  thị ngắn. Không bump version, không commit/push.
+
+## 2026-12-21 — Sửa toast lỗi dài tràn màn hình + ánh xạ lỗi Gemini 403 "free tier"
+
+- **Bug**: toast lỗi API dài (ví dụ "free tier is not available for this project") hiện raw thô
+  trong khối toast màu đỏ bo tròn quá lớn (pill/oval), tràn viewport trên mobile; raw error không
+  được giữ rõ để debug.
+- **Fix**:
+  - `css/style.css`: toast `max-width: min(92vw, 560px)` (desktop) / `92vw` (mobile),
+    `max-height: 40vh` + `overflow-y: auto`, `word-break: break-word`, `overflow-wrap: break-word`,
+    `white-space: pre-wrap`, `border-radius: 12px` (không còn pill), padding đọc được, fixed
+    position an toàn mobile; nội dung dài không bao giờ tràn viewport.
+  - `js/ui-notify.js`: `showToast()` ánh xạ lỗi thô sang toast ngắn gọn Tiếng Việt qua
+    `mapFriendlyError()` (Gemini 403 "free tier is not available for this project" → "Key Google này
+    không dùng được gói free cho project này, thử key khác."), raw error được ghi `console.error` và
+    toàn bộ văn bản gốc giữ trong `toast.title` (tooltip / long-press); KHÔNG hiển thị raw error dài
+    lên UI.
+- **File mới**: `e2e/toast-mobile-long.spec.js` — Playwright mobile 390×844: toast dài nằm trong
+  viewport, vẽ LÊN TRÊN native `<dialog>` (Popover API top layer + thứ tự tài liệu), `title` chứa
+  toàn bộ văn bản, `innerText` là bản friendly ngắn gọn.
+- **File sửa**: `css/style.css`, `js/ui-notify.js`, `boicanhduan.json`.
+- **Xác minh**: `npm test` (459 pass), `npm run typecheck`, `npm run build:web` (1079.3 KB < 1100
+  KB), `npm run check-bundle` OK, `npm run sync-assets`, `npm run check-assets`, Playwright mobile
+  spec pass. Không bump version, không commit/push.
+
 ## 2026-12-20 — Sửa toast hiển thị trên native dialog (đường dẫn thực ui-notify.js)
 
 - **Bug**: `js/ui-notify.js` định nghĩa lại `window.showToast` sau `js/globals.js`, ghi đè bản dùng
