@@ -533,7 +533,9 @@
         if (cmdModal && cmdModal.style.display === 'flex') closeCommandPalette();
         else openCommandPalette();
       }
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        // Modal lifecycle đã xử lý Escape (đóng đúng top dialog). Không gọi
+        // closeModals() toàn bộ ở đây vì sẽ đóng luôn các dialog cha trong stack.
         closeModals();
       }
     });

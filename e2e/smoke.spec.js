@@ -55,7 +55,7 @@ test('copy button copies message text', async ({ page, context }) => {
   });
   const msg = page.locator('.message-container').last();
   await msg.hover();
-  const btn = page.locator('.action-btn[onclick^="copy"]').last();
+  const btn = page.locator('.action-btn[data-action="copy-msg"]').last();
   await btn.click({ timeout: 5000 });
   await page.waitForTimeout(300);
   const text = await page.evaluate(() => navigator.clipboard.readText());

@@ -1,3 +1,30 @@
+## 2026-12-20 — Sửa 6 test Playwright lỗi sẵn có + gỡ text model picker thừa
+
+- **Bug app (Escape đóng cả stack dialog)**: sau khi tách `js/modal-lifecycle.js`, module gán sớm
+  `window.closeModals`; listener `keydown` Escape toàn cục cũ trong `js/commands.js` gọi
+  `closeModals()` kể cả khi modal lifecycle đã xử lý Escape (`e.defaultPrevented = true`) nên đóng
+  luôn cả Settings/Personas cha thay vì chỉ đóng top dialog. Thêm guard
+  `if (e.key === 'Escape' && !e.defaultPrevented)` trước `closeModals()`.
+  `e2e/persona-modal.spec.js` pass cả nhánh native lẫn fallback, không sửa test.
+- **Test stale do thay đổi UI có chủ ý**:
+  - `e2e/smoke.spec.js`: selector nút copy đổi từ `.action-btn[onclick^="copy"]` sang
+    `.action-btn[data-action="copy-msg"]` (Wave B slice 1 bỏ onclick inline).
+  - `e2e/wave3b.spec.js`: kiểm tra index nút hành động qua `data-action` + `data-idx`
+    (`delete-msg:19`, `edit-msg:18`, `delete-msg:18`, không còn `delete-msg:14`); giữ nguyên kiểm
+    tra hành vi `editMsg(18)`.
+  - `e2e/wave3a.spec.js`: mở đúng danh mục Giao diện/Hệ thống và accordion Accent/Observability
+    trước khi click (Settings đã chuyển sang category list, accordion mặc định đóng).
+  - `e2e/visual-regression.spec.js-snapshots/chat-mobile-chromium-linux.png`: cập nhật baseline
+    `chat-mobile` cho UI chủ ý (thẻ Bento trang chủ + composer/icon mới); baseline sidebar/composer
+    giữ nguyên.
+- **Model picker**: xoá đoạn empty-state thừa `Không có model khớp.` khỏi
+  `src/svelte-island/Sidebar.svelte` và CSS `.mp-empty` khỏi `css/style.css`; rebuild island đồng bộ
+  sang Android.
+- **Xác minh**: 6 test Playwright đích pass; `npm test`, `npm run typecheck`,
+  `npm run check-models`, `npm run build:web`, `npm run check-bundle` (JS 911.3 KB / ngân sách 1100
+  KB), `npm run sync-assets`, `npm run check-assets` đều pass. Không bump version, không
+  commit/push.
+
 ## 2026-12-20 — Tối ưu: bỏ bộ lọc model và autofocus trong Sidebar model picker
 
 - **Lý do**: autofocus của input lọc hiện làm bật điện thoại keyboard che phủ danh sách model trên

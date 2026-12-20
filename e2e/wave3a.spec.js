@@ -33,14 +33,29 @@ test('Wave 3A: accent picker lưu cục bộ + observability dashboard + message
   expect(primaryCheck.actual).toBe(primaryCheck.expected);
   expect(primaryCheck.actual).toMatch(/^#[0-9a-f]{6}$/i);
 
-  // Mở Settings → dashboard + swatch UI
+  // Mở Settings → danh mục Giao diện → dashboard + swatch UI
   await page.evaluate(() => window.openSettingsModal());
   await expect(page.locator('#settings-modal')).toBeVisible();
+  await page.locator('#settings-category-list [data-category="giao-dien"]').click();
+  await expect(page.locator('#settings-category-giao-dien')).toBeVisible();
+  const accentLegend = page.locator('#accent-settings > legend');
+  if ((await accentLegend.getAttribute('aria-expanded')) !== 'true') {
+    await accentLegend.click();
+    await expect(accentLegend).toHaveAttribute('aria-expanded', 'true');
+  }
   await expect(page.locator('#accent-picker [data-accent-option="cyan"]')).toHaveClass(/active/);
   await page.locator('[data-accent-option="violet"]').click();
   expect(await page.evaluate(() => localStorage.getItem('jarvis_accent_color'))).toBe('violet');
 
   // Dashboard hiện khung chính và nhận metric local (không cần gửi mạng)
+  await page.locator('#settings-modal .settings-back-btn:visible').click();
+  await page.locator('#settings-category-list [data-category="he-thong"]').click();
+  await expect(page.locator('#settings-category-he-thong')).toBeVisible();
+  const obsLegend = page.locator('#observability-settings > legend');
+  if ((await obsLegend.getAttribute('aria-expanded')) !== 'true') {
+    await obsLegend.click();
+    await expect(obsLegend).toHaveAttribute('aria-expanded', 'true');
+  }
   await expect(page.locator('#observability-dashboard')).toContainText('Khởi động lạnh gần nhất');
   await page.evaluate(() => {
     window.JarvisObservability.recordTtft('google', 'gemini-4-flash', 850);

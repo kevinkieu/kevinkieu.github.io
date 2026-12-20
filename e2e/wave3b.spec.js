@@ -220,22 +220,22 @@ test('Wave 3B: phiên >15 tin tải đủ qua fast-boot, lưu không cắt lịc
   const lastActions = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll(
-        '#chat-container .message-container[data-index="19"] .msg-actions [onclick]'
+        '#chat-container .message-container[data-index="19"] .msg-actions [data-action]'
       )
-    ).map(el => el.getAttribute('onclick') || '')
+    ).map(el => `${el.getAttribute('data-action')}:${el.getAttribute('data-idx') ?? ''}`)
   );
-  expect(lastActions).toContain('deleteMsg(19)');
-  expect(lastActions.some(a => a.includes('deleteMsg(14)'))).toBe(false);
+  expect(lastActions).toContain('delete-msg:19');
+  expect(lastActions.some(a => a.includes('delete-msg:14'))).toBe(false);
 
   const user18Actions = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll(
-        '#chat-container .message-container[data-index="18"] .msg-actions [onclick]'
+        '#chat-container .message-container[data-index="18"] .msg-actions [data-action]'
       )
-    ).map(el => el.getAttribute('onclick') || '')
+    ).map(el => `${el.getAttribute('data-action')}:${el.getAttribute('data-idx') ?? ''}`)
   );
-  expect(user18Actions).toContain('editMsg(18)');
-  expect(user18Actions).toContain('deleteMsg(18)');
+  expect(user18Actions).toContain('edit-msg:18');
+  expect(user18Actions).toContain('delete-msg:18');
 
   // editMsg(18) phải lấy đúng nội dung tin 18 và cắt từ đúng vị trí 18.
   await page.evaluate(() => window.editMsg(18));

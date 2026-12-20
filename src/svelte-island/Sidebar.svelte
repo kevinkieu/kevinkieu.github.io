@@ -440,9 +440,6 @@
                       </button>
                     {/each}
                   {/each}
-                  {#if groups.length === 0}
-                    <div class="mp-empty">Không có model khớp.</div>
-                  {/if}
                 </div>
               </div>
             </div>
