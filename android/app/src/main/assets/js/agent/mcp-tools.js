@@ -34,15 +34,27 @@ export function createMcpHandlers(opts = {}) {
   const servers = loadMcpServers();
   if (!servers.length) return null;
 
-  const clients = servers.map(s => {
-    const c = getClient ? getClient(s) : new window.McpClient(s);
-    return { name: s.name || s.url, client: c };
-  });
+  let clientsPromise = null;
+  const getClients = () => {
+    if (!clientsPromise) {
+      clientsPromise = (async () => {
+        let McpClient = null;
+        if (!getClient) {
+          ({ McpClient } = await import('../mcp-client.js'));
+        }
+        return servers.map(s => {
+          const c = getClient ? getClient(s) : new McpClient(s);
+          return { name: s.name || s.url, client: c };
+        });
+      })();
+    }
+    return clientsPromise;
+  };
 
   return {
     list: async () => {
       const out = [];
-      for (const { name, client } of clients) {
+      for (const { name, client } of await getClients()) {
         try {
           const tools = await client.listTools();
           (tools || []).forEach(t => out.push({ server: name, ...t }));
@@ -54,7 +66,7 @@ export function createMcpHandlers(opts = {}) {
     },
     call: async (toolName, args) => {
       let lastErr;
-      for (const { client } of clients) {
+      for (const { client } of await getClients()) {
         try {
           return await client.callTool(toolName, args);
         } catch (e) {

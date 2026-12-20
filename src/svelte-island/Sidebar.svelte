@@ -62,12 +62,13 @@
   }
 
   function googleKeyCount(): number {
-    const arr = (window as any).apiKeys;
-    if (Array.isArray(arr)) return arr.length;
+    // Đọc trực tiếp từ localStorage để không lệ thuộc window.apiKeys (có thể chưa
+    // được nạp / rỗng tại lúc Svelte render đầu tiên). Keys obfuscated (JVENC_/JVKS_)
+    // vẫn khác rỗng nên đếm đúng.
     try {
       let n = 0;
       for (let i = 1; i <= 10; i++) {
-        const k = localStorage.getItem(`jarvis_api_${i}`) || '';
+        const k = (window as any).localStorage?.getItem(`jarvis_api_${i}`) || '';
         if (k.trim()) n++;
       }
       return n;

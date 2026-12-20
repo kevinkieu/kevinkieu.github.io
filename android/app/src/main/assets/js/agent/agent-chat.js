@@ -16,7 +16,7 @@ import { runAgent } from './agent-loop.js';
 import { createDefaultRegistry } from './tool-registry.js';
 
 export const AGENT_ENABLED_KEY = 'jarvis_agent_mode';
-export const AGENT_MAX_STEPS = 5;
+export const AGENT_MAX_STEPS = 50;
 const STEP_TIMEOUT_MS = 60000;
 const MAX_TOKENS = 1200;
 

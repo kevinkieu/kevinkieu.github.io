@@ -70,7 +70,7 @@ export function extractJsonAction(text) {
  * @returns {Promise<{done: boolean, answer: string, steps: Array<any>, rawReply?: string}>}
  */
 export async function runAgent(opts = {}) {
-  const { goal, llm, registry, maxSteps = 5, onStep, systemPrompt, history = [] } = opts;
+  const { goal, llm, registry, maxSteps = 50, onStep, systemPrompt, history = [] } = opts;
 
   if (!goal || typeof goal !== 'string') return { done: false, answer: 'Thiếu goal', steps: [] };
   if (typeof llm !== 'function') {

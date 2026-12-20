@@ -233,6 +233,12 @@
   }
 
   function deleteProvider(id) {
+    // Ghi nhận provider built-in bị người dùng xoá để syncMissingBuiltins không hồi sinh lại.
+    if (DEFAULT_PROVIDERS && DEFAULT_PROVIDERS[id]) {
+      const deleted = getDeletedBuiltinProviders();
+      deleted.add(id);
+      saveDeletedBuiltinProviders(deleted);
+    }
     const providers = getProviders();
     if (!providers[id]) return false;
     // Xóa key storage của provider này — trừ provider có bảng key riêng (NVIDIA/OpenRouter/
@@ -422,6 +428,12 @@
   }
 
   function deleteModel(key) {
+    // Ghi nhận model built-in bị người dùng xoá để syncMissingBuiltins không hồi sinh lại.
+    if (DEFAULT_MODELS && DEFAULT_MODELS[key]) {
+      const deleted = getDeletedBuiltinModels();
+      deleted.add(key);
+      saveDeletedBuiltinModels(deleted);
+    }
     const models = getModels();
     if (!models[key]) return false;
     delete models[key];
@@ -665,27 +677,46 @@
     };
   }
 
-  // --- ĐỒNG BỘ BUILT-IN CÒN THIẾU (một lần cho mỗi phiên bản registry) ---
+  // --- ĐỒNG BỘ BUILT-IN CÒN THIẾU ---
   // init() chỉ seed DEFAULT_* khi localStorage CHƯA có key, nên máy đã lưu cấu hình từ bản
   // cũ sẽ không bao giờ nhận provider/model built-in thêm sau (vd Experiential Labs):
   // #model-select thiếu hẳn optgroup "🌐 Experiential Labs" và window.EXPLABS_MODELS rỗng.
-  // Hàm này CHỈ THÊM mục còn thiếu (không ghi đè provider/model người dùng đã sửa) và chạy
-  // một lần theo tag của registry, nên mục người dùng xoá sau đó không bị hồi sinh.
-  const BUILTIN_SYNC_FLAG = 'jarvis_builtin_sync_tag';
-  function builtinSyncTag() {
-    return (
-      Object.keys(DEFAULT_PROVIDERS).sort().join(',') +
-      '|' +
-      Object.values(DEFAULT_MODELS)
-        .map(m => m.id)
-        .sort()
-        .join(',')
-    );
+  // Hàm này CHỈ THÊM mục còn thiếu (không ghi đè provider/model người dùng đã sửa).
+  // Không dùng cờ toàn cục duy nhất (jarvis_builtin_sync_tag) nữa: cờ đó dễ bị "khóa" khi
+  // storage bị thay thế bởi snapshot cũ (Gist import / khôi phục) mà không được xóa cờ,
+  // khiến model mới (gemini-helium) không bao giờ được bổ sung. Thay vào đó, ghi nhận
+  // riêng từng provider/model built-in người dùng chủ động xoá (deleted set) để không
+  // hồi sinh lại, còn mọi builtin còn thiếu đều được bổ sung mỗi lần init().
+  const DELETED_BUILTIN_PROVIDERS = 'jarvis_deleted_builtin_providers';
+  const DELETED_BUILTIN_MODELS = 'jarvis_deleted_builtin_models';
+  function getDeletedBuiltinProviders() {
+    try {
+      return new Set(JSON.parse(ls.getItem(DELETED_BUILTIN_PROVIDERS) || '[]'));
+    } catch (_) {
+      return new Set();
+    }
+  }
+  function saveDeletedBuiltinProviders(set) {
+    try {
+      ls.setItem(DELETED_BUILTIN_PROVIDERS, JSON.stringify(Array.from(set || [])));
+    } catch (_) {}
+  }
+  function getDeletedBuiltinModels() {
+    try {
+      return new Set(JSON.parse(ls.getItem(DELETED_BUILTIN_MODELS) || '[]'));
+    } catch (_) {
+      return new Set();
+    }
+  }
+  function saveDeletedBuiltinModels(set) {
+    try {
+      ls.setItem(DELETED_BUILTIN_MODELS, JSON.stringify(Array.from(set || [])));
+    } catch (_) {}
   }
 
   function syncMissingBuiltins() {
-    const tag = builtinSyncTag();
-    if (ls.getItem(BUILTIN_SYNC_FLAG) === tag) return false;
+    const deletedProviders = getDeletedBuiltinProviders();
+    const deletedModels = getDeletedBuiltinModels();
     const providers = getProviders();
     const models = getModels();
     let changed = false;
@@ -693,18 +724,24 @@
     // 1. Provider built-in (kèm danh sách model cho bảng chọn trong Cài đặt) còn thiếu — vd Explabs
     //    thêm sau khi máy đã lưu cấu hình. Provider đã có thì chỉ BỔ SUNG model còn thiếu.
     Object.entries(DEFAULT_PROVIDERS).forEach(([id, p]) => {
+      if (deletedProviders.has(id)) return;
       const builtin = Array.isArray(p.models) ? p.models : [];
       const prov = providers[id];
       if (!prov) {
         // Không dùng deepClone: extraHeaders là function, JSON sẽ làm mất.
-        providers[id] = { ...p, models: builtin.map(m => ({ ...m })) };
+        providers[id] = {
+          ...p,
+          models: builtin.filter(m => !deletedModels.has(id + '/' + m.id)).map(m => ({ ...m })),
+        };
         changed = true;
         return;
       }
       if (!builtin.length) return;
       const list = Array.isArray(prov.models) ? prov.models : [];
       const existing = new Set(list.map(m => m.id));
-      const missing = builtin.filter(m => !existing.has(m.id));
+      const missing = builtin.filter(
+        m => !existing.has(m.id) && !deletedModels.has(id + '/' + m.id)
+      );
       if (missing.length) {
         prov.models = [...list, ...missing.map(m => ({ ...m }))];
         changed = true;
@@ -716,6 +753,7 @@
       const isCompositeKey = key.includes('/') && m.id && key.startsWith(m.provider + '/');
       const modelId = isCompositeKey ? m.id : key;
       const compositeKey = isCompositeKey ? key : makeModelKey(m.provider, modelId);
+      if (deletedModels.has(compositeKey)) return;
       if (models[compositeKey]) return;
       models[compositeKey] = { ...m, id: modelId };
       changed = true;
@@ -726,7 +764,6 @@
       setModels(models);
       console.log('[DynamicProviders] Đã bổ sung provider/model built-in còn thiếu');
     }
-    ls.setItem(BUILTIN_SYNC_FLAG, tag);
     return changed;
   }
 
@@ -1514,7 +1551,8 @@
       } catch (_) {}
     }
 
-    // Rebuild runtime registry
+    // Rebuild runtime registry; syncMissingBuiltins() sẽ bổ sung builtin còn thiếu (gemini-helium)
+    // nếu snapshot cloud cũ hơn, trừ khi người dùng đã chủ động xoá.
     init();
     return true;
   }

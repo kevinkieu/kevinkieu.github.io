@@ -801,9 +801,14 @@ const __initSendPipeline = () => {
           if (!host) return;
           host.innerHTML =
             formatStepsHtml(steps, { running: true, model }) +
-            '<div class="agent-progress">⏳ Đang xử lý…</div>';
+            '<div class="agent-progress">⏳ Đang xử lý…</div>' +
+            '<button class="agent-stop-btn" title="Dừng agent">⏹ Dừng</button>';
         };
         setProgress();
+        // Add stop button handler
+        host?.querySelector?.('.agent-stop-btn')?.addEventListener('click', () => {
+          abortController.abort();
+        });
 
         const history = chatHistory
           .slice(-10)
@@ -839,7 +844,7 @@ const __initSendPipeline = () => {
 
         const aborted = signal.aborted || failure?.name === 'AbortError';
         let answer = res?.answer || '';
-        if (aborted) answer = '⏹ Đã dừng agent.';
+        if (aborted) answer = '⏹ Đã dừng theo yêu cầu';
         else if (!res && failure) answer = '⚠️ Agent lỗi: ' + (failure.message || failure);
         else if (!answer) answer = '(Agent không trả về kết luận)';
 

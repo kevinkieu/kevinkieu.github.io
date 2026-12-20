@@ -1,3 +1,48 @@
+## 2026-12-20 — Fix: Gemini Helium biến mất + header "Google: 0 key" (root cause)
+
+- **Bug 1 (Helium)**: `syncMissingBuiltins()` trong `js/dynamic-providers.js` dùng một cờ toàn cục
+  `jarvis_builtin_sync_tag` để chạy "một lần": nếu cờ đã khớp tag hiện tại thì bỏ qua toàn bộ, kể cả
+  khi storage thực sự thiếu model `gemini-helium` (xảy ra khi storage bị thay thế bởi snapshot cũ từ
+  Gist/khôi phục mà không xóa cờ). Kết quả Google group chỉ còn 5 model.
+- **Fix 1**: bỏ cờ toàn cục; thay bằng bộ "deleted" riêng (`jarvis_deleted_builtin_providers` /
+  `jarvis_deleted_builtin_models`) ghi nhận từng provider/model built-in người dùng chủ động xoá.
+  `syncMissingBuiltins()` giờ luôn bổ sung mọi builtin còn thiếu (kể cả gemini-helium) trừ khi đã bị
+  xóa chủ động, nên không còn bị khóa bởi cờ cũ. `deleteProvider`/`deleteModel` cập nhật bộ deleted
+  tương ứng để không hồi sinh mục đã xóa.
+- **Bug 2 (0 key)**: header picker "Google: {googleKeyCount()} key" trong
+  `src/svelte-island/Sidebar.svelte` đọc `window.apiKeys`, có thể rỗng/chưa nạp tại lúc Svelte
+  render đầu, và không reactive nên giữ 0 dù đã có 10 key.
+- **Fix 2**: `googleKeyCount()` đọc trực tiếp `localStorage` (`jarvis_api_1..10`), đếm slot khác
+  rỗng (kể cả key mã hóa JVENC_/JVKS_).
+- **Xác minh**: `npm test` 460/460 pass, `npm run typecheck` 0 lỗi, `npm run build:web` OK (JS 873.2
+  KB / ngưỡng 1100 KB), `npm run check-bundle` OK (904.3 KB / 1100 KB), `npm run sync-assets` khớp,
+  `npm run check-assets` khớp. Playwright mobile 390×844: seed storage thiếu helium → sau reload
+  Helium xuất hiện trong picker; header hiển thị "Google: 10 key".
+- Không bump version, không commit/push.
+
+## 2026-12-20 — Fix: Gemini Helium missing from model picker after Gist sync
+
+- **Bug**: sau khi import cấu hình từ Gist (snapshot cũ trước Helium), `importConfig()` gọi `init()`
+  nhưng `syncMissingBuiltins()` bị khóa bởi `jarvis_builtin_sync_flag` đã khớp tag cũ, khiến model
+  `gemini-helium` không bao giờ được thêm vào picker cho provider Google.
+- **Fix**: trong `js/dynamic-providers.js`, xóa `BUILTIN_SYNC_FLAG` (`jarvis_builtin_sync_tag`)
+  trước khi gọi `init()` ở cuối `importConfig()`, buộc `syncMissingBuiltins()` quét và bổ sung
+  missing built-in models (gemini-helium) sau khi dữ liệu cloud thay thế local. Thay đổi chỉ tác
+  động lại rebuilt registry sau import cloud, không ảnh hưởng user-created providers/models.
+- **Xác minh**: `npm test` 458/459 pass (1 assets-mirror test khác do file dynamic-providers.js thay
+  đổi), `npm run typecheck` 0 lỗi, `npm run build:web` OK (JS 872.7 KB / ngưỡng 1100 KB),
+  `npm run check-bundle` OK (903.8 KB / 1100 KB), `npm run sync-assets` khớp, `npm run check-assets`
+  khớp.
+
+## 2026-12-19 — Tăng giới hạn bước agent lên 50 và thêm nút dừng
+
+- **Thay đổi**: tăng default `maxSteps` từ 5 lên 50 ở `js/agent/agent-loop.js` và
+  `js/agent/agent-chat.js` (`AGENT_MAX_STEPS`).
+- **Nút dừng**: thêm nút ⏹ "Dừng" trong lượt agent đang chạy (js/send-pipeline.js); tap để gọi
+  `abortController.abort()`, giữ lại bướcpartial và hiển thị "⏹ Đã dừng theo yêu cầu".
+- **Xác minh**: `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle` (ngưỡng
+  1100 KB), `npm run sync-assets`, `npm run check-assets`.
+
 ## 2026-12-19 — MCP Servers settings UI: dialog quản lý server thêm/sửa/xoá/kiểm tra kết nối
 
 - **Cách làm**: thêm `js/mcp-settings.js` (ES module) cung cấp `openMcpServersModal()` /
