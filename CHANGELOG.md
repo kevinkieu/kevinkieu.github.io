@@ -1,3 +1,22 @@
+## 2026-12-20 — Wave C god-file split: tách Memory Tiers + Knowledge Graph khỏi `js/rag.js` sang `js/memory-tiers.js`
+
+- **Cách làm**: trích xuất khối Phase 3 Memory Tiers + Knowledge Graph (~lines 2889-3246, ~357 dòng)
+  từ `js/rag.js` sang module mới `js/memory-tiers.js` (IIFE expose `window.JarvisMemoryTiers`), pure
+  move zero behavior change. `js/rag.js` giữ nguyên toàn bộ public API `window.JarvisRAG` và các
+  wrapper nội bộ (`mtEnabled`, `mtToggle`, `extractPreviewFromSession`, `saveExtractionPlan`,
+  `extractMemoriesFromSession`, `retrieveMemoryContext`, `renderMemoryTiers`); dependency dùng chung
+  (`ensureGenAI`, `getActiveApiKey`, `escapeHtml`) được truyền qua `configure()` để hành vi giống
+  hệt.
+- **File mới**: `js/memory-tiers.js` — quản lý episodes/facts/entities/edges, trích xuất thủ công 2
+  bước, truy hồi ngữ cảnh 1-hop, render UI Memory Tiers.
+- **File sửa**: `js/rag.js` — thay khối ~357 dòng bằng wrapper gọi module; `js/module-loader.js` —
+  thêm `./js/memory-tiers.js?v=1` trước `rag.js` (bump `rag.js?v=85`); `scripts/build-web.mjs` —
+  thêm `memory-tiers.js` vào LAZY list; `boicanhduan.json` — thêm mục `js/memory-tiers.js`; đồng bộ
+  Android assets.
+- **Xác minh**: `npm test` pass, `npm run typecheck` 0 lỗi, `npm run build:web`,
+  `npm run check-bundle` (ngưỡng 1100 KB), `npm run sync-assets`, `npm run check-assets` đều khớp.
+  Không bump version, không commit/push.
+
 ## 2026-12-20 — Fix: Gemini Helium biến mất + header "Google: 0 key" (root cause)
 
 - **Bug 1 (Helium)**: `syncMissingBuiltins()` trong `js/dynamic-providers.js` dùng một cờ toàn cục

@@ -77,6 +77,7 @@ const LAZY = [
   'tts.js',
   'translate.js',
   'rag-core.js',
+  'memory-tiers.js',
   'rag.js',
   'rag/hybrid-search.js',
   'rag/memory-graph.js',
