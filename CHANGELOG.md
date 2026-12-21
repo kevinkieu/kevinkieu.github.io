@@ -1,3 +1,31 @@
+## 2026-12-21 — Wave C: tách ENGINE 1 (Interactions API) khỏi `js/send-pipeline.js` (vòng 3)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/send-pipeline.js` (~2243 → ~2083 dòng) bằng cách tách
+  ENGINE 1 (Google GenAI Interactions API với previousInteractionId chaining) sang module riêng, giữ
+  nguyên tuyệt đối hành vi.
+- **Khối tách**: toàn bộ nhánh
+  `if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs)` (~204 dòng) — khởi
+  tạo GoogleGenAI, xây dựng messages với 10 tin gần nhất, đính kèm ảnh qua inlineData, gọi
+  generateContentStream với thinkingConfig/thinkingLevel, async iterator chunk parsing,
+  recordedIxId/interactionId chaining, streamFinishReason, catch/genaiErr failover, và guard
+  `if (pS) { await saveTurn(); return; }`.
+- **File mới**: `js/send-interactions-engine.js` (283 dòng) — ES module export
+  `runInteractionsEngine(opts)` nhận toàn bộ state/lifecycle helpers (currentEngine,
+  usesCompatGateway, usesExplabs, gKey, am, base64Files, promptWithTime, cs, thinkLevel,
+  isFlashLite, abortController, renderer, bD, modelLabelOf, notifyImagesUnsupported, recordTtftOnce,
+  recordProviderError, switchToFailoverModel, formatThinkingResponse, formatFinalThinkingResponse,
+  nextChunkWithTimeout, extractGenAIChunkParts, withGoogleTimeout, GOOGLE_ATTEMPT_TIMEOUT_MS,
+  getDynamicSI, stripThinkingForCopy, isImageRejection, chatHistory, DOM), trả
+  `{ finalResp, pS, recordedIxId, streamFinishReason, lastErr }`.
+- **File sửa**: `js/send-pipeline.js` (thêm import `runInteractionsEngine`, thay khối bằng
+  `const ixResult = await runInteractionsEngine({...}); finalResp = ixResult.finalResp; ...`),
+  `scripts/build-web.mjs` (thêm `send-interactions-engine.js` vào danh sách LAZY),
+  `boicanhduan.json` (đăng ký file mới). Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 945.8 KB, CSS 166.8 KB, tổng 1112.6 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (2 file cập nhật, 182 file, exit 0),
+  `npm run check-assets` (182 file khớp, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách khối Hybrid Similarity Search khỏi `js/rag.js` (vòng 3)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/rag.js` (2310 → 2092 dòng) bằng cách tách khối hybrid

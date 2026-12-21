@@ -13,6 +13,7 @@ import { runTurn as runAgentTurn, formatStepsHtml } from './agent/agent-chat.js'
 import { extractCompatDelta, extractGenAIChunkParts } from './stream-chunk-parsers.js';
 import { createSendTurnResilience } from './send-turn-resilience.js';
 import { enrichTurnContext } from './send-context-enricher.js';
+import { runInteractionsEngine } from './send-interactions-engine.js';
 
 const __initSendPipeline = () => {
   // Chống double init: nếu module vô tình được nạp/đánh giá 2 lần, không đăng ký
@@ -1683,209 +1684,47 @@ const __initSendPipeline = () => {
       }
 
       // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
-      if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs) {
-        try {
-          // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
-          const ai = new GoogleGenAI({ apiKey: gKey });
+      // Uỷ quyền cho module send-interactions-engine.js để giữ pipeline gọn.
+      const ixResult = await runInteractionsEngine({
+        currentEngine,
+        usesCompatGateway,
+        usesExplabs,
+        gKey,
+        am,
+        base64Files,
+        promptWithTime,
+        cs,
+        thinkLevel,
+        isFlashLite,
+        abortController,
+        renderer,
+        bD,
+        modelLabelOf,
+        notifyImagesUnsupported,
+        recordTtftOnce,
+        recordProviderError,
+        switchToFailoverModel,
+        formatThinkingResponse,
+        formatFinalThinkingResponse,
+        nextChunkWithTimeout,
+        extractGenAIChunkParts,
+        withGoogleTimeout,
+        GOOGLE_ATTEMPT_TIMEOUT_MS,
+        getDynamicSI,
+        stripThinkingForCopy,
+        isImageRejection,
+        chatHistory,
+        DOM,
+      });
+      finalResp = ixResult.finalResp;
+      pS = ixResult.pS;
+      recordedIxId = ixResult.recordedIxId;
+      streamFinishReason = ixResult.streamFinishReason;
+      lastErr = ixResult.lastErr;
 
-          // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
-
-          const genaiMessages = [];
-          const dynamicSI = getDynamicSI(ragSnippet);
-          if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
-            chatHistory.slice(-10).forEach(m => {
-              const txt = stripThinkingForCopy(m.text);
-              if (txt)
-                genaiMessages.push({
-                  role: m.role === 'model' ? 'model' : 'user',
-                  parts: [{ text: txt }],
-                });
-            });
-          }
-          const hasImageFiles = base64Files.some(f =>
-            String(f.mimeType || '').startsWith('image/')
-          );
-          const genaiUserContent = withImages => {
-            const parts = /** @type {any[]} */ ([{ text: promptWithTime }]);
-            if (withImages) {
-              for (const f of base64Files) {
-                if (String(f.mimeType || '').startsWith('image/') && f.data) {
-                  parts.push({
-                    inlineData: { mimeType: f.mimeType, data: f.data },
-                  });
-                }
-              }
-            }
-            return parts;
-          };
-          let genaiWithImages = hasImageFiles;
-          genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
-
-          let interactionId = cs?.lastInteractionId || null;
-          let genaiRes;
-          let genaiWithImagesRetry = false;
-          // Có thể hạ xuống 'low' khi model Gemini 3/4 từ chối 'minimal' (thinkLevel là const)
-          let thinkLevelEff = thinkLevel;
-
-          while (true) {
-            try {
-              genaiRes = await withGoogleTimeout(
-                signal =>
-                  ai.models.generateContentStream({
-                    model: am,
-                    contents: genaiMessages,
-                    config: {
-                      ...(!isFlashLite
-                        ? {
-                            thinkingConfig: /gemini-2\.5/i.test(am)
-                              ? {
-                                  thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
-                                  includeThoughts: true,
-                                }
-                              : { thinkingLevel: thinkLevelEff, includeThoughts: true },
-                          }
-                        : {}),
-                      maxOutputTokens: 4096,
-                      // getDynamicSI luôn trả về chuỗi không rỗng (có fallback) → luôn gửi kèm.
-                      systemInstruction: { parts: [{ text: dynamicSI }] },
-                      ...(interactionId ? { previousInteractionId: interactionId } : {}),
-                      abortSignal: signal,
-                    },
-                  }),
-                GOOGLE_ATTEMPT_TIMEOUT_MS,
-                'Google không phản hồi'
-              );
-              break;
-            } catch (err) {
-              if (err.name === 'AbortError' || abortController.signal.aborted) throw err;
-              const errMsg = err.message || '';
-              if (genaiWithImages && isImageRejection(errMsg)) {
-                genaiWithImages = false;
-                genaiWithImagesRetry = true;
-                genaiMessages[genaiMessages.length - 1].parts = genaiUserContent(false);
-                notifyImagesUnsupported(modelLabelOf(am));
-                continue;
-              }
-              if (interactionId && /previous[_\s]?interaction[_\s]?id/i.test(errMsg)) {
-                interactionId = null;
-                genaiMessages.pop();
-                genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
-                continue;
-              }
-              // Fallback for thinkingConfig 400 errors (Gemini 3/4 không nhận 'minimal')
-              if (
-                !isFlashLite &&
-                thinkLevelEff !== 'low' &&
-                !/gemini-2\.5/i.test(am) &&
-                (errMsg.includes('thinking') ||
-                  errMsg.includes('400') ||
-                  errMsg.includes('INVALID_ARGUMENT'))
-              ) {
-                // Hạ thinkingLevel về 'low' - mức thấp nhất mọi model Gemini 3/4 đều nhận
-                thinkLevelEff = 'low';
-                genaiMessages.pop();
-                genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
-
-                genaiRes = null;
-                continue;
-              }
-              recordProviderError(err);
-              if (switchToFailoverModel(err.status || 0, errMsg, 'amber')) {
-                continue;
-              }
-              lastErr = err;
-              break;
-            }
-          }
-
-          // Khai báo ở phạm vi này để khối xử lý stream và catch bên dưới dùng chung.
-          let currentThinking = '';
-          let currentContent = '';
-          if (genaiRes) {
-            let genaiDone = false;
-            let chunkCount = 0;
-            // Ép dùng async iterator protocol để đảm bảo streaming thực sự
-            const iterator = genaiRes[Symbol.asyncIterator]
-              ? genaiRes[Symbol.asyncIterator]()
-              : genaiRes;
-            while (true) {
-              const { value: chunk, done } = await nextChunkWithTimeout(iterator);
-              if (done || abortController.signal.aborted) break;
-              chunkCount++;
-              const { chunkThinking, chunkContent } = extractGenAIChunkParts(chunk);
-              if (chunkThinking) currentThinking += chunkThinking;
-              if (chunkContent) currentContent += chunkContent;
-              if (chunkThinking || chunkContent) {
-                recordTtftOnce();
-                if (!pS) bD.querySelector('.typing-bubble')?.remove();
-                finalResp = formatThinkingResponse(
-                  currentThinking,
-                  currentContent,
-                  modelLabelOf(am)
-                );
-                renderer.push(finalResp);
-                if ($('latency-val') && !pS)
-                  $('latency-val').innerText = String(Math.round(performance.now() - startTime));
-                pS = true;
-              }
-              if (chunk.interactionId) interactionId = chunk.interactionId;
-              if (chunk.finishReason) streamFinishReason = chunk.finishReason;
-            }
-            if (chunkCount <= 1) {
-              console.warn(
-                '[Google GenAI] Stream chỉ trả về 1 chunk - có thể không streaming thực sự. Chunk count:',
-                chunkCount
-              );
-            }
-            genaiDone = true;
-
-            if (interactionId) recordedIxId = interactionId;
-
-            finalResp = formatFinalThinkingResponse(
-              currentThinking,
-              currentContent,
-              modelLabelOf(am)
-            );
-            if (!currentContent.trim() && currentThinking.trim()) {
-              currentContent = currentThinking.trim();
-              currentThinking = '';
-              finalResp = formatFinalThinkingResponse(
-                currentThinking,
-                currentContent,
-                modelLabelOf(am)
-              );
-            }
-            await renderer.flush(finalResp);
-            pS = true;
-          }
-        } catch (genaiErr) {
-          if (genaiErr.name === 'AbortError' || abortController.signal.aborted) throw genaiErr;
-          recordProviderError(genaiErr);
-          lastErr = genaiErr;
-          if (pS) {
-            finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${genaiErr.message})*`;
-            if (!currentContent.trim() && currentThinking.trim()) {
-              currentContent = currentThinking.trim();
-              currentThinking = '';
-            }
-            finalResp = formatFinalThinkingResponse(
-              currentThinking,
-              currentContent,
-              modelLabelOf(am)
-            );
-            await renderer.flush(finalResp);
-          } else {
-            if (!switchToFailoverModel(genaiErr.status || 0, genaiErr.message, 'amber')) {
-              bD.remove();
-              return showToast(`Lỗi Google GenAI: ${genaiErr.message}`, 'danger');
-            }
-          }
-        }
-
-        if (pS) {
-          await saveTurn();
-          return;
-        }
+      if (pS) {
+        await saveTurn();
+        return;
       }
 
       // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---

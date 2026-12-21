@@ -73,6 +73,7 @@ const LAZY = [
   'stream-chunk-parsers.js',
   'send-turn-resilience.js',
   'send-context-enricher.js',
+  'send-interactions-engine.js',
   'reader-mode.js',
   'tts-voices.js',
   'sanitize.js',
