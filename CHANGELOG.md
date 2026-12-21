@@ -1,3 +1,28 @@
+## 2026-12-21 — Wave C: tách khối Session & Message Controller khỏi `js/app.js` (vòng 5)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/app.js` (~2171 → 1949 dòng) bằng cách tách khối quản
+  lý phiên & tin nhắn (~229 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi: nút
+  new/rename/delete/move phiên, `continueMsg`, bulk edit modal (chọn/xóa tin nhắn hàng loạt),
+  `toggleMemory` change handler, `openMsgInTTSStudio`, `clearActiveSession`.
+- **Khối tách**: dòng 1061–1288 của `js/app.js` — toàn bộ `--- SESSIONS & TABS CONTROLLER ---` (nút
+  new/rename/delete/move session, bulk edit modal + chọn/xóa tin nhắn, toggleMemory,
+  openMsgInTTSStudio, clearActiveSession). Chọn khối này vì là cụm UI controller tự chứa, chỉ thao
+  tác DOM + gọi lại các hàm hiện có (`appNewSess`, `appSwitchSess`, `appRenderSel`, `appRenderTabs`,
+  `saveToDB`, `deleteFromDB`, `reRenderHistory`, `closeModals`, `showToast`,
+  `window.appConfirm`/`appPrompt`), không đụng state lõi IndexedDB core, send pipeline, session
+  manager hay luồng đồng bộ. State `currentSpeaking*` giữ lại trong `js/app.js` (exposeState không
+  đổi); `allChecked` đi theo module.
+- **File mới**: `js/session-message-controller.js` (237 dòng, ES module eager) — pure move, zero
+  behavior change.
+- **File sửa**: `js/app.js` (thay khối bằng marker + 5 khai báo `currentSpeaking*` giữ nguyên),
+  `index.html` (thêm script module sau `app.js` và `attachment-intake.js`), `boicanhduan.json` (đăng
+  ký file mới), Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 947.5 KB, CSS 166.8 KB, tổng 1114.3 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 185 file, exit 0),
+  `npm run check-assets` (185 file khớp, exit 0), `npm run check-map` (248 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách chat knowledge retrieval khỏi `js/rag.js` (vòng 4)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/rag.js` (~2387 → 1870 dòng) bằng cách tách khối chat
