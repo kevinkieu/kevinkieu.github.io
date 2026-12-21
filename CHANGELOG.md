@@ -1,3 +1,65 @@
+## 2026-12-21 — Wave C: tách lõi merge key/cấu hình khỏi `js/sync.js`
+
+- **Mục tiêu**: tách một khối gọn ~241 dòng khỏi god-file `js/sync.js` (2435 → 2225 dòng) để giảm
+  kích thước file Gist sync nhạy cảm, giữ nguyên tuyệt đối hành vi đồng bộ, key `JVENC_` và quy tắc
+  "model đồng bộ không ghi đè model phiên đang hoạt động". Phần tách send-pipeline chưa commit vẫn
+  giữ nguyên, không đụng tới.
+- **Khối tách**: dòng 219–459 — 3-way merge primitives (`readSyncMap`, `writeSyncMap`, `normVal`,
+  `decVal`, `resolveSyncValue`), snapshot/merge key (`collectKeySnapshot`, `collectRemoteKeyMap`,
+  `applySyncedKey`, `mergeRemoteKeySettings`), `bumpKeyTimestamps`, `bumpSettingsTimestamps` và
+  `readDeletedVectorIds`/`writeDeletedVectorIds`. Chọn khối này vì là logic thuần, tự chứa, chỉ đọc
+  localStorage + provider registry, không có state chia sẻ với
+  `performSmartSync`/`scheduleAutoSync`, không đụng fetch Gist, nén payload, DOM modal, tombstone
+  phiên hay luồng restore/push.
+- **Cầu nối giữ nguyên hành vi**: `js/sync-merge-core.js` IIFE expose `window.JarvisSyncMergeCore`;
+  `js/sync.js` gọi
+  `configure({ ls, deobfuscateKey, getProviderKeyCount, getProviderKeyPrefix, getProviderKeyNamePrefix, getExternalConfigsObj, getDOM })`
+  rồi destructure đúng các tên cũ. Module configure luôn `JarvisSyncSettingsMerge` với cùng
+  primitive như trước; key `JVENC_`/`ENC_` vẫn được giải mã trước khi so sánh, thứ tự merge và
+  timestamp không đổi.
+- **File mới**: `js/sync-merge-core.js` (297 dòng, kể cả chú thích) — pure move, zero behavior
+  change.
+- **File sửa**: `js/sync.js` (thay khối bằng bridge + comment), `js/module-loader.js` (nạp
+  `sync-merge-core.js` trước `sync.js`, bump `?v=161`), `scripts/build-web.mjs` (thêm vào LAZY),
+  `boicanhduan.json` (mô tả file mới + cập nhật sync.js), `test/jvenc-roundtrip.test.js` và
+  `test/sync-merge.test.js` (nạp module mới trước sync.js), Android assets đồng bộ qua `sync-assets`
+  (`android/app/src/main/assets/js/sync.js`, `module-loader.js`, `sync-merge-core.js`).
+- **Xác minh**: `node --check` 4 file JS (exit 0), `npm run sync-assets` (3 file cập nhật, 178 file,
+  exit 0), `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (hash `cc29ad2f`, guard 31 file MODULES khớp, exit 0), `npm run check-bundle`
+  (JS 940.2 KB, CSS 166.8 KB, tổng 1107.0 KB, JS trong ngân sách 1100 KB, exit 0),
+  `npm run check-assets` (178 file khớp, exit 0), `npm run check-map` (240 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
+## 2026-12-21 — Wave C: tách bộ làm giàu ngữ cảnh theo lượt khỏi `js/send-pipeline.js`
+
+- **Mục tiêu**: tách một khối gọn ~246 dòng khỏi god-file `js/send-pipeline.js` (2472 → 2243 dòng)
+  để giảm kích thước file gửi nhạy cảm, giữ nguyên tuyệt đối hành vi gửi/nhận và hai guard chống gửi
+  trùng `__composerSendStarting`, `__jarvisSendPipelineClickBound`.
+- **Khối tách**: phần làm giàu ngữ cảnh trước khi gọi LLM (dòng 774–1019): bóc URL/YouTube + badge
+  - `citationSources`; trích từ khóa và tìm kiếm web Tavily/Serper kèm fallback + badge + tiêm
+    prompt; nạp lazy `rag`, `JarvisRAG.retrieveContext` + citationsFromRagMatches; memory tiers
+    `retrieveMemoryContext` + badge/live injection; chuẩn hoá `JarvisCitations.normalizeCitations`
+    và tiêm danh sách nguồn trích dẫn. Chọn khối này vì là tiền xử lý trước LLM tương đối tự chứa,
+    chỉ nhận/trả state tường minh, không đụng xoay key, engine stream/interactions/gateway,
+    failover, lưu lượt, offline queue, hands-free hay listener/guard gửi trùng.
+- **Cầu nối giữ nguyên hành vi**: `js/send-context-enricher.js` export
+  `enrichTurnContext({ fnP, fP, msg, bD, cs, auxGoogleKey, citationSources, ragMatches, turnCitations, abortSignal })`
+  trả `{ fnP, ragMatches, turnCitations, ragSnippet }`; nhận `abortController.signal` thay vì
+  closure, mutate mảng citation như cũ.
+- **File mới**: `js/send-context-enricher.js` (270 dòng, kể cả chú thích) — pure move, zero behavior
+  change; `js/send-pipeline.js` import tĩnh thay khối cũ (giữ nguyên guard gửi trùng).
+- **File sửa**: `js/send-pipeline.js`, `scripts/build-web.mjs` (thêm `send-context-enricher.js` vào
+  LAZY), `boicanhduan.json` (mô tả file mới + cập nhật mô tả send-pipeline), Android assets đồng bộ
+  qua `sync-assets` (`android/app/src/main/assets/js/send-pipeline.js`, `send-context-enricher.js`).
+- **Xác minh**: `node --check` 3 file JS (exit 0), `npm run check-map` (239 đường dẫn, exit 0),
+  `npm test` (53 file / 459 pass, exit 0 — sau `sync-assets`), `npm run typecheck` (exit 0),
+  `npm run build:web` (hash `a74ce300`, guard 30 file MODULES khớp, exit 0), `npm run check-bundle`
+  (JS 939.0 KB, CSS 166.8 KB, tổng 1105.8 KB, JS trong ngân sách 1100 KB, exit 0),
+  `npm run check-assets` (177 file khớp, exit 0),
+  `npx playwright test e2e/send-no-duplicate.spec.js` (2 pass, exit 0). Không bump version, không
+  commit/push.
+
 ## 2026-12-21 — Wave C: tách Settings modal controller khỏi `js/app.js`
 
 - **Mục tiêu**: tách một khối gọn ~385 dòng khỏi god-file `js/app.js` (2783 → 2398 dòng) để giảm

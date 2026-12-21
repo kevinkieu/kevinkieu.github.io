@@ -186,6 +186,8 @@ describe('sync mergeDynamicProviders', () => {
     load('js/model-registry.js');
     load('js/dynamic-providers-crud.js');
     load('js/dynamic-providers.js');
+    load('js/sync-settings-merge.js');
+    load('js/sync-merge-core.js');
     const restore = stubDocumentIds();
     try {
       load('js/sync.js');

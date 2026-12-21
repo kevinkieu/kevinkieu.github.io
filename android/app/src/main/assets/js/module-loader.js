@@ -56,7 +56,11 @@
       silent: true,
     },
     sync: {
-      files: ['./js/sync-settings-merge.js?v=1', './js/sync.js?v=160'],
+      files: [
+        './js/sync-settings-merge.js?v=1',
+        './js/sync-merge-core.js?v=1',
+        './js/sync.js?v=161',
+      ],
       modal: 'sync',
       label: 'Đồng bộ Gist',
     },

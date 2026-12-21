@@ -72,6 +72,7 @@ const CLASSIC = [...CLASSIC_PRE];
 const LAZY = [
   'stream-chunk-parsers.js',
   'send-turn-resilience.js',
+  'send-context-enricher.js',
   'reader-mode.js',
   'tts-voices.js',
   'sanitize.js',
@@ -90,6 +91,7 @@ const LAZY = [
   'rag/vector-index.js',
   'storage/sqlite.js',
   'sync-settings-merge.js',
+  'sync-merge-core.js',
   'dynamic-providers-crud.js',
   'api-key-checks.js',
   'sync.js',

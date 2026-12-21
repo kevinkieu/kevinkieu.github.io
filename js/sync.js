@@ -216,247 +216,37 @@
   const getDOM = () => window.DOM || {};
   const oLay = $('modal-overlay');
 
-  // ===== 3-WAY MERGE CHO CẤU HÌNH & KEY (thay luật "ô trống thì nhận") =====
-  const readSyncMap = key => {
-    try {
-      const o = JSON.parse(ls.getItem(key) || '{}');
-      return o && typeof o === 'object' ? o : {};
-    } catch (_) {
-      return {};
-    }
-  };
-  const writeSyncMap = (key, obj) => {
-    try {
-      ls.setItem(key, JSON.stringify(obj || {}));
-    } catch (_) {}
-  };
-  const normVal = v => (v === undefined || v === null ? '' : String(v));
-  const decVal = v => {
-    let s = normVal(v);
-    if (s.startsWith('JVENC_') || s.startsWith('ENC_')) s = String(deobfuscateKey(s) || '').trim();
-    return s;
-  };
-  const resolveSyncValue = (local, remote, base, localTs, remoteTs) => {
-    const L = normVal(local),
-      R = normVal(remote),
-      B = base === undefined || base === null ? null : normVal(base);
-    if (L === R) return { value: L, changed: false };
-    if (B === null) {
-      if (R) return { value: R, changed: true };
-      return { value: L, changed: false };
-    }
-    if (L === B) return { value: R, changed: true };
-    if (R === B) return { value: L, changed: false };
-    if ((remoteTs || 0) > (localTs || 0)) return { value: R, changed: true };
-    return { value: L, changed: false };
-  };
-  // Settings merge (Wave C): tách sang js/sync-settings-merge.js, nạp trước sync.js
-  // trong module-loader. Model đồng bộ chỉ ghi jarvis_global_model (mặc định cho
-  // phiên mới), KHÔNG ghi đè #model-select của phiên đang hoạt động.
-  const syncSettingsMerge = () => window.JarvisSyncSettingsMerge;
-  if (syncSettingsMerge() && typeof syncSettingsMerge().configure === 'function') {
-    syncSettingsMerge().configure({
-      ls,
-      getDOM,
-      normVal,
-      resolveSyncValue,
-      readSyncMap,
-      writeSyncMap,
-    });
-  }
-  const collectSettingsSnapshot = () => syncSettingsMerge().collectSettingsSnapshot();
-  const applySyncedSetting = (key, value) => syncSettingsMerge().applySyncedSetting(key, value);
-  const mergeRemoteSettings = (remoteSettings, remoteTs) =>
-    syncSettingsMerge().mergeRemoteSettings(remoteSettings, remoteTs);
-  const BUILTIN_KEY_PROVIDERS = ['openrouter', 'explabs', 'nvidia', 'cohere'];
-  function collectKeySnapshot() {
-    const out = {};
-    for (let i = 1; i <= 10; i++) {
-      out['jarvis_api_' + i] = normVal(
-        ls.getItem('jarvis_api_' + i) || ls.getItem('huanmu_api_' + i) || ''
-      );
-      out['jarvis_api_name_' + i] = normVal(
-        ls.getItem('jarvis_api_name_' + i) || ls.getItem('huanmu_api_name_' + i) || ''
-      );
-    }
-    BUILTIN_KEY_PROVIDERS.forEach(pid => {
-      const cnt = getProviderKeyCount(pid);
-      const kp = getProviderKeyPrefix(pid);
-      const np = getProviderKeyNamePrefix(pid);
-      for (let i = 1; i <= cnt; i++) {
-        out[kp + '_' + i] = normVal(ls.getItem(kp + '_' + i) || '');
-        out[np + '_' + i] = normVal(ls.getItem(np + '_' + i) || '');
-      }
-    });
-    try {
-      const dp = window.DynamicProviders?.exportConfig?.(false) || {};
-      Object.entries(dp.providers || {}).forEach(([id, p]) => {
-        const cnt = Math.min(Math.max(parseInt(p.keyCount, 10) || 0, 0), 10);
-        const kp = p.keyPrefix || 'jarvis_provider_' + id + '_api';
-        const np = p.keyNamePrefix || 'jarvis_provider_' + id + '_name';
-        for (let i = 1; i <= cnt; i++) {
-          out[kp + '_' + i] = normVal(ls.getItem(kp + '_' + i) || '');
-          out[np + '_' + i] = normVal(ls.getItem(np + '_' + i) || '');
-        }
-      });
-    } catch (_) {}
-    try {
-      Object.entries(getExternalConfigsObj(false) || {}).forEach(([k, v]) => {
-        out[k] = normVal(v);
-      });
-    } catch (_) {}
-    return out;
-  }
-  function collectRemoteKeyMap(settings) {
-    const out = {};
-    const s = settings || {};
-    for (let i = 0; i < 10; i++) {
-      out['jarvis_api_' + (i + 1)] = decVal((s.keys || [])[i]);
-      out['jarvis_api_name_' + (i + 1)] = normVal((s.keyNames || [])[i]);
-    }
-    const builtinMap = {
-      openrouter: { keys: s.openRouterKeys, names: s.openRouterKeyNames, pid: 'openrouter' },
-      explabs: { keys: s.explabsKeys, names: s.explabsKeyNames, pid: 'explabs' },
-      nvidia: { keys: s.nvidiaKeys, names: s.nvidiaKeyNames, pid: 'nvidia' },
-      cohere: { keys: s.cohereKeys, names: s.cohereKeyNames, pid: 'cohere' },
-    };
-    Object.values(builtinMap).forEach(({ keys, names, pid }) => {
-      const cnt = getProviderKeyCount(pid);
-      const kp = getProviderKeyPrefix(pid);
-      const np = getProviderKeyNamePrefix(pid);
-      for (let i = 0; i < cnt; i++) {
-        out[kp + '_' + (i + 1)] = decVal((keys || [])[i]);
-        out[np + '_' + (i + 1)] = normVal((names || [])[i]);
-      }
-    });
-    const dp = s.dynamicProviders || {};
-    Object.entries(dp.providers || {}).forEach(([id, p]) => {
-      const cnt = Math.min(Math.max(parseInt(p.keyCount, 10) || 0, 0), 10);
-      const kp = p.keyPrefix || 'jarvis_provider_' + id + '_api';
-      const np = p.keyNamePrefix || 'jarvis_provider_' + id + '_name';
-      const keys = p.keys || [];
-      const names = p.keyNames || [];
-      for (let i = 0; i < cnt; i++) {
-        out[kp + '_' + (i + 1)] = decVal(keys[i]);
-        out[np + '_' + (i + 1)] = normVal(names[i]);
-      }
-    });
-    const ext = s.externalConfigs || {};
-    Object.entries(ext).forEach(([k, v]) => {
-      out[k] = decVal(v);
-    });
-    return out;
-  }
-  function applySyncedKey(storageKey, value) {
-    const v = normVal(value);
-    ls.setItem(storageKey, v);
-    if (/^jarvis_api_(\d+)$/.test(storageKey)) {
-      const i = +RegExp.$1;
-      ls.setItem('huanmu_api_' + i, v);
-    }
-    if (/^jarvis_api_name_(\d+)$/.test(storageKey)) {
-      const i = +RegExp.$1;
-      ls.setItem('huanmu_api_name_' + i, v);
-    }
-  }
-  function mergeRemoteKeySettings(settings, remoteTs) {
-    const local = collectKeySnapshot();
-    const base = readSyncMap('jarvis_key_snapshot');
-    const localTs = readSyncMap('jarvis_key_updated_at');
-    const remote = collectRemoteKeyMap(settings);
-    const rt = remoteTs || {};
-    let changedLocal = 0;
-    let localAhead = false;
-    Object.keys(local).forEach(k => {
-      if (!(k in remote)) remote[k] = '';
-    });
-    Object.keys(remote).forEach(k => {
-      if (!(k in local)) local[k] = '';
-    });
-    Object.keys(local).forEach(k => {
-      const r = resolveSyncValue(local[k], remote[k], base[k], localTs[k], rt[k]);
-      if (r.value !== normVal(local[k])) {
-        applySyncedKey(k, r.value);
-        changedLocal++;
-      }
-      if (r.value !== normVal(remote[k])) localAhead = true;
-    });
-    Object.keys(remote).forEach(k => {
-      if (k in local) return;
-      const r = resolveSyncValue('', remote[k], undefined, 0, rt[k]);
-      if (r.value !== '') {
-        applySyncedKey(k, r.value);
-        changedLocal++;
-      }
-      if (r.value !== normVal(remote[k])) localAhead = true;
-    });
-    const newLocal = collectKeySnapshot();
-    const newBase = Object.assign({}, base);
-    const newTs = Object.assign({}, localTs);
-    Object.keys(newLocal).forEach(k => {
-      newBase[k] = newLocal[k];
-      if (rt[k] && rt[k] > (newTs[k] || 0)) newTs[k] = rt[k];
-    });
-    writeSyncMap('jarvis_key_snapshot', newBase);
-    writeSyncMap('jarvis_key_updated_at', newTs);
-    if (changedLocal > 0) {
-      if (typeof window.initAPIKeys === 'function') window.initAPIKeys();
-      if (typeof window.initExternalConfigs === 'function') window.initExternalConfigs();
-    }
-    return { changedLocal, localAhead };
-  }
-  function bumpKeyTimestamps() {
-    const cur = collectKeySnapshot();
-    const snap = readSyncMap('jarvis_key_snapshot');
-    const ts = readSyncMap('jarvis_key_updated_at');
-    const hasSnap = Object.keys(snap).length > 0;
-    Object.keys(cur).forEach(k => {
-      if (!hasSnap) {
-        snap[k] = cur[k];
-        if (ts[k] === undefined) ts[k] = 0;
-        return;
-      }
-      if (normVal(snap[k]) !== normVal(cur[k])) {
-        ts[k] = Date.now();
-        snap[k] = cur[k];
-      }
-    });
-    writeSyncMap('jarvis_key_snapshot', snap);
-    writeSyncMap('jarvis_key_updated_at', ts);
-    return ts;
-  }
-  function bumpSettingsTimestamps() {
-    const cur = collectSettingsSnapshot();
-    const snap = readSyncMap('jarvis_settings_snapshot');
-    const ts = readSyncMap('jarvis_settings_updated_at');
-    const hasSnap = Object.keys(snap).length > 0;
-    Object.keys(cur).forEach(k => {
-      if (!hasSnap) {
-        snap[k] = cur[k];
-        if (ts[k] === undefined) ts[k] = 0;
-        return;
-      }
-      if (normVal(snap[k]) !== normVal(cur[k])) {
-        ts[k] = Date.now();
-        snap[k] = cur[k];
-      }
-    });
-    writeSyncMap('jarvis_settings_snapshot', snap);
-    writeSyncMap('jarvis_settings_updated_at', ts);
-    return ts;
-  }
-  function readDeletedVectorIds() {
-    try {
-      return new Set(JSON.parse(ls.getItem('jarvis_deleted_vector_ids') || '[]'));
-    } catch (_) {
-      return new Set();
-    }
-  }
-  function writeDeletedVectorIds(set) {
-    try {
-      ls.setItem('jarvis_deleted_vector_ids', JSON.stringify(Array.from(set).slice(-500)));
-    } catch (_) {}
-  }
+  // ===== 3-WAY MERGE CHO CẤU HÌNH & KEY =====
+  // Wave C: tách sang js/sync-merge-core.js (nạp trước sync.js trong module-loader).
+  // Module nhận deps qua configure() và giữ nguyên hành vi merge cũ.
+  const syncMergeCore = window.JarvisSyncMergeCore;
+  syncMergeCore.configure({
+    ls,
+    deobfuscateKey,
+    getProviderKeyCount,
+    getProviderKeyPrefix,
+    getProviderKeyNamePrefix,
+    getExternalConfigsObj,
+    getDOM,
+  });
+  const {
+    readSyncMap,
+    writeSyncMap,
+    normVal,
+    decVal,
+    resolveSyncValue,
+    collectSettingsSnapshot,
+    applySyncedSetting,
+    mergeRemoteSettings,
+    collectKeySnapshot,
+    collectRemoteKeyMap,
+    applySyncedKey,
+    mergeRemoteKeySettings,
+    bumpKeyTimestamps,
+    bumpSettingsTimestamps,
+    readDeletedVectorIds,
+    writeDeletedVectorIds,
+  } = syncMergeCore;
 
   // --- GITHUB GIST CLOUD SYNC CONTROLLER (2-WAY SMART MERGE & AUTO SYNC) ---
   const cloudSyncModal = $('cloud-sync-modal');
