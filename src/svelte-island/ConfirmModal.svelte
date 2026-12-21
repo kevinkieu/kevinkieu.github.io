@@ -3,19 +3,12 @@
 
   let inputValue = $state('');
   let inputEl: HTMLInputElement | undefined = $state();
+  let dialogEl: HTMLDialogElement | undefined = $state();
+  let okBtnEl: HTMLButtonElement | undefined = $state();
+  let openedJobId: number | null = null;
 
   const job = $derived($confirmQueue[0] ?? null);
   const isPrompt = $derived(job?.type === 'prompt');
-
-  $effect(() => {
-    if (job && job.type === 'prompt') {
-      inputValue = job.defaultValue ?? '';
-      queueMicrotask(() => {
-        inputEl?.focus();
-        inputEl?.select();
-      });
-    }
-  });
 
   function settle(value: boolean | string | null) {
     settleCurrent(value);
@@ -32,6 +25,64 @@
     settle(isPrompt ? null : false);
   }
 
+  // Modal sống trong Top Layer bằng <dialog>.showModal() để luôn nằm trên
+  // các dialog native khác (VD #knowledge-modal) thay vì bị z-index đè.
+  $effect(() => {
+    const currentJob = job;
+    const dialog = dialogEl;
+    if (!dialog) return;
+
+    if (!currentJob) {
+      openedJobId = null;
+      if (dialog.open) {
+        const closeModal = (window as any).__jarvisCloseModalDialog;
+        if (typeof closeModal === 'function') closeModal(dialog);
+        else dialog.close();
+      }
+      return;
+    }
+
+    if (!dialog.open) {
+      const openModal = (window as any).__jarvisOpenModalDialog;
+      if (typeof openModal === 'function') openModal(dialog);
+      else if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
+
+    if (openedJobId !== currentJob.id) {
+      openedJobId = currentJob.id;
+      if (currentJob.type === 'prompt') {
+        inputValue = currentJob.defaultValue ?? '';
+        queueMicrotask(() => {
+          inputEl?.focus();
+          inputEl?.select();
+        });
+      } else {
+        queueMicrotask(() => okBtnEl?.focus());
+      }
+    }
+  });
+
+  $effect(() => {
+    const dialog = dialogEl;
+    if (!dialog || !job) return;
+    (dialog as any).__jarvisCloseHandler = onCancel;
+    return () => {
+      if ((dialog as any).__jarvisCloseHandler === onCancel) {
+        (dialog as any).__jarvisCloseHandler = null;
+      }
+    };
+  });
+
+  function onDialogCancel(e: Event) {
+    e.preventDefault();
+    onCancel();
+  }
+
+  function onDialogClick(e: MouseEvent) {
+    if (e.target === dialogEl) onCancel();
+  }
+
   function onKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -43,10 +94,16 @@
   }
 </script>
 
-{#if job}
-  <div class="cm-overlay" role="dialog" aria-modal="true" aria-label={job.message}>
-    <button class="cm-backdrop" aria-label="Đóng" onclick={onCancel}></button>
-    <div class="cm-box" onkeydown={onKeydown} role="document" tabindex="-1">
+<dialog
+  bind:this={dialogEl}
+  class="cm-dialog"
+  aria-label={job?.message || 'Xác nhận'}
+  oncancel={onDialogCancel}
+  onclick={onDialogClick}
+  onkeydown={onKeydown}
+>
+  {#if job}
+    <div class="cm-box">
       <div class="cm-msg">{job.message}</div>
       {#if isPrompt}
         <input
@@ -60,29 +117,33 @@
       {/if}
       <div class="cm-actions">
         <button type="button" class="cm-btn cm-btn-secondary" onclick={onCancel}>Hủy</button>
-        <button type="button" class="cm-btn cm-btn-primary" onclick={onOk}>OK</button>
+        <button bind:this={okBtnEl} type="button" class="cm-btn cm-btn-primary" onclick={onOk}>
+          OK
+        </button>
       </div>
     </div>
-  </div>
-{/if}
+  {/if}
+</dialog>
 
 <style>
-  .cm-overlay {
+  .cm-dialog {
     position: fixed;
     inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+    max-width: 92vw;
+    max-height: 90vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
     z-index: 10001;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
   }
-  .cm-backdrop {
-    position: absolute;
-    inset: 0;
-    border: none;
+  .cm-dialog::backdrop {
     background: rgba(2, 6, 23, 0.45);
     backdrop-filter: blur(2px);
-    cursor: default;
   }
   .cm-box {
     position: relative;

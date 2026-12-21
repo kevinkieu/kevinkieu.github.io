@@ -1,3 +1,62 @@
+## 2026-12-21 — Sửa dialog xác nhận Svelte chìm sau dialog RAG (Top Layer) + dọn phần tách app.js dở dang
+
+- **Nguyên nhân lỗi**: nút "Gộp mục trùng" trong tab Trí nhớ RAG gọi `window.appConfirm` (Svelte
+  island). `ConfirmModal.svelte` trước đây render `.cm-overlay` bằng `div` thường với
+  `z-index: 10001`, trong khi `#knowledge-modal` là `<dialog>` mở bằng `showModal()` nên nằm ở Top
+  Layer của trình duyệt — mọi z-index thường đều bị Top Layer che, khiến hộp xác nhận chìm phía sau
+  và nút kẹt ở "⏳ Đang kiểm tra...".
+- **Sửa**: chuyển `src/svelte-island/ConfirmModal.svelte` sang native `<dialog class="cm-dialog">`,
+  mở/đóng qua `window.__jarvisOpenModalDialog`/`__jarvisCloseModalDialog` để vào Top Layer đè lên
+  dialog RAG; gắn `__jarvisCloseHandler` cho vòng đời Escape/`closeActiveModal`, xử lý
+  `cancel`/Enter/click backdrop, giữ focus vào ô nhập (prompt) hoặc nút OK (confirm), giữ nguyên
+  class `.cm-box`/`.cm-input`/`.cm-btn-primary` cho test cũ. Rebuild
+  `assets/vendor/jarvis-svelte.js` + `.css` và đồng bộ Android mirror.
+- **Tách app.js dở dang**: `js/attachment-intake.js` (untracked, do lần tách dở dang tạo ra) chưa
+  được nối vào đâu, còn `js/app.js` hoàn toàn chưa bị sửa — xoá file mồ côi này để hoàn tác sạch
+  phần tách dở dang, giữ nguyên cụm tách `rag/search-modal-controller.js` đang chờ commit.
+- **E2E mới**: `e2e/rag-merge-duplicates-dialog.spec.js` seed 2 trí nhớ trùng qua
+  `JarvisRAG.importKnowledge`, mở RAG, bấm "Gộp mục trùng", kiểm tra dialog xác nhận là
+  `dialog:modal`, là `__jarvisTopModalDialog`, điểm giữa `.cm-box` trúng dialog xác nhận, có 2 modal
+  native, bấm Hủy thì dialog đóng và nút mở khóa lại, RAG dialog vẫn mở.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 941.2 KB, CSS 166.8 KB, tổng 1108.0 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (2 file cập nhật, 179 file, exit 0),
+  `npm run check-assets` (179 file khớp, exit 0), `npm run check-map` (241 đường dẫn, exit 0),
+  Playwright `rag-merge-duplicates-dialog.spec.js` + `smoke.spec.js` (6 passed, exit 0),
+  `wave-b-rag-sync-modals.spec.js` (1 passed, exit 0). Không bump version, không commit/push.
+
+## 2026-12-21 — Wave C: tách điều khiển modal tìm kiếm toàn cục khỏi `js/rag.js`
+
+- **Mục tiêu**: tách một khối gọn ~260 dòng khỏi god-file `js/rag.js` (2829 → 2591 dòng) để giảm
+  kích thước file RAG/trí nhớ nhạy cảm, giữ nguyên tuyệt đối hành vi tìm kiếm từ khóa/ngữ nghĩa và
+  mở modal tìm kiếm toàn cục.
+- **Khối tách**: dòng 2392–2651 — `setupSearchModalListeners` (chuyển mode keyword/semantic,
+  debounce 120ms/500ms, Enter, clear, scope select), `renderKeywordSearchResults`,
+  `renderSemanticSearchResults` (tìm chat semantic + kho tri thức), `openSearchModalWithQuery`
+  (mode, dialog close/backdrop/cancel, focus + dispatch input). Chọn khối này vì là cụm UI
+  controller tự chứa, chỉ thao tác DOM + gọi lại các hàm tìm kiếm hiện có, không đụng IndexedDB/
+  vector store, không đụng logic nhúng vector, gộp trí nhớ `memory-dedup`, đồ thị tri thức
+  `memory-tiers` hay luồng tìm kiếm/worker.
+- **Cầu nối giữ nguyên hành vi**: `js/rag/search-modal-controller.js` IIFE expose
+  `window.JarvisRAGSearchModal` (`configure`, `setupSearchModalListeners`,
+  `openSearchModalWithQuery`). `js/rag.js` gọi
+  `configure({ PRIMARY_EMBEDDING_MODEL, escapeHtml, searchChatHistorySemantic, searchSimilarVectors })`
+  rồi giữ 2 wrapper cùng tên; global `window.openSearchModalWithQuery` và `JarvisRAG.openSearch`
+  không đổi.
+- **File mới**: `js/rag/search-modal-controller.js` (307 dòng, kể cả chú thích) — pure move, zero
+  behavior change.
+- **File sửa**: `js/rag.js` (thay khối bằng bridge + wrapper), `js/module-loader.js` (nạp
+  `rag/search-modal-controller.js?v=1` trước `rag.js?v=87`), `scripts/build-web.mjs` (thêm vào
+  LAZY), `test/memory-dedup.test.js`, `test/rag-edit-memory.test.js` (nạp module mới trước rag.js),
+  `boicanhduan.json`, Android assets đồng bộ qua `sync-assets`
+  (`android/app/src/main/assets/js/rag.js`, `module-loader.js`, `rag/search-modal-controller.js`).
+- **Xác minh**: `node --check` 5 file JS (exit 0), `npm run sync-assets` (3 file cập nhật, 179 file,
+  exit 0), `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (hash `c138651e`, guard 32 file MODULES khớp, exit 0), `npm run check-bundle`
+  (JS 941.2 KB, CSS 166.8 KB, tổng 1108.0 KB, JS trong ngân sách 1100 KB, exit 0),
+  `npm run check-assets` (179 file khớp, exit 0), `npm run check-map` (241 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách lõi merge key/cấu hình khỏi `js/sync.js`
 
 - **Mục tiêu**: tách một khối gọn ~241 dòng khỏi god-file `js/sync.js` (2435 → 2225 dòng) để giảm

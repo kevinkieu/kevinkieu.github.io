@@ -57,6 +57,11 @@ function loadRag() {
     'utf8'
   );
   new Function(engineCode)();
+  const searchModalCode = fs.readFileSync(
+    path.resolve(process.cwd(), 'js/rag/search-modal-controller.js'),
+    'utf8'
+  );
+  new Function(searchModalCode)();
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/rag.js'), 'utf8');
   new Function(code)();
   ragLoaded = true;
