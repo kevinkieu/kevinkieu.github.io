@@ -96,6 +96,9 @@ const applyFontSize = sz => {
 try {
   applyFontSize(currentFontSize);
 } catch (_) {}
+// Bridge cho js/settings-modal-controller.js (Wave C split): cỡ chữ dùng chung state app.js.
+window.__jarvisApplyFontSize = applyFontSize;
+window.__jarvisGetFontSize = () => currentFontSize;
 
 // --- READER MODE (P2): đã tách sang js/reader-mode.js (lazy module, module-loader stub) ---
 
@@ -295,102 +298,8 @@ const DOM = new Proxy(DOM_OVERRIDES, {
 let autoSummaryThreshold = parseInt(ls.getItem('jarvis_auto_summary_threshold') || '16', 10);
 if (!Number.isFinite(autoSummaryThreshold) || autoSummaryThreshold < 6) autoSummaryThreshold = 16;
 if (autoSummaryThreshold > 200) autoSummaryThreshold = 200;
-function wireCompactSettingsUI() {
-  if (DOM.compactThreshold && !DOM.compactThreshold.dataset.wired) {
-    DOM.compactThreshold.dataset.wired = '1';
-    DOM.compactThreshold.value = autoSummaryThreshold;
-    DOM.compactThreshold.addEventListener('change', () => {
-      const v = parseInt(DOM.compactThreshold.value, 10);
-      if (Number.isFinite(v) && v >= 6 && v <= 200) {
-        autoSummaryThreshold = v;
-        ls.setItem('jarvis_auto_summary_threshold', String(v));
-      } else {
-        DOM.compactThreshold.value = autoSummaryThreshold;
-      }
-    });
-  }
-  if (DOM.btnManualCompact && !DOM.btnManualCompact.dataset.wired) {
-    DOM.btnManualCompact.dataset.wired = '1';
-    DOM.btnManualCompact.addEventListener('click', async () => {
-      const cs = sessions.find(x => x.id === activeId);
-      if (!cs) {
-        showToast('⚠️ Chưa có phiên nào đang mở!', 'warning');
-        return;
-      }
-      if (!chatHistory || chatHistory.length < 4) {
-        showToast('⚠️ Cần ít nhất 4 tin nhắn để nén ngữ cảnh!', 'warning');
-        return;
-      }
-      const label = DOM.btnManualCompact.innerHTML;
-      DOM.btnManualCompact.disabled = true;
-      DOM.btnManualCompact.innerHTML = '⏳ Đang nén ngữ cảnh...';
-      if (DOM.compactStatusMsg)
-        DOM.compactStatusMsg.textContent = 'Đang tóm tắt các tin nhắn cũ...';
-      const ok = await appCondenseSessionMemory(cs, true);
-      DOM.btnManualCompact.disabled = false;
-      DOM.btnManualCompact.innerHTML = label;
-      if (DOM.compactStatusMsg)
-        DOM.compactStatusMsg.textContent = ok
-          ? '✅ Đã cập nhật bộ nhớ tóm tắt cho phiên này.'
-          : '⚠️ Chưa nén được — cần Google API Key hoặc phiên chưa đủ tin nhắn.';
-    });
-  }
-  if (DOM.btnResummarizeCompact && !DOM.btnResummarizeCompact.dataset.wired) {
-    DOM.btnResummarizeCompact.dataset.wired = '1';
-    DOM.btnResummarizeCompact.addEventListener('click', async () => {
-      const cs = sessions.find(x => x.id === activeId);
-      if (!cs) {
-        showToast('⚠️ Chưa có phiên nào đang mở!', 'warning');
-        return;
-      }
-      if (!chatHistory || chatHistory.length < 4) {
-        showToast('⚠️ Cần ít nhất 4 tin nhắn để tóm tắt lại!', 'warning');
-        return;
-      }
-      const label = DOM.btnResummarizeCompact.innerHTML;
-      const oldSummary = cs.summaryMemory;
-      const oldLastCond = cs.lastCondensedLength;
-      DOM.btnResummarizeCompact.disabled = true;
-      DOM.btnResummarizeCompact.innerHTML = '⏳ Đang tóm tắt...';
-      if (DOM.compactStatusMsg)
-        DOM.compactStatusMsg.textContent = 'Đang tóm tắt lại toàn bộ hội thoại...';
-      cs.summaryMemory = '';
-      cs.lastCondensedLength = 0;
-      const ok = await appCondenseSessionMemory(cs, true);
-      if (!ok) {
-        cs.summaryMemory = oldSummary;
-        cs.lastCondensedLength = oldLastCond;
-        await saveToDB(cs);
-      }
-      DOM.btnResummarizeCompact.disabled = false;
-      DOM.btnResummarizeCompact.innerHTML = label;
-      if (!ok && DOM.compactStatusMsg)
-        DOM.compactStatusMsg.textContent = '⚠️ Nén thất bại — đã khôi phục bộ nhớ cũ.';
-    });
-  }
-  if (DOM.btnClearCompact && !DOM.btnClearCompact.dataset.wired) {
-    DOM.btnClearCompact.dataset.wired = '1';
-    DOM.btnClearCompact.addEventListener('click', async () => {
-      const cs = sessions.find(x => x.id === activeId);
-      if (!cs) {
-        showToast('⚠️ Chưa có phiên nào đang mở!', 'warning');
-        return;
-      }
-      if (!cs.summaryMemory && !cs.lastCondensedLength) {
-        showToast('Phiên này chưa có bộ nhớ tóm tắt.', 'info');
-        return;
-      }
-      cs.summaryMemory = '';
-      cs.lastCondensedLength = 0;
-      await saveToDB(cs);
-      appRenderCompactSummary();
-      if (DOM.compactStatusMsg)
-        DOM.compactStatusMsg.textContent = 'Đã xoá bộ nhớ tóm tắt của phiên này.';
-      showToast('🗑️ Đã xoá bộ nhớ tóm tắt!', 'success');
-    });
-  }
-}
-wireCompactSettingsUI();
+// [wireCompactSettingsUI: đã tách sang js/settings-modal-controller.js (Wave C)]
+// autoSummaryThreshold vẫn ở đây + exposeState bên dưới cho module đọc/ghi.
 
 // --- SỐ TIN NHẮN NGỮ CẢNH GỬI ĐI KÈM CHO generateContentStream (lưu vào localStorage) ---
 let contextMsgCount = parseInt(ls.getItem('jarvis_context_messages') || '10', 10);
@@ -985,149 +894,8 @@ if (!window.__jarvisSidebarDelegated) {
     } catch (_) {}
   });
 }
-window.openSettingsModal = async scrollTargetId => {
-  if (window.ModalLoader) await window.ModalLoader.ensure('settings');
-  const modal = $('settings-modal');
-  if (modal) {
-    if (!modal.__jarvisDialogEventsBound) {
-      modal.__jarvisDialogEventsBound = true;
-      modal.addEventListener('click', e => {
-        if (e.target === modal) window.closeSettingsModal();
-      });
-      modal.addEventListener('cancel', e => {
-        e.preventDefault();
-        if (window.__jarvisTopModalDialog?.() === modal) window.closeActiveModal?.();
-      });
-    }
-    window.__jarvisOpenModalDialog?.(modal);
-  }
-  window.closeSettingsModal = () => {
-    const settings = $('settings-modal');
-    if (settings?.open && window.__jarvisTopModalDialog?.() !== settings) return false;
-    return settings ? window.__jarvisCloseModalDialog?.(settings) : false;
-  };
-  try {
-    const si = $('settings-search-input');
-    if (si) {
-      si.value = '';
-      if (typeof window.restoreSettingsAccordion === 'function') window.restoreSettingsAccordion();
-      if (typeof window.restoreDpCollapseState === 'function') window.restoreDpCollapseState();
-      const secs = document.querySelectorAll('#settings-modal .settings-group');
-      secs.forEach(s => (s.style.display = ''));
-      const empty = $('settings-search-empty');
-      if (empty) empty.style.display = 'none';
-    }
-  } catch (_) {}
-  // Reset to category list when Settings opens
-  showSettingsCategoryList();
-  appRenderCompactSummary();
-  refreshDiagnostics();
-  try {
-    if (typeof window.initVoiceMotionSettings === 'function') window.initVoiceMotionSettings();
-  } catch (_) {}
-  try {
-    window.JarvisObservability?.refreshDashboard?.();
-  } catch (_) {}
-  const btnDiag = $('btn-diag-refresh');
-  if (btnDiag && !btnDiag.__jarvisDiagWired) {
-    btnDiag.__jarvisDiagWired = true;
-    btnDiag.onclick = () => refreshDiagnostics();
-  }
-  if (scrollTargetId) {
-    requestAnimationFrame(() =>
-      document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' })
-    );
-  }
-  // Wire category navigation (only once)
-  wireSettingsCategoryNavigation();
-};
-
-// Settings category navigation (phone-style: list -> sub-page -> back)
-function wireSettingsCategoryNavigation() {
-  if (window.__settingsCategoryWired) return;
-  window.__settingsCategoryWired = true;
-
-  const categoryList = document.getElementById('settings-category-list');
-  if (!categoryList) return;
-
-  // Category item clicks: open sub-page
-  categoryList.addEventListener('click', function (e) {
-    const item = e.target.closest('.settings-category-item');
-    if (!item) return;
-    const category = item.dataset.category;
-    if (!category) return;
-    openSettingsCategory(category);
-  });
-
-  // Back button clicks: return to category list
-  document.addEventListener('click', function (e) {
-    const backBtn = e.target.closest('.settings-back-btn');
-    if (!backBtn) return;
-    const backTo = backBtn.dataset.backTo;
-    if (backTo === 'category-list') {
-      showSettingsCategoryList();
-    }
-  });
-}
-
-function openSettingsCategory(category) {
-  const categoryList = document.getElementById('settings-category-list');
-  const categoryPage = document.getElementById('settings-category-' + category);
-  if (!categoryList || !categoryPage) return;
-
-  // Hide category list, show sub-page
-  categoryList.classList.add('hidden');
-  categoryPage.style.display = 'flex';
-
-  // Scroll to top of sub-page
-  categoryPage.scrollTop = 0;
-}
-
-function showSettingsCategoryList() {
-  const categoryList = document.getElementById('settings-category-list');
-  if (!categoryList) return;
-
-  // Hide all category pages, show list
-  document.querySelectorAll('.settings-category-page').forEach(page => {
-    page.style.display = 'none';
-  });
-  categoryList.classList.remove('hidden');
-}
-
-// Điền phiên bản + chẩn đoán Trí nhớ vào modal Cài đặt (hiện trên điện thoại).
-function refreshDiagnostics() {
-  const readMeta = name => {
-    const el = document.querySelector('meta[name="' + name + '"]');
-    return el ? el.getAttribute('content') : null;
-  };
-  const appVer = readMeta('jarvis-app-version') || '—';
-  const ciBuild = readMeta('jarvis-ci-build') || '—';
-  const elVer = document.getElementById('diag-app-version');
-  const elCi = document.getElementById('diag-ci-build');
-  if (elVer) elVer.textContent = 'Phiên bản: ' + appVer;
-  if (elCi) elCi.textContent = ciBuild === '—' ? 'CI: —' : 'CI: ' + ciBuild;
-  const elRag = document.getElementById('diag-rag-state');
-  if (elRag) {
-    elRag.textContent =
-      window.JarvisModules && typeof window.JarvisModules.isLoaded === 'function'
-        ? window.JarvisModules.isLoaded('rag')
-          ? 'Đã nạp'
-          : 'Chưa nạp'
-        : 'Không có JarvisModules';
-  }
-  const elJR = document.getElementById('diag-jarvis-rag');
-  if (elJR) elJR.textContent = typeof window.JarvisRAG !== 'undefined' ? 'Có' : 'Không';
-  const elKM = document.getElementById('diag-knowledge-modal');
-  if (elKM) elKM.textContent = document.getElementById('knowledge-modal') ? 'Có' : 'Không';
-  const elErr = document.getElementById('diag-rag-error');
-  if (elErr) elErr.textContent = window.__jarvisLastRagError || '—';
-  if (typeof caches !== 'undefined') {
-    caches.keys().then(keys => {
-      const elSW = document.getElementById('diag-sw-cache');
-      if (elSW) elSW.textContent = keys.length ? keys.join(', ') : '—';
-    });
-  }
-}
+// [openSettingsModal + danh mục Cài đặt + refreshDiagnostics: đã tách sang js/settings-modal-controller.js (Wave C)]
+// Nút #btn-open-settings vẫn gán tại đây; gọi window.openSettingsModal (stub module-loader nạp lazy).
 if ($('btn-open-settings')) $('btn-open-settings').onclick = () => window.openSettingsModal();
 
 const getDynamicSI = (ragSnippet = '') => {
@@ -1684,46 +1452,7 @@ DOM.toggleMemory?.addEventListener('change', () => {
     next ? 'success' : 'warning'
   );
 });
-function wireSettingsSlidersAndInputs() {
-  if ($('btn-font-dec')) $('btn-font-dec').onclick = () => applyFontSize(currentFontSize - 1);
-  if ($('btn-font-inc')) $('btn-font-inc').onclick = () => applyFontSize(currentFontSize + 1);
-  if ($('btn-font-reset')) $('btn-font-reset').onclick = () => applyFontSize(16);
-  const fontSlider = document.getElementById('chat-font-size-slider');
-  if (fontSlider) {
-    fontSlider.min = '14';
-    fontSlider.max = '20';
-    fontSlider.step = '1';
-    fontSlider.value = String(currentFontSize);
-    fontSlider.oninput = () => applyFontSize(parseInt(fontSlider.value, 10));
-    fontSlider.onchange = () => applyFontSize(parseInt(fontSlider.value, 10));
-  }
-  if ($('font-size-label')) $('font-size-label').innerText = currentFontSize + 'px';
-
-  // Density toggle (P2)
-  const densitySel = document.getElementById('reading-density');
-  if (densitySel) {
-    try {
-      const p = window.JarvisReadingPrefs?.getPrefs?.();
-      if (p) densitySel.value = p.density;
-    } catch (_) {}
-    densitySel.onchange = () => {
-      if (window.JarvisReadingPrefs && typeof window.JarvisReadingPrefs.setDensity === 'function') {
-        window.JarvisReadingPrefs.setDensity(densitySel.value);
-      } else if (
-        window.Personalization &&
-        typeof window.Personalization.setDensity === 'function'
-      ) {
-        window.Personalization.setDensity(densitySel.value);
-      }
-    };
-  }
-
-  if (DOM.sysInst && !DOM.sysInst.dataset.wired) {
-    DOM.sysInst.dataset.wired = '1';
-    DOM.sysInst.addEventListener('change', appUpdateConfig);
-  }
-}
-wireSettingsSlidersAndInputs();
+// [wireSettingsSlidersAndInputs: đã tách sang js/settings-modal-controller.js (Wave C)]
 
 let currentSpeakingBtn = null;
 let currentSpeakingAudio = null;
@@ -1923,125 +1652,11 @@ function wireImportAllInput() {
   };
 }
 wireImportAllInput();
+// Bridge cho js/settings-modal-controller.js (Wave C split): hydrate gọi lại khi partial settings chèn.
+window.__jarvisWireImportAllInput = wireImportAllInput;
 
-function _settingsNorm(v) {
-  if (typeof window.normalizeSettingsSearchText === 'function')
-    return window.normalizeSettingsSearchText(v);
-  let t = String(v == null ? '' : v);
-  try {
-    t = t.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
-  } catch (_) {}
-  t = t.replace(/đ/g, 'd').replace(/Đ/g, 'D');
-  return t.toLowerCase().replace(/\\s+/g, ' ').trim();
-}
-
-function wireSettingsSearch() {
-  const input = $('settings-search-input');
-  const empty = $('settings-search-empty');
-  if (!input) return;
-  if (input.__jarvisSearchWired) return;
-  input.__jarvisSearchWired = true;
-
-  function sectionDescriptor(sec) {
-    const titleEl = sec.querySelector('legend, .dp-section-title');
-    const title = titleEl ? titleEl.textContent || '' : '';
-    const labels = Array.from(sec.querySelectorAll('label')).map(l => l.textContent || '');
-    return { title, labels };
-  }
-
-  function autoOpen(sec) {
-    const wrapper = sec.querySelector('.collapsible-content-wrapper');
-    if (wrapper) {
-      wrapper.classList.remove('collapsed');
-      wrapper.style.maxHeight = 'none';
-      const legend = sec.querySelector('legend');
-      if (legend) {
-        legend.setAttribute('aria-expanded', 'true');
-        const icon = legend.querySelector('.section-toggle-icon');
-        if (icon) icon.style.transform = 'rotate(0deg)';
-      }
-    }
-    const dp = sec.querySelector('.dp-collapsible-content');
-    if (dp) {
-      dp.classList.remove('collapsed');
-      dp.style.maxHeight = 'none';
-    }
-  }
-
-  function applyFilter() {
-    const q = input.value || '';
-    const nq = _settingsNorm(q);
-    const sections = Array.from(document.querySelectorAll('#settings-modal .settings-group'));
-    let anyVisible = false;
-    let firstMatchCategory = null;
-
-    sections.forEach(sec => {
-      const desc = sectionDescriptor(sec);
-      let match = true;
-      if (nq) {
-        if (typeof window.settingsSectionMatches === 'function') {
-          match = !!window.settingsSectionMatches(desc, q);
-        } else {
-          const text = _settingsNorm(desc.title + ' ' + desc.labels.join(' '));
-          match = text.includes(nq);
-        }
-      }
-      sec.style.display = match ? '' : 'none';
-      if (match) {
-        anyVisible = true;
-        if (nq) {
-          autoOpen(sec);
-          // Find which category page contains this section
-          if (!firstMatchCategory) {
-            const categoryPage = sec.closest('.settings-category-page');
-            if (categoryPage) {
-              firstMatchCategory = categoryPage.id.replace('settings-category-', '');
-            }
-          }
-        }
-      }
-    });
-    if (empty) {
-      empty.style.display = nq && !anyVisible ? '' : 'none';
-    }
-    if (!nq) {
-      if (typeof window.restoreSettingsAccordion === 'function') window.restoreSettingsAccordion();
-      if (typeof window.restoreDpCollapseState === 'function') window.restoreDpCollapseState();
-      // Return to category list when search is cleared
-      showSettingsCategoryList();
-    } else if (anyVisible && firstMatchCategory) {
-      // Open the category containing the first match
-      openSettingsCategory(firstMatchCategory);
-    }
-  }
-
-  input.addEventListener('input', applyFilter);
-  input.addEventListener('search', applyFilter);
-}
-
-function hydrateSettingsModalDOM() {
-  DOM.sysInst = $('system-instruction-input');
-  DOM.globContext = $('global-context-input');
-  DOM.compactThreshold = $('compact-message-threshold');
-  DOM.btnManualCompact = $('btn-manual-compact');
-  DOM.compactStatusMsg = $('compact-status-msg');
-  DOM.compactSummaryPreview = $('compact-summary-preview');
-  DOM.btnResummarizeCompact = $('btn-resummarize-compact');
-  DOM.btnClearCompact = $('btn-clear-compact');
-
-  const s = sessions.find(x => x.id === activeId);
-  if (s) {
-    if (DOM.sysInst) DOM.sysInst.value = s.sys || '';
-  }
-  wireCompactSettingsUI();
-  wireSettingsSlidersAndInputs();
-  wireImportAllInput();
-  wireSettingsSearch();
-}
-document.addEventListener('jarvis:partial-injected', e => {
-  if (e.detail?.name === 'settings') hydrateSettingsModalDOM();
-});
-
+// [_settingsNorm + wireSettingsSearch + hydrateSettingsModalDOM + listener partial-injected:
+//  đã tách sang js/settings-modal-controller.js (Wave C)]
 if (DOM.clearFilesBtn)
   DOM.clearFilesBtn.onclick = () => {
     filesData = [];

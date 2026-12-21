@@ -75,10 +75,12 @@ const LAZY = [
   'reader-mode.js',
   'tts-voices.js',
   'sanitize.js',
+  'tts-audio-engine.js',
   'tts.js',
   'translate.js',
   'rag-core.js',
   'memory-tiers.js',
+  'rag/embedding-engine.js',
   'rag.js',
   'rag/hybrid-search.js',
   'rag/memory-graph.js',
@@ -104,6 +106,7 @@ const LAZY = [
   'mcp-settings.js',
   'mcp-client.js',
   'modal-lifecycle.js',
+  'settings-modal-controller.js',
 ];
 // File tĩnh khác cần có trong dist
 const EXTRA = ['markdown.worker.js', 'rag.worker.js', 'failover.js', 'offline-queue.js'];

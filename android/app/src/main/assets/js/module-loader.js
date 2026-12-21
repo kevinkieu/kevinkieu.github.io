@@ -26,7 +26,7 @@
       silent: true,
     },
     tts: {
-      files: ['./js/tts-voices.js?v=1', './js/tts.js?v=77'],
+      files: ['./js/tts-voices.js?v=1', './js/tts-audio-engine.js?v=1', './js/tts.js?v=78'],
       css: ['./css/tts.css?v=82'],
       modal: 'tts',
       label: 'TTS Studio',
@@ -43,9 +43,10 @@
         './js/rag/hybrid-search.js?v=1',
         './js/rag/memory-graph.js?v=2',
         './js/rag/memory-dedup.js?v=2',
+        './js/rag/embedding-engine.js?v=1',
         './js/rag-core.js?v=76',
         './js/memory-tiers.js?v=1',
-        './js/rag.js?v=85',
+        './js/rag.js?v=86',
         './js/rag/extraction-ui.js?v=1',
       ],
       css: ['./css/rag.css?v=84'],
@@ -113,6 +114,11 @@
       label: 'Modal lifecycle (close/Escape/focus-trap)',
       silent: true,
     },
+    settingsModal: {
+      files: ['./js/settings-modal-controller.js?v=1'],
+      label: 'Cửa sổ Cài đặt',
+      silent: true,
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -153,6 +159,7 @@
     voiceMotion: ['initVoiceMotionPrefs', 'initVoiceMotionSettings'],
     readerMode: ['openReaderMode', 'closeReaderMode'],
     mcpSettings: ['openMcpServersModal', 'closeMcpServersModal'],
+    settingsModal: ['openSettingsModal'],
   };
 
   const loaded = Object.create(null);
@@ -376,6 +383,7 @@
       if (el.id === 'btn-open-settings') {
         window.ModalLoader?.preload?.('settings');
         ensureModule(/** @type {any} */ ('wallpaper')).catch(() => {});
+        ensureModule(/** @type {any} */ ('settingsModal')).catch(() => {});
         return;
       }
       const attr = el.getAttribute('onclick') || '';

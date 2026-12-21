@@ -1,3 +1,90 @@
+## 2026-12-21 — Wave C: tách Settings modal controller khỏi `js/app.js`
+
+- **Mục tiêu**: tách một khối gọn ~385 dòng khỏi god-file `js/app.js` (2783 → 2398 dòng) để giảm
+  kích thước file lớn, giữ nguyên tuyệt đối hành vi UI/khởi động. Cây đang có phần tách TTS + RAG
+  chưa commit được giữ nguyên, không revert/đụng tới.
+- **Khối tách**: toàn bộ Settings modal controller — `wireCompactSettingsUI` (ngưỡng tự tóm tắt, nút
+  tóm tắt thủ công/tóm tắt lại/xoá tóm tắt), `openSettingsModal`/`closeSettingsModal`,
+  `wireSettingsCategoryNavigation`/`openSettingsCategory`/`showSettingsCategoryList`,
+  `refreshDiagnostics`, `wireSettingsSlidersAndInputs` (cỡ chữ + mật độ đọc), `_settingsNorm`,
+  `wireSettingsSearch`, `hydrateSettingsModalDOM` + listener `jarvis:partial-injected`. Chọn khối
+  này vì là cụm điều khiển UI Cài đặt gắn kết, chỉ chạy sau khi partial `settings` được nạp và không
+  đụng state lõi/tin nhắn, `fileToBase64`, vòng gửi hay các phần RAG/TTS đang sửa. Hai lệnh gọi wire
+  lúc khởi động trước đây vốn no-op (phần tử nằm trong partial); hydrate qua listener sau khi
+  partial vào giữ nguyên hành vi.
+- **Cầu nối giữ nguyên hành vi**: state `autoSummaryThreshold` vẫn ở `js/app.js` (exposeState);
+  module đọc/ghi `window.autoSummaryThreshold`. `js/app.js` công khai
+  `window.__jarvisApplyFontSize`, `window.__jarvisGetFontSize`, `window.__jarvisWireImportAllInput`
+  cho module. `openSettingsModal`/`closeSettingsModal` vẫn là global (`window.openSettingsModal`
+  được stub lazy thay bằng bản thật; `window.closeSettingsModal` cho `sync.js`).
+- **File mới**: `js/settings-modal-controller.js` (~449 dòng) — IIFE cổ điển expose
+  `window.JarvisSettingsModal` (`openSettingsModal`, `closeSettingsModal`,
+  `hydrateSettingsModalDOM`, `refreshDiagnostics`).
+- **File sửa**: `js/app.js` (thay các khối bằng marker + 3 cầu nối), `js/module-loader.js` (thêm
+  module lazy `settingsModal` + stub `openSettingsModal` + prefetch khi chạm `#btn-open-settings`),
+  `scripts/build-web.mjs` (thêm `settings-modal-controller.js` vào LAZY), `boicanhduan.json`,
+  Android assets đồng bộ qua `sync-assets` (`android/app/src/main/assets/js/app.js`,
+  `module-loader.js`, `settings-modal-controller.js`).
+- **Xác minh**: `node --check` 4 file JS (exit 0), `npm run sync-assets` (3 file cập nhật, 176 file,
+  exit 0), `npm test` (53 file / 459 pass, exit 0 — sau khi đồng bộ assets), `npm run typecheck`
+  (exit 0), `npm run build:web` (hash `c4111835`, guard 30 file MODULES khớp, exit 0),
+  `npm run check-bundle` (JS 932.2 KB, tổng 1099.0 KB, trong ngân sách 1100 KB, exit 0),
+  `npm run check-assets` (176 file khớp, exit 0), `npm run check-map` (238 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
+## 2026-12-21 — Wave C: tách lõi nhúng vector Gemini khỏi `js/rag.js`
+
+- **Mục tiêu**: tách một khối gọn ~257 dòng khỏi god-file `js/rag.js` (3065 → 2829 dòng) để giảm
+  kích thước file lớn, giữ nguyên tuyệt đối hành vi RAG/trí nhớ (nhúng text/ảnh/audio/video/ PDF qua
+  Gemini Embedding 2 + fallback `gemini-embedding-001`, cache vector trong bộ nhớ, batch 1 request +
+  fallback từng item, thông báo lỗi y hệt).
+- **Khối tách**: `getEmbedding`, `getEmbeddingsBatch` (~257 dòng, nằm trong khoảng 200–400). Chọn
+  khối này vì là lõi nhúng vector tương đối tự chứa, chỉ gọi mạng + cache, không đụng IndexedDB/
+  vector store, không đụng logic gộp trí nhớ `memory-dedup`, không đụng đồ thị tri thức
+  `memory-tiers`, không đụng DOM/UI Knowledge modal hay luồng tìm kiếm/worker. Cache
+  `embeddingCache` và hằng số model vẫn giữ trong `js/rag.js` (dùng chung cho UI và
+  `searchChatHistorySemantic`), truyền qua DI `configure()` cùng `ensureGenAI`/`getActiveApiKey` nên
+  không nhân đôi trạng thái.
+- **File mới**: `js/rag/embedding-engine.js` — IIFE cổ điển expose `window.JarvisRAGEmbedding`
+  (`configure`, `getEmbedding`, `getEmbeddingsBatch`).
+- **File sửa**: `js/rag.js` (thay khối bằng wiring DI + wrapper giữ nguyên tên hàm và toàn bộ
+  `window.JarvisRAG` export), `js/module-loader.js` (nạp `rag/embedding-engine.js?v=1` trước
+  `rag.js?v=86` trong mục lazy `rag`), `scripts/build-web.mjs` (thêm `rag/embedding-engine.js` vào
+  LAZY), `test/memory-dedup.test.js`, `test/rag-edit-memory.test.js` (nạp engine trước rag.js),
+  `boicanhduan.json`, Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `node --check` 6 file JS (exit 0), `npm test` (53 file / 459 pass, exit 0),
+  `npm run typecheck` (exit 0), `npm run build:web` (hash `13202cd0`, exit 0),
+  `npm run check-bundle` (JS 930.7 KB, tổng 1097.5 KB, trong ngân sách 1100 KB, exit 0),
+  `npm run sync-assets` (3 file cập nhật, 175 file, exit 0), `npm run check-assets` (175 file khớp,
+  exit 0), `npm run check-map` (237 đường dẫn, exit 0). Không bump version, không commit/push; phần
+  tách TTS chưa commit trong cây không bị đụng tới.
+
+## 2026-12-21 — Wave C: tách lõi xử lý âm thanh khỏi `js/tts.js`
+
+- **Mục tiêu**: tách một khối gọn ~390 dòng khỏi god-file `js/tts.js` (1389 → 1016 dòng) để giảm
+  kích thước file lớn, giữ nguyên tuyệt đối hành vi TTS (danh sách giọng, preset, phát lại, thư viện
+  IndexedDB không đổi; `lamejs` vẫn nạp lazy theo nhu cầu qua `window.ensureLib`).
+- **Khối tách**: `splitTextIntoSmartChunks`, `parseWav`, `createWavBlob`, `concatPcmArrays`,
+  `encodePcmToMp3Blob` (kèm lazy-load `lamejs`), `requestGeminiAudioWithFailover` (giữ nguyên gán
+  `window.requestGeminiAudioWithFailover` cho `js/message-tts.js`), `formatFileSize`,
+  `formatDuration` (~390 dòng). Chọn khối này vì là lõi xử lý âm thanh tự chứa, không đụng state
+  module (audio ctx, visualizer, blob master, `ttsGlobalKeyPointer`), không đụng DOM/UI studio,
+  không đụng IndexedDB thư viện TTS hay luồng phát lại — chỉ đọc `$`/`ls` tại chỗ như cũ; không xuất
+  thêm `window.splitTextIntoSmartChunks` (bản của `chat-ui-helpers.js` vẫn là bản global duy nhất).
+- **File mới**: `js/tts-audio-engine.js` — IIFE cổ điển expose `window.JarvisTTSAudioEngine`;
+  `js/tts.js` nhận lại 8 hàm qua destructuring từ `window.JarvisTTSAudioEngine`, giữ nguyên toàn bộ
+  export hiện có (`sanitizeTranscript`, `JarvisTTS`, `openTTSStudioModal`/`closeTTSStudioModal`,
+  `initTTSStudio`, `stopSpeaking`/`pauseSpeaking`/`resumeSpeaking`, `playTTSHistoryItem`/
+  `downloadTTSHistoryItem`/`deleteTTSHistoryItem`).
+- **File sửa**: `js/tts.js`, `js/module-loader.js` (nạp `tts-audio-engine.js?v=1` trước
+  `tts.js?v=78` trong mục lazy `tts`), `scripts/build-web.mjs` (thêm `tts-audio-engine.js` vào
+  LAZY), `boicanhduan.json`, Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `node --check` 3 file JS (exit 0), `npm test` (53 file / 459 pass, exit 0),
+  `npm run typecheck` (exit 0), `npm run build:web` (hash `e8269f79`, exit 0),
+  `npm run check-bundle` (JS 929.3 KB, tổng 1096.1 KB, trong ngân sách 1100 KB, exit 0),
+  `npm run sync-assets` (174 file, exit 0), `npm run check-assets` (174 file khớp, exit 0),
+  `npm run check-map` (236 đường dẫn, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách hội thoại/tạm biệt/speech-rec khỏi `js/live.js`
 
 - **Mục tiêu**: tách một khối gọn ~250 dòng khỏi god-file `js/live.js` (1407 → 1199 dòng) để giảm

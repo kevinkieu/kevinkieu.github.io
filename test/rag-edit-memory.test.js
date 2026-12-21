@@ -39,6 +39,11 @@ function installBrowserMocks() {
 
 function loadRag() {
   if (ragLoaded) return;
+  const engineCode = fs.readFileSync(
+    path.resolve(process.cwd(), 'js/rag/embedding-engine.js'),
+    'utf8'
+  );
+  new Function(engineCode)();
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/rag.js'), 'utf8');
   new Function(code)();
   ragLoaded = true;
