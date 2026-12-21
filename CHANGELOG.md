@@ -1,3 +1,35 @@
+## 2026-12-21 — Wave C: tách luồng "Ghi đè Máy (Restore)" khỏi `js/sync.js` (vòng 4)
+
+- **Mục tiêu**: thu gọn god-file `js/sync.js` (2062 → 1787 dòng) bằng cách tách khối restore thủ
+  công từ Gist (~316 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi đồng bộ Gist.
+- **Khối tách**: dòng 1719–2036 của `js/sync.js` — toàn bộ handler `btn-gist-pull`
+  (`PULL FROM GIST / GHI ĐÈ MÁY - RESTORE THỦ CÔNG`): xác nhận `appConfirm`, `fetchGistData`, ghi đè
+  phiên/folders/custom prompts/thuốc + lịch sử uống thuốc, restore key provider
+  (Google/OpenRouter/Experiential Labs/NVIDIA/Cohere) + externalConfigs + dynamicProviders,
+  persona/UI prefs/theme, quota usage, knowledge base + memory tiers + Knowledge Graph, cập nhật
+  badge/toast. Chọn khối này vì là luồng tự chứa (một handler, một try/catch/finally), không đụng
+  `performSmartSync`, auto-sync, push backup hay merge 2 chiều.
+- **Bất biến được bảo toàn**: `settings.model` từ Cloud chỉ lưu `jarvis_global_model` (+
+  `jarvis_global_model_provider`) làm mặc định cho phiên MỚI, **không** ghi đè `#model-select` của
+  phiên đang hoạt động — phiên giữ model riêng. Merge key JVENC_ và snapshot settings/key sau
+  restore giữ nguyên.
+- **File mới**: `js/sync-cloud-restore.js` (classic IIFE, expose
+  `window.JarvisSyncCloudRestore = { configure, restoreFromCloud, wirePullButton }`), nhận deps qua
+  `configure()` từ `sync.js` (ls, showToast, fetchGistData, DB helpers, setters key provider,
+  `writeSyncMap`/`collectSettingsSnapshot`/`collectKeySnapshot`, `setFolders` gán lại biến global
+  `folders` của globals.js, các phần tử modal). Pure move, zero behavior change.
+- **File sửa**: `js/sync.js` (thay handler bằng `configure()` + `wirePullButton()`),
+  `js/module-loader.js` (nạp `sync-cloud-restore.js` trước `sync.js`, bump query sync.js v=162),
+  `scripts/build-web.mjs` (thêm vào LAZY), `test/jvenc-roundtrip.test.js` +
+  `test/sync-merge.test.js` (nạp module mới trước `sync.js` trong loader giả), `boicanhduan.json`
+  (đăng ký file mới + bổ sung entry `js/send-explabs-engine.js` còn thiếu), Android assets đồng bộ
+  qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 955.7 KB, CSS 166.8 KB, tổng 1122.5 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 187 file, exit 0),
+  `npm run check-assets` (187 file khớp, exit 0), `npm run check-map` (250 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách Experiential Labs engine khỏi `js/send-pipeline.js` (vòng 4)
 
 - **Mục tiêu**: thu gọn god-file `js/send-pipeline.js` (~2083 → ~1949 dòng) bằng cách tách khối
