@@ -82,6 +82,7 @@ const LAZY = [
   'rag-core.js',
   'memory-tiers.js',
   'rag/embedding-engine.js',
+  'rag/vector-search.js',
   'rag/search-modal-controller.js',
   'rag.js',
   'rag/hybrid-search.js',

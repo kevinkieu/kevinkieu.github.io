@@ -1,3 +1,29 @@
+## 2026-12-21 — Wave C: tách khối Hybrid Similarity Search khỏi `js/rag.js` (vòng 3)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/rag.js` (2310 → 2092 dòng) bằng cách tách khối hybrid
+  similarity search core (~230 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi.
+- **Khối tách**: `applyHybridRerank` (BM25 + recency re-rank, tắt bằng
+  `window.__useHybridRRF=false`), bộ máy worker offload (`getRagWorker`/`searchVectorsInWorker`,
+  `RAG_WORKER_MIN_ITEMS=400`, timeout 5s fallback main thread), `searchSimilarVectors` (embedding
+  query, HNSW narrowing khi >200 items, lexical stop-word/keyword boost, threshold 0.4, hybrid
+  re-rank trước topK).
+- **File mới**: `js/rag/vector-search.js` (251 dòng) — classic IIFE expose
+  `window.JarvisRAGVectorSearch` (configure/applyHybridRerank/searchSimilarVectors); các dependency
+  `getAllVectorItems`/`narrowWithHnsw`/`cosineSimilarity`/`getEmbedding` inject qua `configure()` từ
+  `rag.js`, đúng pattern module-loader stub đã dùng ở `embedding-engine.js`/
+  `search-modal-controller.js`.
+- **File sửa**: `js/rag.js` (thay khối bằng wrapper `VS().applyHybridRerank`/
+  `VS().searchSimilarVectors`), `js/module-loader.js` + Android mirror
+  (`android/app/src/main/assets/js/module-loader.js`) (thêm `./js/rag/vector-search.js?v=1` trước
+  `rag.js`), `scripts/build-web.mjs` (thêm `rag/vector-search.js` vào danh sách LAZY),
+  `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/rag.js`). Android assets đồng bộ qua
+  `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 941.8 KB, CSS 166.8 KB, tổng 1108.6 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (0 file cập nhật mới sau khi cp tay,
+  181 file, exit 0), `npm run check-assets` (181 file khớp, exit 0). Không bump version, không
+  commit/push.
+
 ## 2026-12-21 — Wave C: tách khối Attachment Intake UI khỏi `js/app.js`
 
 - **Mục tiêu**: tách một khối gọn ~281 dòng khỏi god-file `js/app.js` (2398 → 2171 dòng) để giảm
