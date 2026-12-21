@@ -1,3 +1,23 @@
+## 2026-12-21 — Wave C: tách Experiential Labs engine khỏi `js/send-pipeline.js` (vòng 4)
+
+- **Mục tiêu**: thu gọn god-file `js/send-pipeline.js` (~2083 → ~1949 dòng) bằng cách tách khối
+  Experiential Labs gateway (~449 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi gửi/nhận
+  stream, xử lý ảnh, retry failover, badge key.
+- **Khối tách**: dòng 686–1134 của `js/send-pipeline.js` — toàn bộ
+  `ENGINE 0: EXPERIENTIAL LABS GATEWAY` (Clef decision model + conversational models SSE stream,
+  image retry, failover switch). Chọn khối này vì là engine tự chứa, chỉ phụ thuộc biến/ham được
+  truyền vào, không đụng state lõi IndexedDB core, compat gateway, interactions engine hay luồng
+  đồng bộ.
+- **File mới**: `js/send-explabs-engine.js` (449 dòng, ES module lazy) — export
+  `runExplabsEngine({ ...deps })` trả về `{ finalResp, pS, saved }`.
+- **File sửa**: `js/send-pipeline.js` (thêm import, thay khối bằng lời gọi module),
+  `scripts/build-web.mjs` (thêm `send-explabs-engine.js` vào LAZY), Android assets đồng bộ qua
+  `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 954.4 KB, CSS 166.8 KB, tổng 1121.2 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (2 file cập nhật, 186 file, exit 0),
+  `npm run check-assets` (186 file khớp, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách khối Session & Message Controller khỏi `js/app.js` (vòng 5)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/app.js` (~2171 → 1949 dòng) bằng cách tách khối quản
