@@ -1,3 +1,27 @@
+## 2026-12-21 — Wave C: tách khối controller UI/misc khỏi `js/app.js` (vòng 6)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/app.js` (~1949 → 1677 dòng) bằng cách tách khối
+  controller UI/misc (~273 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi: Desktop drag &
+  drop, nút Enhance Prompt, sidebar open/close + delegation, `getDynamicSI`, `exportCleanArticle`,
+  `applySnippet`, Clipboard paste ảnh.
+- **Khối tách**: dòng 785–1057 của `js/app.js` — toàn bộ `--- DESKTOP DRAG & DROP SUPPORT ---`,
+  `--- PROMPT ENHANCE BUTTON ---`, `__openSidebar`/`__closeSidebar` + delegation, `getDynamicSI`,
+  `window.exportCleanArticle`, `window.applySnippet` + `btnToggleSnippets`, Clipboard paste
+  (screenshots & images). Chọn khối này vì là cụm UI controller tự chứa, chỉ thao tác DOM + gọi lại
+  các hàm hiện có (`processUploadFiles`, `getSessionApiKey`, `showToast`), không đụng state lõi
+  IndexedDB core, send pipeline, session manager hay luồng đồng bộ. State
+  `dropOverlay`/`dragCounter` đi theo module; `getDynamicSI` expose qua `window.getDynamicSI` như
+  cũ.
+- **File mới**: `js/chat-misc-controller.js` (290 dòng, ES module eager) — pure move, zero behavior
+  change.
+- **File sửa**: `js/app.js` (thay khối bằng marker), `index.html` (thêm script module sau `app.js`),
+  `boicanhduan.json` (đăng ký file mới), Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 956.9 KB, CSS 166.8 KB, tổng 1123.7 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 189 file, exit 0),
+  `npm run check-assets` (189 file khớp, exit 0), `npm run check-map` (252 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách gộp trí nhớ trùng lặp & thêm trí nhớ khỏi `js/rag.js` (vòng 5)
 
 - **Mục tiêu**: thu gọn god-file `js/rag.js` (2114 → 1905 dòng) bằng cách tách khối lưu/gộp trí nhớ

@@ -2,17 +2,6 @@ name: Build Jarvis AI Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
-    paths:
-      - 'android/**'
-      - 'js/**'
-      - 'css/**'
-      - 'index.html'
-      - 'manifest.json'
-      - 'sw.js'
-      - 'scripts/**'
-      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
