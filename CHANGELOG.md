@@ -1,4 +1,27 @@
-## 2026-12-21 — Wave C: tách luồng "Ghi đè Máy (Restore)" khỏi `js/sync.js` (vòng 4)
+## 2026-12-21 — Wave C: tách gộp trí nhớ trùng lặp & thêm trí nhớ khỏi `js/rag.js` (vòng 5)
+
+- **Mục tiêu**: thu gọn god-file `js/rag.js` (2114 → 1905 dòng) bằng cách tách khối lưu/gộp trí nhớ
+  (~236 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi RAG/memory.
+- **Khối tách**: dòng 402–637 của `js/rag.js` — `normalizeMemoryText`, `getMemoryDedupApi`,
+  `memoryVectorOf`, `toPlainVector`, `reembedMergedMemory`, `findDuplicateMemories`,
+  `mergeDuplicateMemories`, `addMemoryItem` (tự gộp trí nhớ gần trùng khi lưu qua
+  `js/rag/memory-dedup.js`, gộp chi tiết mới, chỉ nhúng lại khi nội dung đổi, xóa mục thừa qua
+  `deleteVectorItem` ghi tombstone, fallback so trùng tối thiểu khi thiếu module dedup). Chọn khối
+  này vì tự chứa, không đụng UI modal/search/persona hay vector store core.
+- **File mới**: `js/rag/memory-store.js` (classic IIFE, expose
+  `window.JarvisRAGMemoryStore = { configure, normalizeMemoryText, memoryVectorOf, toPlainVector, reembedMergedMemory, findDuplicateMemories, mergeDuplicateMemories, addMemoryItem }`),
+  nhận deps qua `configure()` từ `rag.js` (`getEmbedding`, `getAllVectorItems`, `saveVectorItem`,
+  `deleteVectorItem`, `renderMemoryList`). Pure move, zero behavior change.
+- **File sửa**: `js/rag.js` (thay khối bằng `configure()` + wrapper giữ nguyên 4 hàm dùng ngoài; API
+  `window.JarvisRAG` không đổi), `js/module-loader.js` (nạp `rag/memory-store.js` trước `rag.js`,
+  bump query `rag.js` v=88), `scripts/build-web.mjs` (thêm vào LAZY), `test/memory-dedup.test.js` +
+  `test/rag-edit-memory.test.js` (nạp module mới trước `rag.js` trong loader giả),
+  `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/rag.js`), Android assets đồng bộ qua
+  `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 956.7 KB, CSS 166.8 KB, tổng 1123.5 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (188 file, exit 0),
+  `npm run check-assets` (188 file khớp, exit 0). Không bump version, không commit/push.
 
 - **Mục tiêu**: thu gọn god-file `js/sync.js` (2062 → 1787 dòng) bằng cách tách khối restore thủ
   công từ Gist (~316 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi đồng bộ Gist.

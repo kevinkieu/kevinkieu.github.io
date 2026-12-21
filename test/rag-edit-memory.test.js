@@ -54,6 +54,11 @@ function loadRag() {
     'utf8'
   );
   new Function(chatKnowledgeCode)();
+  const memoryStoreCode = fs.readFileSync(
+    path.resolve(process.cwd(), 'js/rag/memory-store.js'),
+    'utf8'
+  );
+  new Function(memoryStoreCode)();
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/rag.js'), 'utf8');
   new Function(code)();
   ragLoaded = true;
