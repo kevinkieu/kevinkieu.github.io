@@ -13,6 +13,7 @@ describe('rebuildModelSelect — default model guard', () => {
     document.body.innerHTML = '<select id="model-select"></select>';
     loadModule('js/provider-registry.js');
     loadModule('js/model-registry.js');
+    loadModule('js/dynamic-providers-crud.js');
     loadModule('js/dynamic-providers.js');
   });
 

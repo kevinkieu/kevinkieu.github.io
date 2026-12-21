@@ -1,3 +1,29 @@
+## 2026-12-21 — Wave C: tách CRUD provider/model khỏi `js/dynamic-providers.js`
+
+- **Mục tiêu**: tách một khối gọn ~287 dòng (CRUD provider/model thuần localStorage) khỏi file lớn
+  `js/dynamic-providers.js` (~1776 → 1564 dòng) để giảm kích thước god-file, giữ nguyên hành vi
+  tuyệt đối.
+- **Khối tách**: các hàm `getProviders`/`setProviders`/`getProvider`/`addProvider`/`updateProvider`/
+  `deleteProvider`,
+  `makeModelKey`/`parseModelKey`/`getModels`/`setModels`/`getModelByKey`/`getModel`/
+  `findModelById`/`addModel`/`updateModel`/`deleteModel` (~287 dòng, nằm trong khoảng 200–400). Chọn
+  khối này vì là logic dữ liệu thuần localStorage, không đụng DOM, không xử lý mã hoá `JVENC_`,
+  không đụng export/import Gist hay backup; đã có test `dynamic-providers` bao phủ. Toàn bộ phần
+  export/ import, key pool/obfuscation, runtime registry, UI và migration vẫn giữ nguyên trong file
+  chính.
+- **File mới**: `js/dynamic-providers-crud.js` — IIFE cổ điển, expose
+  `window.JarvisDynamicProvidersCrud`; nhận phụ thuộc qua `configure({...})` (DI) từ file chính,
+  không sửa public export `window.DynamicProviders`.
+- **File sửa**: `js/dynamic-providers.js` (thay khối bằng wiring DI và giữ nguyên export),
+  `index.html` (thêm script crud trước dynamic-providers, bump `?v=181`), `scripts/build-web.mjs`
+  (thêm `dynamic-providers-crud.js` vào LAZY), `test/dynamic-providers.test.js`,
+  `test/model-select-default.test.js`, `test/sync-merge.test.js` (nạp crud trước dynamic-providers),
+  `boicanhduan.json`, Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (459 pass / 53 file), `npm run typecheck`, `npm run build:web` (hash
+  `0684ffbf`), `npm run check-bundle` (JS 919.8 KB, tổng 1086.6 KB, trong ngân sách),
+  `npm run sync-assets`, `npm run check-assets` (171 file khớp), `npm run check-map`, `node --check`
+  trên 2 file JS. Không bump version, không commit/push.
+
 ## 2026-12-21 — Mở rộng ánh xạ lỗi API dài: mã lỗi + câu ngắn tiếng Việt
 
 - **Fix**:

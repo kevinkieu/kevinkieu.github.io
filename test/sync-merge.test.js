@@ -184,6 +184,7 @@ describe('sync mergeDynamicProviders', () => {
     load('js/cipher.js');
     load('js/provider-registry.js');
     load('js/model-registry.js');
+    load('js/dynamic-providers-crud.js');
     load('js/dynamic-providers.js');
     const restore = stubDocumentIds();
     try {

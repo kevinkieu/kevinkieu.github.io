@@ -88,6 +88,7 @@ const LAZY = [
   'rag/vector-index.js',
   'storage/sqlite.js',
   'sync-settings-merge.js',
+  'dynamic-providers-crud.js',
   'sync.js',
   'medication.js',
   'live.js',
