@@ -1,3 +1,28 @@
+## 2026-12-21 — Wave C: tách Gist HTTP transport khỏi `js/sync.js` (vòng 3)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/sync.js` (~2239 → 2058 dòng) bằng cách tách khối Gist
+  HTTP transport (~180 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi: session giữ model của
+  mình, Gist sync chỉ set default model cho phiên mới (hành vi này thuộc
+  `js/sync-settings-merge.js`, không bị đụng).
+- **Khối tách**: `handleGistHttpError`, `fetchWithBackoff`, `__compressGistPayload`/
+  `__decompressGistPayload`/`__unpackGistContent`, `fetchGistData`, `pushGistData` — toàn bộ tầng
+  HTTP + retry + rate-limit của Gist, verbatim.
+- **File mới**: `js/sync-gist-transport.js` (201 dòng, classic IIFE, 'use strict') — expose
+  `window.JarvisSyncGistTransport = { configure, handleGistHttpError, fetchWithBackoff, fetchGistData, pushGistData }`.
+  `configure({ onRateLimit })` inject callback `onRateLimit(resetTimestamp)` thay cho việc hàm trong
+  module gán thẳng `_gistRateLimitedUntil` (trạng thái giữ ở sync.js). Android mirror đồng bộ qua
+  `sync-assets`.
+- **File sửa**: `js/sync.js` (thay khối bằng shim 8 dòng:
+  `const gistTransport = window.JarvisSyncGistTransport; gistTransport.configure({ onRateLimit: ts => { _gistRateLimitedUntil = ts; } }); const fetchGistData = gistTransport.fetchGistData; const pushGistData = gistTransport.pushGistData;`),
+  `js/module-loader.js` + Android mirror (thêm `./js/sync-gist-transport.js?v=1` trước `sync.js`
+  trong danh sách file modal sync), `scripts/build-web.mjs` (thêm `sync-gist-transport.js` vào danh
+  sách LAZY), `test/jvenc-roundtrip.test.js` + `test/sync-merge.test.js` (thêm
+  `load('js/sync-gist-transport.js')` trước `load('js/sync.js')`), `boicanhduan.json` (đăng ký file
+  mới + cập nhật mô tả `js/sync.js`).
+- **Xác minh**: `npm test` (1749 pass / 193, 40 file, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0, bundle check 1100 KB ngân sách, 2116 file), `npm run sync-assets`
+  (exit 0), `npm run check-assets` (OK, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách ENGINE 1 (Interactions API) khỏi `js/send-pipeline.js` (vòng 3)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/send-pipeline.js` (~2243 → ~2083 dòng) bằng cách tách
