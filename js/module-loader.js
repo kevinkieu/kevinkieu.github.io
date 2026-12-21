@@ -45,6 +45,7 @@
         './js/rag/memory-dedup.js?v=2',
         './js/rag/embedding-engine.js?v=1',
         './js/rag/vector-search.js?v=1',
+        './js/rag/chat-knowledge.js?v=1',
         './js/rag-core.js?v=76',
         './js/memory-tiers.js?v=1',
         './js/rag/search-modal-controller.js?v=1',

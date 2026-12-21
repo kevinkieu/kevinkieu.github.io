@@ -1,3 +1,37 @@
+## 2026-12-21 — Wave C: tách chat knowledge retrieval khỏi `js/rag.js` (vòng 4)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/rag.js` (~2387 → 1870 dòng) bằng cách tách khối chat
+  knowledge retrieval (~540 dòng) sang module riêng, giữ nguyên tuyệt đối hành vi: bộ lọc ý định
+  thông minh, smart context retrieval dual-track intent guarded, semantic chat history search — pure
+  logic không đụng DOM.
+- **Khối tách**: `isPersonalIdentityQuery` (9 nhóm regex tiếng Việt: tên/giới tính/tuổi/gia đình/nơi
+  ở/nghề/sở thích/trí nhớ/cá nhân hóa), `retrieveContextForPrompt` (LUỒNG 1 truy vấn danh tính 0ms +
+  scoring top 5 khi >6 mục; LUỒNG 2 kho tri thức RAG + timeout 4s; bảo vệ đời tư không nạp trí nhớ
+  cá nhân cho câu hỏi kiến thức chung), `searchChatHistorySemantic` (embedding query + so khớp tối
+  đa 60 tin, threshold 0.52) — verbatim.
+- **File mới**: `js/rag/chat-knowledge.js` (353 dòng, classic IIFE, 'use strict') — expose
+  `window.JarvisRAGChatKnowledge = { configure, isPersonalIdentityQuery, retrieveContextForPrompt, searchChatHistorySemantic }`.
+  `configure()` inject deps (getAllVectorItems, searchSimilarVectors, getEmbedding,
+  cosineSimilarity, embeddingCache) thay vì dùng closure trực tiếp. Android mirror đồng bộ qua
+  `sync-assets`.
+- **File sửa**: `js/rag.js` (thay khối 541 dòng bằng shim 29 dòng:
+  `const CK = () => window.JarvisRAGChatKnowledge || {}; CK().configure({...}); ` + 3 wrapper
+  `isPersonalIdentityQuery`/`retrieveContextForPrompt`/`searchChatHistorySemantic`),
+  `js/module-loader.js` + Android mirror (thêm `./js/rag/chat-knowledge.js?v=1` trước
+  `./js/rag-core.js` trong danh sách file modal rag), `scripts/build-web.mjs` (thêm
+  `rag/chat-knowledge.js` vào danh sách LAZY), `test/memory-dedup.test.js` +
+  `test/rag-edit-memory.test.js` (thêm `load('js/rag/chat-knowledge.js')` trước
+  `load('js/rag.js')`), `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/rag.js`).
+- **Sửa lỗi phát hiện sau khi tách**: khối tách 541 dòng kéo theo 4 hàm thuộc phạm vi gốc của
+  `js/rag.js` bị rơi khi thay shim (`closeRagDetailsModal`, `showRetrievedDetails`, `safeParseJson`,
+  `extractAndLearnMemory` — public API block vẫn reference → ReferenceError khi load module,
+  `js/send-pipeline.js` và test memory-dedup phụ thuộc). Đã khôi phục verbatim (244 dòng, git HEAD
+  ~945–1187) ngay sau shim CK, trước khối UI controller; `js/rag/chat-knowledge.js` thêm JSDoc
+  `@typedef {CKDeps}` cho deps để typecheck sạch.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (bundle check ~1100 KB), `npm run sync-assets`, `npm run check-assets` (184
+  file khớp). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách Gist HTTP transport khỏi `js/sync.js` (vòng 3)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/sync.js` (~2239 → 2058 dòng) bằng cách tách khối Gist

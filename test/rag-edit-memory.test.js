@@ -49,6 +49,11 @@ function loadRag() {
     'utf8'
   );
   new Function(searchModalCode)();
+  const chatKnowledgeCode = fs.readFileSync(
+    path.resolve(process.cwd(), 'js/rag/chat-knowledge.js'),
+    'utf8'
+  );
+  new Function(chatKnowledgeCode)();
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/rag.js'), 'utf8');
   new Function(code)();
   ragLoaded = true;
