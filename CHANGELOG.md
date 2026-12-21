@@ -1,3 +1,29 @@
+## 2026-12-21 — Wave C: tách hội thoại/tạm biệt/speech-rec khỏi `js/live.js`
+
+- **Mục tiêu**: tách một khối gọn ~250 dòng khỏi god-file `js/live.js` (1407 → 1199 dòng) để giảm
+  kích thước file lớn, giữ nguyên hành vi tuyệt đối (model mặc định `models/gemini-4-live`, Live vẫn
+  chỉ chạy trong app Android, không đụng lại chẩn đoán WebSocket trình duyệt).
+- **Khối tách**: `escapeHtml`, `resetLiveSilenceTimer`, `isFarewellIntent`,
+  `handleFarewellTriggered`, `appendLiveUserText`, `appendLiveAiText`, `startLiveSpeechRec`,
+  `stopLiveSpeechRec` (trong khoảng 200–400 dòng). Chọn khối này vì là các helper hội thoại Live
+  thuần xoay quanh transcript/tạm biệt/speech-rec, không đụng cấu trúc setup Gemini Live, không đụng
+  vòng xoay key/retry, không đụng `realtimeInput` audio/video, không đụng cầu nối native
+  `window.JarvisNativeWs`/`createLiveWebSocket` và vẫn giữ nguyên toàn bộ export
+  `window.startLiveVoiceCall`/`endLiveCall`/`openLiveCallModal`/`closeLiveCallModal`/`isLiveActive`/
+  `enableBargeIn`. State dùng chung (timer, cờ tạm biệt, speechRec, callHistory, playbackState,
+  WebSocket, miniBar, `appendFn`, `endLiveCall`) truyền qua DI `configure()` từ file chính.
+- **File mới**: `js/live-transcript.js` — IIFE cổ điển expose `window.JarvisLiveTranscript`, nhận
+  state/deps qua `configure()`; không đổi public export hiện có của `js/live.js`.
+- **File sửa**: `js/live.js` (thay khối bằng wiring DI, giữ nguyên các hàm còn lại),
+  `js/module-loader.js` (nạp `live-transcript.js?v=1` trước `live.js?v=86` trong mục lazy `live`),
+  `scripts/build-web.mjs` (thêm `live-transcript.js` vào LAZY), `boicanhduan.json`, Android assets
+  đồng bộ qua `sync-assets`.
+- **Xác minh**: `node --check` 3 file JS (exit 0), `npm test` (53 file / 459 pass, exit 0),
+  `npm run typecheck` (exit 0), `npm run build:web` (hash `9d744329`, exit 0),
+  `npm run check-bundle` (JS 928.8 KB, tổng 1095.6 KB, trong ngân sách 1100 KB, exit 0),
+  `npm run sync-assets` (3 file cập nhật, 173 file, exit 0), `npm run check-assets` (173 file khớp,
+  exit 0), `npm run check-map` (exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách handler kiểm tra key khỏi `js/api-keys.js`
 
 - **Mục tiêu**: tách một khối gọn ~242 dòng (các handler kiểm tra key) khỏi god-file

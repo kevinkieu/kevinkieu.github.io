@@ -70,7 +70,7 @@
       label: 'Nhắc thuốc Max',
     },
     live: {
-      files: ['./js/live.js?v=85'],
+      files: ['./js/live-transcript.js?v=1', './js/live.js?v=86'],
       css: ['./css/live.css?v=86'],
       label: 'Gọi Live AI',
     },

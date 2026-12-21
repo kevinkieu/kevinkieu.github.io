@@ -35,256 +35,48 @@ let liveHandlingFailure = false,
   liveLastCloseCode = null,
   liveLastCloseReason = '';
 
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function resetLiveSilenceTimer() {
-  if (liveSilenceTimer) {
-    clearTimeout(liveSilenceTimer);
-    liveSilenceTimer = null;
-  }
-  if (liveSilenceInterval) {
-    clearInterval(liveSilenceInterval);
-    liveSilenceInterval = null;
-  }
-}
-
-function isFarewellIntent(txt) {
-  if (!txt || typeof txt !== 'string') return false;
-  const lower = txt.toLowerCase().trim();
-  if (!lower) return false;
-
-  const farewellPhrases = [
-    'tạm biệt',
-    'tam biet',
-    'hẹn gặp lại',
-    'hen gap lai',
-    'gặp lại sau',
-    'gap lai sau',
-    'kết thúc cuộc gọi',
-    'ket thuc cuoc goi',
-    'dừng cuộc gọi',
-    'dung cuoc goi',
-    'ngắt cuộc gọi',
-    'ngat cuoc goi',
-    'tắt cuộc gọi',
-    'tat cuoc goi',
-    'đóng cuộc gọi',
-    'dong cuoc goi',
-    'thoát cuộc gọi',
-    'thoat cuoc goi',
-    'cúp máy',
-    'cup may',
-    'tắt máy',
-    'tat may',
-    'ngắt máy',
-    'ngat may',
-    'dừng lại ở đây',
-    'dung lai o day',
-    'dừng tại đây',
-    'dung tai day',
-    'thôi nhé',
-    'thôi nha',
-    'thoi nhe',
-    'thoi nha',
-    'thế nhé',
-    'the nhe',
-    'thế thôi',
-    'the thoi',
-    'goodbye',
-    'bye bye',
-    'bye jarvis',
-    'see you',
-    'see ya',
-    'bai bai',
-  ];
-
-  for (const phrase of farewellPhrases) {
-    if (lower.includes(phrase)) return true;
-  }
-
-  if (
-    /(^|\s)(bye|bai|chào nhé|chào nha|chào bạn nhé|nghỉ nhé|nghỉ đây)(\s|$|[.,!?])/i.test(lower)
-  ) {
-    return true;
-  }
-
-  return false;
-}
-
-function handleFarewellTriggered(source = 'user') {
-  if (liveFarewellDetected) return;
-  liveFarewellDetected = true;
-  resetLiveSilenceTimer(); // Hủy ngay lập tức bộ đếm 16 giây
-
-  const st = $('live-call-status');
-  if (st) {
-    st.innerHTML = `<span style="color:#f43f5e;font-weight:700;">🔴 Đang kết thúc cuộc gọi...</span>`;
-  }
-
-  // Kiểm tra nếu là lệnh cúp máy dứt khoát của người dùng
-  const lastUser = liveCallHistory.filter(x => x.role === 'user').pop()?.text || '';
-  const isDirectHangup =
-    /cúp máy|tắt máy|ngắt máy|dừng cuộc gọi|kết thúc cuộc gọi|tắt cuộc gọi|ngắt cuộc gọi|thoát cuộc gọi|cup may|tat may/i.test(
-      lastUser
-    );
-
-  if (isDirectHangup) {
-    if (liveFarewellTimer) clearTimeout(liveFarewellTimer);
-    liveFarewellTimer = setTimeout(() => {
-      endLiveCall('Đã kết thúc cuộc gọi theo yêu cầu cúp máy.');
-    }, 500);
-    return;
-  }
-
-  // Nếu là chào tạm biệt:
-  // Nếu audio AI đang phát thì src.onended sẽ gọi ngắt ngay sau khi AI nói xong.
-  // Đặt safety timer phòng khi AI không có audio trả về hoặc đã kết thúc:
-  if (!livePlaybackState.activeSources.length) {
-    if (liveFarewellTimer) clearTimeout(liveFarewellTimer);
-    liveFarewellTimer = setTimeout(() => {
-      endLiveCall('Đã tự động kết thúc cuộc gọi theo lời chào tạm biệt!');
-    }, 800);
-  } else {
-    if (liveFarewellTimer) clearTimeout(liveFarewellTimer);
-    liveFarewellTimer = setTimeout(() => {
-      endLiveCall('Đã tự động kết thúc cuộc gọi theo lời chào tạm biệt!');
-    }, 3200);
-  }
-}
-
-function appendLiveUserText(delta) {
-  if (!delta || typeof delta !== 'string') return;
-  const cleanDelta = delta.trim();
-  if (!cleanDelta) return;
-  resetLiveSilenceTimer();
-
-  const last = liveCallHistory[liveCallHistory.length - 1];
-  if (!last || last.role !== 'user') {
-    liveCallHistory.push({ role: 'user', text: cleanDelta, time: getNowTime24h() });
-  } else {
-    if (last.text.includes(cleanDelta)) {
-      // Tránh lặp chuỗi
-    } else if (cleanDelta.includes(last.text)) {
-      last.text = cleanDelta;
-    } else {
-      last.text = (last.text + ' ' + cleanDelta).trim();
-    }
-  }
-
-  const currentText = liveCallHistory[liveCallHistory.length - 1].text.trim();
-  const tr = $('live-transcript');
-  if (tr)
-    tr.innerHTML = `<span style="color:#94a3b8;">🗣️ <b>Bạn:</b> "${escapeHtml(currentText)}"</span>`;
-  if (isLiveMiniBar) {
-    const hfStatus = $('hf-status-text');
-    if (hfStatus)
-      hfStatus.innerHTML =
-        '<span style="color:#3b82f6;font-weight:600;">🎙️ Đang nghe giọng bạn...</span>';
-    const hfPrev = $('hf-transcript-preview');
-    if (hfPrev) {
-      hfPrev.innerText = `"${currentText}"`;
-      hfPrev.title = currentText;
-    }
-  }
-
-  if (isFarewellIntent(currentText)) {
-    handleFarewellTriggered('user');
-  }
-}
+// --- TRANSCRIPT/FAREWELL/SPEECH REC (Wave C): tách sang js/live-transcript.js,
+// nạp trước file này qua js/module-loader.js. Dùng DI để giữ nguyên hành vi cũ.
+const liveTranscript = window.JarvisLiveTranscript;
+if (!liveTranscript) throw new Error('[live] thiếu js/live-transcript.js');
+liveTranscript.configure({
+  getSilenceTimer: () => liveSilenceTimer,
+  setSilenceTimer: v => {
+    liveSilenceTimer = v;
+  },
+  getSilenceInterval: () => liveSilenceInterval,
+  setSilenceInterval: v => {
+    liveSilenceInterval = v;
+  },
+  getFarewellDetected: () => liveFarewellDetected,
+  setFarewellDetected: v => {
+    liveFarewellDetected = v;
+  },
+  getFarewellTimer: () => liveFarewellTimer,
+  setFarewellTimer: v => {
+    liveFarewellTimer = v;
+  },
+  getSpeechRec: () => liveSpeechRec,
+  setSpeechRec: v => {
+    liveSpeechRec = v;
+  },
+  getCallHistory: () => liveCallHistory,
+  getPlaybackState: () => livePlaybackState,
+  getWs: () => liveWs,
+  isMiniBar: () => isLiveMiniBar,
+  getAppendFn: () => appendFn,
+  endLiveCall: (...args) => endLiveCall(...args),
+});
+const {
+  escapeHtml,
+  resetLiveSilenceTimer,
+  appendLiveUserText,
+  appendLiveAiText,
+  startLiveSpeechRec,
+  stopLiveSpeechRec,
+} = liveTranscript;
 
 let appendFn = appendLiveUserText;
-
-function appendLiveAiText(delta) {
-  if (!delta || typeof delta !== 'string') return;
-  const cleanDelta = delta.trim();
-  if (!cleanDelta) return;
-
-  const last = liveCallHistory[liveCallHistory.length - 1];
-  if (!last || last.role !== 'model') {
-    liveCallHistory.push({ role: 'model', text: cleanDelta, time: getNowTime24h() });
-  } else {
-    if (last.text.endsWith(cleanDelta)) {
-      // Tránh lặp chuỗi
-    } else {
-      last.text = (last.text + ' ' + cleanDelta).trim();
-    }
-  }
-
-  const currentText = liveCallHistory[liveCallHistory.length - 1].text.trim();
-  const tr = $('live-transcript');
-  if (tr)
-    tr.innerHTML = `<span style="color:#38bdf8;">✨ <b>Jarvis AI:</b> "${escapeHtml(currentText)}"</span>`;
-  if (isLiveMiniBar) {
-    const hfStatus = $('hf-status-text');
-    if (hfStatus)
-      hfStatus.innerHTML =
-        '<span style="color:#8b5cf6;font-weight:600;">🔊 Jarvis đang nói...</span>';
-    const hfPrev = $('hf-transcript-preview');
-    if (hfPrev) {
-      hfPrev.innerText = `"${currentText.slice(0, 42)}${currentText.length > 42 ? '...' : ''}"`;
-      hfPrev.title = currentText;
-    }
-  }
-
-  if (isFarewellIntent(currentText)) {
-    handleFarewellTriggered('model');
-  }
-}
-
-function startLiveSpeechRec() {
-  stopLiveSpeechRec();
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) return;
-  try {
-    liveSpeechRec = new SpeechRec();
-    liveSpeechRec.continuous = true;
-    liveSpeechRec.interimResults = true;
-    liveSpeechRec.lang = 'vi-VN';
-
-    liveSpeechRec.onresult = event => {
-      let finalTranscript = '';
-      let interimTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
-        else interimTranscript += event.results[i][0].transcript;
-      }
-      const recognized = (finalTranscript || interimTranscript).trim();
-      if (recognized) {
-        appendFn(recognized);
-      }
-    };
-
-    liveSpeechRec.onerror = () => {};
-    liveSpeechRec.onend = () => {
-      if (liveWs && liveWs.readyState === WebSocket.OPEN && !liveFarewellDetected) {
-        try {
-          liveSpeechRec.start();
-        } catch {}
-      }
-    };
-    liveSpeechRec.start();
-  } catch {}
-}
-
-function stopLiveSpeechRec() {
-  if (liveSpeechRec) {
-    try {
-      liveSpeechRec.onresult = null;
-      liveSpeechRec.onerror = null;
-      liveSpeechRec.onend = null;
-      liveSpeechRec.stop();
-    } catch {}
-    liveSpeechRec = null;
-  }
-}
 
 function bindLiveCallDialogEvents(modal) {
   if (!modal || modal.__jarvisDialogEventsBound) return;

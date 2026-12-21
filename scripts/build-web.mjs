@@ -92,6 +92,7 @@ const LAZY = [
   'api-key-checks.js',
   'sync.js',
   'medication.js',
+  'live-transcript.js',
   'live.js',
   'briefing.js',
   'export.js',
