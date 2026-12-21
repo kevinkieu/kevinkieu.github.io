@@ -1,3 +1,29 @@
+## 2026-12-21 — Wave C: tách khối Attachment Intake UI khỏi `js/app.js`
+
+- **Mục tiêu**: tách một khối gọn ~281 dòng khỏi god-file `js/app.js` (2398 → 2171 dòng) để giảm
+  kích thước file chính, giữ nguyên tuyệt đối hành vi đính kèm tệp/URL/camera/thư viện tệp.
+- **Khối tách**: `if (DOM.fileUpload)` (onchange → `processUploadFiles`), `if (DOM.btnAddUrl)` (bóc
+  tách URL/YouTube), `openCameraModal` + `camera-file-input` + `btnTakePhoto`,
+  `openFileLibraryModal` + `libraryUploadInput` + `renderLibrary` + `addFileFromLib` + delegated
+  click `[data-action="add-file-from-lib"]`. Chọn khối này vì là cụm UI controller tự chứa, chỉ thao
+  tác DOM + gọi lại các hàm hiện có (`processUploadFiles`, `getSessionApiKey`, `saveFileToLib`,
+  `getAllFilesFromLib`, `closeModals`, `updateTokenCount`), không đụng IndexedDB core, send
+  pipeline, session manager hay luồng đồng bộ. Handler dán clipboard toàn cục giữ lại trong
+  `js/app.js`.
+- **Cầu nối giữ nguyên hành vi**: `js/attachment-intake.js` eager module nạp sau `app.js` trong
+  `index.html`, expose `window.openCameraModal`, `window.openFileLibraryModal`,
+  `window.renderLibrary`, `window.addFileFromLib` như cũ; dùng DOM proxy & globals hiện có.
+  `processUploadFiles` vẫn do `js/uploads.js` cung cấp.
+- **File mới**: `js/attachment-intake.js` (281 dòng, kể cả chú thích) — pure move, zero behavior
+  change.
+- **File sửa**: `js/app.js` (thay khối bằng chú thích), `index.html` (thêm script module sau
+  `app.js`), `boicanhduan.json` (đăng ký file mới), Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 941.3 KB, CSS 166.8 KB, tổng 1108.1 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 180 file, exit 0),
+  `npm run check-assets` (180 file khớp, exit 0), `npm run check-map` (243 đường dẫn, exit 0). Không
+  bump version, không commit/push.
+
 ## 2026-12-21 — Sửa dialog xác nhận Svelte chìm sau dialog RAG (Top Layer) + dọn phần tách app.js dở dang
 
 - **Nguyên nhân lỗi**: nút "Gộp mục trùng" trong tab Trí nhớ RAG gọi `window.appConfirm` (Svelte
