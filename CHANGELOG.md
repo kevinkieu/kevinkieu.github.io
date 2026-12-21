@@ -1,3 +1,24 @@
+## 2026-12-21 — Wave C: tách handler kiểm tra key khỏi `js/api-keys.js`
+
+- **Mục tiêu**: tách một khối gọn ~242 dòng (các handler kiểm tra key) khỏi god-file
+  `js/api-keys.js` (1444 → 1218 dòng) để giảm kích thước file lớn, giữ nguyên hành vi tuyệt đối.
+- **Khối tách**: `handleCheckKeys`, `handleCheckOpenRouterKeys`,
+  `handleCheckOpenRouterDuplicates`/`NvidiaDuplicates`/`ExplabsDuplicates`/`CohereDuplicates`,
+  `handleCheckDuplicates`, `testNvidiaConnection`. Chọn khối này vì là chẩn đoán key thuần UI/fetch,
+  không ghi/tạo bể key, không đụng mã hoá `JVENC_` (chỉ giải mã key NVIDIA #1 đọc ra để test), không
+  đụng Gist hay backup JSON, và không sửa luồng 10 Google key. Toàn bộ phần lưu key, key pool,
+  obfuscation, `cfgMap`, sync/export và wiring vẫn giữ nguyên trong file chính.
+- **File mới**: `js/api-key-checks.js` — IIFE cổ điển, expose `window.JarvisApiKeyChecks`; nhận phụ
+  thuộc qua `configure({...})` (DI) từ file chính, không đổi public export hiện có.
+- **File sửa**: `js/api-keys.js` (thay khối bằng wiring DI, giữ nguyên `window.*` export),
+  `index.html` (thêm script `api-key-checks.js` trước `api-keys.js`, bump `api-keys.js?v=181`),
+  `scripts/build-web.mjs` (thêm `api-key-checks.js` vào LAZY), `test/api-key-validation.test.js`,
+  `boicanhduan.json`, Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (459 pass / 53 file), `npm run typecheck` (0 lỗi), `npm run build:web`
+  (hash `5de235a3`), `npm run check-bundle` (JS 927.2 KB, tổng 1094.0 KB, trong ngân sách 1100 KB),
+  `npm run sync-assets` (3 file cập nhật, 172 file), `npm run check-assets` (172 file khớp),
+  `node --check` trên 2 file JS. Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách CRUD provider/model khỏi `js/dynamic-providers.js`
 
 - **Mục tiêu**: tách một khối gọn ~287 dòng (CRUD provider/model thuần localStorage) khỏi file lớn

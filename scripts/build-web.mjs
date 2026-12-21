@@ -89,6 +89,7 @@ const LAZY = [
   'storage/sqlite.js',
   'sync-settings-merge.js',
   'dynamic-providers-crud.js',
+  'api-key-checks.js',
   'sync.js',
   'medication.js',
   'live.js',
