@@ -1,3 +1,32 @@
+## 2026-12-22 — Wave C: tách knowledge modal panels khỏi `js/rag.js` (vòng 6)
+
+- **Mục tiêu**: thu gọn god-file `js/rag.js` (1904 → 1570 dòng) bằng cách tách khối knowledge modal
+  panels (~372 dòng, dòng 842–1213) sang module riêng, giữ nguyên tuyệt đối hành vi RAG/trí nhớ.
+- **Khối tách**: `renderMemoryList` (dashboard trí nhớ: category pills kèm số đếm, lọc category +
+  keyword, render memory card kèm ngày và nhãn vector), `editMemory` (sửa tại chỗ:
+  input/select/textarea → `ensureGenAI` + `getEmbedding` + `saveVectorItem` + `renderMemoryList`,
+  toast lỗi và reset nút), `synthesizePersonaProfile` (Gemini 3.6 Flash, fallback Flash-Lite,
+  persona summary box), `renderDocsList` (nhóm tài liệu theo `docName` + badge), `escapeHtml`,
+  `updateRagUI`. Chọn khối này vì là cụm render/UI knowledge modal tự chứa, không đụng IndexedDB
+  engine, embedding/search core hay `setupRAGListeners`.
+- **File mới**: `js/rag/knowledge-ui.js` (438 dòng, classic IIFE, LAZY trong
+  `scripts/build-web.mjs`) — expose
+  `window.JarvisRAGKnowledgeUI = { configure, renderMemoryList, editMemory, synthesizePersonaProfile, renderDocsList, escapeHtml, updateRagUI }`;
+  nhận deps qua `configure()` từ `rag.js` (`getAllVectorItems`, `saveVectorItem`, `ensureGenAI`,
+  `getActiveApiKey`, `getEmbedding`, `PRIMARY_EMBEDDING_MODEL`, `getSearchKeyword`). State
+  `activeMemoryCategory` chuyển vào module; `memorySearchKeyword` vẫn ở `rag.js` và đọc qua getter
+  `getSearchKeyword` để giữ nguyên `setupRAGListeners`.
+- **File sửa**: `js/rag.js` (thay khối bằng `KU().configure(...)` + wrapper cùng tên, thêm
+  `let memorySearchKeyword = ''`), `js/module-loader.js` (nạp `rag/knowledge-ui.js?v=1` trước
+  `rag.js`, bump `rag.js` v=88→89), `scripts/build-web.mjs` (thêm `rag/knowledge-ui.js` vào LAZY),
+  `test/rag-edit-memory.test.js` + `test/memory-dedup.test.js` (nạp module mới trước `rag.js` trong
+  loader giả), `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/rag.js`), Android assets
+  đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 966.2 KB, CSS 166.8 KB, tổng 1133.0 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 194 file, exit 0),
+  `npm run check-assets` (194 file khớp, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-22 — Wave C: tách updateSyncHeaderStatus + mergeDynamicProviders khỏi `js/sync.js` (vòng 7)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/sync.js` (~1556 → ~1450 dòng) bằng cách tách khối

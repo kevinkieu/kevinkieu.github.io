@@ -72,6 +72,11 @@ function loadRag() {
     'utf8'
   );
   new Function(memoryStoreCode)();
+  const knowledgeUiCode = fs.readFileSync(
+    path.resolve(process.cwd(), 'js/rag/knowledge-ui.js'),
+    'utf8'
+  );
+  new Function(knowledgeUiCode)();
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/rag.js'), 'utf8');
   new Function(code)();
   ragLoaded = true;
