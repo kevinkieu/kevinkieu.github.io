@@ -1,3 +1,19 @@
+## 2026-12-22 — Đồng bộ file ngữ cảnh sang trạng thái chiều 22/12
+
+- **Mục tiêu**: cập nhật tài liệu ngữ cảnh cho đúng hiện trạng chiều 2026-12-22, không sửa code,
+  không bump version, không commit/push.
+- **Hiện trạng ghi nhận**: Wave C god-file splitting cơ bản xong — file lớn nhất
+  `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
+  1001, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 877, `send-pipeline`
+  729 dòng. Tests 457/457. Follow-up chips đã bỏ hẳn; `scripts/build-web.mjs` tự tăng cache version
+  mỗi lần build; workflow APK chỉ build thủ công (`workflow_dispatch`).
+- **File cập nhật**: `TODO.md` (sửa dòng hỏng, chỉ giữ việc chưa xong, ngày 2026-12-22),
+  `docs/ROADMAP-2026.md` (trạng thái Sóng C), `MODERNIZATION-PLAN.md` (tiến độ + số liệu test/god
+  file), `summary.md`, `boicanhduan.json` (versioning/cache v197, roadmap, CI APK thủ công, tests
+  457/53 file, mô tả app.js/build-web, ngày cập nhật).
+- **Xác minh**: `npm test` 457/457 pass, `npm run check-map` khớp cây file, `npm run check-assets`
+  210 file khớp. Không bump app version, không commit/push.
+
 ## 2026-12-22 — Wave C: tách hộp thoại Kho Tri Thức khỏi rag.js vòng 9 (giữ nguyên hành vi)
 
 - Tách vòng đời hộp thoại Kho Tri Thức và bộ nghe sự kiện RAG sang

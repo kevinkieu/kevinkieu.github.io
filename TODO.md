@@ -1,11 +1,9 @@
-# TODO — Jarvis AI (cập nhật 2026-12-19)
+# TODO — Jarvis AI (cập nhật 2026-12-22 chiều)
 
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
-## Đang làm — Wave C hiện đại hoá dần
-
-      spec
+## Còn lại
 
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 

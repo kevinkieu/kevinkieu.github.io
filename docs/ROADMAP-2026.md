@@ -59,7 +59,12 @@
 - Android: Kotlin 2.x, Gradle/AGP mới, OnBackPressedDispatcher, Activity Result API, edge-to-edge.
   Chỉ làm khi có nhu cầu thật, tránh phá cầu nối Live.
 - Tiếp tục Svelte island cho modal lớn khi sửa tới đâu tách tới đó (strangler), không viết lại toàn
-  bộ. God files tách dần theo cùng nguyên tắc.
+  bộ. **God files tách xong 2026-12-22 chiều** (Wave C): file lớn nhất `js/dynamic-providers.js`
+  1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live` 1001, `globals` 994, `quota`
+  970, `chat-render` 918, `api-keys` 914, `rag` 877, `send-pipeline` 729 dòng. Tests 457/457.
+- Đã bỏ hẳn follow-up chips (2026-12-22, xoá `js/follow-up-chips.js`); `scripts/build-web.mjs` tự
+  tăng cache version (`?v=` + `CACHE_NAME`) mỗi lần build; workflow APK chỉ build thủ công
+  (`workflow_dispatch`), không tự chạy khi push.
 
 ## Không làm
 

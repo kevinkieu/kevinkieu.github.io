@@ -1,25 +1,30 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-16):** Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A `7343102`, 3B
-> `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store, Sidebar session
-> list Svelte, globals shim removed, vanilla message rendering + fast-boot double render giữ nguyên.
-> Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật). Bugfix RAG memory gần trùng v1.1.176
-> (`js/rag/memory-dedup.js` + nút Gộp mục trùng + `SyncMerge.mergeKnowledge` tombstone/updatedAt,
-> cần retest dữ liệu thật/sync Android) đã vá tiếp v1.1.177 (alias chính tả whisky/whiskey, đọc
-> `text`/`content`/`title`, vector `vector`/`embedding` nhiều dạng, chặn mâu thuẫn chặt hơn; cần
-> retest dữ liệu thật/sync Android). Smart Model Router `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4
-> (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP, BiometricPrompt, Android Share
-> Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist sync vẫn là cơ chế đồng bộ.
-> Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn. Phase 7 slice 1+2 xong
-> (v1.1.169/170), Wave 3A xong (v1.1.173). Tests 356 / 41 file; Playwright 37 E2E. Không còn nợ
-> Phase 5/4/6. **Roadmap tiếp theo (2026-12-16):** cá nhân hóa hiện đại P1–P6 (mục 11), P7 AI tự học
-> gu gác lại. At-rest encryption full, Storybook/ADRs, RAG nâng cao là tuỳ chọn, không phải nợ.
+> **Tiến độ (cập nhật 2026-12-22 chiều):** Wave C god-file splitting cơ bản xong — file lớn nhất
+> `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
+> 1001, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 877, `send-pipeline`
+> 729 dòng; tests 457/457 (53 file). Đã bỏ hẳn follow-up chips; `scripts/build-web.mjs` tự tăng
+> cache version mỗi lần build; workflow APK chỉ build thủ công (`workflow_dispatch`). Waves 1, 2A,
+> 2B, 3A, 3B đã xong và push (3A `7343102`, 3B `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin
+> nhắn vào Svelte reactive store, Sidebar session list Svelte, globals shim removed, vanilla message
+> rendering + fast-boot double render giữ nguyên. Bugfix Sidebar mobile v1.1.175 (cần retest thiết
+> bị thật). Bugfix RAG memory gần trùng v1.1.176 (`js/rag/memory-dedup.js` + nút Gộp mục trùng +
+> `SyncMerge.mergeKnowledge` tombstone/updatedAt, cần retest dữ liệu thật/sync Android) đã vá tiếp
+> v1.1.177 (alias chính tả whisky/whiskey, đọc `text`/`content`/`title`, vector `vector`/`embedding`
+> nhiều dạng, chặn mâu thuẫn chặt hơn; cần retest dữ liệu thật/sync Android). Smart Model Router
+> `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis`
+> ZIP, BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm —
+> Gist sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng
+> hẳn. Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Tests 356 / 41 file;
+> Playwright 37 E2E. Không còn nợ Phase 5/4/6. **Roadmap tiếp theo (2026-12-16):** cá nhân hóa hiện
+> đại P1–P6 (mục 11), P7 AI tự học gu gác lại. At-rest encryption full, Storybook/ADRs, RAG nâng cao
+> là tuỳ chọn, không phải nợ.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
-> **Trạng thái hiện tại:** v1.1.177, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
-> PWA + Android WebView, đã qua Waves 1–3B. **Ngày:** 2026-12-16
+> **Trạng thái hiện tại:** v1.1.180, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
+> PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6. **Ngày:** 2026-12-22
 
 ---
 
@@ -35,23 +40,23 @@
   native Android, smart sync 2 chiều.
 - **Hiệu năng đã được chăm sóc**: AudioWorklet, embedding batch, virtual scroll, lazy CSS/module,
   service worker v175, Android assets bundle.
-- **Chất lượng engineering**: Vitest 337 test, tsc 0 lỗi cho src/svelte-island, ESLint, Playwright
-  37 E2E, CI web-checks, check-models/check-map/check-assets.
+- **Chất lượng engineering**: Vitest 457/457 test (53 file), tsc 0 lỗi cho src/svelte-island,
+  ESLint, Playwright 37 E2E, CI web-checks, check-models/check-map/check-assets.
 - **Bảo mật**: sanitize XSS, CSP, WebView bridge lockdown, keystore rotation.
 
 ### 1.2 Điểm nghẽn / nợ kỹ thuật (cần hiện đại hóa)
 
-| #   | Vấn đề                                                 | Biểu hiện / bằng chứng                                                                                                        |
-| --- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **State qua `window.*` getter/setter IIFE**            | `globals.js` + `state.js` mirror 25+ biến qua `Object.defineProperty(window, …)`. Dễ split-brain, khó debug, không type-safe. |
-| 2   | **Không có bundler/dev server trong dev**              | esbuild chỉ ở build; dev chạy static server, không HMR, không TS transform on-the-fly.                                        |
-| 3   | **TypeScript `strict: false`, `noImplicitAny: false`** | Typecheck chỉ bắt syntax/coercion cơ bản; `any` tràn lan.                                                                     |
-| 4   | **IndexedDB thô (raw)**                                | `database.js` tự quản version/index/transaction; không có query builder, migration framework, FTS.                            |
-| 5   | **Vector search brute-force cosine**                   | RAG worker tính cosine cho toàn bộ kho; chưa có HNSW/ANN index; embedding chỉ từ cloud.                                       |
-| 6   | **UI imperative DOM**                                  | `app.js` ~2.1k dòng, `DOM.*` references; render bằng template string + sanitize. Khó component hóa/test.                      |
-| 7   | **Sync qua GitHub Gist**                               | Rate limit 60 req/h, không real-time, merge thủ công; không E2E encryption mạnh.                                              |
-| 8   | **Android = WebView mirror**                           | Native chỉ medication alarms + file bridge; không biometric, không system share deeply, build Gradle nặng.                    |
-| 9   | **Không có agent/tool framework**                      | Tool use ad-hoc trong send-pipeline; không MCP, không plugin, không scheduler.                                                |
+| #   | Vấn đề                                                 | Biểu hiện / bằng chứng                                                                                                                             |
+| --- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **State qua `window.*` getter/setter IIFE**            | `globals.js` + `state.js` mirror 25+ biến qua `Object.defineProperty(window, …)`. Dễ split-brain, khó debug, không type-safe.                      |
+| 2   | **Không có bundler/dev server trong dev**              | esbuild chỉ ở build; dev chạy static server, không HMR, không TS transform on-the-fly.                                                             |
+| 3   | **TypeScript `strict: false`, `noImplicitAny: false`** | Typecheck chỉ bắt syntax/coercion cơ bản; `any` tràn lan.                                                                                          |
+| 4   | **IndexedDB thô (raw)**                                | `database.js` tự quản version/index/transaction; không có query builder, migration framework, FTS.                                                 |
+| 5   | **Vector search brute-force cosine**                   | RAG worker tính cosine cho toàn bộ kho; chưa có HNSW/ANN index; embedding chỉ từ cloud.                                                            |
+| 6   | **UI imperative DOM**                                  | `app.js` ~1023 dòng sau Wave C (các file lớn nhất ≤1055 dòng), `DOM.*` references; render bằng template string + sanitize. Khó component hóa/test. |
+| 7   | **Sync qua GitHub Gist**                               | Rate limit 60 req/h, không real-time, merge thủ công; không E2E encryption mạnh.                                                                   |
+| 8   | **Android = WebView mirror**                           | Native chỉ medication alarms + file bridge; không biometric, không system share deeply, build Gradle nặng.                                         |
+| 9   | **Không có agent/tool framework**                      | Tool use ad-hoc trong send-pipeline; không MCP, không plugin, không scheduler.                                                                     |
 
 | 11 | **Observability đã có cục bộ (Wave 3A)** | `js/observability.js` + Settings: cold start, TTFT
 theo provider/model, pill 429/503/failover, dung lượng lưu trữ, redact secret, clear/reset; còn perf
@@ -64,7 +69,7 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
 - Privacy-first (key không rời máy trừ khi user sync).
 - Đa provider (không lock-in Google).
 - Android APK phải build được qua CI.
-- Không phá test hiện có (337).
+- Không phá test hiện có (457).
 - **Không dùng LLM cục bộ** (không Ollama/WebLLM/llama.cpp). AI luôn qua cloud provider. (Quyết định
   của chủ dự án.)
 
@@ -125,8 +130,9 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
   mount tại `#composer-root`. **Giữ nguyên id** `#user-input`, `#send-button` để mọi module vanilla
   không phải sửa; gửi tin qua CustomEvent `jarvis:composer-send` (không còn `DOM.sendBtn.onclick`).
   `js/app.js` chuyển `DOM.input`/`DOM.sendBtn` sang lazy getter; `js/send-pipeline.js`,
-  `offline-queue-ui.js`, `follow-up-chips.js`, `selection-toolbar.js`, `hands-free.js`,
-  `msg-actions.js` dùng `jarvis:composer-set-text` / `jarvisComposerSetSending` thay vì gán DOM.
+  `offline-queue-ui.js`, ~~`follow-up-chips.js`~~ (đã xoá 2026-12-22), `selection-toolbar.js`,
+  `hands-free.js`, `msg-actions.js` dùng `jarvis:composer-set-text` / `jarvisComposerSetSending`
+  thay vì gán DOM.
 - **2026-12-08 Phase 2.4 ✅ — Multi-pane**: `SidePanel.svelte` mount tại `#side-panel-root` (panel
   phải resizable, desktop-only, tab **Ghi chú** + **Agent**), toggle qua nút
   `#btn-toggle-side-panel` và lệnh Command Palette "Mở/đóng Panel Ghi chú nhanh".
