@@ -186,6 +186,7 @@ describe('sync mergeDynamicProviders', () => {
     load('js/model-registry.js');
     load('js/dynamic-providers-crud.js');
     load('js/dynamic-providers-config-sync.js');
+    load('js/dynamic-providers-runtime.js');
     load('js/dynamic-providers.js');
     load('js/sync-settings-merge.js');
     load('js/sync-merge-core.js');
@@ -194,6 +195,7 @@ describe('sync mergeDynamicProviders', () => {
     load('js/sync-gist-push.js');
     load('js/sync-cloud-modal.js');
     load('js/sync-cloud-controller.js');
+    load('js/sync-local-ahead.js');
     const restore = stubDocumentIds();
     try {
       load('js/sync.js');

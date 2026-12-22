@@ -1,3 +1,119 @@
+## 2026-12-22 — Wave C: hoàn tất tách runtime registry khỏi `js/dynamic-providers.js` (vòng 3)
+
+- **Mục tiêu**: hoàn thiện vòng 3 tách `js/dynamic-providers.js` (1310 → 1055 dòng) bằng cách đưa
+  khối runtime registry + đồng bộ built-in + init sang module riêng, giữ nguyên tuyệt đối hành vi;
+  sửa phần wiring còn dang dở (đăng ký project map + đồng bộ Android assets) sau khi task trước dừng
+  giữa chừng. Không đụng các phần tách `js/sync.js` / `js/send-pipeline.js` / `js/rag.js` đang có
+  sẵn.
+- **Khối tách**: `buildRuntimeRegistry()` dựng `COMPAT_PROVIDERS` / `COMPAT_MODEL_OPTS` /
+  `EXPLABS_MODELS` từ provider/model động + built-in; `getDeletedBuiltinProviders/Models`,
+  `saveDeletedBuiltinProviders/Models`, `syncMissingBuiltins()` chỉ bổ sung provider/model built-in
+  còn thiếu (không hồi sinh mục người dùng chủ động xoá); `init()` seed `DEFAULT_*`, gán
+  `window.DYNAMIC_PROVIDERS` / `DYNAMIC_MODELS` / `COMPAT_*` / `EXPLABS_MODELS` / `FLASH_LITE_MODEL`
+  / `AUX_FALLBACK_MODELS`, nạp bể key (giải mã `JVENC_`/`ENC_`) + đăng ký usage, rebuild model
+  select và vẽ UI quản lý provider/model.
+- **File mới**: `js/dynamic-providers-runtime.js` (346 dòng, classic IIFE expose
+  `window.JarvisDynamicProvidersRuntime = { configure, buildRuntimeRegistry, getDeletedBuiltinProviders, saveDeletedBuiltinProviders, getDeletedBuiltinModels, saveDeletedBuiltinModels, syncMissingBuiltins, init }`)
+  — nhận deps qua `configure()` từ `js/dynamic-providers.js`; nạp trước `dynamic-providers.js` trong
+  `index.html` + LAZY trong `scripts/build-web.mjs`.
+- **File sửa**: `js/dynamic-providers.js` (bridge configure runtime + gọi `runtime.configure()` thay
+  khối đã tách; CRUD nhận helper deleted-builtin qua runtime), `test/dynamic-providers.test.js`,
+  `test/model-select-default.test.js`, `test/jvenc-roundtrip.test.js`, `test/sync-merge.test.js`
+  (nạp thêm runtime trước `dynamic-providers.js`), `boicanhduan.json` (đăng ký file mới + cập nhật
+  mô tả `js/dynamic-providers.js`), Android assets đồng bộ qua `sync-assets`. Không bump app
+  version, không commit/push.
+- **Xác minh**: `node --check` 2 file (`dynamic-providers.js`, `dynamic-providers-runtime.js`) exit
+  0, `npm test` (53 file / 457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web`
+  (cache version 190 → 191, 46 module, 22 script cổ điển, bundle 386.4 KB, dist JS 912.5 KB, hash
+  9ad3d6b6, exit 0), `npm run check-bundle` (JS 991.2 KB, CSS 165.9 KB, tổng 1157.1 KB, JS trong
+  ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật trước build, 2 file cập nhật
+  sau build, 0 file thừa, 202 file, exit 0), `npm run check-assets` (202 file khớp, exit 0),
+  `npm run check-map` (265 đường dẫn, 4 nhóm glob, exit 0).
+
+## 2026-12-22 — Wave C: tách khối tải lên tài liệu RAG Studio khỏi `js/rag.js` (vòng 8)
+
+- **Mục tiêu**: thu gọn god-file `js/rag.js` (1379 → 1157 dòng) bằng cách tách khối tự chứa ~240
+  dòng (dòng 810–1050, nằm trong `setupRAGListeners`) sang module riêng, giữ nguyên tuyệt đối hành
+  vi nạp tài liệu vào RAG Studio; không đụng các phần tách `js/sync.js` / `js/send-pipeline.js` đang
+  có sẵn.
+- **Khối tách**: wiring drop zone + chọn tệp (`handleDocFileSelected` điền tên tài liệu), nút
+  `#btn-process-doc`: nhúng trực tiếp ảnh/audio/video qua Gemini Embedding 2 (`inlineData`, lưu
+  `mediaType` + metadata), nhúng PDF đa phương thức khi trích xuất text < 50 ký tự, fallback trích
+  xuất text (`window.readPDF` → `pdfjsLib` → `file.text()`), cuối cùng `indexDocument` theo chunk
+  với progress bar, reset input, toast và ẩn progress sau 2s.
+- **File mới**: `js/rag/doc-upload.js` (288 dòng, classic IIFE expose
+  `window.JarvisRAGDocUpload = { configure, setupDocUploadListeners }`) — nhận
+  `PRIMARY_EMBEDDING_MODEL`, `fileToBase64`, `getEmbedding`, `saveVectorItem`, `renderDocsList`,
+  `indexDocument` qua `configure()`; LAZY trong `scripts/build-web.mjs` + nạp trước `rag.js` trong
+  `js/module-loader.js`.
+- **File sửa**: `js/rag.js` (thay khối bằng lời gọi `DU().setupDocUploadListeners()` + configure),
+  `js/module-loader.js` (`doc-upload.js?v=1`, `rag.js?v=89` → `v=90`), `scripts/build-web.mjs`,
+  `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/rag.js`), Android assets đồng bộ qua
+  `sync-assets`. Không bump app version, không commit/push.
+- **Xác minh**: `node --check` 2 file (`rag.js`, `rag/doc-upload.js`) exit 0, `npm test` (53 file /
+  457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web` (cache version 189 → 190, 45
+  module, 22 script cổ điển, bundle 385.3 KB, dist JS 906.3 KB, hash ec274632, exit 0),
+  `npm run check-bundle` (JS 985.0 KB, CSS 165.9 KB, tổng 1150.9 KB, JS trong ngân sách 1100 KB,
+  exit 0), `npm run sync-assets` (5 file cập nhật, 0 file thừa, 201 file, exit 0),
+  `npm run check-assets` (201 file khớp, exit 0), `npm run check-map` (264 đường dẫn, 4 nhóm glob,
+  exit 0).
+
+## 2026-12-22 — Wave C: tách lưu lượt + agent turn khỏi `js/send-pipeline.js` (vòng 7)
+
+- **Mục tiêu**: thu gọn god-file `js/send-pipeline.js` (1438 → 1223 dòng) bằng cách tách khối tự
+  chứa ~266 dòng (dòng 229–494) sang module riêng, giữ nguyên tuyệt đối hành vi hoàn tất lượt gửi và
+  chạy Agent mode; không đụng phần tách `js/sync.js` đang có sẵn.
+- **Khối tách**: `createSaveTurn(state)` trả `saveTurn` — lưu `chatHistory` + phiên (`saveToDB`,
+  `renderSel`, `lastInteractionId`), cập nhật badge ID/key/RAG + hàng nút hành động, auto-name
+  phiên, auto-summary bộ nhớ, auto-learn RAG, gợi ý trích xuất memory tiers và scheduleAutoSync;
+  nhận state getter sống từ pipeline (`am`, `finalResp`, `bD`, `botTime`, `recordedIxId`,
+  `keyIndexNum`, `effectiveModel`, `turnCitations`, `fP`, `cs`, `ragMatches`, `streamFinishReason`,
+  `lastErr`, `pS`, `auxGoogleKey`) để đọc đúng giá trị mới nhất như closure cũ.
+  `runAgentChatTurn({ goal, userText, model, session })` chạy agent loop, render trace + câu trả
+  lời, lưu lượt và dọn trạng thái `isProcessing`/`abortController`/`jarvisComposerSetSending`.
+- **File mới**: `js/send-turn-finalizer.js` (292 dòng, ES module, LAZY trong
+  `scripts/build-web.mjs`) — import bởi `js/send-pipeline.js`, không cần module-loader stub.
+- **File sửa**: `js/send-pipeline.js` (import module mới, thay `saveTurn` bằng `createSaveTurn` +
+  getter state, bỏ định nghĩa `runAgentChatTurn`), `scripts/build-web.mjs` (thêm vào LAZY),
+  `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/send-pipeline.js`), Android assets đồng
+  bộ qua `sync-assets` (4 file cập nhật, gồm `index.html`/`sw.js` sau build). Guard chống gửi trùng
+  `__composerSendStarting` và `__jarvisSendPipelineClickBound` giữ nguyên. Không bump app version,
+  không commit/push.
+- **Xác minh**: `node --check` 2 file (`send-pipeline.js`, `send-turn-finalizer.js`) exit 0,
+  `npm test` (53 file / 457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web` (cache
+  version 188 → 189, 45 module, 22 script cổ điển, bundle 385.3 KB, dist JS 911.0 KB, hash 05917b2a,
+  exit 0), `npm run check-bundle` (JS 984.2 KB, CSS 165.9 KB, tổng 1150.1 KB, JS trong ngân sách
+  1100 KB, exit 0), `npm run sync-assets` (4 file cập nhật, 0 file thừa, 200 file, exit 0),
+  `npm run check-assets` (200 file khớp, exit 0).
+
+## 2026-12-22 — Wave C: tách khối so sánh local-ahead khỏi `js/sync.js` (vòng 8)
+
+- **Mục tiêu**: thu gọn god-file `js/sync.js` (1464 → 1274 dòng) bằng cách tách khối tự chứa ~215
+  dòng (dòng 804–1018) sang module riêng, giữ nguyên tuyệt đối hành vi quyết định máy này có dữ liệu
+  mới hơn Cloud hay không.
+- **Khối tách**: `detectLocalAhead` — so sánh số lượng phiên/tri thức/thuốc/memory tiers+KG; so sánh
+  chi tiết từng phiên (tin nhắn mới, `updatedAt`, tên, pinned, folder); tombstone phiên/vector đã
+  lọc; usage counter Google/OpenRouter/Explabs/Cohere/NVIDIA; cờ `keysNeedPush`/ `settingsNeedPush`;
+  `memoryLocalAhead`; provider/model động theo timestamp, fingerprint và bể key/tên/usage đã giải mã
+  `JVENC_`/`ENC_`. Pure decision logic, trả về đúng cờ `isLocalAhead`, không đọc/ghi gì ngoài
+  localStorage.
+- **File mới**: `js/sync-local-ahead.js` (257 dòng, classic IIFE expose
+  `window.JarvisSyncLocalAhead = { configure, detectLocalAhead }`; nhận `ls`, `deobfuscateKey` qua
+  `configure()` từ `js/sync.js`; LAZY trong `scripts/build-web.mjs` + nạp trước `sync.js` trong
+  `js/module-loader.js`).
+- **File sửa**: `js/sync.js` (thay khối bằng lời gọi `localAheadDetector.detectLocalAhead({...})`
+  - configure), `js/module-loader.js`, `scripts/build-web.mjs`, `test/jvenc-roundtrip.test.js` +
+    `test/sync-merge.test.js` (nạp thêm module mới trước `sync.js`), `boicanhduan.json` (đăng ký
+    file mới + cập nhật mô tả `js/sync.js`), Android assets đồng bộ qua `sync-assets`. Không bump
+    app version, không commit/push.
+- **Xác minh**: `node --check` 2 file (`sync.js`, `sync-local-ahead.js`) exit 0, `npm test` (53 file
+  / 457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web` (cache version 187 → 188,
+  45 module, 22 script cổ điển, bundle 384.5 KB, dist JS 903.2 KB, hash a944b258, exit 0),
+  `npm run check-bundle` (JS 976.3 KB, CSS 165.9 KB, tổng 1142.2 KB, JS trong ngân sách 1100 KB,
+  exit 0), `npm run sync-assets` (5 file cập nhật, 0 file thừa, 199 file, exit 0),
+  `npm run check-assets` (199 file khớp, exit 0), `npm run check-map` (262 đường dẫn, 4 nhóm glob,
+  exit 0).
+
 ## 2026-12-22 — Wave C: tách search bar + sidebar/model wiring + boot skeleton khỏi `js/app.js` (vòng 6)
 
 - **Mục tiêu**: thu gọn god-file `js/app.js` (1478 → 1252 dòng) bằng cách tách khối tự chứa ~228

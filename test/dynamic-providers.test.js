@@ -41,6 +41,7 @@ describe('dynamic-providers.js — provider/model động (Kilo)', () => {
     loadModule('js/model-registry.js');
     loadModule('js/dynamic-providers-crud.js');
     loadModule('js/dynamic-providers-config-sync.js');
+    loadModule('js/dynamic-providers-runtime.js');
     loadModule('js/dynamic-providers.js');
   });
 
@@ -117,6 +118,7 @@ describe('dynamic-providers.js — provider/model động (Kilo)', () => {
       loadModule('js/model-registry.js');
       loadModule('js/dynamic-providers-crud.js');
       loadModule('js/dynamic-providers-config-sync.js');
+      loadModule('js/dynamic-providers-runtime.js');
       loadModule('js/dynamic-providers.js');
       // KHÔNG gọi init() ở đây - test tự kiểm soát localStorage
     });
@@ -246,6 +248,7 @@ describe('dynamic-providers.js — đồng bộ provider/model built-in còn thi
     loadModule('js/model-registry.js');
     loadModule('js/dynamic-providers-crud.js');
     loadModule('js/dynamic-providers-config-sync.js');
+    loadModule('js/dynamic-providers-runtime.js');
     loadModule('js/dynamic-providers.js');
   });
 
@@ -335,6 +338,7 @@ describe('dynamic-providers.js — sync edge cases', () => {
     loadModule('js/model-registry.js');
     loadModule('js/dynamic-providers-crud.js');
     loadModule('js/dynamic-providers-config-sync.js');
+    loadModule('js/dynamic-providers-runtime.js');
     loadModule('js/dynamic-providers.js');
   });
 
