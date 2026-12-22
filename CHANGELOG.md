@@ -1,3 +1,23 @@
+## 2026-12-21 — Wave C: tách khối Google backend khỏi `js/send-pipeline.js` (vòng 5)
+
+- **Mục tiêu**: thu gọn god-file `js/send-pipeline.js` (~1824 → ~1677 dòng) bằng cách tách khối
+  Google backend (Interactions API + GenAI fallback) sang module riêng, giữ nguyên tuyệt đối hành vi
+  send path.
+- **Khối tách**: dòng 1428–1638 của `js/send-pipeline.js` — toàn bộ ENGINE 1 (Interactions API
+  delegation) + ENGINE 2 (Google GenAI fallback). Chọn khối này vì là cụm backend tự chứa, chỉ gọi
+  các helper đã truyền vào hoặc global, không đụng state lõi session manager hay sync.
+- **File mới**: `js/send-google-backend.js` (290 dòng, ES module, LAZY trong
+  `scripts/build-web.mjs`) — xuất `runGoogleBackend(ctx)` nhận toàn bộ dependencies qua object, trả
+  về `{ finalResp, pS, recordedIxId, streamFinishReason, lastErr, saved, removed }`.
+- **File sửa**: `js/send-pipeline.js` (thêm import, thay khối bằng call `runGoogleBackend`),
+  `scripts/build-web.mjs` (thêm vào LAZY), Android assets đồng bộ qua `sync-assets`.
+- **Guards giữ nguyên**: `__composerSendStarting` (chống gửi trùng) và
+  `__jarvisSendPipelineClickBound` (chống đăng ký click listener trùng) không bị đụng.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 962.0 KB, CSS 166.8 KB, tổng 1128.8 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (1 file cập nhật, 190 file, exit 0),
+  `npm run check-assets` (190 file khớp, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách khối controller UI/misc khỏi `js/app.js` (vòng 6)
 
 - **Mục tiêu**: tiếp tục thu gọn god-file `js/app.js` (~1949 → 1677 dòng) bằng cách tách khối

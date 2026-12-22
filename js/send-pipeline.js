@@ -15,6 +15,7 @@ import { createSendTurnResilience } from './send-turn-resilience.js';
 import { enrichTurnContext } from './send-context-enricher.js';
 import { runInteractionsEngine } from './send-interactions-engine.js';
 import { runExplabsEngine } from './send-explabs-engine.js';
+import { runGoogleBackend } from './send-google-backend.js';
 
 const __initSendPipeline = () => {
   // Chống double init: nếu module vô tình được nạp/đánh giá 2 lần, không đăng ký
@@ -1425,9 +1426,8 @@ const __initSendPipeline = () => {
         }
       }
 
-      // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
-      // Uỷ quyền cho module send-interactions-engine.js để giữ pipeline gọn.
-      const ixResult = await runInteractionsEngine({
+      // --- GOOGLE BACKEND (Interactions + GenAI fallback) ---
+      const backendResult = await runGoogleBackend({
         currentEngine,
         usesCompatGateway,
         usesExplabs,
@@ -1457,189 +1457,25 @@ const __initSendPipeline = () => {
         isImageRejection,
         chatHistory,
         DOM,
+        hasImageFiles,
+        startTime,
+        ragSnippet,
+        runInteractionsEngine,
+        GoogleGenAI,
+        $,
+        performance,
       });
-      finalResp = ixResult.finalResp;
-      pS = ixResult.pS;
-      recordedIxId = ixResult.recordedIxId;
-      streamFinishReason = ixResult.streamFinishReason;
-      lastErr = ixResult.lastErr;
-
+      finalResp = backendResult.finalResp;
+      pS = backendResult.pS;
+      recordedIxId = backendResult.recordedIxId;
+      streamFinishReason = backendResult.streamFinishReason;
+      lastErr = backendResult.lastErr;
+      if (backendResult.removed) {
+        return showToast(`Lỗi: ${lastErr?.message || 'Google backend failed'}`, 'danger');
+      }
       if (pS) {
         await saveTurn();
         return;
-      }
-
-      // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
-      try {
-        // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
-        const ai = new GoogleGenAI({ apiKey: gKey });
-
-        // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
-
-        const genaiMessages = [];
-        const dynamicSI = getDynamicSI(ragSnippet);
-        if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
-          chatHistory.slice(-10).forEach(m => {
-            const txt = stripThinkingForCopy(m.text);
-            if (txt)
-              genaiMessages.push({
-                role: m.role === 'model' ? 'model' : 'user',
-                parts: [{ text: txt }],
-              });
-          });
-        }
-        const genaiUserContent = withImages => {
-          const parts = /** @type {any[]} */ ([{ text: promptWithTime }]);
-          if (withImages) {
-            for (const f of base64Files) {
-              if (String(f.mimeType || '').startsWith('image/') && f.data) {
-                parts.push({
-                  inlineData: { mimeType: f.mimeType, data: f.data },
-                });
-              }
-            }
-          }
-          return parts;
-        };
-        let genaiWithImages = hasImageFiles;
-        genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
-
-        let stream;
-        let thinkLevelEff2 = thinkLevel;
-        while (true) {
-          try {
-            stream = await withGoogleTimeout(
-              signal =>
-                ai.models.generateContentStream({
-                  model: am,
-                  contents: genaiMessages,
-                  config: {
-                    ...(!isFlashLite
-                      ? {
-                          thinkingConfig: /gemini-2\.5/i.test(am)
-                            ? {
-                                thinkingBudget: thinkLevel === 'minimal' ? 0 : undefined,
-                                includeThoughts: true,
-                              }
-                            : { thinkingLevel: thinkLevelEff2, includeThoughts: true },
-                        }
-                      : {}),
-                    maxOutputTokens: 4096,
-                    // getDynamicSI luôn trả về chuỗi không rỗng (có fallback) → luôn gửi kèm.
-                    systemInstruction: { parts: [{ text: dynamicSI }] },
-                    abortSignal: signal,
-                  },
-                }),
-              GOOGLE_ATTEMPT_TIMEOUT_MS,
-              'Google không phản hồi'
-            );
-            break;
-          } catch (err) {
-            if (err.name === 'AbortError' || abortController.signal.aborted) throw err;
-            const errMsg = err.message || '';
-            if (genaiWithImages && isImageRejection(errMsg)) {
-              genaiWithImages = false;
-              genaiMessages[genaiMessages.length - 1].parts = genaiUserContent(false);
-              notifyImagesUnsupported(modelLabelOf(am));
-              continue;
-            }
-            // Fallback for thinkingConfig 400 errors (Gemini 3/4 không nhận 'minimal')
-            if (
-              !isFlashLite &&
-              thinkLevelEff2 !== 'low' &&
-              !/gemini-2\.5/i.test(am) &&
-              (errMsg.includes('thinking') ||
-                errMsg.includes('400') ||
-                errMsg.includes('INVALID_ARGUMENT'))
-            ) {
-              // Hạ thinkingLevel về 'low' - mức thấp nhất mọi model Gemini 3/4 đều nhận
-              thinkLevelEff2 = 'low';
-              genaiMessages.pop();
-              genaiMessages.push({ role: 'user', parts: genaiUserContent(genaiWithImages) });
-              stream = null;
-              continue;
-            }
-            recordProviderError(err);
-            if (switchToFailoverModel(err.status || 0, errMsg, 'sky')) {
-              continue;
-            }
-            lastErr = err;
-            break;
-          }
-        }
-
-        // Khai báo ngoài `if (stream)` để catch phía dưới còn dùng được khi stream lỗi giữa chừng.
-        let currentThinking = '';
-        let currentContent = '';
-        if (stream) {
-          const streamIterator = stream[Symbol.asyncIterator]
-            ? stream[Symbol.asyncIterator]()
-            : stream;
-          while (true) {
-            const { value: chunk, done: streamDone } = await nextChunkWithTimeout(streamIterator);
-            if (streamDone || abortController.signal.aborted) break;
-            const { chunkThinking, chunkContent } = extractGenAIChunkParts(chunk);
-            if (chunkThinking) currentThinking += chunkThinking;
-            if (chunkContent) currentContent += chunkContent;
-            if (chunkThinking || chunkContent) {
-              recordTtftOnce();
-              if (!pS) bD.querySelector('.typing-bubble')?.remove();
-              finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
-              renderer.push(finalResp);
-              if ($('latency-val') && !pS)
-                $('latency-val').innerText = String(Math.round(performance.now() - startTime));
-              pS = true;
-            }
-            if (chunk.finishReason) streamFinishReason = chunk.finishReason;
-          }
-
-          finalResp = formatFinalThinkingResponse(
-            currentThinking,
-            currentContent,
-            modelLabelOf(am)
-          );
-          if (!currentContent.trim() && currentThinking.trim()) {
-            currentContent = currentThinking.trim();
-            currentThinking = '';
-            finalResp = formatFinalThinkingResponse(
-              currentThinking,
-              currentContent,
-              modelLabelOf(am)
-            );
-          }
-          await renderer.flush(finalResp);
-          pS = true;
-        }
-      } catch (genaiErr) {
-        if (genaiErr.name === 'AbortError' || abortController.signal.aborted) throw genaiErr;
-        recordProviderError(genaiErr);
-        lastErr = genaiErr;
-        if (pS) {
-          finalResp += `\n\n*(⚠️ Quá trình stream bị ngắt: ${genaiErr.message})*`;
-          if (!currentContent.trim() && currentThinking.trim()) {
-            currentContent = currentThinking.trim();
-            currentThinking = '';
-          }
-          finalResp = formatFinalThinkingResponse(
-            currentThinking,
-            currentContent,
-            modelLabelOf(am)
-          );
-          await renderer.flush(finalResp);
-        } else {
-          bD.remove();
-          return showToast(`Lỗi Google GenAI: ${genaiErr.message}`, 'danger');
-        }
-      }
-
-      if (pS) {
-        await saveTurn();
-        return;
-      }
-
-      if (lastErr) {
-        bD.remove();
-        return showToast(`Lỗi: ${lastErr.message}`, 'danger');
       }
     } catch (outerErr) {
       if (outerErr?.name === 'AbortError' || abortController?.signal?.aborted) throw outerErr;

@@ -75,6 +75,7 @@ const LAZY = [
   'send-context-enricher.js',
   'send-interactions-engine.js',
   'send-explabs-engine.js',
+  'send-google-backend.js',
   'reader-mode.js',
   'tts-voices.js',
   'sanitize.js',
