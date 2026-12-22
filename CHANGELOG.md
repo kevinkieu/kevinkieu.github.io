@@ -1,3 +1,95 @@
+## 2026-12-22 — Wave C: tách updateSyncHeaderStatus + mergeDynamicProviders khỏi `js/sync.js` (vòng 7)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/sync.js` (~1556 → ~1450 dòng) bằng cách tách khối
+  `updateSyncHeaderStatus` (~38 dòng, đọc ls + DOM cập nhật thời gian đồng bộ cuối trên header) và
+  `mergeDynamicProviders` (~67 dòng, hợp nhất 2 chiều Dynamic Providers) sang module riêng, giữ
+  nguyên tuyệt đối hành vi đồng bộ Gist.
+- **Khối tách**: dòng 251–381 của `js/sync.js` — DOM refs cloud-sync modal, state
+  `_isSyncing`/`_gistRateLimitedUntil`, `updateSyncHeaderStatus()` + window export,
+  `gistTransport.configure()` + aliases `fetchGistData`/`pushGistData`, và
+  `mergeDynamicProviders()`. Chọn khối này vì tự chứa: `updateSyncHeaderStatus` read-only (ls +
+  DOM), `mergeDynamicProviders` chỉ thao tác `window.DynamicProviders` + `ls` +
+  `window.saveProviderUsage`, không đụng `performSmartSync`.
+- **File mới**: `js/sync-cloud-controller.js` (168 dòng, classic IIFE, LAZY trong
+  `scripts/build-web.mjs`) — expose
+  `window.JarvisSyncCloudController = { configure, modalRefs, updateSyncHeaderStatus, mergeDynamicProviders, fetchGistData, pushGistData }`,
+  nhận deps qua `configure({ $, ls })` từ `sync.js`. DOM refs + state
+  `_isSyncing`/`_gistRateLimitedUntil` giữ lại trong `sync.js` vì `performSmartSync` mutate trực
+  tiếp; module nhận qua configure.
+- **File sửa**: `js/sync.js` (thay khối bằng `cloudCtrl.configure(...)` + alias
+  `updateSyncHeaderStatus`/`mergeDynamicProviders`), `js/module-loader.js` (nạp
+  `sync-cloud-controller.js` trước `sync.js`, bump query `sync.js` v=164→165),
+  `scripts/build-web.mjs` (thêm vào LAZY), `test/jvenc-roundtrip.test.js` +
+  `test/sync-merge.test.js` (nạp module mới trước `sync.js`), `boicanhduan.json` (đăng ký file mới
+  - cập nhật mô tả `js/sync.js`), Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 965.0 KB, CSS 166.8 KB, tổng 1131.8 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 193 file, exit 0),
+  `npm run check-assets` (193 file khớp, exit 0). Không bump version, không commit/push.
+
+## 2026-12-22 — Wave C: tách modal cloud-sync + scheduleAutoSync + startup auto-sync khỏi `js/sync.js` (vòng 6)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/sync.js` (1662 → ~1520 dòng) bằng cách tách khối modal
+  cloud-sync + `scheduleAutoSync` + startup auto-sync (~143 dòng, dòng 1440–1558 + 1638–1661) sang
+  module riêng, giữ nguyên tuyệt đối hành vi đồng bộ Gist.
+- **Khối tách**: `scheduleAutoSync` (debounced silent 2-way sync, rate-limit guard, `_autoSyncTimer`
+  local), `closeCloudSyncModal` / `openCloudSyncModal` (binding dialog events, overlay, PAT/ID
+  inputs, auto-sync toggle, status display), wiring nút mở modal (`btn-open-cloud-sync`,
+  `btn-cloud-sync-header`, `btn-cloud-sync-chip`, `btn-open-cloud-from-settings` +
+  `jarvis:partial-injected`), `updateSyncHeaderStatus` init + `setInterval` 60s, startup
+  `setTimeout` 5s (`performSmartSync` silent hoặc đánh dấu `__jarvisStartupSyncDone`). Chọn khối này
+  vì là cụm modal + scheduling tự chứa, không đụng `performSmartSync`, merge engine, push/pull hay
+  state IndexedDB.
+- **Bất biến được bảo toàn**: `_isSyncing` / `_gistRateLimitedUntil` vẫn trong `js/sync.js`
+  (performSmartSync mutate trực tiếp), module nhận qua accessor callbacks (`isSyncing`,
+  `gistRateLimitedUntil`, `clearGistRateLimited`). `window.JarvisSync.scheduleAutoSync` và
+  `window.openCloudSyncModal` / `window.closeCloudSyncModal` giữ nguyên (module-loader stub, inline
+  onclick, e2e). `updateSyncHeaderStatus` giữ trong sync.js, module gọi qua dep.
+- **File mới**: `js/sync-cloud-modal.js` (classic IIFE, expose
+  `window.JarvisSyncCloudModal = { configure, wireCloudModal, openCloudSyncModal, closeCloudSyncModal, scheduleAutoSync }`,
+  `_autoSyncTimer` local, nhận deps qua `configure()` từ `sync.js`). LAZY trong
+  `scripts/build-web.mjs`, nạp trước `sync.js` trong module-loader.
+- **File sửa**: `js/sync.js` (thay khối bằng `cloudModal.configure({...})` +
+  `cloudModal.wireCloudModal()`; `window.JarvisSync.scheduleAutoSync` giờ reference
+  `cloudModal.scheduleAutoSync`; bỏ `_autoSyncTimer` khỏi scope), `js/module-loader.js` (thêm
+  `sync-cloud-modal.js?v=1` trước `sync.js`, bump v=164), `scripts/build-web.mjs` (thêm vào LAZY),
+  `test/jvenc-roundtrip.test.js` + `test/sync-merge.test.js` (nạp module mới trước `sync.js` trong
+  loader giả), `boicanhduan.json` (đăng ký file mới + cập nhật mô tả `js/sync.js`), Android assets
+  đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 964.2 KB, CSS 166.8 KB, tổng 1131.0 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 192 file, exit 0),
+  `npm run check-assets` (192 file khớp, exit 0). Không bump version, không commit/push.
+
+## 2026-12-22 — Wave C: tách khối wiring nút Gist push/sync khỏi `js/sync.js` (vòng 5)
+
+- **Mục tiêu**: tiếp tục thu gọn god-file `js/sync.js` (1787 → ~1600 dòng) bằng cách tách 4 khối
+  wiring nút Gist (~158 dòng, dòng 1560–1717) sang module riêng, giữ nguyên tuyệt đối hành vi đồng
+  bộ Gist.
+- **Khối tách**: PAT eye toggle (`btn-toggle-pat-eye`), copy Gist ID (`btn-copy-gist-id`), nút đồng
+  bộ 2 chiều chính (`btn-gist-sync` gọi `performSmartSync`), và PUSH TO GIST (`btn-gist-push`): gói
+  payload backup v2 (sessions sanitize, knowledge base, memory tiers, KG, thuốc, usage counter,
+  settings + key obfuscate JVENC_ + dynamicProviders + externalConfigs), bump timestamp,
+  `pushGistData`, ghi PAT/ID/last-sync, cập nhật badge/toast. Chọn khối này vì là 4 handler nút tự
+  chứa trong một try/catch/finally, không đụng `performSmartSync`, `scheduleAutoSync`, merge 2 chiều
+  hay auto-sync.
+- **File mới**: `js/sync-gist-push.js` (classic IIFE, expose
+  `window.JarvisSyncGistPush = { configure, wireGistPush }`), nhận deps qua `configure()` từ
+  `sync.js` (ls, showToast, getAllFromDB, sanitizeSessionForBackup,
+  bumpSettingsTimestamps/bumpKeyTimestamps, readDeletedVectorIds, getGoogleKeysList + names,
+  getOpenRouter/Explabs/Nvidia/Cohere keys + names, getExternalConfigsObj, getDOM, pushGistData,
+  performSmartSync, gistPatInput/gistIdInput/gistStatusText/gistLastTime). Pure move, zero behavior
+  change.
+- **File sửa**: `js/sync.js` (thay khối bằng `gistPush.configure()` + `wireGistPush()`),
+  `js/module-loader.js` (nạp `sync-gist-push.js` trước `sync.js`, bump query sync.js v=163),
+  `scripts/build-web.mjs` (thêm vào LAZY), `test/jvenc-roundtrip.test.js` +
+  `test/sync-merge.test.js` (nạp module mới trước `sync.js` trong loader giả), `boicanhduan.json`
+  (đăng ký file mới + cập nhật mô tả), Android assets đồng bộ qua `sync-assets`.
+- **Xác minh**: `npm test` (53 file / 459 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (exit 0), `npm run check-bundle` (JS 963.2 KB, CSS 166.8 KB, tổng 1130.0 KB,
+  JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 191 file, exit 0),
+  `npm run check-assets` (191 file khớp, exit 0). Không bump version, không commit/push.
+
 ## 2026-12-21 — Wave C: tách khối Google backend khỏi `js/send-pipeline.js` (vòng 5)
 
 - **Mục tiêu**: thu gọn god-file `js/send-pipeline.js` (~1824 → ~1677 dòng) bằng cách tách khối

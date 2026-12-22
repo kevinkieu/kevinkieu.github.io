@@ -249,6 +249,14 @@
   } = syncMergeCore;
 
   // --- GITHUB GIST CLOUD SYNC CONTROLLER (2-WAY SMART MERGE & AUTO SYNC) ---
+  // Wave C round 7: updateSyncHeaderStatus + mergeDynamicProviders tách sang
+  // js/sync-cloud-controller.js (nạp trước sync.js). DOM refs + state giữ lại
+  // vì performSmartSync mutate trực tiếp.
+  const cloudCtrl = window.JarvisSyncCloudController;
+  cloudCtrl.configure({
+    $,
+    ls,
+  });
   const cloudSyncModal = $('cloud-sync-modal');
   const gistPatInput = $('gist-pat-input');
   const gistIdInput = $('gist-id-input');
@@ -257,47 +265,9 @@
   const gistAutoSyncToggle = $('gist-auto-sync-toggle');
 
   let _isSyncing = false;
-  let _autoSyncTimer = null;
   let _gistRateLimitedUntil = 0;
 
-  function updateSyncHeaderStatus() {
-    const headerSyncBtn = $('btn-cloud-sync-header');
-    const timeSpan = $('header-sync-time');
-    if (!timeSpan) return;
-
-    const rawTs = ls.getItem('jarvis_gist_last_sync_timestamp');
-    if (!rawTs) {
-      timeSpan.innerText = '';
-      return;
-    }
-
-    const ts = parseInt(rawTs, 10);
-    if (isNaN(ts) || ts <= 0) {
-      timeSpan.innerText = '';
-      return;
-    }
-
-    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-    let text = '';
-    if (diffSec < 60) {
-      text = 'Vừa xong';
-    } else if (diffSec < 3600) {
-      const mins = Math.floor(diffSec / 60);
-      text = `${mins}p trước`;
-    } else if (diffSec < 86400) {
-      const hours = Math.floor(diffSec / 3600);
-      text = `${hours}h trước`;
-    } else {
-      const days = Math.floor(diffSec / 86400);
-      text = `${days}d trước`;
-    }
-
-    timeSpan.innerText = `(${text})`;
-    const fullDate = ls.getItem('jarvis_gist_last_sync') || new Date(ts).toLocaleString('vi-VN');
-    if (headerSyncBtn) {
-      headerSyncBtn.title = `Đồng bộ Cloud Gist · Lần cuối: ${fullDate}`;
-    }
-  }
+  const updateSyncHeaderStatus = cloudCtrl.updateSyncHeaderStatus;
   window.updateSyncHeaderStatus = updateSyncHeaderStatus;
 
   // Wave C: lớp vận chuyển HTTP Gist (fetch/push/backoff/nén payload) tách sang
@@ -313,72 +283,7 @@
   const pushGistData = gistTransport.pushGistData;
 
   // 2-WAY SMART MERGE (HỢP NHẤT DỮ LIỆU ĐA THIẾT BỊ - KHÔNG CHỚP MÀN HÌNH)
-  function mergeDynamicProviders(remoteDP) {
-    if (
-      !remoteDP ||
-      typeof remoteDP !== 'object' ||
-      typeof window.DynamicProviders?.importConfig !== 'function'
-    ) {
-      return false;
-    }
-    const localTs =
-      typeof window.DynamicProviders?.getUpdatedAt === 'function'
-        ? window.DynamicProviders.getUpdatedAt()
-        : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0;
-    const cloudTs = parseInt(remoteDP.updatedAt || '0', 10) || 0;
-    const cloudHasData =
-      Object.keys(remoteDP.providers || {}).length > 0 ||
-      Object.keys(remoteDP.models || {}).length > 0;
-
-    // Cloud mới hơn: thay thế toàn bộ (additions + modifications + deletions).
-    if (cloudHasData && cloudTs > 0 && cloudTs > localTs) {
-      window.DynamicProviders.importConfig(remoteDP, { merge: false });
-      return true;
-    }
-
-    // Legacy: cả hai phía đều không có timestamp -> chỉ thêm mục Cloud có mà máy chưa có.
-    if (cloudHasData && localTs === 0 && cloudTs === 0) {
-      const localDP =
-        (typeof window.DynamicProviders.exportConfig === 'function'
-          ? window.DynamicProviders.exportConfig(false)
-          : null) || {};
-      const localProv = localDP.providers || {};
-      const localModels = localDP.models || {};
-      const missingDP = { providers: {}, models: {} };
-      Object.entries(remoteDP.providers || {}).forEach(([id, p]) => {
-        if (!localProv[id]) missingDP.providers[id] = p;
-        else if (p.usage && typeof window.saveProviderUsage === 'function') {
-          window.saveProviderUsage(id, p.usage);
-        }
-      });
-      Object.entries(remoteDP.models || {}).forEach(([id, m]) => {
-        if (!localModels[id]) missingDP.models[id] = m;
-      });
-      const nProv = Object.keys(missingDP.providers).length;
-      const nModel = Object.keys(missingDP.models).length;
-      if (nProv || nModel) {
-        window.DynamicProviders.importConfig(missingDP, { merge: true });
-        return true;
-      }
-      return false;
-    }
-
-    // Local mới hơn hoặc bằng: không import provider/model từ Cloud; giữ trạng thái local.
-    // Chỉ restore usage cho provider đã có (không import providers/models).
-    if (remoteDP.providers) {
-      Object.entries(remoteDP.providers).forEach(([id, p]) => {
-        if (
-          typeof window.DynamicProviders?.getProvider === 'function' &&
-          window.DynamicProviders.getProvider(id) &&
-          p.usage &&
-          typeof window.saveProviderUsage === 'function'
-        ) {
-          window.saveProviderUsage(id, p.usage);
-        }
-      });
-    }
-    return false;
-  }
+  const mergeDynamicProviders = cloudCtrl.mergeDynamicProviders;
 
   async function performSmartSync({ silent = false } = {}) {
     if (_isSyncing) return;
@@ -1437,30 +1342,34 @@
     }
   }
 
-  // Tự động lên lịch đồng bộ ngầm (Debounced Auto-Sync)
-  function scheduleAutoSync(delay = 10000) {
-    if (_isSyncing) return;
-    if (_gistRateLimitedUntil && Date.now() < _gistRateLimitedUntil) return;
-    if (_gistRateLimitedUntil && Date.now() >= _gistRateLimitedUntil) {
+  // Wave C round 6: scheduleAutoSync + cloud-sync modal + auto-sync startup tách sang
+  // js/sync-cloud-modal.js (nạp trước sync.js trong module-loader). State _isSyncing /
+  // _gistRateLimitedUntil giữ trong sync.js (performSmartSync mutate trực tiếp), module
+  // nhận qua accessor callbacks.
+  const cloudModal = window.JarvisSyncCloudModal;
+  cloudModal.configure({
+    ls,
+    showToast,
+    cloudSyncModal,
+    oLay,
+    gistPatInput,
+    gistIdInput,
+    gistStatusText,
+    gistLastTime,
+    gistAutoSyncToggle,
+    performSmartSync,
+    updateSyncHeaderStatus,
+    isSyncing: () => _isSyncing,
+    gistRateLimitedUntil: () => _gistRateLimitedUntil,
+    clearGistRateLimited: () => {
       _gistRateLimitedUntil = 0;
-    }
-    if (ls.getItem('jarvis_auto_sync_cloud') === 'false') return;
-    const pat = (ls.getItem('jarvis_gist_pat') || '').trim();
-    const gistId = (ls.getItem('jarvis_gist_id') || '').trim();
-    if (!pat || !gistId) return;
-
-    clearTimeout(_autoSyncTimer);
-    _autoSyncTimer = setTimeout(() => {
-      if (_isSyncing) return;
-      console.log('[Auto-Sync] Đang tự động đồng bộ ngầm dữ liệu mới lên Cloud...');
-      performSmartSync({ silent: true }).catch(() => {});
-    }, delay);
-  }
+    },
+  });
 
   // Expose cho module khác (như rag.js) gọi đồng bộ ngầm
   window.JarvisSync = {
     performSmartSync,
-    scheduleAutoSync,
+    scheduleAutoSync: cloudModal.scheduleAutoSync,
     // Bể key provider: mở ra để test hồi quy vòng obfuscate JVENC_ (export → sync → restore).
     getSlotKeysList,
     setSlotKeysList,
@@ -1472,249 +1381,39 @@
     mergeDynamicProviders,
   };
 
-  function closeCloudSyncModal() {
-    if (!cloudSyncModal) return false;
-    if (cloudSyncModal.open && window.__jarvisTopModalDialog?.() !== cloudSyncModal) return false;
-    return window.__jarvisCloseModalDialog?.(cloudSyncModal);
-  }
-
-  // Khởi tạo trạng thái modal Cloud Sync
-  const openCloudSyncModal = () => {
-    if (!cloudSyncModal.__jarvisDialogEventsBound) {
-      cloudSyncModal.__jarvisDialogEventsBound = true;
-      cloudSyncModal.addEventListener('click', e => {
-        if (e.target === cloudSyncModal && window.__jarvisTopModalDialog?.() === cloudSyncModal)
-          closeCloudSyncModal();
-      });
-      cloudSyncModal.addEventListener('cancel', e => {
-        e.preventDefault();
-        if (window.__jarvisTopModalDialog?.() === cloudSyncModal) closeCloudSyncModal();
-      });
-      const closeBtn = cloudSyncModal.querySelector('.close-btn');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', e => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (window.__jarvisTopModalDialog?.() === cloudSyncModal) closeCloudSyncModal();
-        });
-      }
-    }
-
-    window.__jarvisOpenModalDialog?.(cloudSyncModal);
-    if (oLay && cloudSyncModal.dataset.jarvisDialogFallback === 'true')
-      oLay.style.display = 'block';
-    gistPatInput.value = ls.getItem('jarvis_gist_pat') || '';
-    gistIdInput.value = ls.getItem('jarvis_gist_id') || '';
-
-    if (gistAutoSyncToggle) {
-      gistAutoSyncToggle.checked = ls.getItem('jarvis_auto_sync_cloud') !== 'false';
-      gistAutoSyncToggle.onchange = () => {
-        ls.setItem('jarvis_auto_sync_cloud', gistAutoSyncToggle.checked ? 'true' : 'false');
-        showToast(
-          gistAutoSyncToggle.checked
-            ? 'Đã bật tự động đồng bộ 2 chiều ngầm!'
-            : 'Đã tắt tự động đồng bộ ngầm',
-          'info'
-        );
-        if (gistAutoSyncToggle.checked) scheduleAutoSync(5000);
-      };
-    }
-
-    const last = ls.getItem('jarvis_gist_last_sync');
-    if (last) {
-      gistStatusText.innerText = 'Đã kết nối Gist';
-      gistStatusText.style.color = '#10b981';
-      gistLastTime.innerText = `Lần cuối: ${last}`;
-    } else {
-      gistStatusText.innerText = 'Chưa đồng bộ';
-      gistStatusText.style.color = 'var(--text-muted)';
-      gistLastTime.innerText = '--:--';
-    }
-  };
-
-  // Inline onclick (và stub của module-loader) cần hàm này ở phạm vi window
-  window.openCloudSyncModal = openCloudSyncModal;
-  window.closeCloudSyncModal = closeCloudSyncModal;
-
-  if ($('btn-open-cloud-sync')) $('btn-open-cloud-sync').onclick = openCloudSyncModal;
-  if ($('btn-cloud-sync-header')) $('btn-cloud-sync-header').onclick = openCloudSyncModal;
-  if ($('btn-cloud-sync-chip')) $('btn-cloud-sync-chip').onclick = openCloudSyncModal;
-  const wireCloudFromSettings = () => {
-    const btn = $('btn-open-cloud-from-settings');
-    if (btn) {
-      btn.onclick = () => {
-        if (typeof window.closeSettingsModal === 'function') window.closeSettingsModal();
-        else {
-          const sm = $('settings-modal');
-          if (sm) sm.style.display = 'none';
-        }
-        openCloudSyncModal();
-      };
-    }
-  };
-  wireCloudFromSettings();
-  document.addEventListener('jarvis:partial-injected', e => {
-    if (e.detail?.name === 'settings') wireCloudFromSettings();
+  // Wave C: khối wiring nút Gist push/sync tách sang js/sync-gist-push.js
+  // (nạp trước sync.js trong module-loader). Deps inject qua configure() để giữ
+  // nguyên hành vi: PAT eye, copy Gist ID, nút đồng bộ 2 chiều, PUSH TO GIST.
+  const gistPush = window.JarvisSyncGistPush;
+  gistPush.configure({
+    $,
+    ls,
+    showToast,
+    getAllFromDB,
+    sanitizeSessionForBackup,
+    bumpSettingsTimestamps,
+    bumpKeyTimestamps,
+    readDeletedVectorIds,
+    getGoogleKeysList,
+    getOpenRouterKeysList,
+    getExplabsKeysList,
+    getNvidiaKeysList,
+    getCohereKeysList,
+    getGoogleKeyNamesList,
+    getOpenRouterKeyNamesList,
+    getExplabsKeyNamesList,
+    getNvidiaKeyNamesList,
+    getCohereKeyNamesList,
+    getExternalConfigsObj,
+    getDOM,
+    pushGistData,
+    performSmartSync,
+    gistPatInput,
+    gistIdInput,
+    gistStatusText,
+    gistLastTime,
   });
-
-  if ($('btn-toggle-pat-eye'))
-    $('btn-toggle-pat-eye').onclick = () => {
-      gistPatInput.type = gistPatInput.type === 'password' ? 'text' : 'password';
-    };
-
-  if ($('btn-copy-gist-id'))
-    $('btn-copy-gist-id').onclick = () => {
-      const id = gistIdInput.value.trim();
-      if (!id) return showToast('Chưa có Gist ID!', 'warning');
-      navigator.clipboard.writeText(id);
-      showToast('Đã sao chép Gist ID!');
-    };
-
-  // NÚT CHÍNH: ĐỒNG BỘ 2 CHIỀU (SMART SYNC & MERGE)
-  if ($('btn-gist-sync')) {
-    $('btn-gist-sync').onclick = async () => {
-      await performSmartSync({ silent: false });
-    };
-  }
-
-  // PUSH TO GIST (GHI ĐÈ CLOUD - BACKUP THỦ CÔNG)
-  if ($('btn-gist-push'))
-    $('btn-gist-push').onclick = async () => {
-      const pat = gistPatInput.value.trim();
-      if (!pat) return showToast('Vui lòng nhập GitHub Personal Access Token (PAT)!', 'warning');
-      let gistId = gistIdInput.value.trim();
-
-      const btn = $('btn-gist-push');
-      btn.innerHTML = `<span>Đang đẩy lên...</span> ⏳`;
-      btn.disabled = true;
-
-      try {
-        const allSessions = await getAllFromDB();
-        const cleanSessions = allSessions.map(sanitizeSessionForBackup);
-
-        let allKnowledge = [];
-        if (window.JarvisRAG && typeof window.JarvisRAG.getAllKnowledge === 'function') {
-          try {
-            allKnowledge = await window.JarvisRAG.getAllKnowledge();
-          } catch (kErr) {
-            console.warn('Lỗi trích xuất Kho tri thức:', kErr);
-          }
-        }
-
-        let allMemoryEpisodes = [];
-        let allMemoryFacts = [];
-        let allKgEntities = [];
-        let allKgEdges = [];
-        try {
-          if (typeof window.getAllMemoryEpisodes === 'function')
-            allMemoryEpisodes = await window.getAllMemoryEpisodes();
-          if (typeof window.getAllMemoryFacts === 'function')
-            allMemoryFacts = await window.getAllMemoryFacts();
-          if (typeof window.getAllKgEntities === 'function')
-            allKgEntities = await window.getAllKgEntities();
-          if (typeof window.getAllKgEdges === 'function') allKgEdges = await window.getAllKgEdges();
-        } catch (mErr) {
-          console.warn('Lỗi trích xuất Memory/KG:', mErr);
-        }
-
-        const _settingsTs2 = bumpSettingsTimestamps();
-        const _keyTs2 = bumpKeyTimestamps();
-        const backupData = {
-          version: 2,
-          app: 'Jarvis AI',
-          timestamp: new Date().toISOString(),
-          timeReadable: new Date().toLocaleString('vi-VN'),
-          device: 'ontouchstart' in window ? 'Mobile' : 'Desktop',
-          sessions: cleanSessions,
-          activeId: window.activeId,
-          customPrompts: JSON.parse(ls.getItem('jarvis_custom_prompts') || '[]'),
-          folders: JSON.parse(ls.getItem('jarvis_folders') || '["Mặc định"]'),
-          knowledgeBase: allKnowledge,
-          deletedVectorIds: Array.from(readDeletedVectorIds()),
-          memoryEpisodes: allMemoryEpisodes,
-          memoryFacts: allMemoryFacts,
-          kgEntities: allKgEntities,
-          kgEdges: allKgEdges,
-          medications: JSON.parse(ls.getItem('jarvis_medications') || '[]'),
-          medHistory: JSON.parse(ls.getItem('jarvis_med_history') || '[]'),
-          keyUsageFlash:
-            typeof window.loadKeyUsageData === 'function' ? window.loadKeyUsageData() : null,
-          keyUsageOpenRouter:
-            typeof window.loadOpenRouterUsageData === 'function'
-              ? window.loadOpenRouterUsageData()
-              : null,
-          keyUsageExplabs:
-            typeof window.loadExplabsUsageData === 'function'
-              ? window.loadExplabsUsageData()
-              : null,
-          keyUsageNvidia:
-            typeof window.loadNvidiaUsageData === 'function' ? window.loadNvidiaUsageData() : null,
-          keyUsageCohere:
-            typeof window.loadCohereUsageData === 'function' ? window.loadCohereUsageData() : null,
-          settings: {
-            keys: getGoogleKeysList(true),
-            keyNames: getGoogleKeyNamesList(),
-            openRouterKeys: getOpenRouterKeysList(true),
-            openRouterKeyNames: getOpenRouterKeyNamesList(),
-            explabsKeys: getExplabsKeysList(true),
-            explabsKeyNames: getExplabsKeyNamesList(),
-            nvidiaKeys: getNvidiaKeysList(true),
-            nvidiaKeyNames: getNvidiaKeyNamesList(),
-            cohereKeys: getCohereKeysList(true),
-            cohereKeyNames: getCohereKeyNamesList(),
-            externalConfigs: getExternalConfigsObj(true),
-            dynamicProviders: window.DynamicProviders?.exportConfig(true),
-            dynamicProvidersUpdatedAt:
-              typeof window.DynamicProviders?.getUpdatedAt === 'function'
-                ? window.DynamicProviders.getUpdatedAt()
-                : parseInt(ls.getItem('jarvis_dynamic_providers_updated_at') || '0', 10) || 0,
-            personaConfig: ls.getItem('jarvis_persona_config') || '',
-            model: getDOM().model?.value || 'gemini-3.6-flash',
-            // Provider đã chọn (model id có thể trùng giữa nhiều provider)
-            modelProvider: window.DynamicProviders?.getSelectedModelProvider?.() || null,
-            searchEngine: getDOM().searchEngineSel?.value || 'tavily',
-            globalContext: getDOM().globContext?.value || '',
-            systemInstruction: getDOM().sysInst?.value || '',
-            theme: ls.getItem('jarvis_theme') || 'auto',
-            autoLearnMemory: ls.getItem('jarvis_auto_learn_memory') || 'true',
-            ragEnabled: ls.getItem('jarvis_rag_enabled') || 'true',
-            autoSyncCloud: ls.getItem('jarvis_auto_sync_cloud') || 'true',
-            settingsUpdatedAt: _settingsTs2,
-            keyUpdatedAt: _keyTs2,
-          },
-        };
-
-        gistId = await pushGistData(pat, gistId, backupData);
-        gistIdInput.value = gistId;
-
-        const timeStr = new Date().toLocaleString('vi-VN');
-        ls.setItem('jarvis_gist_pat', pat);
-        ls.setItem('jarvis_gist_id', gistId);
-        ls.setItem('jarvis_gist_last_sync', timeStr);
-        ls.setItem('jarvis_gist_last_sync_timestamp', String(Date.now()));
-
-        const kCount = allKnowledge.length ? `, ${allKnowledge.length} tri thức` : '';
-        gistStatusText.innerText = `Đã sao lưu (${allSessions.length} phiên${kCount})`;
-        gistStatusText.style.color = '#10b981';
-        gistLastTime.innerText = `Lần cuối: ${timeStr}`;
-
-        showToast(`Đã ghi đè Cloud thành công! Gist ID: ${gistId}`, 'success');
-      } catch (err) {
-        let msg = err.message;
-        if (
-          err.name === 'TimeoutError' ||
-          err.name === 'AbortError' ||
-          msg?.includes('timeout') ||
-          msg?.includes('aborted')
-        ) {
-          msg = 'Kết nối GitHub Gist bị timeout (15s). Kiểm tra mạng hoặc thử lại sau.';
-        }
-        showToast(`Lỗi đẩy lên Cloud: ${msg}`, 'danger');
-      } finally {
-        btn.innerHTML = `☁️ Ghi đè Cloud (Backup)`;
-        btn.disabled = false;
-      }
-    };
+  gistPush.wireGistPush();
 
   // PULL FROM GIST (GHI ĐÈ MÁY - RESTORE THỦ CÔNG)
   // Wave C: toàn bộ luồng restore "Ghi đè Máy" tách sang js/sync-cloud-restore.js
@@ -1760,28 +1459,6 @@
   });
   cloudRestore.wirePullButton(gistPullBtn);
 
-  // Tự động cập nhật nhãn thời gian đồng bộ trên thanh tiêu đề
-  updateSyncHeaderStatus();
-  setInterval(updateSyncHeaderStatus, 60000);
-
-  // Tự động kiểm tra & đồng bộ 2 chiều ngầm khi khởi động ứng dụng (Startup Sync - 1 lần duy nhất sau 5 giây)
-  setTimeout(() => {
-    if (
-      ls.getItem('jarvis_auto_sync_cloud') !== 'false' &&
-      ls.getItem('jarvis_gist_pat') &&
-      ls.getItem('jarvis_gist_id')
-    ) {
-      console.log('[Auto-Sync] Kiểm tra và đồng bộ ngầm khi mở app...');
-      performSmartSync({ silent: true })
-        .catch(() => {})
-        .finally(() => {
-          window.__jarvisStartupSyncDone = true;
-          window.dispatchEvent(new Event('jarvis:startup-sync-done'));
-        });
-    } else {
-      // Không có cấu hình sync: vẫn đánh dấu hoàn tất để auto-cleanup không chờ mãi
-      window.__jarvisStartupSyncDone = true;
-      window.dispatchEvent(new Event('jarvis:startup-sync-done'));
-    }
-  }, 5000);
+  // Wave C round 6: modal wiring + auto-sync startup tách sang js/sync-cloud-modal.js
+  cloudModal.wireCloudModal();
 })();

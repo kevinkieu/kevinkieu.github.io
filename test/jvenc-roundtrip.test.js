@@ -71,6 +71,9 @@ describe('JVENC_ - vòng obfuscate giữa cipher / key-config-sync / export / sy
     load('js/sync-merge-core.js');
     load('js/sync-gist-transport.js');
     load('js/sync-cloud-restore.js');
+    load('js/sync-gist-push.js');
+    load('js/sync-cloud-modal.js');
+    load('js/sync-cloud-controller.js');
     const restoreIds = stubDocumentIds();
     try {
       load('js/sync.js');
