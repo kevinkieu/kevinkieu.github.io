@@ -112,6 +112,7 @@ const LAZY = [
   'dynamic-providers-crud.js',
   'dynamic-providers-config-sync.js',
   'dynamic-providers-runtime.js',
+  'api-key-pool-ui.js',
   'api-key-checks.js',
   'sync-cloud-controller.js',
   'sync-local-ahead.js',

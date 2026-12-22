@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 function loadApiKeysModule() {
+  const poolUi = fs.readFileSync(path.resolve(process.cwd(), 'js/api-key-pool-ui.js'), 'utf8');
+  eval(poolUi);
   const checks = fs.readFileSync(path.resolve(process.cwd(), 'js/api-key-checks.js'), 'utf8');
   eval(checks);
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/api-keys.js'), 'utf8');

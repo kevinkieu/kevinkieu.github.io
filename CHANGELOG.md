@@ -1,3 +1,27 @@
+## 2026-12-22 — Wave C: tách UI bể key & slot selector khỏi `js/api-keys.js` (vòng 2)
+
+- **Mục tiêu**: thu gọn `js/api-keys.js` (1218 → 914 dòng) bằng cách tách khối UI render bảng nhập
+  key và menu chọn slot dùng chung sang module riêng, giữ nguyên hành vi và toàn bộ exports trên
+  `window.*`. Không bump app version, không commit/push.
+- **Khối tách**: `renderGoogleKeysContainer`, `renderOpenRouterKeysContainer`,
+  `renderExplabsKeysContainer`, `renderNvidiaKeysContainer`, `renderCohereKeysContainer`,
+  `renderAllKeyContainers`, `SLOT_SELECT_GROUPS`, `getSlotUsage`, `collectSlotKeys`,
+  `renderSlotSelects`, `refreshSlotKeySelects`, `KEY_POOL_MENUS`, `activeKeyPoolKind`,
+  `googleKeyPoolHint`, `slotHint`, `renderKeyPoolMenu`. Không đụng logic lưu key, `JVENC_` / `JVKS_`
+  obfuscation/encryption, `validateGoogleKeyFormat` hay đồng bộ Gist/backup.
+- **File mới**: `js/api-key-pool-ui.js` (395 dòng, classic IIFE expose
+  `window.JarvisApiKeyPoolUI = { configure, renderAllKeyContainers, SLOT_SELECT_GROUPS, renderSlotSelects, refreshSlotKeySelects, renderKeyPoolMenu }`)
+  — nhận deps qua `configure()` từ `js/api-keys.js`; nạp trước `api-key-checks.js` / `api-keys.js`
+  trong `index.html` và thêm vào `LAZY` của `scripts/build-web.mjs`.
+- **File sửa**: `js/api-keys.js`, `index.html`, `scripts/build-web.mjs`,
+  `test/api-key-validation.test.js`, `boicanhduan.json`; đồng bộ Android assets qua `sync-assets`.
+- **Xác minh**: `node --check` 2 file exit 0; `npm test` (53 file / 457 pass, exit 0);
+  `npm run typecheck` exit 0; `npm run build:web` (48 module, 22 script cổ điển, bundle 388.0 KB,
+  dist JS 932.3 KB, hash 03ae7179, exit 0); `npm run check-bundle` (JS 1010.9 KB trong ngân sách
+  1100 KB, CSS 165.9 KB, tổng 1176.9 KB, exit 0); `npm run sync-assets` (4 file cập nhật, tổng 205
+  file, exit 0); `npm run check-assets` (205 file khớp, exit 0); `npm run check-map` (268 đường dẫn,
+  exit 0).
+
 ## 2026-12-22 — Wave C: tách audio/media/camera/barge-in khỏi `js/live.js` (vòng 2)
 
 - **Mục tiêu**: thu gọn `js/live.js` (1199 → 1001 dòng) bằng cách tách khối xử lý audio/media,
