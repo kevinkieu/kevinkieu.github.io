@@ -14,6 +14,7 @@ describe('rebuildModelSelect — default model guard', () => {
     loadModule('js/provider-registry.js');
     loadModule('js/model-registry.js');
     loadModule('js/dynamic-providers-crud.js');
+    loadModule('js/dynamic-providers-config-sync.js');
     loadModule('js/dynamic-providers.js');
   });
 

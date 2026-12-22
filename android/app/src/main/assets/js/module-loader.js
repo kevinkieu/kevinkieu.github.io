@@ -51,6 +51,7 @@
         './js/memory-tiers.js?v=1',
         './js/rag/search-modal-controller.js?v=1',
         './js/rag/knowledge-ui.js?v=1',
+        './js/rag/vector-store.js?v=1',
         './js/rag.js?v=89',
         './js/rag/extraction-ui.js?v=1',
       ],

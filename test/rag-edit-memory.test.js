@@ -64,6 +64,11 @@ function loadRag() {
     'utf8'
   );
   new Function(knowledgeUiCode)();
+  const vectorStoreCode = fs.readFileSync(
+    path.resolve(process.cwd(), 'js/rag/vector-store.js'),
+    'utf8'
+  );
+  new Function(vectorStoreCode)();
   const code = fs.readFileSync(path.resolve(process.cwd(), 'js/rag.js'), 'utf8');
   new Function(code)();
   ragLoaded = true;

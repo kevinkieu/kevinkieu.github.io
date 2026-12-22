@@ -1,3 +1,112 @@
+## 2026-12-22 — Wave C: tách search bar + sidebar/model wiring + boot skeleton khỏi `js/app.js` (vòng 6)
+
+- **Mục tiêu**: thu gọn god-file `js/app.js` (1478 → 1252 dòng) bằng cách tách khối tự chứa ~228
+  dòng (dòng 768–995) sang module riêng, giữ nguyên tuyệt đối hành vi tìm kiếm, wiring model/phiên
+  và boot skeleton.
+- **Khối tách**: thanh tìm kiếm header (`.header-search-bar`, `#btn-global-search`, Enter/Escape/
+  click ngoài, mở search modal theo query), tìm kiếm sidebar (`#sidebar-search-input`/
+  `#sidebar-search-btn`/`#sidebar-search-count`), đổi `#model-select` (lưu `thkMap`, global model,
+  provider, quota UI), wiring `#engine-select`/`#system-instruction`/`#global-context`/
+  `#toggle-search`/`#thinking`, `#btn-toggle-session-memory` + `#session-select`, skeleton chat
+  (`#jarvis-chat-skeleton`), ẩn splash, idle bootstrap `loadSess`, fallback 8s và
+  `initSelectionToolbar()`.
+- **File mới**: `js/app-search-bootstrap-controller.js` (259 dòng, IIFE eager module nạp ngay sau
+  `app.js` trong `index.html`, nhận alias `DOM`/`showToast`/`saveToDB`/`app*` từ `window`, expose
+  `window.__hideChatSkeleton` như cũ). Không cần module-loader stub; file vào bundle qua danh sách
+  module `index.html`.
+- **File sửa**: `js/app.js` (thay khối bằng comment trỏ sang module mới), `index.html` (thêm script
+  module mới), `boicanhduan.json` (đăng ký file mới), Android assets đồng bộ qua `sync-assets`.
+  Không bump app version, không commit/push.
+- **Xác minh**: `node --check` 2 file (`app.js`, `app-search-bootstrap-controller.js`) exit 0,
+  `npm test` (53 file / 457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web` (cache
+  version 186 → 187, 45 module, 22 script cổ điển, bundle 384.5 KB, dist JS 902.3 KB, hash 3bab7b81,
+  exit 0), `npm run check-bundle` (JS 975.4 KB, CSS 165.9 KB, tổng 1141.3 KB, JS trong ngân sách
+  1100 KB, exit 0), `npm run sync-assets` (4 file cập nhật, 0 file thừa, 198 file, exit 0),
+  `npm run check-assets` (198 file khớp, exit 0), `npm run check-map` (261 đường dẫn, 4 nhóm glob,
+  exit 0).
+
+## 2026-12-22 — Wave C: tách vector store + cosine similarity + HNSW khỏi `js/rag.js` (vòng 7)
+
+- **Mục tiêu**: thu gọn god-file `js/rag.js` (1570 → 1379 dòng) bằng cách tách khối tự chứa ~227
+  dòng (dòng 65–291) sang module riêng, giữ nguyên tuyệt đối hành vi lưu trữ/đọc/xoá vector tri
+  thức, cosine similarity và HNSW narrowing.
+- **Khối tách**: `initVectorDB` (IndexedDB `Jarvis_Vector_DB`/`knowledge_vectors` v1, index
+  type/docName/createdAt), `recordDeletedVectorId` (tombstone `jarvis_deleted_vector_ids`, cap 500),
+  `saveVectorItem`, `getAllVectorItems`, `deleteVectorItem`, `deleteDocumentVectors`,
+  `clearAllVectorDB`, `importKnowledgeItems` (scheduleAutoSync sau ghi/xoá, bỏ qua tombstone khi
+  import, gọi lại render memory/docs), `cosineSimilarity`, `ensureVectorIndexFactory` +
+  `narrowWithHnsw` (load index persist, build mới, cache theo số item + số chiều).
+- **File mới**: `js/rag/vector-store.js` (285 dòng, classic IIFE expose
+  `window.JarvisRAGVectorStore`; `configure()` nhận `renderMemoryList`, `renderDocsList` từ
+  `js/rag.js`; LAZY trong `scripts/build-web.mjs` + nạp lazy trước `rag.js` trong
+  `js/module-loader.js`). Dynamic import `./rag/vector-index.js` chỉnh thành `./vector-index.js` cho
+  đúng vị trí thư mục mới; giữ nguyên URL script `./js/rag/vector-index.js`.
+- **File sửa**: `js/rag.js` (thay khối bằng bridge `window.JarvisRAGVectorStore` + wrapper cùng tên,
+  public API `window.JarvisRAG` không đổi), `js/module-loader.js`, `scripts/build-web.mjs`,
+  `test/memory-dedup.test.js` + `test/rag-edit-memory.test.js` (nạp thêm module mới trước `rag.js`),
+  `boicanhduan.json` (đăng ký file mới + cập nhật mô tả), Android assets đồng bộ qua `sync-assets`.
+  Không bump app version, không commit/push.
+- **Xác minh**: `node --check` 6 file (`rag.js`, `rag/vector-store.js`, `module-loader.js`,
+  `build-web.mjs`, 2 test) exit 0, `npm test` (53 file / 457 pass, exit 0), `npm run typecheck`
+  (exit 0), `npm run build:web` (cache version 185 → 186, 44 module, 22 script cổ điển, bundle 384.3
+  KB, dist JS 902.1 KB, hash 40f3bd37, exit 0), `npm run check-bundle` (JS 975.2 KB, CSS 165.9 KB,
+  tổng 1141.2 KB, JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập nhật, 0
+  file thừa, 197 file, exit 0), `npm run check-assets` (197 file khớp, exit 0), `npm run check-map`
+  (260 đường dẫn, 4 nhóm glob, exit 0).
+
+## 2026-12-22 — Wave C: tách export/import cấu hình + migration khỏi `js/dynamic-providers.js` (vòng 2)
+
+- **Mục tiêu**: thu gọn god-file `js/dynamic-providers.js` (1564 → 1311 dòng) bằng cách tách khối tự
+  chứa ~283 dòng (dòng 1160–1441) sang module riêng, giữ nguyên tuyệt đối hành vi export/import cấu
+  hình backup/Gist và các migration một lần; không đụng phần build send-pipeline đang dở.
+- **Khối tách**: `exportConfig` (xuất provider/model + key/name + usage, obfuscate JVENC_ khi cần),
+  `importConfig` (merge/ghi đè, dọn slot key + usage provider bị xóa, khôi phục extraHeaders, gọi
+  `init()`), `migrateFromStatic` (thêm NVIDIA/OpenRouter/Cohere một lần, gắn prefix registry),
+  `migrateKeyPrefixes` (hợp nhất kho key cũ `_api_*` sang prefix registry, gọi ngay khi module nạp).
+- **File mới**: `js/dynamic-providers-config-sync.js` (326 dòng, classic IIFE expose
+  `window.JarvisDynamicProvidersConfigSync`, nhận deps qua `configure()` từ
+  `js/dynamic-providers.js`, LAZY trong `scripts/build-web.mjs`). Không cần module-loader stub vì
+  nạp trước `dynamic-providers.js` trong `index.html` như pattern `dynamic-providers-crud.js`.
+- **File sửa**: `js/dynamic-providers.js` (thay khối bằng bridge configure + destructure, giữ nguyên
+  public API `window.DynamicProviders`), `index.html` (thêm script module mới), `test/`
+  (`dynamic-providers.test.js`, `model-select-default.test.js`, `sync-merge.test.js` nạp thêm module
+  mới trước `dynamic-providers.js`), `boicanhduan.json` (đăng ký file mới), Android assets đồng bộ
+  qua `sync-assets`. Không bump app version, không commit/push.
+- **Xác minh**: `node --check` 3 file (`dynamic-providers-config-sync.js`, `dynamic-providers.js`,
+  `dynamic-providers.test.js`) exit 0, `npm test` (53 file / 457 pass, exit 0), `npm run typecheck`
+  (exit 0), `npm run build:web` (cache version 184 → 185, 44 module, 22 script cổ điển, bundle 384.3
+  KB, dist JS 905.3 KB, hash 2bffed87, exit 0), `npm run check-bundle` (JS 974.1 KB, CSS 165.9 KB,
+  tổng 1140.0 KB, JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (4 file cập nhật, 0
+  file thừa, 196 file, exit 0), `npm run check-assets` (196 file khớp, exit 0), `npm run check-map`
+  (259 đường dẫn, 4 nhóm glob, exit 0).
+
+## 2026-12-22 — Wave C: tách chọn API key + helper ảnh/nhãn model khỏi `js/send-pipeline.js` (vòng 6)
+
+- **Mục tiêu**: thu gọn god-file `js/send-pipeline.js` (1654 → 1433 dòng) bằng cách tách khối tự
+  chứa ~230 dòng (dòng 151–380) sang module riêng, giữ nguyên tuyệt đối hành vi chọn khóa/ảnh/nhãn
+  model, không đụng guard chống gửi trùng `__composerSendStarting` và
+  `__jarvisSendPipelineClickBound`.
+- **Khối tách**: `getModelLabel` (nhãn model từ provider/DOM), `isImageRejection` +
+  `notifyImagesUnsupported` (nhận diện từ chối ảnh + toast đúng tên model, retry không ảnh),
+  `resolveSendKeys` (chọn key Google theo slot/session + Interactions `assignedApiKey`, xoay key
+  gateway OpenAI-compatible và Explabs, fallback `auxGoogleKey` cho auto-name/RAG). Khi thiếu key
+  trả `{ ok: false, result }` để pipeline dừng đúng như `return showToast(...)` cũ.
+- **File mới**: `js/send-key-resolver.js` (260 dòng, ES module, LAZY trong `scripts/build-web.mjs`)
+  — export `getModelLabel`, `isImageRejection`, `notifyImagesUnsupported`, `resolveSendKeys`. Không
+  cần module-loader stub vì được `send-pipeline.js` import ES module trực tiếp.
+- **File sửa**: `js/send-pipeline.js` (import module mới, thay khối bằng lời gọi `resolveSendKeys` +
+  wrapper `modelLabelOf`, giữ nguyên `let gKey`/`let keyIndexNum` cho failover),
+  `scripts/build-web.mjs` (thêm `send-key-resolver.js` vào LAZY), `boicanhduan.json` (đăng ký file
+  mới + cập nhật mô tả `js/send-pipeline.js`), Android assets đồng bộ qua `sync-assets` (gồm
+  `index.html`/`sw.js` sau build). Không bump app version, không commit/push.
+- **Xác minh**: `node --check js/send-key-resolver.js` + `node --check js/send-pipeline.js` (exit
+  0), `npm test` (53 file / 457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web`
+  (cache version 183 → 184, 43 module, 22 script cổ điển, bundle 383.3 KB, dist JS 899.2 KB, hash
+  b622fef7, exit 0), `npm run check-bundle` (JS 968.0 KB, CSS 165.9 KB, tổng 1133.9 KB, JS trong
+  ngân sách 1100 KB, exit 0), `npm run sync-assets` (2 file cập nhật, 195 file, exit 0),
+  `npm run check-assets` (195 file khớp, exit 0), `npm run check-map` (258 đường dẫn, 4 nhóm glob,
+  exit 0).
+
 ## 2026-12-22 — Tự động tăng cache version (?v= + CACHE_NAME) mỗi lần build web
 
 - **Mục tiêu**: xử lý trình duyệt điện thoại chạy JS cũ sau khi sửa (trước phải bump tay `?v=181`)

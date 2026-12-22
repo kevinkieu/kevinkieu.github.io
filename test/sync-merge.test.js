@@ -185,6 +185,7 @@ describe('sync mergeDynamicProviders', () => {
     load('js/provider-registry.js');
     load('js/model-registry.js');
     load('js/dynamic-providers-crud.js');
+    load('js/dynamic-providers-config-sync.js');
     load('js/dynamic-providers.js');
     load('js/sync-settings-merge.js');
     load('js/sync-merge-core.js');
