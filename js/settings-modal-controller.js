@@ -258,6 +258,9 @@
     if (category === 'giao-dien' && !categoryPage.dataset.svelteSettingsAppearance) {
       window.mountJarvisSettingsAppearance?.(categoryPage);
     }
+    if (category === 'model-api-key' && !categoryPage.dataset.svelteSettingsModelApiKey) {
+      window.mountJarvisSettingsModelApiKey?.(categoryPage);
+    }
 
     // Hide category list, show sub-page
     categoryList.classList.add('hidden');

@@ -3071,3 +3071,17 @@
   failover model hiện có.
 - Thêm regression test cho 403 free-tier, 429 và API key không hợp lệ; không thay đổi guard gửi, ngữ
   cảnh RAG hay lưu nội dung/history.
+
+## 2026-12-23 — Wave C strangler slice 8: trang Model & API Key bằng Svelte island
+
+- Chuyển trang Model & API Key sang `SettingsModelApiKeyPage.svelte`, giữ nguyên outer category,
+  toàn bộ ID/class và markup của key Google, provider/model động, key các provider, proxy NVIDIA và
+  mã hoá at-rest để bridge vanilla hiện có tiếp tục hoạt động.
+- Mount Svelte theo category, tái khởi tạo accordion và phát lại `jarvis:partial-injected` để các
+  listener legacy hydrate trên DOM mới; giữ điều hướng back và các dialog lồng hiện có.
+- Thêm Playwright mobile 390×844 kiểm tra mount, key/provider controls, overflow, back/close và page
+  errors. Không commit/push hoặc bump phiên bản ứng dụng.
+- **Xác minh**: `npm test` 460/460 (54 file), `npm run typecheck`, `npm run build:web`,
+  `npm run check-bundle` (1031.8 KB / 1100 KB), `npm run check-map`, `npm run sync-assets` (5 file,
+  tổng 210), `npm run check-assets` và 7 Playwright Settings mobile E2E pass. Build tự cập nhật
+  cache 205 → 206. Không commit/push, không bump phiên bản ứng dụng.

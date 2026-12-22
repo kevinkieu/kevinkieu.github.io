@@ -62,15 +62,15 @@
   bộ. **God-file splitting cơ bản xong 2026-12-22** (Wave C): file lớn nhất
   `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
   1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline`
-  729 dòng. Tests 460/460 (54 file), Playwright 38 E2E.
+  729 dòng. Tests 460/460 (54 file), Playwright 39 E2E.
 - Đã bỏ hẳn follow-up chips (2026-12-22, xoá `js/follow-up-chips.js`); `scripts/build-web.mjs` tự
   tăng cache version (`?v=` + `CACHE_NAME`) mỗi lần build; workflow APK chỉ build thủ công
   (`workflow_dispatch`), không tự chạy khi push.
-- Wave C Settings Svelte slices 1–7 đã xong: `SettingsNav` (nav 7 danh mục), Tools, ChatLive,
+- Wave C Settings Svelte slices 1–8 đã xong: `SettingsNav` (nav 7 danh mục), Tools, ChatLive,
   MemoryData, System, PersonaVoice (`SettingsPersonaVoicePage`) và Appearance
-  (`SettingsAppearancePage`). Commits slices 1–5 tham chiếu `973804ce`, `c90e4224`, `f73c2f3b`; sửa
-  icon tìm kiếm sidebar nằm trong `973804ce`. Wave C còn trang Model & API Key và shell
-  search/dialog Settings cũ.
+  (`SettingsAppearancePage`), Model & API Key (`SettingsModelApiKeyPage`, giữ bridge legacy).
+  Commits slices 1–5 tham chiếu `973804ce`, `c90e4224`, `f73c2f3b`; sửa icon tìm kiếm sidebar nằm
+  trong `973804ce`. Wave C còn shell search/dialog Settings cũ.
 - Dòng giọng miền Nam Live (`ad08adec`): accent chưa xác nhận, cần kiểm tra trên APK.
 
 ## Không làm

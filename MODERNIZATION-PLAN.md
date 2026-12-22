@@ -1,11 +1,11 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
 > **Tiến độ (cập nhật 2026-12-23):** Wave C god-file splitting cơ bản xong; Settings Svelte slices
-> 1–7 đã hoàn tất (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance),
-> còn trang Model & API Key và shell search/dialog cũ — file lớn nhất `js/dynamic-providers.js`
-> 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota`
-> 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng; tests 460 (54 file),
-> Playwright 38 E2E. Đã bỏ hẳn follow-up chips (`837595ba`); `scripts/build-web.mjs` tự tăng cache
+> 1–8 đã hoàn tất (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance,
+> Model & API Key), còn shell search/dialog cũ — file lớn nhất `js/dynamic-providers.js` 1055, `app`
+> 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota` 970,
+> `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng; tests 460 (54 file),
+> Playwright 39 E2E. Đã bỏ hẳn follow-up chips (`837595ba`); `scripts/build-web.mjs` tự tăng cache
 > version mỗi lần build; workflow APK chỉ build thủ công (`workflow_dispatch`). Waves 1, 2A, 2B, 3A,
 > 3B đã xong và push (3A `7343102`, 3B `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào
 > Svelte reactive store, Sidebar session list Svelte, globals shim removed, vanilla message
@@ -18,19 +18,19 @@
 > ZIP, BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm —
 > Gist sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng
 > hẳn. Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Không còn nợ Phase 5/4/6.
-> **Roadmap:** cá nhân hóa P1–P6 đã xong, P7 đóng hẳn (không khôi phục); Wave C Settings slices 1–7
-> gồm `SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice và Appearance. Còn trang
-> Model & API Key và shell search/dialog cũ; Live accent giọng miền Nam `ad08adec` chưa xác nhận,
-> cần APK. At-rest encryption full, Storybook/ADRs, RAG nâng cao là tuỳ chọn, không phải nợ.
+> **Roadmap:** cá nhân hóa P1–P6 đã xong, P7 đóng hẳn (không khôi phục); Wave C Settings slices 1–8
+> gồm `SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance và Model & API
+> Key. Còn shell search/dialog cũ; Live accent giọng miền Nam `ad08adec` chưa xác nhận, cần APK.
+> At-rest encryption full, Storybook/ADRs, RAG nâng cao là tuỳ chọn, không phải nợ.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
 > **Trạng thái hiện tại:** v1.1.180, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
-> PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6; Wave C Settings slices 1–7 xong
-> (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance), còn trang Model &
-> API Key và shell search/dialog cũ. Dòng giọng miền Nam Live `ad08adec` chưa xác nhận, cần kiểm tra
-> trên APK. **Ngày:** 2026-12-23
+> PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6; Wave C Settings slices 1–8 xong
+> (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance, Model & API Key),
+> còn shell search/dialog cũ. Dòng giọng miền Nam Live `ad08adec` chưa xác nhận, cần kiểm tra trên
+> APK. **Ngày:** 2026-12-23
 
 ---
 
@@ -47,7 +47,7 @@
 - **Hiệu năng đã được chăm sóc**: AudioWorklet, embedding batch, virtual scroll, lazy CSS/module,
   service worker v175, Android assets bundle.
 - **Chất lượng engineering**: Vitest 460/460 test (54 file), tsc 0 lỗi cho src/svelte-island,
-  ESLint, Playwright 38 E2E, CI web-checks, check-models/check-map/check-assets.
+  ESLint, Playwright 39 E2E, CI web-checks, check-models/check-map/check-assets.
 - **Bảo mật**: sanitize XSS, CSP, WebView bridge lockdown, keystore rotation.
 
 ### 1.2 Điểm nghẽn / nợ kỹ thuật (cần hiện đại hóa)
