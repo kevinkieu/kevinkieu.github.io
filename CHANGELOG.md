@@ -1,3 +1,59 @@
+## 2026-12-22 — Wave C: sửa hỏng tách send-pipeline vòng 8/8b (giữ nguyên hành vi)
+
+- **Mục tiêu**: khôi phục bản tách dở của `js/send-pipeline.js` (587 dòng, thiếu thân ENGINE 2 +
+  `catch/finally` + cổng chống gửi trùng) mà không đổi hành vi gửi, không bump version, không
+  commit/push.
+- **Sửa lỗi**: bỏ import trùng `runCompatEngine`; nối lại khối Google backend (`runGoogleBackend`) +
+  `catch (outerErr)` + `finally` dọn bubble/hands-free/offline queue; khôi phục
+  `let __composerSendStarting` + `onComposerSend` (guard chống gửi trùng vẫn nguyên).
+- **Module**: `js/send-compat-transport.js` giờ gọi `executeCompatRequest` từ
+  `js/send-compat-request.js` thay vì lặp lại toàn bộ phần dựng request/retry; engine vẫn gọi
+  transport như cũ. Đăng ký đủ 3 module trong `LAZY` của `scripts/build-web.mjs` (bỏ dòng trùng),
+  thêm mô tả `js/send-compat-request.js` vào `boicanhduan.json`, mirror sang
+  `android/app/src/main/assets/js/`.
+- **Xác minh**: `npm test` 457/457 pass (53 file), `npm run typecheck` pass, `npm run build:web`
+  pass, `npm run check-bundle` pass (JS dist 1027.9 KB / ngân sách 1100 KB), `npm run sync-assets`
+  pass, `npm run check-assets` pass (209 file), `npm run check-map` pass. Cache version được giữ
+  nguyên (không bump) sau khi build.
+
+## 2026-12-22 — Wave C: tách Engine 0B gateway OpenAI-compatible khỏi `js/send-pipeline.js` (vòng 8)
+
+- **Mục tiêu**: thu gọn `js/send-pipeline.js` (872 → 730 dòng) bằng cách tách toàn bộ khối Engine 0B
+  (gateway OpenAI-compatible: OpenRouter/NVIDIA/Cohere/dynamic providers, ~195 dòng) sang module
+  riêng, giữ nguyên tuyệt đối hành vi, quy tắc luôn gửi kèm ảnh và các guard chống gửi trùng
+  (`__jarvisSendPipelineInitialized`, `__composerSendStarting`, `__jarvisSendPipelineClickBound`).
+  Không bump app version, không commit/push.
+- **Khối tách**: tìm `compatKey` dự phòng (bể OpenRouter / slot đơn / đa slot có giải mã
+  `JVENC_`/`ENC_`), dựng `compatMessages` (`system` qua `getDynamicSI`, 10 tin gần nhất bỏ khối suy
+  nghĩ, đính kèm đa phương thức `image_url`/`video_url`/`input_audio` giữ nguyên ảnh cho mọi model),
+  helper `dropCompatImages` khi provider từ chối ảnh và lời gọi `runCompatTransport(...)`.
+- **File mới**: `js/send-compat-engine.js` (237 dòng, export `runCompatEngine(ctx)`), đăng ký vào
+  `LAZY` của `scripts/build-web.mjs`. Không cần đụng `js/module-loader.js` vì `send-pipeline.js` nạp
+  module ES trực tiếp qua `import`.
+- **File sửa**: `js/send-pipeline.js`, `scripts/build-web.mjs`; mirror trực tiếp 2 file
+  (`send-compat-engine.js`, `send-pipeline.js`) sang `android/app/src/main/assets/js/`.
+- **Xác minh**: shell đang tắt trên máy (`shellEnabled: false`) nên bỏ qua các lệnh kiểm tra
+  (`node --check`, `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-map`); nhờ Tony chạy xác minh sau.
+
+## 2026-12-22 — Wave C: tách khối orchestration ENGINE 0B khỏi `js/send-pipeline.js` (vòng 8b)
+
+- **Mục tiêu**: thu gọn `js/send-pipeline.js` (872 → ~728 dòng; đã từng tách vòng 8 sang
+  `js/send-compat-transport.js` từ ~1223 dòng) bằng cách tách khối orchestration ENGINE 0B (gateway
+  OpenAI-compatible) sang module riêng, giữ nguyên tuyệt đối hành vi và toàn bộ guard chống gửi
+  trùng (`window.__jarvisSendPipelineInitialized`, `__composerSendStarting`,
+  `window.__jarvisSendPipelineClickBound`). Không bump app version, không commit/push.
+- **Khối tách**: lưới an toàn chọn/xoay `compatKey` (OpenRouter pool / slot / single key), dựng
+  `compatMessages` (system + 10 tin gần nhất đã bỏ thinking + đính kèm ảnh/video/audio, chỉ lọc
+  video/audio theo `inputModalities`), helper `dropCompatImages`, và gọi `runCompatTransport(...)`.
+- **File mới**: `js/send-compat-engine.js` (~240 dòng, ES module export `runCompatEngine`) — import
+  bởi `js/send-pipeline.js`, đăng ký vào `LAZY` của `scripts/build-web.mjs`.
+- **File sửa**: `js/send-pipeline.js`, `scripts/build-web.mjs`, `boicanhduan.json`; mirror trực tiếp
+  2 file (`send-compat-engine.js`, `send-pipeline.js`) sang `android/app/src/main/assets/js/`.
+- **Xác minh**: shell đang tắt trên máy (`shellEnabled: false`) nên bỏ qua các lệnh kiểm tra
+  (`node --check`, `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-map`); nhờ Tony chạy xác minh sau.
+
 ## 2026-12-22 — Wave C: tách khối hợp nhất dữ liệu Cloud A0–E khỏi `js/sync.js` (vòng 9)
 
 - **Mục tiêu**: thu gọn `js/sync.js` (1274 → ~1018 dòng) bằng cách tách khối hợp nhất đồng bộ dữ

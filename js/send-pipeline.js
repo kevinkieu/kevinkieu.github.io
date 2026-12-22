@@ -10,7 +10,7 @@ import { runTurn as runAgentTurn, formatStepsHtml } from './agent/agent-chat.js'
 // via accessors, so both stay in sync.
 
 // Original send pipeline logic (unchanged, uses window.* which now maps to state)
-import { extractCompatDelta, extractGenAIChunkParts } from './stream-chunk-parsers.js';
+import { extractGenAIChunkParts } from './stream-chunk-parsers.js';
 import { createSendTurnResilience } from './send-turn-resilience.js';
 import { enrichTurnContext } from './send-context-enricher.js';
 import { runInteractionsEngine } from './send-interactions-engine.js';
@@ -23,6 +23,8 @@ import {
   resolveSendKeys,
 } from './send-key-resolver.js';
 import { createSaveTurn, runAgentChatTurn } from './send-turn-finalizer.js';
+import { runCompatTransport } from './send-compat-transport.js';
+import { runCompatEngine } from './send-compat-engine.js';
 
 const __initSendPipeline = () => {
   // Chống double init: nếu module vô tình được nạp/đánh giá 2 lần, không đăng ký
@@ -439,550 +441,54 @@ const __initSendPipeline = () => {
       finalResp = expResult.finalResp;
       pS = expResult.pS;
       if (expResult.saved) return;
-
-      // --- ENGINE 0B: GATEWAY OpenAI-COMPATIBLE (OpenRouter/NVIDIA/Cohere/dynamic) ---
-      // Tên biến phải KHÁC `providerId` ở phạm vi sendMessage: khai báo lại cùng tên
-      // trong khối try sẽ shadow biến ngoài và gây TDZ cho các chỗ dùng trước đó
-      // (vd nhãn "Đang chờ <provider>…").
-      const compatProviderId = getModelProvider(am);
-      const prov = window.COMPAT_PROVIDERS?.[compatProviderId];
-      if (prov) {
-        // Key đã được chọn + xoay tua ở đầu sendMessage; đây chỉ là lưới an toàn
-        let compatKey = gKey;
-        if (!compatKey) {
-          const orKeys =
-            prov.id === 'openrouter' &&
-            typeof window.openRouterKeys !== 'undefined' &&
-            Array.isArray(window.openRouterKeys)
-              ? window.openRouterKeys.filter(Boolean)
-              : [];
-          if (orKeys.length) {
-            const orSelEl = $('openrouter-key-select');
-            const orSel = orSelEl ? orSelEl.value : 'auto';
-            let orIdx = 0;
-            if (orSel !== 'auto') {
-              const slot = parseInt(orSel, 10) + 1;
-              const slotNames =
-                typeof prov.keyStorageMultiple === 'function' ? prov.keyStorageMultiple() : [];
-              const slotName = slotNames[slot - 1] || `jarvis_openrouter_keys_${slot}`;
-              let slotKey = (ls.getItem(slotName) || '').trim();
-              if (slotKey.startsWith('JVENC_') || slotKey.startsWith('ENC_'))
-                slotKey = deobfuscateKey(slotKey);
-              orIdx = Math.max(0, orKeys.indexOf(slotKey));
-            } else {
-              orIdx = (window.openRouterKeyIndex || 0) % orKeys.length;
-              window.openRouterKeyIndex = (orIdx + 1) % orKeys.length;
-            }
-            compatKey = orKeys[orIdx];
-            keyIndexNum =
-              typeof window.findOpenRouterSlotIndexForKey === 'function'
-                ? window.findOpenRouterSlotIndexForKey(compatKey)
-                : orIdx + 1;
-          } else {
-            compatKey = (ls.getItem(prov.keyStorage) || '').trim();
-            if (compatKey.startsWith('JVENC_') || compatKey.startsWith('ENC_'))
-              compatKey = deobfuscateKey(compatKey);
-            if (!compatKey && prov.keyCount > 1) {
-              const slotNames =
-                typeof prov.keyStorageMultiple === 'function' ? prov.keyStorageMultiple() : [];
-              for (let i = 1; i <= prov.keyCount; i++) {
-                const slotName = slotNames[i - 1] || `jarvis_${prov.id}_api_${i}`;
-                let slotKey = (ls.getItem(slotName) || '').trim();
-                if (slotKey.startsWith('JVENC_') || slotKey.startsWith('ENC_'))
-                  slotKey = deobfuscateKey(slotKey);
-                if (slotKey) {
-                  compatKey = slotKey;
-                  keyIndexNum = i;
-                  break;
-                }
-              }
-            }
-          }
-        }
-        if (!compatKey) {
-          bD.remove();
-          return showToast(`Vui lòng nhập ${prov.keyLabel} API Key trong Cài đặt (⚙️)!`, 'danger');
-        }
-
-        // Giữ .typing-bubble cho tới khi chunk đầu tiên về (tránh khung chat trống trơn lúc chờ)
-
-        // Dựng messages theo chuẩn OpenAI: system + 10 tin gần nhất + lượt hiện tại (kèm tệp nếu model nhận)
-        const mOpts = (window.COMPAT_MODEL_OPTS || {})[am] || null;
-        const compatMessages = [];
-        const compatSI = getDynamicSI(ragSnippet);
-        // getDynamicSI luôn trả về chuỗi không rỗng (có fallback), luôn gửi system message.
-        compatMessages.push({ role: 'system', content: compatSI });
-        if (DOM.toggleMemory?.checked && chatHistory.length > 0) {
-          chatHistory.slice(-10).forEach(m => {
-            // Chỉ gửi phần trả lời, bỏ khối 💭 đã render (dữ liệu lưu vẫn nguyên)
-            const txt = stripThinkingForCopy(m.text);
-            if (txt)
-              compatMessages.push({
-                role: m.role === 'model' ? 'assistant' : 'user',
-                content: txt,
-              });
-          });
-        }
-        if (base64Files && base64Files.length > 0) {
-          const compatUserContent = /** @type {any[]} */ ([{ type: 'text', text: promptWithTime }]);
-          // Ảnh LUÔN gửi cho MỌI model (kể cả model khai báo text-only): provider từ chối thì
-          // vòng thử lại bên dưới bắt lỗi, báo toast "<tên model> does not process images"
-          // rồi gửi lại không kèm ảnh. Chỉ video/audio còn lọc theo inputModalities.
-          const accepts =
-            mOpts && Array.isArray(mOpts.inputModalities)
-              ? mOpts.inputModalities
-              : ['text', 'image'];
-          const skippedKinds = [];
-          for (const f of base64Files) {
-            const mt = f.mimeType || '';
-            if (mt.startsWith('image/')) {
-              compatUserContent.push({
-                type: 'image_url',
-                image_url: { url: `data:${mt};base64,${f.data}` },
-              });
-            } else if (mt.startsWith('video/')) {
-              if (!accepts.includes('video')) {
-                skippedKinds.push('video');
-                continue;
-              }
-              compatUserContent.push({
-                type: 'video_url',
-                video_url: { url: `data:${mt};base64,${f.data}` },
-              });
-            } else if (mt.startsWith('audio/')) {
-              if (!accepts.includes('audio')) {
-                skippedKinds.push('audio');
-                continue;
-              }
-              // audio/mpeg -> mp3, audio/mp4 + audio/x-m4a -> m4a, audio/x-wav -> wav
-              const fmt = (mt.split('/')[1] || 'wav')
-                .replace('mpeg', 'mp3')
-                .replace('x-m4a', 'm4a')
-                .replace('mp4', 'm4a')
-                .replace('x-wav', 'wav');
-              compatUserContent.push({
-                type: 'input_audio',
-                input_audio: { data: f.data, format: fmt },
-              });
-            }
-          }
-          if (skippedKinds.length) {
-            showToast(
-              `${prov.modelLabel(am)} không nhận ${[...new Set(skippedKinds)].join(', ')} — đã bỏ qua tệp đó.`,
-              'danger'
-            );
-          }
-          compatMessages.push({ role: 'user', content: compatUserContent });
-        } else {
-          compatMessages.push({ role: 'user', content: promptWithTime });
-        }
-
-        const compatLabel = prov.modelLabel(am);
-        // Ảnh đã gửi kèm lượt này? Nếu provider từ chối, gỡ ảnh rồi gửi lại đúng một lần.
-        let compatHasImages = hasImageFiles;
-        const dropCompatImages = () => {
-          for (let i = compatMessages.length - 1; i >= 0; i--) {
-            const cMsg = compatMessages[i];
-            if (cMsg.role !== 'user' || !Array.isArray(cMsg.content)) continue;
-            const kept = cMsg.content.filter(p => p.type !== 'image_url');
-            cMsg.content = kept.length > 1 ? kept : kept[0]?.text || promptWithTime;
-            return true;
-          }
-          return false;
-        };
-        let compatThinking = '';
-        let compatContent = '';
-        // Khai báo ngoài try để catch (compatErr) truy cập được (TDZ/ReferenceError:
-        // "compatRes is not defined" trước đây khi catch chạy trước khi let khai báo xong).
-        let compatBase = '';
-        let compatUrl = '';
-        let compatRes = null;
-        let compatErrText = '';
-
-        try {
-          const compatHeaders = {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + compatKey,
-          };
-          if (typeof prov.extraHeaders === 'function' && /^https?:$/.test(location.protocol)) {
-            Object.assign(compatHeaders, prov.extraHeaders() || {});
-          }
-
-          // --- BẬT SUY LUẬN (REASONING) THEO MỨC "THINK DEPTH" ĐANG CHỌN ---
-          // KHÔNG gửi tham số sinh (temperature/top_p/top_k) cho gateway OpenAI-compatible:
-          // rất nhiều model (nhất là model tự thêm) không nhận top_p/top_k và trả HTTP 400,
-          // nên body chỉ còn những trường tối thiểu dưới đây — model tự dùng mặc định của nó.
-          const compatBody = {
-            model: am,
-            messages: compatMessages,
-            stream: true,
-            max_tokens: mOpts && mOpts.maxTokens ? mOpts.maxTokens : 8192,
-          };
-          // Gateway giới hạn whitelist tham số (Cohere Compatibility: top_k -> HTTP 422)
-          if (Array.isArray(prov.unsupportedParams)) {
-            for (const p of prov.unsupportedParams) delete compatBody[p];
-          }
-          const compatReasoning = buildReasoningPayload(mOpts, thk);
-          if (prov.reasoningEffortParam) {
-            // Cohere: chỉ nhận reasoning_effort 'high' (bật) hoặc không gửi tham số (tắt).
-            // Gửi 'none' có thể vẫn khiến Command A+ trả reasoning -> chỉ gửi khi thk !== 'none'.
-            if (thk && thk !== 'none') {
-              compatBody[prov.reasoningEffortParam] = 'high';
-            }
-          } else if (compatReasoning) {
-            compatBody.reasoning = compatReasoning;
-            // enabled: false = đã tắt hẳn -> không cần xin trả reasoning
-            if (prov.includeReasoning && compatReasoning.enabled !== false) {
-              compatBody.include_reasoning = true;
-            }
-          }
-          // NVIDIA integrate: reasoning đi qua chat_template_kwargs (+ effort / budget)
-          const nvThinking = buildNvidiaThinking(mOpts, thk);
-          if (nvThinking) Object.assign(compatBody, nvThinking);
-
-          compatBase = typeof prov.getBaseUrl === 'function' ? prov.getBaseUrl() : prov.baseUrl;
-          compatUrl = `${compatBase}/chat/completions`;
-          // Endpoint dự phòng cho proxy NVIDIA/Kilo. Endpoint chính hãng bị chặn CORS nên trình duyệt
-          // BẮT BUỘC đi qua proxy freebuff.site. Preview và production là hai môi trường deploy riêng
-          // (hạn mức/khoá publish riêng), nên một hostname bị pause/chặn thì hostname còn lại vẫn phục vụ.
-          const compatFallbackBases = [];
-          const _primaryBase = String(compatBase).replace(/\/+$/, '');
-          if (prov.id === 'nvidia') {
-            const _stored = (ls.getItem('nvidia_proxy_url') || '').trim().replace(/\/+$/, '');
-            if (_stored && _stored !== _primaryBase) compatFallbackBases.push(_stored);
-            // Du phong DOC LAP: Vercel Edge (khac nha cung cap voi freebuff/Cloudflare)
-            compatFallbackBases.push('https://vercel-proxy-two-lake.vercel.app/api/v1');
-            compatFallbackBases.push('https://jarvis-nvidia-proxy-9klgal.freebuff.site/v1');
-            compatFallbackBases.push('https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/v1');
-          } else if (String(compatBase).toLowerCase().includes('kilo')) {
-            compatFallbackBases.push('https://vercel-proxy-two-lake.vercel.app/api/kilo/v1');
-            compatFallbackBases.push('https://jarvis-nvidia-proxy-9klgal.freebuff.site/kilo/v1');
-            compatFallbackBases.push(
-              'https://jarvis-nvidia-proxy-9klgal-preview.freebuff.site/kilo/v1'
-            );
-          }
-          const compatBasesToTry = [
-            _primaryBase,
-            ...compatFallbackBases.filter(b => b && b !== _primaryBase),
-          ];
-          console.log(
-            `[Gateway ${prov.keyLabel}] Endpoint:`,
-            compatUrl,
-            '| fallbacks:',
-            compatBasesToTry.slice(1)
-          );
-          const sendCompat = async () => {
-            let lastErr = null;
-            for (const _base of compatBasesToTry) {
-              const _url = `${_base}/chat/completions`;
-              try {
-                const _res = await fetch(_url, {
-                  method: 'POST',
-                  headers: compatHeaders,
-                  body: JSON.stringify(compatBody),
-                  signal: abortController.signal,
-                });
-                // Proxy down/thất bại server -> thử endpoint tiếp theo
-                if (_res.status >= 500) {
-                  lastErr = new Error(`HTTP ${_res.status} từ ${_url}`);
-                  continue;
-                }
-                return _res;
-              } catch (_e) {
-                if (abortController.signal.aborted) throw _e;
-                lastErr = _e;
-                continue;
-              }
-            }
-            throw lastErr || new Error('Không kết nối được proxy ' + compatBasesToTry[0]);
-          };
-
-          compatRes = null;
-          compatErrText = '';
-          // Bể key của provider: chỉ xoay sang key khác khi đang để "Tự động xoay tua"
-          // (khóa thủ công 1 key thì giữ đúng key đó, giống nhánh Google).
-          // Use generic key array for ALL OpenAI-compatible providers (NVIDIA, Cohere, OpenRouter, dynamic)
-          const compatKeysVar = prov.id + 'Keys';
-          const compatPoolSrc = window[compatKeysVar];
-          const compatPool = Array.isArray(compatPoolSrc) ? compatPoolSrc.filter(Boolean) : [];
-          const compatSelEl = $(prov.id + '-key-select');
-          const compatAuto = !compatSelEl || compatSelEl.value === 'auto';
-          const compatSlotOf = key => {
-            const findSlotFn =
-              window[
-                'find' + prov.id.charAt(0).toUpperCase() + prov.id.slice(1) + 'SlotIndexForKey'
-              ];
-            if (typeof findSlotFn === 'function') return findSlotFn(key);
-            return keyIndexNum;
-          };
-          let compatKeySwitches = 0;
-          // Provider tạm thời quá tải (Google AI Studio hay trả 503 rồi 200 ngay sau đó) → thử lại vài lần
-          const COMPAT_MAX_ATTEMPTS = 4;
-          const COMPAT_RETRY_DELAYS = [600, 1500, 2500];
-          // Tham số optional có thể bị gateway từ chối (422 "x is not supported") -> được phép gỡ rồi thử lại.
-          // Không bao giờ gỡ model/messages/stream vì thiếu là hỏng request.
-          // Chỉ liệt kê tham số THẬT SỰ có trong compatBody ở trên. temperature/top_p/top_k
-          // không còn được gửi nên không cần ở đây nữa.
-          const COMPAT_STRIPPABLE_PARAMS = [
-            'max_tokens',
-            'reasoning_effort',
-            'reasoning',
-            'include_reasoning',
-            'chat_template_kwargs',
-          ];
-          let compatParamStrips = 0;
-          const compatSleep = ms =>
-            new Promise((resolve, reject) => {
-              const t = setTimeout(resolve, ms);
-              abortController.signal.addEventListener(
-                'abort',
-                () => {
-                  clearTimeout(t);
-                  const e = new Error('Aborted');
-                  e.name = 'AbortError';
-                  reject(e);
-                },
-                { once: true }
-              );
-            });
-          for (let attempt = 0; attempt < COMPAT_MAX_ATTEMPTS; attempt++) {
-            compatRes = await sendCompat();
-            if (compatRes.ok) break;
-            compatErrText = await compatRes.text().catch(() => '');
-            recordProviderError(compatRes.status);
-            // Model không xử lý ảnh (text-only): bỏ ảnh khỏi lượt, báo toast theo tên model, thử lại
-            if (
-              compatHasImages &&
-              attempt < COMPAT_MAX_ATTEMPTS - 1 &&
-              compatRes.status >= 400 &&
-              compatRes.status < 500 &&
-              isImageRejection(compatErrText)
-            ) {
-              compatHasImages = false;
-              dropCompatImages();
-              notifyImagesUnsupported(compatLabel);
-              compatErrText = '';
-              continue;
-            }
-            // Gateway từ chối ĐÚNG một tham số (vd Cohere: "top_k is not supported" - HTTP 422):
-            // gỡ tham số đó rồi thử lại thay vì báo lỗi cả lượt.
-            const rejectedParam = (() => {
-              if (!(compatRes.status >= 400 && compatRes.status < 500)) return '';
-              const m =
-                compatErrText.match(/['"`]?([a-z][a-z_]{1,40})['"`]?\s+is not supported/i) ||
-                compatErrText.match(
-                  /unsupported\s+(?:parameter|field)?\s*:?\s*['"`]?([a-z][a-z_]{1,40})/i
-                ) ||
-                compatErrText.match(
-                  /unrecognized\s+(?:request\s+)?(?:argument|parameter|field)\s*:?\s*['"`]?([a-z][a-z_]{1,40})/i
-                );
-              const p = m && m[1];
-              return p && COMPAT_STRIPPABLE_PARAMS.includes(p) ? p : '';
-            })();
-            if (rejectedParam && compatParamStrips < 3) {
-              delete compatBody[rejectedParam];
-              compatParamStrips++;
-              console.warn(
-                `[Gateway ${prov.keyLabel}] HTTP ${compatRes.status}: gỡ tham số "${rejectedParam}" rồi thử lại.`
-              );
-              compatErrText = '';
-              continue;
-            }
-            // Gateway không hỗ trợ tham số reasoning (400/4xx + thông báo liên quan): gỡ ra và thử lại
-            const rejectedReasoning =
-              compatBody.reasoning &&
-              compatRes.status >= 400 &&
-              compatRes.status < 500 &&
-              /reason|unknown|unsupported|unrecogni|invalid.?param|extra/i.test(compatErrText);
-            if (rejectedReasoning) {
-              delete compatBody.reasoning;
-              delete compatBody.include_reasoning;
-              compatErrText = '';
-              continue;
-            }
-            // Key bị từ chối / hết hạn ngạch: xoay sang key kế tiếp trong bể thay vì
-            // thử lại cùng một key rồi báo lỗi cả lượt.
-            const keyRejected = [401, 402, 403, 429].includes(compatRes.status);
-            if (
-              keyRejected &&
-              compatAuto &&
-              compatPool.length > 1 &&
-              compatKeySwitches < compatPool.length - 1
-            ) {
-              const curIdx = compatPool.indexOf(compatKey);
-              const nextKey = compatPool[(curIdx + 1) % compatPool.length];
-              compatKeySwitches++;
-              if (nextKey && nextKey !== compatKey) {
-                const failedSlot = keyIndexNum;
-                compatKey = nextKey;
-                compatHeaders.Authorization = 'Bearer ' + compatKey;
-                keyIndexNum = compatSlotOf(compatKey);
-                // Đẩy con trỏ xoay tua qua key vừa dùng để lượt sau không lặp lại key này
-                if (prov.keyIndexVar)
-                  /** @type {any} */ (window)[prov.keyIndexVar] =
-                    (compatPool.indexOf(compatKey) + 1) % compatPool.length;
-                showToast(
-                  `⚠️ ${prov.keyLabel} Key #${failedSlot} lỗi (HTTP ${compatRes.status}), đang xoay sang Key #${keyIndexNum}...`,
-                  'warning'
-                );
-                compatErrText = '';
-                continue;
-              }
-            }
-            // 429/502/503/504 = lỗi tạm thời phía provider, chờ rồi thử lại thay vì báo lỗi ngay
-            const transient = [429, 502, 503, 504].includes(compatRes.status);
-            if (!transient || attempt >= COMPAT_MAX_ATTEMPTS - 1) break;
-            const wait = COMPAT_RETRY_DELAYS[Math.min(attempt, COMPAT_RETRY_DELAYS.length - 1)];
-            console.warn(
-              `[Gateway ${prov.keyLabel}] HTTP ${compatRes.status} - thử lại lần ${attempt + 1}/${COMPAT_MAX_ATTEMPTS - 1} sau ${wait}ms`
-            );
-            if ($('latency-val'))
-              $('latency-val').innerText = `↻ thử lại (${attempt + 1}/${COMPAT_MAX_ATTEMPTS - 1})`;
-            compatErrText = '';
-            await compatSleep(wait);
-          }
-
-          if (!compatRes || !compatRes.ok) {
-            let apiMsg = '';
-            let rawMsg = '';
-            let provName = '';
-            try {
-              const parsedErr = JSON.parse(compatErrText);
-              apiMsg =
-                parsedErr?.detail ||
-                parsedErr?.error?.message ||
-                parsedErr?.message ||
-                parsedErr?.title ||
-                '';
-              // OpenRouter: lý do thật nằm trong error.metadata (raw / provider_name), message chỉ là "Provider returned error"
-              rawMsg = parsedErr?.error?.metadata?.raw || parsedErr?.metadata?.raw || '';
-              provName =
-                parsedErr?.error?.metadata?.provider_name ||
-                parsedErr?.metadata?.provider_name ||
-                '';
-            } catch (_) {}
-            if (rawMsg) {
-              // Toast chỉ hiện message + mã lỗi của provider, không dump JSON thô
-              const via = provName ? `[${provName}] ` : '';
-              apiMsg = `${via}${formatUpstreamError(rawMsg, compatRes.status)}`;
-            } else if (apiMsg && compatRes.status) {
-              apiMsg = `${apiMsg} (HTTP ${compatRes.status})`;
-            }
-            // 401/403 từ NVIDIA = key bị từ chối, không phải lỗi model/mạng -> nói rõ việc cần làm
-            if (prov.id === 'nvidia' && compatRes && [401, 403].includes(compatRes.status)) {
-              apiMsg = `Key NVIDIA bị từ chối (HTTP ${compatRes.status}): key sai/hết hạn hoặc không có quyền với model này. Kiểm tra lại key đang chọn (bấm "🔌 Kiểm tra kết nối" trong Cài đặt).`;
-            }
-            throw new Error(apiMsg || 'HTTP ' + (compatRes ? compatRes.status : '?'));
-          }
-
-          const compatContentType = compatRes.headers?.get?.('content-type') || '';
-          if (
-            compatContentType.includes('application/json') &&
-            !compatContentType.includes('event-stream')
-          ) {
-            // Provider bỏ qua stream: true và trả về JSON 1 cục -> đọc JSON để không bị mất nội dung
-            const jsonPayload = await compatRes.json().catch(() => null);
-            const msgObj = jsonPayload?.choices?.[0]?.message || jsonPayload?.choices?.[0]?.delta;
-            if (msgObj) {
-              const { deltaThinking, deltaText } = extractCompatDelta(msgObj);
-              compatThinking = deltaThinking;
-              compatContent = deltaText;
-              if (compatThinking || compatContent) recordTtftOnce();
-            }
-            bD.querySelector('.typing-bubble')?.remove();
-          } else {
-            const compatReader = compatRes.body.getReader();
-            const compatDecoder = new TextDecoder();
-            let compatBuffer = '';
-            let compatDone = false;
-
-            while (!compatDone) {
-              const { value, done: chunkDone } = await compatReader.read();
-              if (chunkDone) break;
-              compatBuffer += compatDecoder.decode(value, { stream: true });
-
-              const lines = compatBuffer.split('\n');
-              compatBuffer = lines.pop() || '';
-
-              for (const line of lines) {
-                const trimmed = line.trim();
-                if (!trimmed) continue;
-                if (trimmed === 'data: [DONE]') {
-                  compatDone = true;
-                  break;
-                }
-                if (!trimmed.startsWith('data:')) continue;
-                try {
-                  const parsed = JSON.parse(trimmed.slice(5).trim());
-                  const { deltaThinking, deltaText } = extractCompatDelta(
-                    parsed.choices?.[0]?.delta || parsed.choices?.[0]?.message
-                  );
-                  if (deltaThinking) compatThinking += deltaThinking;
-                  if (deltaText) compatContent += deltaText;
-                  if (deltaThinking || deltaText) {
-                    recordTtftOnce();
-                    if (!pS) bD.querySelector('.typing-bubble')?.remove();
-                    finalResp = formatThinkingResponse(compatThinking, compatContent, compatLabel);
-                    renderer.push(finalResp);
-                    if ($('latency-val') && !pS)
-                      $('latency-val').innerText = String(
-                        Math.round(performance.now() - startTime)
-                      );
-                    pS = true;
-                  }
-                } catch (_) {}
-              }
-            }
-          }
-
-          finalResp = formatFinalThinkingResponse(compatThinking, compatContent, compatLabel);
-          if (!compatContent.trim() && compatThinking.trim()) {
-            compatContent = compatThinking.trim();
-            compatThinking = '';
-            finalResp = formatFinalThinkingResponse('', compatContent, compatLabel);
-          }
-          await renderer.flush(finalResp);
-          pS = true;
-        } catch (compatErr) {
-          if (compatErr.name === 'AbortError' || abortController.signal.aborted) throw compatErr;
-          if (!compatRes || (compatRes.status !== 429 && compatRes.status !== 503)) {
-            recordProviderError(compatErr);
-          }
-          lastErr = compatErr;
-          if (pS) {
-            finalResp =
-              formatFinalThinkingResponse(compatThinking, compatContent, compatLabel) +
-              `\n\n*(⚠️ Quá trình stream bị ngắt: ${compatErr.message})*`;
-            await renderer.flush(finalResp);
-          } else if (
-            // Quá tải / hết quota / không kết nối được: chuyển sang model dự phòng thay vì
-            // bỏ cả lượt. Khi đổi model, luồng rơi xuống ENGINE 2 với model mới.
-            switchToFailoverModel(compatRes?.status || 0, compatErr?.message || '', 'amber')
-          ) {
-            // ENGINE 2 sẽ chạy với model dự phòng.
-          } else {
-            bD.remove();
-            const networkLike = /failed to fetch|networkerror|load failed/i.test(
-              compatErr.message || ''
-            );
-            if (prov.id === 'nvidia' && networkLike) {
-              return showToast(
-                `Lỗi NVIDIA: không kết nối được proxy (${compatErr.message}). Kiểm tra mạng hoặc NVIDIA Proxy URL trong Cài đặt.`,
-                'danger'
-              );
-            }
-            if (networkLike) {
-              // In luôn endpoint để biết base URL của provider đang trỏ đâu (Kilo trên APK
-              // hay gặp "Failed to fetch" khi Base URL trỏ thẳng gateway chặn CORS).
-              return showToast(
-                `Lỗi ${prov.keyLabel}: không kết nối được ${compatUrl} (${compatErr.message}). Kiểm tra Base URL của provider trong Cài đặt.`,
-                'danger'
-              );
-            }
-            return showToast(`Lỗi ${prov.keyLabel}: ${compatErr.message}`, 'danger');
-          }
-        }
-
+      // --- ENGINE 0B: GATEWAY OpenAI-COMPATIBLE (extracted to js/send-compat-engine.js) ---
+      const compatEngineResult = await runCompatEngine({
+        am,
+        gKey,
+        base64Files,
+        promptWithTime,
+        ragSnippet,
+        thk,
+        hasImageFiles,
+        abortController,
+        bD,
+        renderer,
+        startTime,
+        finalResp,
+        pS,
+        lastErr,
+        getModelProvider,
+        getKeyIndexNum: () => keyIndexNum,
+        setKeyIndexNum: next => {
+          keyIndexNum = next;
+        },
+        runCompatTransport,
+        buildReasoningPayload,
+        buildNvidiaThinking,
+        formatUpstreamError,
+        recordProviderError,
+        recordTtftOnce,
+        isImageRejection,
+        notifyImagesUnsupported,
+        switchToFailoverModel,
+        formatThinkingResponse,
+        formatFinalThinkingResponse,
+        getDynamicSI,
+        stripThinkingForCopy,
+        chatHistory,
+        DOM,
+        deobfuscateKey,
+        showToast,
+        ls,
+        $,
+        performance,
+        setTimeout,
+      });
+      if (compatEngineResult.handled) {
+        finalResp = compatEngineResult.finalResp;
+        pS = compatEngineResult.pS;
+        lastErr = compatEngineResult.lastErr;
+        if (compatEngineResult.returned) return compatEngineResult.returnValue;
         if (pS) {
           await saveTurn();
           return;
