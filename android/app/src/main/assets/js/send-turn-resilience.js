@@ -19,6 +19,7 @@ export function createSendTurnResilience({
   getBubble,
   getSession,
   getApiKeys,
+  getGoogleKey,
   getSessionApiKey,
   modelLabelOf,
   showToast,
@@ -34,6 +35,7 @@ export function createSendTurnResilience({
 
   let ttftStart = initialTtftStart;
   let ttftRecorded = false;
+  const triedGoogleKeys = new Set([getGoogleKey?.()].filter(Boolean));
 
   const recordTtftOnce = () => {
     if (ttftRecorded) return;
@@ -106,7 +108,27 @@ export function createSendTurnResilience({
     const api = window.JarvisFailover;
     if (!api || typeof api.nextTarget !== 'function') return false;
     if (getAbortController()?.signal?.aborted) return false;
-    if (!api.isFailoverable(status, message)) return false;
+    const keyError =
+      [403, 429].includes(Number(status)) ||
+      /(?:invalid|not valid|expired|quota|resource_exhausted|free.?tier|api.?key)/i.test(
+        String(message || '')
+      );
+    if (!keyError && !api.isFailoverable(status, message)) return false;
+    if (keyError) {
+      const apiKeys = getApiKeys();
+      const currentKey = getGoogleKey?.() || '';
+      if (currentKey) triedGoogleKeys.add(currentKey);
+      const nextKey = apiKeys.find(key => key && key !== currentKey && !triedGoogleKeys.has(key));
+      if (nextKey) {
+        triedGoogleKeys.add(nextKey);
+        setGoogleKey(nextKey);
+        showToast(
+          `🔑 Google key lỗi (${status || 'key/quota'}) — đang thử key khác với cùng model`,
+          'warning'
+        );
+        return true;
+      }
+    }
     if (!api.withinBudget(failoverState)) {
       console.warn('[Failover] Hết ngân sách chờ, giữ nguyên model hiện tại.');
       return false;

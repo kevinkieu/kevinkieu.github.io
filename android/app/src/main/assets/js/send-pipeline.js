@@ -224,6 +224,7 @@ const __initSendPipeline = () => {
       getBubble: () => bD,
       getSession: () => cs,
       getApiKeys: () => apiKeys,
+      getGoogleKey: () => gKey,
       getSessionApiKey: (sess, strict) => getSessionApiKey(sess, strict),
       modelLabelOf: id => modelLabelOf(id),
       showToast: (text, tone) => showToast(text, tone),

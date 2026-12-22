@@ -3045,3 +3045,11 @@
 - Xác minh: unit 457/457; typecheck, build:web, check-bundle, sync-assets/check-assets và Playwright
   5/5 flow Settings mobile pass. Build cập nhật cache 198→199 theo script build.
 - Không bump version/cache, không commit/push.
+
+## 2026-12-22 — Sửa thứ tự fallback Gemini: thử Google key trước model
+
+- Với lỗi key/quota Google (403, 429, key sai/hết hạn), send pipeline thử từng Google key khác với
+  nguyên model hiện tại trước khi chuyển model dự phòng; lỗi provider tạm thời khác giữ nguyên logic
+  failover model hiện có.
+- Thêm regression test cho 403 free-tier, 429 và API key không hợp lệ; không thay đổi guard gửi, ngữ
+  cảnh RAG hay lưu nội dung/history.
