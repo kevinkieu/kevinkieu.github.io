@@ -243,6 +243,10 @@
     const categoryPage = document.getElementById('settings-category-' + category);
     if (!categoryList || !categoryPage) return;
 
+    if (category === 'chat-live' && !categoryPage.dataset.svelteSettingsChatLive) {
+      window.mountJarvisSettingsChatLive?.(categoryPage);
+    }
+
     // Hide category list, show sub-page
     categoryList.classList.add('hidden');
     categoryPage.style.display = 'flex';

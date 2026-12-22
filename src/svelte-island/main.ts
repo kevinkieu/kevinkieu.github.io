@@ -6,6 +6,7 @@ import Sidebar from './Sidebar.svelte';
 import ChatView from './ChatView.svelte';
 import SettingsNav from './SettingsNav.svelte';
 import SettingsToolsPage from './SettingsToolsPage.svelte';
+import SettingsChatLivePage from './SettingsChatLivePage.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -80,6 +81,24 @@ export function mountJarvisSettingsTools(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisSettingsChatLive(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-chat-live');
+  if (!t || t.dataset.svelteSettingsChatLive === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsChatLivePage, { target: t });
+    t.dataset.svelteSettingsChatLive = '1';
+    try { (window as any).initCollapsibleSections?.(); } catch (_) {}
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    delete t.dataset.svelteSettingsChatLive;
+    console.error('[SvelteIsland] SettingsChatLivePage mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -149,6 +168,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisChatView = mountJarvisChatView;
   window.mountJarvisSettingsNav = mountJarvisSettingsNav;
   window.mountJarvisSettingsTools = mountJarvisSettingsTools;
+  window.mountJarvisSettingsChatLive = mountJarvisSettingsChatLive;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -224,6 +244,8 @@ if (typeof window !== 'undefined') {
     try {
       mountJarvisSettingsNav();
       mountJarvisSettingsTools();
+      // Chat & Live is mounted on demand when its category is opened. This keeps
+      // legacy settings IDs out of the document until its vanilla page is removed.
     } catch (err) {
       console.error('[SvelteIsland] Settings lazy mount failed:', err);
     }

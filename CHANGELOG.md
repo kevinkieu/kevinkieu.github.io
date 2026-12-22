@@ -1,3 +1,21 @@
+## 2026-12-22 — Wave C strangler slice 3: trang Cài đặt "Chat & Live" bằng Svelte island
+
+- **Mục tiêu**: chuyển riêng nội dung trang con **Chat & Live** sang Svelte, giữ nguyên hành vi,
+  element ID/class và cầu nối logic vanilla hiện có; không thay đổi các danh mục Cài đặt khác.
+- **Svelte**: thêm `src/svelte-island/SettingsChatLivePage.svelte` với đủ ba fieldset Live, System
+  Prompt và Compact; giữ các ID legacy cho nhiệt độ, Tavily, context, system instruction, global
+  context và các nút compact. Trang được mount lazy khi người dùng mở danh mục để tránh duplicate ID
+  với phần DOM ẩn.
+- **Bridge**: `js/settings-modal-controller.js` gọi island theo category; `main.ts` đăng ký
+  `mountJarvisSettingsChatLive`; `partials/settings.html` giữ lại outer page và loại phần thân
+  vanilla cũ.
+- **Kiểm thử**: thêm `e2e/settings-svelte-chat-live.spec.js` cho viewport mobile 390×844, kiểm tra
+  wiring control, overflow ngang, điều hướng back/close và không có page error.
+- **Xác minh**: `npm test` 457/457 pass (53 file), `npm run typecheck`, `npm run build:web`,
+  `npm run check-bundle` pass (JS dist 1030.3 KB / ngân sách 1100 KB), `npm run sync-assets` và
+  `npm run check-assets` pass (210 file); hai flow Settings mobile cho Chat & Live và Công cụ pass
+  (2/2). Giữ cache version 198 (không bump), không commit/push.
+
 ## 2026-12-22 — Sửa UI tìm kiếm sidebar: bỏ icon lạc, nút Tìm sâu icon-only cùng hàng ô lọc
 
 - **Mục tiêu**: sửa lỗi giao diện tìm kiếm nhanh trong sidebar (icon kính lúp bị rơi lên trên ô "Lọc
