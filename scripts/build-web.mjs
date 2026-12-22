@@ -116,6 +116,7 @@ const LAZY = [
   'api-key-checks.js',
   'sync-cloud-controller.js',
   'sync-local-ahead.js',
+  'sync-cloud-merge.js',
   'sync.js',
   'medication.js',
   'live-transcript.js',

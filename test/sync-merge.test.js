@@ -196,6 +196,8 @@ describe('sync mergeDynamicProviders', () => {
     load('js/sync-cloud-modal.js');
     load('js/sync-cloud-controller.js');
     load('js/sync-local-ahead.js');
+    load('js/sync-cloud-merge.js');
+    load('js/sync-cloud-merge.js');
     const restore = stubDocumentIds();
     try {
       load('js/sync.js');

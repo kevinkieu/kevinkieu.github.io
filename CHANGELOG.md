@@ -1,3 +1,29 @@
+## 2026-12-22 — Wave C: tách khối hợp nhất dữ liệu Cloud A0–E khỏi `js/sync.js` (vòng 9)
+
+- **Mục tiêu**: thu gọn `js/sync.js` (1274 → ~1018 dòng) bằng cách tách khối hợp nhất đồng bộ dữ
+  liệu Cloud (~310 dòng, các mục A0–E trong `performSmartSync`) sang module riêng, giữ nguyên tuyệt
+  đối hành vi và exports (`window.JarvisSync`, `window.updateSyncHeaderStatus`). Không bump app
+  version, không commit/push.
+- **Khối tách**: đồng bộ thuần đồng bộ (không `await`, không đụng Web Worker thuốc ở mục F): A0
+  tombstone (`deletedMsgs`, `deletedSessionIds`, `deletedVectorIds`, lọc cục bộ), A hợp nhất phiên
+  (`SyncMerge.mergeSessions` + sort/orderIndex), B hợp nhất kho tri thức (`SyncMerge.mergeKnowledge`
+  - nhánh dự phòng), B2 memory tiers + KG (`mergeMemoryArr`), C thư mục & prompt mẫu, D/D2 3-way
+    merge key/settings + fallback `globalContext`, D3 `mergeDynamicProviders`, và E G-counter usage
+    của 5 provider. Không đụng phần thuốc + worker, transaction IndexedDB, chống ghi đè trắng Cloud,
+    đóng gói `backupData` hay mã hóa `JVENC_`.
+- **File mới**: `js/sync-cloud-merge.js` (~360 dòng, classic IIFE expose
+  `window.JarvisSyncCloudMerge = { configure, mergeCloudData }`) — nhận 4 deps qua `configure()`
+  (`ls`, `mergeRemoteKeySettings`, `mergeRemoteSettings`, `mergeDynamicProviders`) từ `js/sync.js`;
+  nạp trước `sync.js` trong `js/module-loader.js` (`sync-cloud-merge.js?v=1`, `sync.js?v=165` →
+  `v=166`) và thêm vào `LAZY` của `scripts/build-web.mjs`.
+- **File sửa**: `js/sync.js`, `js/module-loader.js`, `scripts/build-web.mjs`,
+  `test/jvenc-roundtrip.test.js`, `test/sync-merge.test.js`, `boicanhduan.json`; mirror trực tiếp 3
+  file (`sync-cloud-merge.js`, `sync.js`, `module-loader.js`) sang
+  `android/app/src/main/assets/js/`.
+- **Xác minh**: shell đang tắt trên máy (`shellEnabled: false`) nên bỏ qua các lệnh kiểm tra
+  (`node --check`, `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-map`); nhờ Tony chạy xác minh sau.
+
 ## 2026-12-22 — Wave C: tách UI bể key & slot selector khỏi `js/api-keys.js` (vòng 2)
 
 - **Mục tiêu**: thu gọn `js/api-keys.js` (1218 → 914 dòng) bằng cách tách khối UI render bảng nhập
