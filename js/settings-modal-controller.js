@@ -132,6 +132,12 @@
 
   async function openSettingsModal(scrollTargetId) {
     if (window.ModalLoader) await window.ModalLoader.ensure('settings');
+    // Wave C slice 2: lưới an toàn mount trang Công cụ TRƯỚC hydrate để input
+    // Svelte nhận giá trị từ initExternalConfigs/hydrateSettingsModalDOM.
+    try {
+      const toolsApp = window.mountJarvisSettingsTools?.();
+      if (toolsApp) window.initExternalConfigs?.();
+    } catch (_) {}
     if (!settingsHydrated && window.ModalLoader?.isLoaded?.('settings')) {
       hydrateSettingsModalDOM();
     }
@@ -183,6 +189,11 @@
         document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' })
       );
     }
+    // Wave C: Svelte SettingsNav (nếu island đã nạp) — lưới an toàn khi event
+    // partial-injected xảy ra trước lúc main.ts đăng ký listener.
+    try {
+      window.mountJarvisSettingsNav?.();
+    } catch (_) {}
     // Wire category navigation (only once)
     wireSettingsCategoryNavigation();
   }
@@ -212,6 +223,18 @@
       if (backTo === 'category-list') {
         showSettingsCategoryList();
       }
+    });
+  }
+
+  // Bridge cho Svelte SettingsNav (CustomEvent) — vanilla vẫn giữ click delegation
+  // trên #settings-category-list làm fallback, cả hai đều idempotent.
+  if (!window.__jarvisSettingsNavEventWired) {
+    window.__jarvisSettingsNavEventWired = true;
+    window.addEventListener('jarvis:settings-nav', function (e) {
+      const d = e && e.detail;
+      if (!d) return;
+      if (d.action === 'open' && d.category) openSettingsCategory(d.category);
+      else if (d.action === 'list') showSettingsCategoryList();
     });
   }
 
@@ -450,5 +473,7 @@
     closeSettingsModal,
     hydrateSettingsModalDOM,
     refreshDiagnostics,
+    openCategory: openSettingsCategory,
+    showCategoryList: showSettingsCategoryList,
   };
 })();

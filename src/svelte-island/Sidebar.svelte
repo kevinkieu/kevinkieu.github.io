@@ -279,7 +279,6 @@
           <!-- SIDEBAR QUICK SEARCH -->
           <div class="sidebar-search-box">
             <div class="sidebar-search-input-wrap">
-              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24"><use href="#i-search" /></svg>
               <input
                 type="text"
                 id="sidebar-search-input"
@@ -287,14 +286,17 @@
                 title="Enter để tìm sâu trong toàn bộ phiên"
                 class="modern-input"
               />
-            </div>
-            <div class="sidebar-search-actions">
-              <button id="sidebar-search-btn" class="btn sidebar-search-btn">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-search" /></svg>
-                Tìm sâu
+              <button
+                id="sidebar-search-btn"
+                class="btn sidebar-search-btn"
+                type="button"
+                title="Tìm sâu trong toàn bộ phiên"
+                aria-label="Tìm sâu trong toàn bộ phiên"
+              >
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search" /></svg>
               </button>
-              <span id="sidebar-search-count" class="sidebar-search-count"></span>
             </div>
+            <span id="sidebar-search-count" class="sidebar-search-count"></span>
           </div>
 
           <!-- SESSIONS & PARAMETERS -->

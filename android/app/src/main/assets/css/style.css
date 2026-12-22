@@ -4214,22 +4214,38 @@
   /* ==========================================================================
      WAVE 1 — Sidebar helpers + Model Picker (thay inline style)
      ========================================================================== */
-  .sidebar-search-actions {
+  .sidebar-search-box {
     display: flex;
+    flex-direction: column;
     gap: 6px;
-    margin-top: 6px;
+  }
+  .sidebar-search-input-wrap {
+    display: flex;
     align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .sidebar-search-input-wrap .modern-input {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .sidebar-search-btn {
-    flex: 1;
-    font-size: 0.8rem;
-    padding: 6px 8px;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    gap: 0;
   }
   .sidebar-search-count {
+    align-self: flex-end;
     font-size: 0.75rem;
     color: var(--text-muted);
     min-width: 24px;
     text-align: right;
+  }
+  .sidebar-search-count:empty {
+    display: none;
   }
   .sidebar-section-grow {
     flex: 1;

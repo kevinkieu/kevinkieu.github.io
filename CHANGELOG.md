@@ -1,3 +1,81 @@
+## 2026-12-22 — Sửa UI tìm kiếm sidebar: bỏ icon lạc, nút Tìm sâu icon-only cùng hàng ô lọc
+
+- **Mục tiêu**: sửa lỗi giao diện tìm kiếm nhanh trong sidebar (icon kính lúp bị rơi lên trên ô "Lọc
+  phiên…") trên nền các slice Svelte Settings 1+2 đang có, không đụng/không revert phần đang làm dở;
+  giữ nguyên hành vi tìm sâu.
+- **UI**: `src/svelte-island/Sidebar.svelte` bỏ hẳn `<svg class="search-icon">` lạc trong
+  `.sidebar-search-input-wrap`; đặt `#sidebar-search-input` và nút `#sidebar-search-btn` cùng một
+  hàng flex, nút chỉ còn icon kính lúp (bỏ chữ "Tìm sâu"), thêm `type="button"`,
+  `title`/`aria-label` "Tìm sâu trong toàn bộ phiên". Bộ đếm `#sidebar-search-count` xuống dưới, căn
+  phải và ẩn khi rỗng. `css/style.css`: thêm `.sidebar-search-box`, `.sidebar-search-input-wrap`
+  flex + input `flex:1 min-width:0`; `.sidebar-search-btn` vuông nhỏ 42×42; bỏ rule
+  `.sidebar-search-actions` không còn dùng. Không đổi ID/controller
+  `js/app-search-bootstrap-controller.js` nên lọc phiên, Enter/click mở `openSearchModalWithQuery`,
+  Escape xoá lọc và đếm kết quả giữ nguyên.
+- **Kiểm thử**: thêm `e2e/sidebar-search-ui.spec.js` (mobile 390×844: không còn icon lạc, nút
+  icon-only vuông cùng hàng input, lọc/đếm/mở tìm sâu/Escape, chụp ảnh đính kèm, không pageerror);
+  cập nhật baseline `e2e/visual-regression.spec.js-snapshots/sidebar-mobile-chromium-linux.png`.
+- **Xác minh**: `npm test` 457/457 pass (53 file), `npm run typecheck` pass, `npm run build:web`
+  pass, `npm run check-bundle` pass (JS dist 1030.2 KB / ngân sách 1100 KB, CSS 166.1 KB),
+  `npm run sync-assets` pass (2 file cập nhật, tổng 210 file), `npm run check-assets` pass,
+  `npm run check-map` pass; Playwright mobile `e2e/sidebar-search-ui.spec.js`,
+  `e2e/sidebar-mobile-instant.spec.js` và `e2e/visual-regression.spec.js -g sidebar` pass. Giữ
+  nguyên cache version 198 (không bump), không commit/push.
+
+## 2026-12-22 — Wave C strangler slice 2: trang Cài đặt "Công cụ" bằng Svelte island (trên slice 1)
+
+- **Mục tiêu**: lát cắt kế tiếp của Svelte strangler cho Cài đặt, xếp trên slice 1 (danh sách danh
+  mục `SettingsNav`, không revert): chỉ chuyển phần thân trang con **Công cụ** sang Svelte, giữ
+  nguyên hành vi, id/class vanilla và logic lưu key/tìm kiếm/MCP hiện có.
+- **Svelte**: thêm `src/svelte-island/SettingsToolsPage.svelte` render đúng header back + 2 fieldset
+  collapsible (Tìm kiếm/Đọc link web và MCP Servers), giữ nguyên `auto-search-engine-input`,
+  `tavily-key-input`, `serper-key-input`, `hide-deepseek-thinking-checkbox`,
+  `hide-thinking-checkbox`, `btn-open-mcp-servers`, `mcp-server-count-display`, `mcp-server-count`;
+  thêm `for=` cho label để hết cảnh báo a11y Svelte. Nút MCP gọi `window.openMcpServersModal()` qua
+  cầu nối lazy stub cũ. `src/svelte-island/main.ts` thêm `mountJarvisSettingsTools()` (gắn vào
+  `#settings-category-cong-cu`, fallback innerHTML nếu lỗi, đánh dấu
+  `data-svelte-settings-tools="1"`, gọi lại `initCollapsibleSections()` sau khi thay DOM để dựng lại
+  wrapper/icon/trạng thái accordion), expose `window.mountJarvisSettingsTools`, chạy trong
+  `mountAll` và listener `jarvis:partial-injected` name `settings` (cùng `mountJarvisSettingsNav`).
+- **Bridge**: `js/settings-modal-controller.js` trong `openSettingsModal` gọi
+  `mountJarvisSettingsTools()` trước `hydrateSettingsModalDOM()` (phòng khi event bị lỡ) và gọi
+  `window.initExternalConfigs?.()` nếu vừa mount để nạp lại giá trị/onchange Tavily, Serper,
+  Auto-Search, checkbox ẩn suy luận; `api-keys.js`, `key-config-sync.js`, `mcp-settings.js`, search
+  và delegation cũ không đổi. Outer `#settings-category-cong-cu` và markup fallback trong
+  `partials/settings.html` vẫn giữ nguyên; các trang con khác, dialog lồng nhau (MCP, Persona...)
+  vẫn vanilla.
+- **Xác minh**: `npm test` 457/457 pass (53 file), `npm run typecheck` pass, `npm run typecheck:app`
+  pass, `npm run build:web` pass, `npm run check-bundle` pass (JS dist 1030.2 KB / ngân sách 1100
+  KB, CSS 165.9 KB), `npm run sync-assets` pass (210 file), `npm run check-assets` pass,
+  `npm run check-map` pass; Playwright mobile 390×844 `e2e/settings-svelte-tools.spec.js` +
+  `e2e/settings-svelte-nav.spec.js` pass (2/2: nạp key/config, bật-tắt lưu checkbox, collapsible,
+  search jump, MCP dialog lồng nhau giữ Settings nguyên vẹn, không tràn ngang, không pageerror).
+  Cache version giữ nguyên 198 (build tự tăng đã khôi phục), không commit/push/bump.
+
+## 2026-12-22 — Wave C strangler slice 1: danh sách danh mục Cài đặt bằng Svelte island
+
+- **Mục tiêu**: lát cắt nhỏ đầu tiên của Svelte strangler cho hộp thoại Cài đặt — chỉ đưa danh sách
+  7 danh mục + điều hướng sang Svelte island, giữ nguyên hành vi, trang con và logic vanilla.
+- **Svelte**: thêm `src/svelte-island/SettingsNav.svelte` render đủ 7 mục (giữ class
+  `settings-category-item`, `data-category`, icon, tên, subtitle, aria-label; root
+  `display: contents` để không phá layout flex); bấm mục phát CustomEvent `jarvis:settings-nav` với
+  `{ action: 'open', category }`. `src/svelte-island/main.ts` thêm `mountJarvisSettingsNav()` (gắn
+  vào `#settings-category-list`, có fallback innerHTML nếu mount lỗi, đánh dấu
+  `data-svelte-settings-nav="1"`), gọi khi `jarvis:partial-injected` name `settings` và trong
+  `mountAll`; expose `window.mountJarvisSettingsNav`.
+- **Bridge**: `js/settings-modal-controller.js` gọi `mountJarvisSettingsNav()` khi mở modal và nghe
+  `jarvis:settings-nav` (`open` → `openSettingsCategory`, `list` → `showSettingsCategoryList`);
+  `JarvisSettingsModal` thêm `openCategory`/`showCategoryList`. Delegation click cũ giữ làm
+  fallback; các trang con, tìm kiếm nhảy danh mục và hộp thoại lồng nhau vẫn nguyên vanilla.
+- **Còn lại**: toàn bộ nội dung 7 trang con, search, diagnostics và vòng đời dialog vẫn vanilla;
+  shell Svelte đầy đủ chưa làm trong lát cắt này.
+- **Xác minh**: `npm test` 457/457 pass (53 file), `npm run typecheck` pass, `npm run build:web`
+  pass, `npm run check-bundle` pass (JS dist 1030.0 KB / ngân sách 1100 KB), `npm run sync-assets`
+  pass, `npm run check-assets` pass (210 file), `npm run check-map` pass; Playwright mobile 390×844
+  `e2e/settings-svelte-nav.spec.js` pass (mở/navigate/back, bridge event, search jump, đóng dialog),
+  cùng `e2e/persona-modal.spec.js`, `e2e/wave-c-theme-studio.spec.js`, `e2e/wave3a.spec.js` pass.
+  Cache version giữ nguyên 198 (không bump), không commit/push.
+
 ## 2026-12-22 — Đồng bộ file ngữ cảnh sang trạng thái chiều 22/12
 
 - **Mục tiêu**: cập nhật tài liệu ngữ cảnh cho đúng hiện trạng chiều 2026-12-22, không sửa code,

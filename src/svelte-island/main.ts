@@ -4,6 +4,8 @@ import Composer from './Composer.svelte';
 import SidePanel from './SidePanel.svelte';
 import Sidebar from './Sidebar.svelte';
 import ChatView from './ChatView.svelte';
+import SettingsNav from './SettingsNav.svelte';
+import SettingsToolsPage from './SettingsToolsPage.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -34,6 +36,48 @@ export function mountJarvisChatView(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('chat-view-root');
   if (!t) return null;
   return mount(ChatView, { target: t });
+}
+
+export function mountJarvisSettingsNav(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-list');
+  if (!t || t.dataset.svelteSettingsNav === '1') return null;
+  // Thay danh sách vanilla bằng Svelte island; giữ markup vanilla làm fallback
+  // nếu mount lỗi. Chỉ xoá node con ngay trước khi mount thành công.
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsNav, { target: t });
+    t.dataset.svelteSettingsNav = '1';
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    console.error('[SvelteIsland] SettingsNav mount failed:', e);
+    return null;
+  }
+}
+
+export function mountJarvisSettingsTools(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-cong-cu');
+  if (!t || t.dataset.svelteSettingsTools === '1') return null;
+  // Thay nội dung trang Công cụ vanilla bằng Svelte island; giữ markup vanilla
+  // làm fallback nếu mount lỗi. Outer page vẫn do partial quản lý (display/scroll).
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsToolsPage, { target: t });
+    t.dataset.svelteSettingsTools = '1';
+    // globals.js đã init accordion trên node vanilla trước khi island thay thế;
+    // init lại để fieldset Svelte có wrapper/legend toggle/localStorage state.
+    try {
+      (window as any).initCollapsibleSections?.();
+    } catch (_) {}
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    delete t.dataset.svelteSettingsTools;
+    console.error('[SvelteIsland] SettingsToolsPage mount failed:', e);
+    return null;
+  }
 }
 
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
@@ -103,6 +147,8 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSidePanel = mountJarvisSidePanel;
   window.mountJarvisSidebar = mountJarvisSidebar;
   window.mountJarvisChatView = mountJarvisChatView;
+  window.mountJarvisSettingsNav = mountJarvisSettingsNav;
+  window.mountJarvisSettingsTools = mountJarvisSettingsTools;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -141,6 +187,8 @@ if (typeof window !== 'undefined') {
       ['Composer', () => { if (document.getElementById('composer-root')) mountJarvisComposer(); }],
       ['SidePanel', () => { if (document.getElementById('side-panel-root')) mountJarvisSidePanel(); }],
       ['PanelToggle', () => wirePanelToggleButton()],
+      ['SettingsNav', () => { mountJarvisSettingsNav(); }],
+      ['SettingsToolsPage', () => { mountJarvisSettingsTools(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -168,6 +216,18 @@ if (typeof window !== 'undefined') {
     subscribeUI(sync);
     sync();
   }
+
+  // Settings partial được nạp lười (js/modal-loader.js) — mount Svelte nav ngay
+  // khi partial vào DOM, và openSettingsModal cũng gọi lại như lưới an toàn.
+  document.addEventListener('jarvis:partial-injected', (e: Event) => {
+    if ((e as CustomEvent)?.detail?.name !== 'settings') return;
+    try {
+      mountJarvisSettingsNav();
+      mountJarvisSettingsTools();
+    } catch (err) {
+      console.error('[SvelteIsland] Settings lazy mount failed:', err);
+    }
+  });
 
   if (document.getElementById('svelte-root')) {
     // script module chạy sau khi HTML parse xong — mount được ngay
