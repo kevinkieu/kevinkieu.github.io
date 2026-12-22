@@ -1376,9 +1376,6 @@ if (typeof openShareTargetModal !== 'undefined') window.openShareTargetModal = o
 if (typeof processSharedUrl !== 'undefined') window.processSharedUrl = processSharedUrl;
 if (typeof handleIncomingWebShare !== 'undefined')
   window.handleIncomingWebShare = handleIncomingWebShare;
-if (typeof renderFollowUpChips !== 'undefined') window.renderFollowUpChips = renderFollowUpChips;
-if (typeof generateFollowUpSuggestions !== 'undefined')
-  window.generateFollowUpSuggestions = generateFollowUpSuggestions;
 if (typeof initSelectionToolbar !== 'undefined') window.initSelectionToolbar = initSelectionToolbar;
 if (typeof currentSelectedText !== 'undefined') window.currentSelectedText = currentSelectedText;
 if (typeof hideSelectionToolbar !== 'undefined') window.hideSelectionToolbar = hideSelectionToolbar;

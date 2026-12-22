@@ -35,31 +35,3 @@ describe('color-tags.js', () => {
     expect(noneChip.classList.contains('active')).toBe(true);
   });
 });
-
-describe('follow-up-chips.js', () => {
-  beforeEach(() => {
-    document.body.innerHTML = '';
-    window.escapeHtml = str =>
-      String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    loadModule('js/follow-up-chips.js');
-  });
-
-  it('render đúng số chip và escape HTML', () => {
-    const box = window.renderFollowUpChips(['<b>Nguy hiểm</b>', 'Câu hỏi 2']);
-    expect(box).not.toBeNull();
-    const buttons = box.querySelectorAll('.follow-up-chip');
-    expect(buttons).toHaveLength(2);
-    expect(box.innerHTML).toContain('&lt;b&gt;Nguy hiểm&lt;/b&gt;');
-    expect(box.innerHTML).not.toContain('<b>Nguy hiểm</b>');
-  });
-
-  it('trả về null khi không có gợi ý', () => {
-    expect(window.renderFollowUpChips([])).toBeNull();
-    expect(window.renderFollowUpChips(null)).toBeNull();
-  });
-});

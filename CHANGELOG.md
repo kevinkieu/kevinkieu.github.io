@@ -1,3 +1,23 @@
+## 2026-12-22 — Xoá tính năng gợi ý câu hỏi tiếp theo (follow-up chips)
+
+- **Mục tiêu**: loại bỏ hoàn toàn tính năng chip gợi ý câu hỏi tiếp theo sau mỗi câu trả lời (3
+  chip, không còn dùng) và giữ nguyên mọi hành vi khác.
+- **Xoá module**: xoá `js/follow-up-chips.js` (sinh + render chip, global
+  `renderFollowUpChips`/`generateFollowUpSuggestions`) và bản mirror Android
+  `android/app/src/main/assets/js/follow-up-chips.js`.
+- **File sửa**: `js/send-pipeline.js` (bỏ dọn `.follow-up-container` khi gửi và trong agent turn, bỏ
+  lời gọi `setTimeout(() => generateFollowUpSuggestions(...), 500)`, bỏ dep truyền vào
+  `runExplabsEngine`, cập nhật comment), `js/send-explabs-engine.js` (bỏ JSDoc + destructuring),
+  `js/app.js` (bỏ 2 alias global), `types/legacy-globals.d.ts` (bỏ 2 khai báo), `index.html` (bỏ
+  script module), `css/style.css` (bỏ section FOLLOW-UP CHIPS), `test/refactored-modules.test.js`
+  (bỏ test của module), `boicanhduan.json` (bỏ file khỏi danh sách nạp + map, giữ khớp cây file).
+- **Xác minh**: `npm test` (53 file / 457 pass, exit 0), `npm run typecheck` (exit 0),
+  `npm run build:web` (42 module, JS 894.1 KB dist, exit 0), `npm run sync-assets` (5 file cập nhật,
+  1 file thừa đã xoá, 193 file, exit 0), `npm run check-assets` (193 file khớp, exit 0),
+  `npm run check-bundle` (JS 962.9 KB, CSS 165.9 KB, tổng 1128.8 KB, JS trong ngân sách 1100 KB,
+  exit 0), `npm run check-map` (256 đường dẫn, 4 nhóm glob, exit 0). Không bump version, không
+  commit/push.
+
 ## 2026-12-22 — Wave C: tách knowledge modal panels khỏi `js/rag.js` (vòng 6)
 
 - **Mục tiêu**: thu gọn god-file `js/rag.js` (1904 → 1570 dòng) bằng cách tách khối knowledge modal

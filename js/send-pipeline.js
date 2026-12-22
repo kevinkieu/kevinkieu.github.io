@@ -64,7 +64,6 @@ const __initSendPipeline = () => {
     let am = DOM.model.value || 'gemini-3.6-flash';
     const msg = rawMsg;
     if (!msg && !filesData.length && !txtContent) return;
-    document.querySelectorAll('.follow-up-container').forEach(el => el.remove());
 
     const cs = sessions.find(x => x.id === activeId);
     const currentEngine = cs?.engine || DOM.engineSel?.value || 'stream';
@@ -354,7 +353,7 @@ const __initSendPipeline = () => {
       if (!gKey) return showToast('Cần ít nhất 1 Google API Key trong Cài đặt!', 'danger');
     }
 
-    // Khóa Google dùng cho các tác vụ phụ trợ (Flash Lite): auto-name, follow-up, RAG learn,
+    // Khóa Google dùng cho các tác vụ phụ trợ (Flash Lite): auto-name, RAG learn,
     // trích xuất từ khóa tìm kiếm. Khi model chính là compat gateway (NVIDIA/Kilo/OpenRouter/
     // Cohere/dynamic) hoặc Explabs, gKey là key của provider đó -> KHÔNG dùng cho Gemini.
     // Phải lấy key Google riêng để tránh gọi Gemini bằng key sai -> fail im lặng.
@@ -520,9 +519,6 @@ const __initSendPipeline = () => {
             <button class="action-btn" style="color:var(--danger);" data-idx="${currentBotIdx}" data-action="delete-msg">🗑️ Xóa</button>
           `;
         bD.appendChild(aDiv);
-
-        // SMART FOLLOW-UP CHIPS
-        setTimeout(() => generateFollowUpSuggestions(fP, finalResp, bD), 500);
       }
 
       // AUTO-NAME SESSION NẾU PHIÊN CHƯA ĐẶT TÊN
@@ -619,7 +615,6 @@ const __initSendPipeline = () => {
       const idxModel = idxUser + 1;
       const botTime = typeof getNowTime24h === 'function' ? getNowTime24h() : '';
       try {
-        document.querySelectorAll('.follow-up-container').forEach(el => el.remove());
         await appendMsg('user', userText, idxUser, false);
         DOM.input.value = '';
         DOM.input.style.height = '38px';
@@ -860,7 +855,6 @@ const __initSendPipeline = () => {
         showToast,
         getKeyBadgeHtml,
         escapeHtml,
-        generateFollowUpSuggestions,
         tryAutoNameSession,
         condenseSessionMemory,
         scheduleAutoSync,
