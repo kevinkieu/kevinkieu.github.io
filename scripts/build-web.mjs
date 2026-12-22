@@ -98,6 +98,7 @@ const LAZY = [
   'rag/knowledge-ui.js',
   'rag/vector-store.js',
   'rag/doc-upload.js',
+  'rag/knowledge-modal-controller.js',
   'rag.js',
   'rag/hybrid-search.js',
   'rag/memory-graph.js',

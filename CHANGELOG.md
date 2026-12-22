@@ -1,3 +1,9 @@
+## 2026-12-22 — Wave C: tách hộp thoại Kho Tri Thức khỏi rag.js vòng 9 (giữ nguyên hành vi)
+
+- Tách vòng đời hộp thoại Kho Tri Thức và bộ nghe sự kiện RAG sang
+  `js/rag/knowledge-modal-controller.js`; `js/rag.js` còn 877 dòng. Kiểm chứng: 457/457 test,
+  typecheck, build, đồng bộ Android đều qua.
+
 ## 2026-12-22 — Wave C: sửa hỏng tách send-pipeline vòng 8/8b (giữ nguyên hành vi)
 
 - **Mục tiêu**: khôi phục bản tách dở của `js/send-pipeline.js` (587 dòng, thiếu thân ENGINE 2 +
