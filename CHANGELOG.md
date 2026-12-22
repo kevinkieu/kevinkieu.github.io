@@ -1,3 +1,23 @@
+## 2026-12-22 — Wave C: tách app lifecycle + action wiring khỏi `js/app.js` (vòng 7)
+
+- **Mục tiêu**: thu gọn `js/app.js` bằng cách chuyển khối tự chứa cuối file sang module riêng, giữ
+  thứ tự chạy và hành vi hiện tại; không bump phiên bản ứng dụng, không commit/push.
+- **Khối tách**: Web Share init, visibility handler quota/auto-sync, horizontal scroll setup,
+  offline queue flush và helper gửi nội bộ, `populateLiveVoiceSelect` + deferred medication/native
+  initialization, File Handling `launchQueue`, delegated click actions.
+- **File mới**: `js/app-startup-actions.js` (eager ES module IIFE) nạp ngay sau `app.js`, chạy đồng
+  bộ tại đúng ranh giới startup cũ; không đổi scope của `app.js` và không cần module-loader stub.
+  Thêm module vào `scripts/build-web.mjs` LAZY để được xuất riêng trong web build.
+- **File sửa**: `js/app.js`, `scripts/build-web.mjs`, `boicanhduan.json`; Android assets được đồng
+  bộ sau build.
+- **Xác minh**: `node --check` 4 file exit 0; `npm test` (53 file / 457 pass, exit 0);
+  `npm run typecheck` exit 0; `npm run build:web` (47 module, bundle 386.4 KB, dist JS 916.9 KB,
+  exit 0; cache version nguồn sau build được khôi phục về 191 theo yêu cầu không bump);
+  `npm run check-bundle` (JS 995.5 KB, CSS 165.9 KB, tổng 1161.4 KB, JS trong ngân sách 1100 KB,
+  exit 0); `npm run sync-assets` (2 file cập nhật sau build, tổng 203 file, exit 0);
+  `npm run check-assets` (203 file khớp, exit 0). Build island có cảnh báo accessibility hiện hữu về
+  `#model-picker-popover` thiếu `tabindex`.
+
 ## 2026-12-22 — Wave C: hoàn tất tách runtime registry khỏi `js/dynamic-providers.js` (vòng 3)
 
 - **Mục tiêu**: hoàn thiện vòng 3 tách `js/dynamic-providers.js` (1310 → 1055 dòng) bằng cách đưa

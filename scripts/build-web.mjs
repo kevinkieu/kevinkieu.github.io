@@ -70,6 +70,7 @@ const CLASSIC_PRE = [
 const CLASSIC = [...CLASSIC_PRE];
 // Module nạp theo nhu cầu: chép + minify thành file riêng
 const LAZY = [
+  'app-startup-actions.js',
   'stream-chunk-parsers.js',
   'send-turn-resilience.js',
   'send-context-enricher.js',
