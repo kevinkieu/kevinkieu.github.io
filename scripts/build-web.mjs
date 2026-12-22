@@ -137,6 +137,41 @@ function readIndex() {
   return fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 }
 
+/**
+ * Tự động tăng cache version cho bản nguồn (root) mỗi lần build:
+ * - mọi query ?v=<số> trong index.html
+ * - CACHE_NAME trong sw.js
+ * Số mới = max(các số đang có ở cả hai file) + 1 để hai nơi luôn đồng bộ,
+ * tránh lệch kiểu index ?v=181 nhưng sw vẫn v180.
+ */
+function bumpCacheVersion() {
+  const indexPath = path.join(ROOT, 'index.html');
+  const swPath = path.join(ROOT, 'sw.js');
+  const indexSrc = fs.readFileSync(indexPath, 'utf8');
+  const swSrc = fs.readFileSync(swPath, 'utf8');
+
+  const indexVersions = [...indexSrc.matchAll(/\?v=(\d+)/g)].map(m => Number(m[1]));
+  const swMatch = swSrc.match(/CACHE_NAME\s*=\s*['"]jarvis-ai-pwa-v(\d+)(?:-[^'"]*)?['"]/);
+  const swVersion = swMatch ? Number(swMatch[1]) : 0;
+  const current = Math.max(0, swVersion, ...indexVersions);
+  const next = current + 1;
+
+  const nextIndex = indexSrc.replace(/\?v=\d+/g, `?v=${next}`);
+  const nextSw = swSrc.replace(
+    /(CACHE_NAME\s*=\s*)['"]jarvis-ai-pwa-v\d+(?:-[^'"]*)?['"]/,
+    `$1'jarvis-ai-pwa-v${next}'`
+  );
+
+  if (nextIndex === indexSrc && nextSw === swSrc) {
+    console.warn('[build:web] ⚠️ không tìm thấy ?v= trong index.html hoặc CACHE_NAME trong sw.js');
+    return current;
+  }
+  if (nextIndex !== indexSrc) fs.writeFileSync(indexPath, nextIndex);
+  if (nextSw !== swSrc) fs.writeFileSync(swPath, nextSw);
+  console.log(`  cache version: ${current} -> ${next} (index.html ?v= + sw.js CACHE_NAME)`);
+  return next;
+}
+
 /** Danh sách module trong index.html (theo thứ tự xuất hiện) */
 function moduleScripts(html) {
   const re = /<script\s+type="module"\s+src="\.\/js\/([\w.-]+\.js)(?:\?v=[^"]*)?"><\/script>/g;
@@ -166,6 +201,13 @@ async function minifyJs(srcPath, outPath, { keepNames = false } = {}) {
 async function main() {
   const crypto = await import('node:crypto');
   let BUILD_HASH = '';
+  // Tăng cache version nguồn mỗi lần build thật; --check không ghi file nguồn.
+  let CACHE_VERSION = null;
+  if (CHECK_ONLY) {
+    console.log('[build:web] --check: giữ nguyên cache version nguồn');
+  } else {
+    CACHE_VERSION = bumpCacheVersion();
+  }
   const html = readIndex();
   const modules = moduleScripts(html);
   if (!modules.length) throw new Error('Không tìm thấy module script nào trong index.html');
@@ -401,8 +443,10 @@ async function main() {
         return '    <script type="module" src="./js/app.bundle.min.js?v=1"></script>\n';
       }
     );
-    // Bust cache tự động: mọi asset local dùng build hash thay cho ?v= thủ công
-    out = out.replace(/\?v=\d+/g, '?v=' + BUILD_HASH);
+    // Bust cache tự động: bản prod dùng chung số cache version vừa tăng thay cho ?v= thủ công
+    // (mỗi build đều đổi query ?v= nên trình duyệt/WebView không giữ JS cũ).
+    const cacheBuster = CACHE_VERSION != null ? String(CACHE_VERSION) : BUILD_HASH;
+    out = out.replace(/\?v=\d+/g, '?v=' + cacheBuster);
     // Đảm bảo island bundle nạp TRƯỚC app bundle (app.js cần DOM sidebar/chat do island render).
     const islandRe =
       /[ \t]*<script type="module" src="\.\/assets\/vendor\/jarvis-svelte\.js(?:\?v=[^"]*)?"><\/script>\n?/;
@@ -418,9 +462,9 @@ async function main() {
     out = out.replace(
       '</head>',
       '    <link rel="preload" as="script" href="./js/classic.bundle.min.js?v=' +
-        BUILD_HASH +
+        cacheBuster +
         '">\n    <link rel="modulepreload" href="./js/app.bundle.min.js?v=' +
-        BUILD_HASH +
+        cacheBuster +
         '">\n  </head>'
     );
     fs.writeFileSync(path.join(OUT, 'index.html'), out);

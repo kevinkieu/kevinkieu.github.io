@@ -1,3 +1,47 @@
+## 2026-12-22 — Tự động tăng cache version (?v= + CACHE_NAME) mỗi lần build web
+
+- **Mục tiêu**: xử lý trình duyệt điện thoại chạy JS cũ sau khi sửa (trước phải bump tay `?v=181`)
+  bằng cách để `scripts/build-web.mjs` tự tăng cache version nguồn mỗi lần build.
+- **Cách làm**: thêm `bumpCacheVersion()` trong `scripts/build-web.mjs`; trước khi build đọc mọi
+  `?v=<số>` trong `index.html` và số trong `CACHE_NAME = 'jarvis-ai-pwa-v<số>'` của `sw.js`, lấy
+  `max + 1`, ghi cùng một số mới cho toàn bộ `?v=` trong `index.html` (kể cả các entry còn `?v=1`)
+  và `CACHE_NAME` trong `sw.js` để hai nơi luôn đồng bộ. `--check` không ghi file nguồn (giữ hành vi
+  chỉ kiểm tra). Bản `dist/index.html` dùng chính số cache version mới thay cho build hash ở query
+  `?v=` (preload/modulepreload cùng số), `dist/sw.js` giữ số version mới + build hash như cũ. Thay
+  đổi chỉ chạm đúng số version, không đụng định dạng/diff khác.
+- **Xác minh**: `node --check scripts/build-web.mjs` (exit 0), `npm test` (53 file / 457 pass, exit
+  0), `npm run typecheck` (exit 0), `npm run build:web` lần 1: cache version 181 → 182 (hash
+  4b074ffa, dist JS 894.2 KB, exit 0), lần 2: 182 → 183 (exit 0), `npm run check-bundle` (JS 963.0
+  KB, CSS 165.9 KB, tổng 1128.9 KB, JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (2
+  file cập nhật, 194 file, exit 0), `npm run check-assets` (194 file khớp, exit 0),
+  `npm run check-map` (257 đường dẫn, 4 nhóm glob, exit 0). Không bump app version, không
+  commit/push.
+
+## 2026-12-22 — Wave C: tách cảnh báo RAG + import backup JSON + file helpers khỏi `js/app.js` (vòng 5)
+
+- **Mục tiêu**: thu gọn god-file `js/app.js` (1674 → 1478 dòng) bằng cách tách khối tự chứa ~196
+  dòng (dòng 737–961) sang module riêng (210 dòng), giữ nguyên tuyệt đối hành vi import backup JSON,
+  cảnh báo RAG và xử lý tệp đính kèm.
+- **Khối tách**: dòng 737–961 của `js/app.js` — `ragWarning` (init/show/hide, nút Thử lại mở
+  Knowledge modal), `wireImportAllInput` (khôi phục sessions, gộp tombstone `deletedVectorIds`,
+  importKnowledge, memory tiers, configs allowlist chặn `jarvis_gist_pat`, DynamicProviders,
+  ThemePack, font, reading prefs, thuốc, `loadSess`), nút xoá tệp `DOM.clearFilesBtn`,
+  `fileToBase64` / `fileToInteractionPart`. Chọn khối này vì tự chứa, chỉ đọc/ghi qua DOM proxy và
+  bridge sẵn có.
+- **File mới**: `js/app-import-file-controller.js` (eager ES module nạp ngay sau `app.js` trong
+  `index.html` như các module app.js Wave C trước, không cần module-loader/LAZY) — expose
+  `window.ragWarning`, `window.__jarvisWireImportAllInput`, `window.fileToBase64` như cũ. Gọi lại
+  `ragWarning.init()` và `wireImportAllInput()` khi nạp.
+- **File sửa**: `js/app.js` (thay khối bằng marker comment, bỏ dòng export `fileToBase64` cũ),
+  `index.html` (thêm script module mới), `boicanhduan.json` (đăng ký file mới), Android assets đồng
+  bộ qua `sync-assets`. Không bump version, không commit/push.
+- **Xác minh**: `node --check js/app-import-file-controller.js` + `node --check js/app.js` (exit 0),
+  `npm test` (53 file / 457 pass, exit 0), `npm run typecheck` (exit 0), `npm run build:web` (43
+  module, 22 script cổ điển, JS 894.2 KB dist, exit 0), `npm run check-bundle` (JS 963.0 KB, CSS
+  165.9 KB, tổng 1128.9 KB, JS trong ngân sách 1100 KB, exit 0), `npm run sync-assets` (3 file cập
+  nhật, 0 file thừa, 194 file, exit 0), `npm run check-assets` (194 file khớp, exit 0),
+  `npm run check-map` (257 đường dẫn, 4 nhóm glob, exit 0).
+
 ## 2026-12-22 — Xoá tính năng gợi ý câu hỏi tiếp theo (follow-up chips)
 
 - **Mục tiêu**: loại bỏ hoàn toàn tính năng chip gợi ý câu hỏi tiếp theo sau mỗi câu trả lời (3
