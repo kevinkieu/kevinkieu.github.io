@@ -246,6 +246,12 @@
     if (category === 'chat-live' && !categoryPage.dataset.svelteSettingsChatLive) {
       window.mountJarvisSettingsChatLive?.(categoryPage);
     }
+    if (category === 'bo-nho-du-lieu' && !categoryPage.dataset.svelteSettingsMemoryData) {
+      window.mountJarvisSettingsMemoryData?.(categoryPage);
+    }
+    if (category === 'he-thong' && !categoryPage.dataset.svelteSettingsSystem) {
+      window.mountJarvisSettingsSystem?.(categoryPage);
+    }
 
     // Hide category list, show sub-page
     categoryList.classList.add('hidden');

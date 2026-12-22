@@ -7,6 +7,8 @@ import ChatView from './ChatView.svelte';
 import SettingsNav from './SettingsNav.svelte';
 import SettingsToolsPage from './SettingsToolsPage.svelte';
 import SettingsChatLivePage from './SettingsChatLivePage.svelte';
+import SettingsMemoryDataPage from './SettingsMemoryDataPage.svelte';
+import SettingsSystemPage from './SettingsSystemPage.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -99,6 +101,50 @@ export function mountJarvisSettingsChatLive(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisSettingsMemoryData(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-bo-nho-du-lieu');
+  if (!t || t.dataset.svelteSettingsMemoryData === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsMemoryDataPage, { target: t });
+    t.dataset.svelteSettingsMemoryData = '1';
+    try { (window as any).initCollapsibleSections?.(); } catch (_) {}
+    // The lazy partial listeners ran before this island replaced the fallback DOM.
+    // Re-run the existing bridge initializers against the Svelte-owned controls.
+    try {
+      document.dispatchEvent(new CustomEvent('jarvis:partial-injected', { detail: { name: 'settings' } }));
+    } catch (_) {}
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    delete t.dataset.svelteSettingsMemoryData;
+    console.error('[SvelteIsland] SettingsMemoryDataPage mount failed:', e);
+    return null;
+  }
+}
+
+export function mountJarvisSettingsSystem(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-he-thong');
+  if (!t || t.dataset.svelteSettingsSystem === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsSystemPage, { target: t });
+    t.dataset.svelteSettingsSystem = '1';
+    try { (window as any).initCollapsibleSections?.(); } catch (_) {}
+    try {
+      document.dispatchEvent(new CustomEvent('jarvis:partial-injected', { detail: { name: 'settings' } }));
+    } catch (_) {}
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    delete t.dataset.svelteSettingsSystem;
+    console.error('[SvelteIsland] SettingsSystemPage mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -169,6 +215,8 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSettingsNav = mountJarvisSettingsNav;
   window.mountJarvisSettingsTools = mountJarvisSettingsTools;
   window.mountJarvisSettingsChatLive = mountJarvisSettingsChatLive;
+  window.mountJarvisSettingsMemoryData = mountJarvisSettingsMemoryData;
+  window.mountJarvisSettingsSystem = mountJarvisSettingsSystem;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -209,6 +257,8 @@ if (typeof window !== 'undefined') {
       ['PanelToggle', () => wirePanelToggleButton()],
       ['SettingsNav', () => { mountJarvisSettingsNav(); }],
       ['SettingsToolsPage', () => { mountJarvisSettingsTools(); }],
+      ['SettingsMemoryDataPage', () => { mountJarvisSettingsMemoryData(); }],
+      ['SettingsSystemPage', () => { mountJarvisSettingsSystem(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -244,6 +294,8 @@ if (typeof window !== 'undefined') {
     try {
       mountJarvisSettingsNav();
       mountJarvisSettingsTools();
+      mountJarvisSettingsMemoryData();
+      mountJarvisSettingsSystem();
       // Chat & Live is mounted on demand when its category is opened. This keeps
       // legacy settings IDs out of the document until its vanilla page is removed.
     } catch (err) {

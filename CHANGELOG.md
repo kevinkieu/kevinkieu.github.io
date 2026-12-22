@@ -1,3 +1,27 @@
+## 2026-12-22 — Wave C strangler slice 5: trang Cài đặt "Hệ thống" bằng Svelte island
+
+- Chuyển riêng ba fieldset **Hiệu năng & Tự bảo trì**, **Observability Dashboard** và **Phiên bản &
+  Chẩn đoán Trí nhớ** sang `SettingsSystemPage.svelte`; giữ outer ID, toàn bộ ID/class control và
+  bridge vanilla hiện có.
+- Mount theo category, khởi tạo lại accordion và phát lại sự kiện partial để các listener chẩn
+  đoán/quan sát/bảo trì tiếp tục nối vào DOM Svelte; danh mục khác và slice 4 vẫn được giữ nguyên.
+- Thêm Playwright mobile 390×844 cho accordion, chẩn đoán, overflow và back/close. `npm test`
+  457/457 (53 file), `npm run typecheck`, `npm run build:web`, `npm run check-bundle`,
+  `npm run sync-assets`, `npm run check-assets` pass; năm bài Playwright Settings mobile pass (5/5).
+- Không commit/push hoặc bump phiên bản ứng dụng. Hai lần `build:web` tự cập nhật cache query từ 198
+  lên 200.
+
+## 2026-12-22 — Wave C strangler slice 4: trang Cài đặt "Bộ nhớ & Dữ liệu" bằng Svelte island
+
+- Chuyển riêng nội dung trang **Bộ nhớ & Dữ liệu** sang `SettingsMemoryDataPage.svelte`, giữ nguyên
+  outer ID, toàn bộ element ID/class, `data-action`, các nút lưu trữ/SQLite/xuất nhập và bridge
+  vanilla hiện có; không thay đổi các danh mục Cài đặt khác.
+- Mount island theo category, chạy lại listener partial để storage manager, API key/SQLite và các
+  delegation xuất nhập tiếp tục hydrate sau khi Svelte thay markup; nested dialog và điều hướng back
+  vẫn dùng controller hiện có.
+- Thêm kiểm thử Playwright mobile 390×844 cho storage/SQLite wiring, accordion, settings search,
+  không tràn ngang và đóng modal; không commit/push.
+
 ## 2026-12-22 — Wave C strangler slice 3: trang Cài đặt "Chat & Live" bằng Svelte island
 
 - **Mục tiêu**: chuyển riêng nội dung trang con **Chat & Live** sang Svelte, giữ nguyên hành vi,
@@ -2981,3 +3005,14 @@
 ---
 
 > Entry trước 2026-12-14: `docs/archive/CHANGELOG-before-2026-12-14.md` (không đọc mặc định).
+
+## 2026-12-22 — Wave C strangler slice 5: trang Cài đặt "Hệ thống" bằng Svelte island
+
+- Chuyển riêng trang con **Hệ thống** sang `SettingsSystemPage.svelte`, giữ nguyên ID/class các điều
+  khiển hiệu năng, tự bảo trì, observability và chẩn đoán; giữ các bridge vanilla hiện có.
+- Mount theo category, dựng lại accordion và phát lại sự kiện partial để bridge chẩn đoán hydrate
+  trên markup Svelte; giữ điều hướng back và bố cục mobile.
+- Thêm Playwright mobile 390×844 cho controls, accordion, diagnostics, overflow và đóng modal.
+- Xác minh: unit 457/457; typecheck, build:web, check-bundle, sync-assets/check-assets và Playwright
+  5/5 flow Settings mobile pass. Build cập nhật cache 198→199 theo script build.
+- Không bump version/cache, không commit/push.
