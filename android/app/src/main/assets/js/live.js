@@ -335,6 +335,8 @@ function getLiveCallSI() {
         )
         .join('\n');
   }
+  si +=
+    '\n\n[GIỌNG NÓI]: Luôn nói tiếng Việt giọng miền Nam (TP.HCM), phát âm và dùng từ miền Nam trong mọi câu trả lời.';
   return si;
 }
 
