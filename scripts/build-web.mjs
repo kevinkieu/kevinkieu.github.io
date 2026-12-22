@@ -118,6 +118,7 @@ const LAZY = [
   'sync.js',
   'medication.js',
   'live-transcript.js',
+  'live-audio.js',
   'live.js',
   'briefing.js',
   'export.js',

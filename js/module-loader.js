@@ -88,7 +88,7 @@
       label: 'Nhắc thuốc Max',
     },
     live: {
-      files: ['./js/live-transcript.js?v=1', './js/live.js?v=86'],
+      files: ['./js/live-transcript.js?v=1', './js/live-audio.js?v=1', './js/live.js?v=87'],
       css: ['./css/live.css?v=86'],
       label: 'Gọi Live AI',
     },

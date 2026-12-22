@@ -78,6 +78,71 @@ const {
 
 let appendFn = appendLiveUserText;
 
+// --- AUDIO/MEDIA/CAMERA/BARGE-IN (Wave C vòng 2): tách sang js/live-audio.js,
+// nạp trước file này qua js/module-loader.js. Dùng DI để giữ nguyên hành vi cũ.
+const liveAudio = window.JarvisLiveAudio;
+if (!liveAudio) throw new Error('[live] thiếu js/live-audio.js');
+liveAudio.configure({
+  getAudioCtx: () => liveAudioCtx,
+  setAudioCtx: v => {
+    liveAudioCtx = v;
+  },
+  getMediaStream: () => liveMediaStream,
+  setMediaStream: v => {
+    liveMediaStream = v;
+  },
+  getPlaybackState: () => livePlaybackState,
+  setPlaybackState: v => {
+    livePlaybackState = v;
+  },
+  getMicSource: () => liveMicSource,
+  setMicSource: v => {
+    liveMicSource = v;
+  },
+  getScriptProcessor: () => liveScriptProcessor,
+  setScriptProcessor: v => {
+    liveScriptProcessor = v;
+  },
+  getSilentGain: () => liveSilentGain,
+  setSilentGain: v => {
+    liveSilentGain = v;
+  },
+  getCamInterval: () => liveCamInterval,
+  setCamInterval: v => {
+    liveCamInterval = v;
+  },
+  isMicMuted: () => isLiveMicMuted,
+  isCamOn: () => isLiveCamOn,
+  setCamOn: v => {
+    isLiveCamOn = v;
+  },
+  isSetupComplete: () => isLiveSetupComplete,
+  getWs: () => liveWs,
+  getFarewellDetected: () => liveFarewellDetected,
+  getFarewellTimer: () => liveFarewellTimer,
+  setSilenceTimer: v => {
+    liveSilenceTimer = v;
+  },
+  setSilenceInterval: v => {
+    liveSilenceInterval = v;
+  },
+  resetLiveSilenceTimer: () => resetLiveSilenceTimer(),
+  getAppendFn: () => appendFn,
+  setAppendFn: fn => {
+    appendFn = fn;
+  },
+  endLiveCall: (...args) => endLiveCall(...args),
+});
+const {
+  downsampleTo16kPCM,
+  playPcm24k,
+  stopLivePlayback,
+  releaseLiveMedia,
+  startLiveMicCapture,
+  toggleLiveCamera,
+  enableBargeIn,
+} = liveAudio;
+
 function bindLiveCallDialogEvents(modal) {
   if (!modal || modal.__jarvisDialogEventsBound) return;
   modal.__jarvisDialogEventsBound = true;
@@ -303,69 +368,6 @@ function getLiveApiKey(forceAuto) {
   return { key: '', index: -1 };
 }
 
-function downsampleTo16kPCM(inputData, inputSampleRate) {
-  const ratio = inputSampleRate / 16000;
-  const length = Math.floor(inputData.length / ratio);
-  const result = new Int16Array(length);
-  for (let i = 0; i < length; i++) {
-    const originalIndex = Math.floor(i * ratio);
-    let s = Math.max(-1, Math.min(1, inputData[originalIndex]));
-    result[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
-  }
-  return new Uint8Array(result.buffer);
-}
-
-function playPcm24k(b64, ctx, st) {
-  const bin = atob(b64),
-    b = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-  const i16 = new Int16Array(b.buffer),
-    f32 = new Float32Array(i16.length);
-  for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
-  const ab = ctx.createBuffer(1, f32.length, 24000);
-  ab.copyToChannel(f32, 0);
-  const src = ctx.createBufferSource();
-  src.buffer = ab;
-  src.connect(ctx.destination);
-  st.nextPlayTime = Math.max(st.nextPlayTime, ctx.currentTime);
-  src.start(st.nextPlayTime);
-  st.nextPlayTime += ab.duration;
-  st.activeSources.push(src);
-  if ($('live-orb')) $('live-orb').className = 'live-orb speaking';
-  src.onended = () => {
-    st.activeSources = st.activeSources.filter(s => s !== src);
-    if (!st.activeSources.length && $('live-orb')) {
-      $('live-orb').className = 'live-orb listening';
-
-      // Nếu có câu chào tạm biệt, tự ngắt cuộc gọi ngay sau khi AI nói xong
-      if (liveFarewellDetected) {
-        if (liveFarewellTimer) clearTimeout(liveFarewellTimer);
-        setTimeout(() => endLiveCall('Đã tự động kết thúc cuộc gọi theo lời chào tạm biệt!'), 700);
-        return;
-      }
-
-      // Kích hoạt đếm ngược tự ngắt nếu người dùng im lặng trong 16 giây
-      resetLiveSilenceTimer();
-      let timeLeft = 16;
-      liveSilenceInterval = setInterval(() => {
-        timeLeft--;
-        if (
-          timeLeft <= 5 &&
-          $('live-call-status') &&
-          isLiveSetupComplete &&
-          !liveFarewellDetected
-        ) {
-          $('live-call-status').innerText = `🟢 Đang nghe... (Tự ngắt sau ${timeLeft}s)`;
-        }
-      }, 1000);
-
-      liveSilenceTimer = setTimeout(() => {
-        endLiveCall('Đã tự động kết thúc cuộc gọi do không có tương tác.');
-      }, 16000);
-    }
-  };
-}
-
 function cleanupLive() {
   isLiveSetupComplete = false;
   liveFarewellDetected = false;
@@ -380,17 +382,7 @@ function cleanupLive() {
   }
   stopLiveSpeechRec();
 
-  // Dừng và giải phóng toàn bộ audio buffers đang xếp hàng phát
-  if (livePlaybackState && Array.isArray(livePlaybackState.activeSources)) {
-    livePlaybackState.activeSources.forEach(s => {
-      try {
-        s.stop();
-        s.disconnect();
-      } catch {}
-    });
-    livePlaybackState.activeSources = [];
-  }
-  livePlaybackState = { nextPlayTime: 0, activeSources: [] };
+  stopLivePlayback();
 
   // Đóng WebSocket cleanly
   if (liveWs) {
@@ -403,49 +395,7 @@ function cleanupLive() {
     liveWs = null;
   }
 
-  // Ngắt kết nối Audio Nodes
-  try {
-    liveScriptProcessor?.disconnect();
-    liveScriptProcessor = null;
-  } catch {}
-  try {
-    liveMicSource?.disconnect();
-    liveMicSource = null;
-  } catch {}
-  try {
-    liveSilentGain?.disconnect();
-    liveSilentGain = null;
-  } catch {}
-
-  // Tắt hoàn toàn microphone tracks
-  if (liveMediaStream) {
-    try {
-      liveMediaStream.getTracks().forEach(t => t.stop());
-    } catch {}
-    liveMediaStream = null;
-  }
-
-  // Đóng AudioContext để giải phóng phần cứng âm thanh trên điện thoại
-  if (liveAudioCtx) {
-    try {
-      if (liveAudioCtx.state !== 'closed') liveAudioCtx.close();
-    } catch {}
-    liveAudioCtx = null;
-  }
-
-  // Tắt Camera tracks và giải phóng bộ nhớ Canvas
-  clearInterval(liveCamInterval);
-  liveCamInterval = null;
-  const cv = $('live-camera-video');
-  if (cv) {
-    if (cv.srcObject) {
-      try {
-        cv.srcObject.getTracks().forEach(t => t.stop());
-      } catch {}
-    }
-    cv.srcObject = null;
-    cv.style.display = 'none';
-  }
+  releaseLiveMedia();
 
   isLiveCamOn = isLiveMicMuted = false;
   if ($('btn-live-mic-toggle')) {
@@ -709,88 +659,7 @@ async function startLiveVoiceCall(options = {}) {
       liveWs.send(JSON.stringify(setupMsg));
       liveStage = 'đã gửi setup, chờ setupComplete';
 
-      liveMicSource = liveAudioCtx.createMediaStreamSource(liveMediaStream);
-      liveSilentGain = liveAudioCtx.createGain();
-      liveSilentGain.gain.value = 0;
-
-      // Ưu tiên AudioWorklet (chạy trên audio thread, không block UI).
-      // Fallback ScriptProcessorNode nếu trình duyệt cũ/không hỗ trợ.
-      const setupMicProcessing = async () => {
-        try {
-          if (
-            liveAudioCtx.audioWorklet &&
-            typeof liveAudioCtx.audioWorklet.addModule === 'function'
-          ) {
-            await liveAudioCtx.audioWorklet.addModule('./js/audio-worklet-processor.js');
-            const node = new AudioWorkletNode(liveAudioCtx, 'live-mic-processor');
-            node.port.onmessage = ev => {
-              if (!ev || !ev.data) return;
-              const { pcm, rms } = ev.data;
-              const r = Number(rms) || 0;
-              const orb = $('live-orb');
-              if (r > 0.015 && orb && !orb.classList.contains('speaking')) {
-                orb.style.transform = `scale(${1 + Math.min(r * 2.5, 0.25)})`;
-              } else if (orb && !orb.classList.contains('speaking')) {
-                orb.style.transform = 'scale(1)';
-              }
-              if (r > 0.02) resetLiveSilenceTimer();
-              if (!isLiveSetupComplete || isLiveMicMuted || liveWs?.readyState !== WebSocket.OPEN)
-                return;
-              if (!pcm) return;
-              const bytes = new Uint8Array(pcm);
-              let bin = '';
-              for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-              liveWs.send(
-                JSON.stringify({
-                  realtimeInput: {
-                    audio: { mimeType: 'audio/pcm;rate=16000', data: btoa(bin) },
-                  },
-                })
-              );
-            };
-            liveMicSource.connect(node);
-            node.connect(liveSilentGain);
-            liveSilentGain.connect(liveAudioCtx.destination);
-            liveScriptProcessor = node; // reuse variable for cleanup
-            return;
-          }
-        } catch (awErr) {
-          console.warn('[Live] AudioWorklet không khả dụng, fallback ScriptProcessor:', awErr);
-        }
-        // Fallback
-        liveScriptProcessor = liveAudioCtx.createScriptProcessor(4096, 1, 1);
-        liveSilentGain = liveSilentGain || liveAudioCtx.createGain();
-        liveSilentGain.gain.value = 0;
-        liveScriptProcessor.onaudioprocess = e => {
-          if (!isLiveSetupComplete || isLiveMicMuted || liveWs?.readyState !== WebSocket.OPEN)
-            return;
-          const floatData = e.inputBuffer.getChannelData(0);
-          let sum = 0;
-          for (let i = 0; i < floatData.length; i++) sum += floatData[i] * floatData[i];
-          const rms = Math.sqrt(sum / floatData.length);
-          const orb = $('live-orb');
-          if (rms > 0.015 && orb && !orb.classList.contains('speaking')) {
-            orb.style.transform = `scale(${1 + Math.min(rms * 2.5, 0.25)})`;
-          } else if (orb && !orb.classList.contains('speaking')) {
-            orb.style.transform = 'scale(1)';
-          }
-          if (rms > 0.02) resetLiveSilenceTimer();
-          const pcm16k = downsampleTo16kPCM(floatData, actualSampleRate);
-          let bin = '';
-          for (let i = 0; i < pcm16k.length; i++) bin += String.fromCharCode(pcm16k[i]);
-          liveWs.send(
-            JSON.stringify({
-              realtimeInput: {
-                audio: { mimeType: 'audio/pcm;rate=16000', data: btoa(bin) },
-              },
-            })
-          );
-        };
-        liveMicSource.connect(liveScriptProcessor);
-        liveScriptProcessor.connect(liveSilentGain);
-        liveSilentGain.connect(liveAudioCtx.destination);
-      };
-      setupMicProcessing().catch(err => console.warn('[Live] setupMicProcessing lỗi:', err));
+      startLiveMicCapture(actualSampleRate);
     };
 
     liveWs.onmessage = async e => {
@@ -1104,46 +973,7 @@ $('btn-live-mic-toggle').onclick = () => {
   b.className = `live-control-btn ${isLiveMicMuted ? '' : 'active'}`;
   b.innerHTML = isLiveMicMuted ? '🔇' : '🎙️';
 };
-$('btn-live-cam-toggle').onclick = async () => {
-  const v = $('live-camera-video'),
-    b = $('btn-live-cam-toggle');
-  if (!isLiveCamOn) {
-    try {
-      v.srcObject = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: 640, height: 480 },
-      });
-      v.style.display = 'block';
-      isLiveCamOn = true;
-      b.className = 'live-control-btn active';
-      const cv = document.createElement('canvas'),
-        cx = cv.getContext('2d');
-      liveCamInterval = setInterval(() => {
-        if (!isLiveCamOn || liveWs?.readyState !== WebSocket.OPEN || !isLiveSetupComplete) return;
-        cv.width = v.videoWidth || 320;
-        cv.height = v.videoHeight || 240;
-        /** @type {any} */ (cx).drawImage(v, 0, 0, cv.width, cv.height);
-        liveWs.send(
-          JSON.stringify({
-            realtimeInput: {
-              video: {
-                mimeType: 'image/jpeg',
-                data: cv.toDataURL('image/jpeg', 0.6).split(',')[1],
-              },
-            },
-          })
-        );
-      }, 1000);
-    } catch (e) {
-      showToast('Lỗi Cam: ' + e.message, 'danger');
-    }
-  } else {
-    v.srcObject?.getTracks().forEach(t => t.stop());
-    v.style.display = 'none';
-    clearInterval(liveCamInterval);
-    isLiveCamOn = false;
-    b.className = 'live-control-btn';
-  }
-};
+$('btn-live-cam-toggle').onclick = toggleLiveCamera;
 
 window.startLiveVoiceCall = startLiveVoiceCall;
 window.endLiveCall = endLiveCall;
@@ -1155,35 +985,7 @@ window.isLiveActive = () =>
     (liveWs.readyState === WebSocket.OPEN || liveWs.readyState === WebSocket.CONNECTING)
   );
 
-// ==========================================
-// BARGE-IN: khi user nói (speech rec hoặc VAD) trong lúc Jarvis đang nói -> dừng TTS + interrupt live playback
-function enableBargeIn() {
-  // Interrupt live audio playback
-  const originalAppend = appendFn;
-  appendFn = function (delta) {
-    if (livePlaybackState && livePlaybackState.activeSources.length > 0) {
-      // User nói trong lúc Jarvis đang nói -> barge-in
-      console.log('[Live] Barge-in detected, interrupting AI speech');
-      livePlaybackState.activeSources.forEach(s => {
-        try {
-          s.stop();
-          s.disconnect();
-        } catch {}
-      });
-      livePlaybackState = { nextPlayTime: liveAudioCtx?.currentTime || 0, activeSources: [] };
-      const orb = $('live-orb');
-      if (orb) orb.className = 'live-orb listening';
-
-      // Dừng TTS nếu đang phát (từ tts.js)
-      if (typeof window.stopSpeaking === 'function') {
-        window.stopSpeaking();
-      }
-    }
-    return originalAppend(delta);
-  };
-}
-
-// Export functions
+// Export functions (enableBargeIn tách sang js/live-audio.js)
 window.enableBargeIn = enableBargeIn;
 
 // Khởi tạo khi DOM ready (hoặc ngay lập tức nếu được lazy-load sau DOMContentLoaded)

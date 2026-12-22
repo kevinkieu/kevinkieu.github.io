@@ -1,3 +1,28 @@
+## 2026-12-22 — Wave C: tách audio/media/camera/barge-in khỏi `js/live.js` (vòng 2)
+
+- **Mục tiêu**: thu gọn `js/live.js` (1199 → 1001 dòng) bằng cách tách khối xử lý audio/media,
+  camera và barge-in sang module riêng, giữ nguyên hành vi và exports (`window.startLiveVoiceCall`,
+  `window.endLiveCall`, `window.openLiveCallModal`, `window.closeLiveCallModal`,
+  `window.isLiveActive`, `window.enableBargeIn`). Không bump app version, không commit/push.
+- **Khối tách**: `downsampleTo16kPCM`, `playPcm24k` (gồm countdown im lặng 16s và tự ngắt sau lời
+  chào), `stopLivePlayback` (dừng active sources giữ đúng thứ tự trước khi đóng WebSocket),
+  `releaseLiveMedia` (ngắt audio nodes, mic tracks, AudioContext, camera interval/video),
+  `startLiveMicCapture` (AudioWorklet ưu tiên + fallback ScriptProcessorNode), `toggleLiveCamera`
+  (`realtimeInput.video` JPEG 0.6 mỗi 1s), và `enableBargeIn` (bọc `appendFn`, dừng playback +
+  `window.stopSpeaking`). Không đụng WebSocket handshake, setup Gemini Live, `thinkingLevel`, model,
+  xoay key hay cầu nối native Android (`window.JarvisNativeWs`).
+- **File mới**: `js/live-audio.js` (342 dòng, classic IIFE expose
+  `window.JarvisLiveAudio = { configure, downsampleTo16kPCM, playPcm24k, stopLivePlayback, releaseLiveMedia, startLiveMicCapture, toggleLiveCamera, enableBargeIn }`)
+  — nhận state/deps qua `configure()` từ `js/live.js`; nạp trước `live.js` trong
+  `js/module-loader.js` (`live-audio.js?v=1`, `live.js?v=86` → `v=87`) và thêm vào LAZY của
+  `scripts/build-web.mjs`.
+- **File sửa**: `js/live.js`, `js/module-loader.js`, `scripts/build-web.mjs`, `boicanhduan.json`;
+  mirror trực tiếp 3 file (`live-audio.js`, `live.js`, `module-loader.js`) sang
+  `android/app/src/main/assets/js/`.
+- **Xác minh**: shell đang tắt trên máy (`shellEnabled: false`) nên bỏ qua các lệnh kiểm tra
+  (`node --check`, `npm test`, `npm run typecheck`, `npm run build:web`, `npm run check-bundle`,
+  `npm run sync-assets`, `npm run check-assets`); nhờ Tony chạy xác minh sau.
+
 ## 2026-12-22 — Wave C: tách app lifecycle + action wiring khỏi `js/app.js` (vòng 7)
 
 - **Mục tiêu**: thu gọn `js/app.js` bằng cách chuyển khối tự chứa cuối file sang module riêng, giữ
