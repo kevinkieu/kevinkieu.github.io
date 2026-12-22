@@ -1,6 +1,6 @@
 # Roadmap cải tiến kỹ thuật 2026 — Jarvis AI
 
-> Cập nhật 2026-12-22 tối từ trạng thái dự án; kế hoạch gốc lập 2026-12-18 từ đánh giá độc lập của
+> Cập nhật 2026-12-23 từ trạng thái dự án; kế hoạch gốc lập 2026-12-18 từ đánh giá độc lập của
 > Gemini Web (đọc qua MCP Jarvis-Mint), Tony kiểm chứng từng điểm. Đây là kế hoạch chuẩn bị, chưa
 > cam kết làm. Nguyên tắc: việc rẻ ít rủi ro trước, lỗi thật sửa trước nợ dài hạn, không đề xuất lại
 > thứ sếp đã đóng (P5, P7, native tool-calling, Smart Router).
@@ -62,14 +62,15 @@
   bộ. **God-file splitting cơ bản xong 2026-12-22** (Wave C): file lớn nhất
   `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
   1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline`
-  729 dòng. Tests 457/457.
+  729 dòng. Tests 460/460 (54 file), Playwright 38 E2E.
 - Đã bỏ hẳn follow-up chips (2026-12-22, xoá `js/follow-up-chips.js`); `scripts/build-web.mjs` tự
   tăng cache version (`?v=` + `CACHE_NAME`) mỗi lần build; workflow APK chỉ build thủ công
   (`workflow_dispatch`), không tự chạy khi push.
-- Wave C Settings Svelte slices 1–6 đã xong: `SettingsNav` (nav 7 danh mục), Tools, ChatLive,
-  MemoryData, System, PersonaVoice (`SettingsPersonaVoicePage`). Commits slices 1–5 tham chiếu
-  `973804ce`, `c90e4224`, `f73c2f3b`; sửa icon tìm kiếm sidebar nằm trong `973804ce`. Wave C còn
-  tiếp tục với các danh mục Settings còn lại và shell search/dialog cũ.
+- Wave C Settings Svelte slices 1–7 đã xong: `SettingsNav` (nav 7 danh mục), Tools, ChatLive,
+  MemoryData, System, PersonaVoice (`SettingsPersonaVoicePage`) và Appearance
+  (`SettingsAppearancePage`). Commits slices 1–5 tham chiếu `973804ce`, `c90e4224`, `f73c2f3b`; sửa
+  icon tìm kiếm sidebar nằm trong `973804ce`. Wave C còn trang Model & API Key và shell
+  search/dialog Settings cũ.
 - Dòng giọng miền Nam Live (`ad08adec`): accent chưa xác nhận, cần kiểm tra trên APK.
 
 ## Không làm

@@ -10,6 +10,7 @@ import SettingsChatLivePage from './SettingsChatLivePage.svelte';
 import SettingsMemoryDataPage from './SettingsMemoryDataPage.svelte';
 import SettingsSystemPage from './SettingsSystemPage.svelte';
 import SettingsPersonaVoicePage from './SettingsPersonaVoicePage.svelte';
+import SettingsAppearancePage from './SettingsAppearancePage.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -168,6 +169,25 @@ export function mountJarvisSettingsPersonaVoice(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisSettingsAppearance(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-giao-dien');
+  if (!t || t.dataset.svelteSettingsAppearance === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsAppearancePage, { target: t });
+    t.dataset.svelteSettingsAppearance = '1';
+    try { (window as any).initCollapsibleSections?.(); } catch (_) {}
+    try { document.dispatchEvent(new CustomEvent('jarvis:partial-injected', { detail: { name: 'settings' } })); } catch (_) {}
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    delete t.dataset.svelteSettingsAppearance;
+    console.error('[SvelteIsland] SettingsAppearancePage mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -241,6 +261,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSettingsMemoryData = mountJarvisSettingsMemoryData;
   window.mountJarvisSettingsSystem = mountJarvisSettingsSystem;
   window.mountJarvisSettingsPersonaVoice = mountJarvisSettingsPersonaVoice;
+  window.mountJarvisSettingsAppearance = mountJarvisSettingsAppearance;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -284,6 +305,7 @@ if (typeof window !== 'undefined') {
       ['SettingsMemoryDataPage', () => { mountJarvisSettingsMemoryData(); }],
       ['SettingsSystemPage', () => { mountJarvisSettingsSystem(); }],
       ['SettingsPersonaVoicePage', () => { mountJarvisSettingsPersonaVoice(); }],
+      ['SettingsAppearancePage', () => { mountJarvisSettingsAppearance(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -321,6 +343,7 @@ if (typeof window !== 'undefined') {
       mountJarvisSettingsTools();
       mountJarvisSettingsMemoryData();
       mountJarvisSettingsSystem();
+      mountJarvisSettingsAppearance();
       // Chat & Live is mounted on demand when its category is opened. This keeps
       // legacy settings IDs out of the document until its vanilla page is removed.
     } catch (err) {

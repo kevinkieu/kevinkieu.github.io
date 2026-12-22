@@ -255,6 +255,9 @@
     if (category === 'nhan-vat-giong' && !categoryPage.dataset.svelteSettingsPersonaVoice) {
       window.mountJarvisSettingsPersonaVoice?.(categoryPage);
     }
+    if (category === 'giao-dien' && !categoryPage.dataset.svelteSettingsAppearance) {
+      window.mountJarvisSettingsAppearance?.(categoryPage);
+    }
 
     // Hide category list, show sub-page
     categoryList.classList.add('hidden');

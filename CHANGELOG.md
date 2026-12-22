@@ -1,3 +1,21 @@
+## 2026-12-23 — Wave C strangler slice 7: trang Cài đặt "Giao diện" bằng Svelte island
+
+- Chuyển nội dung trang Giao diện sang `SettingsAppearancePage.svelte`, giữ nguyên các ID/class
+  legacy cho cỡ chữ, mật độ, kiểu bong bóng, focus mode, accent, Theme Studio và ảnh nền;
+  header/back nằm trong island giống slice 6 (partial chỉ còn outer rỗng).
+- Giữ bridge vanilla cho sliders, accordion, accent/theme, wallpaper; mount theo category/partial
+  như các slice trước, gắn `data-svelte-settings-appearance` để chống mount lại.
+- Thêm Playwright mobile 390×844 kiểm tra bridge accent/theme, 5 accordion, controls, overflow,
+  back/close và page errors.
+- Cập nhật context/roadmap slice 7; còn trang Model & API Key cùng shell search/dialog Settings cũ.
+- Không commit/push hoặc bump phiên bản ứng dụng.
+- **Xác minh**: `npm test` 460/460 pass (54 file), `npm run typecheck` pass, `npm run build:web`
+  pass (tự tăng cache 203 → 205), `npm run sync-assets` pass (4 file cập nhật, 210 file),
+  `npm run check-assets` pass (210 file khớp), `npm run check-map` pass, `npm run check-models`
+  pass; bảy bài Playwright Settings mobile pass (7/7, gồm Appearance). Không commit/push, không bump
+  phiên bản ứng dụng. (Lưu ý: `e2e/wave3a.spec.js` vẫn đỏ sẵn ở phần message grouping, ngoài phạm vi
+  slice 7.)
+
 ## 2026-12-22 — Wave C strangler slice 6: trang Cài đặt "Nhân vật & Giọng" bằng Svelte island
 
 - Chuyển riêng danh mục **Nhân vật & Giọng** sang `SettingsPersonaVoicePage.svelte`, giữ nguyên toàn
