@@ -252,6 +252,9 @@
     if (category === 'he-thong' && !categoryPage.dataset.svelteSettingsSystem) {
       window.mountJarvisSettingsSystem?.(categoryPage);
     }
+    if (category === 'nhan-vat-giong' && !categoryPage.dataset.svelteSettingsPersonaVoice) {
+      window.mountJarvisSettingsPersonaVoice?.(categoryPage);
+    }
 
     // Hide category list, show sub-page
     categoryList.classList.add('hidden');

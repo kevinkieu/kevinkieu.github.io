@@ -1,35 +1,37 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-22 tối):** Wave C god-file splitting cơ bản xong; Settings Svelte
-> slices 1–5 đã hoàn tất, còn các danh mục khác và shell search/dialog cũ — file lớn nhất
-> `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
-> 1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline`
-> 729 dòng; tests 457/457 (53 file), Playwright 37 E2E. Đã bỏ hẳn follow-up chips (`837595ba`);
-> `scripts/build-web.mjs` tự tăng cache version mỗi lần build; workflow APK chỉ build thủ công
-> (`workflow_dispatch`). Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A `7343102`, 3B `8f4d4ec`); Wave
-> 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte,
-> globals shim removed, vanilla message rendering + fast-boot double render giữ nguyên. Bugfix
-> Sidebar mobile v1.1.175 (cần retest thiết bị thật). Bugfix RAG memory gần trùng v1.1.176
-> (`js/rag/memory-dedup.js` + nút Gộp mục trùng + `SyncMerge.mergeKnowledge` tombstone/updatedAt,
-> cần retest dữ liệu thật/sync Android) đã vá tiếp v1.1.177 (alias chính tả whisky/whiskey, đọc
-> `text`/`content`/`title`, vector `vector`/`embedding` nhiều dạng, chặn mâu thuẫn chặt hơn; cần
-> retest dữ liệu thật/sync Android). Smart Model Router `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4
-> (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP, BiometricPrompt, Android Share
-> Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist sync vẫn là cơ chế đồng bộ.
-> Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn. Phase 7 slice 1+2 xong
-> (v1.1.169/170), Wave 3A xong (v1.1.173). Không còn nợ Phase 5/4/6. **Roadmap:** cá nhân hóa P1–P6
-> đã xong, P7 đóng hẳn (không khôi phục); Wave C Settings slices 1–5 xong (`973804ce`, `c90e4224`,
-> `f73c2f3b`), còn danh mục Settings khác và shell search/dialog cũ; Live accent giọng miền Nam
-> `ad08adec` chưa xác nhận, cần APK. At-rest encryption full, Storybook/ADRs, RAG nâng cao là tuỳ
-> chọn, không phải nợ.
+> **Tiến độ (cập nhật 2026-12-22):** Wave C god-file splitting cơ bản xong; Settings Svelte slices
+> 1–6 đã hoàn tất (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice), còn các danh
+> mục khác và shell search/dialog cũ — file lớn nhất `js/dynamic-providers.js` 1055, `app` 1023,
+> `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota` 970, `chat-render`
+> 918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng; tests 457/457 (53 file), Playwright 37
+> E2E. Đã bỏ hẳn follow-up chips (`837595ba`); `scripts/build-web.mjs` tự tăng cache version mỗi lần
+> build; workflow APK chỉ build thủ công (`workflow_dispatch`). Waves 1, 2A, 2B, 3A, 3B đã xong và
+> push (3A `7343102`, 3B `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive
+> store, Sidebar session list Svelte, globals shim removed, vanilla message rendering + fast-boot
+> double render giữ nguyên. Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật). Bugfix RAG
+> memory gần trùng v1.1.176 (`js/rag/memory-dedup.js` + nút Gộp mục trùng +
+> `SyncMerge.mergeKnowledge` tombstone/updatedAt, cần retest dữ liệu thật/sync Android) đã vá tiếp
+> v1.1.177 (alias chính tả whisky/whiskey, đọc `text`/`content`/`title`, vector `vector`/`embedding`
+> nhiều dạng, chặn mâu thuẫn chặt hơn; cần retest dữ liệu thật/sync Android). Smart Model Router
+> `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis`
+> ZIP, BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm —
+> Gist sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng
+> hẳn. Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Không còn nợ Phase 5/4/6.
+> **Roadmap:** cá nhân hóa P1–P6 đã xong, P7 đóng hẳn (không khôi phục); Wave C Settings slices 1–5
+> xong (`973804ce`, `c90e4224`, `f73c2f3b`); slices 1–6 gồm `SettingsNav`, Tools, ChatLive,
+> MemoryData, System và PersonaVoice. Còn danh mục Settings khác và shell search/dialog cũ; Live
+> accent giọng miền Nam `ad08adec` chưa xác nhận, cần APK. At-rest encryption full, Storybook/ADRs,
+> RAG nâng cao là tuỳ chọn, không phải nợ.
 >
 > **Bối cảnh:** dự án cá nhân, một người dùng, phần cứng rất mạnh (PC + Android mạnh).  
 > **Nguyên tắc:** không ngại nặng; ưu tiên sức mạnh, độ tin cậy, trải nghiệm và khả năng mở rộng;
 > giữ offline-first, privacy-first, đa provider.  
 > **Trạng thái hiện tại:** v1.1.180, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
-> PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6; Wave C Settings tiếp tục, còn các danh
-> mục khác và shell search/dialog cũ. Dòng giọng miền Nam Live `ad08adec` chưa xác nhận, cần kiểm
-> tra trên APK. **Ngày:** 2026-12-22
+> PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6; Wave C Settings slices 1–6 xong
+> (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice), còn các danh mục khác và shell
+> search/dialog cũ. Dòng giọng miền Nam Live `ad08adec` chưa xác nhận, cần kiểm tra trên APK.
+> **Ngày:** 2026-12-22
 
 ---
 

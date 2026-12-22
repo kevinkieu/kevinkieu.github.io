@@ -19,10 +19,10 @@
   loop + MCP, persona.
 - **Khởi động lạnh đã nhanh**; lần vẽ lại toàn bộ sau snapshot 15 tin là cố ý bảo vệ dữ liệu — không
   "tối ưu" bỏ đi.
-- **Wave C Settings**: Svelte slices 1–5 hoàn tất (điều hướng 7 danh mục, Công cụ, Chat & Live, Bộ
-  nhớ & Dữ liệu, Hệ thống); commits `973804ce`, `c90e4224`, `f73c2f3b`. Còn các danh mục Settings
-  khác và shell search/dialog cũ. Đã gồm sửa icon tìm kiếm sidebar. Dòng giọng miền Nam Live
-  (`ad08adec`) chưa xác nhận, cần kiểm tra trên APK.
+- **Wave C Settings**: slices 1–6 hoàn tất — `SettingsNav`, Công cụ, Chat & Live, Bộ nhớ & Dữ liệu,
+  Hệ thống, `SettingsPersonaVoicePage` (Nhân vật & Giọng). Còn các danh mục Settings khác và shell
+  search/dialog cũ. Đã gồm sửa icon tìm kiếm sidebar. Dòng giọng miền Nam Live (`ad08adec`) chưa xác
+  nhận, cần kiểm tra trên APK.
 - **Roadmap**: Wave A/B đóng, Wave C đang tiến hành; P5, P7, Smart Router, Wave 4, native
   tool-calling, Pyodide, bottom nav, model filter và follow-up chips đóng vĩnh viễn, không khôi
   phục.

@@ -66,9 +66,10 @@
 - Đã bỏ hẳn follow-up chips (2026-12-22, xoá `js/follow-up-chips.js`); `scripts/build-web.mjs` tự
   tăng cache version (`?v=` + `CACHE_NAME`) mỗi lần build; workflow APK chỉ build thủ công
   (`workflow_dispatch`), không tự chạy khi push.
-- Wave C Settings Svelte slices 1–5 đã xong: nav 7 danh mục, Công cụ, Chat & Live, Bộ nhớ & Dữ liệu,
-  Hệ thống. Commits tham chiếu `973804ce`, `c90e4224`, `f73c2f3b`; sửa icon tìm kiếm sidebar nằm
-  trong `973804ce`. Wave C còn tiếp tục với các danh mục Settings còn lại và shell search/dialog cũ.
+- Wave C Settings Svelte slices 1–6 đã xong: `SettingsNav` (nav 7 danh mục), Tools, ChatLive,
+  MemoryData, System, PersonaVoice (`SettingsPersonaVoicePage`). Commits slices 1–5 tham chiếu
+  `973804ce`, `c90e4224`, `f73c2f3b`; sửa icon tìm kiếm sidebar nằm trong `973804ce`. Wave C còn
+  tiếp tục với các danh mục Settings còn lại và shell search/dialog cũ.
 - Dòng giọng miền Nam Live (`ad08adec`): accent chưa xác nhận, cần kiểm tra trên APK.
 
 ## Không làm

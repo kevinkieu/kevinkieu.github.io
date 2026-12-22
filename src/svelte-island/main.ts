@@ -9,6 +9,7 @@ import SettingsToolsPage from './SettingsToolsPage.svelte';
 import SettingsChatLivePage from './SettingsChatLivePage.svelte';
 import SettingsMemoryDataPage from './SettingsMemoryDataPage.svelte';
 import SettingsSystemPage from './SettingsSystemPage.svelte';
+import SettingsPersonaVoicePage from './SettingsPersonaVoicePage.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -145,6 +146,28 @@ export function mountJarvisSettingsSystem(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisSettingsPersonaVoice(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-category-nhan-vat-giong');
+  if (!t || t.dataset.svelteSettingsPersonaVoice === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SettingsPersonaVoicePage, { target: t });
+    t.dataset.svelteSettingsPersonaVoice = '1';
+    try { (window as any).initCollapsibleSections?.(); } catch (_) {}
+    try {
+      document.dispatchEvent(new CustomEvent('jarvis:partial-injected', { detail: { name: 'settings' } }));
+    } catch (_) {}
+    try { (window as any).initVoiceMotionSettings?.(); } catch (_) {}
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    delete t.dataset.svelteSettingsPersonaVoice;
+    console.error('[SvelteIsland] SettingsPersonaVoicePage mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -217,6 +240,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSettingsChatLive = mountJarvisSettingsChatLive;
   window.mountJarvisSettingsMemoryData = mountJarvisSettingsMemoryData;
   window.mountJarvisSettingsSystem = mountJarvisSettingsSystem;
+  window.mountJarvisSettingsPersonaVoice = mountJarvisSettingsPersonaVoice;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -259,6 +283,7 @@ if (typeof window !== 'undefined') {
       ['SettingsToolsPage', () => { mountJarvisSettingsTools(); }],
       ['SettingsMemoryDataPage', () => { mountJarvisSettingsMemoryData(); }],
       ['SettingsSystemPage', () => { mountJarvisSettingsSystem(); }],
+      ['SettingsPersonaVoicePage', () => { mountJarvisSettingsPersonaVoice(); }],
     ];
     for (const [name, fn] of steps) {
       try {

@@ -1,3 +1,13 @@
+## 2026-12-22 — Wave C strangler slice 6: trang Cài đặt "Nhân vật & Giọng" bằng Svelte island
+
+- Chuyển riêng danh mục **Nhân vật & Giọng** sang `SettingsPersonaVoicePage.svelte`, giữ nguyên toàn
+  bộ ID/class legacy cho tính cách, persona, TTS, âm thanh, rung và chuyển động.
+- Giữ bridge vanilla `PersonaConfig`, `JarvisPersonaStore`, `initVoiceMotionSettings`, accordion,
+  điều hướng back và nested dialog quản lý nhân vật; các danh mục khác vẫn giữ nguyên.
+- Thêm Playwright mobile 390×844 kiểm tra mount, ba accordion, dialog persona, overflow ngang,
+  back/close và không có page error.
+- Không commit/push hoặc bump phiên bản ứng dụng.
+
 ## 2026-12-22 — Trạng thái cuối ngày: Wave C Settings tiếp tục
 
 - Wave C god-file splitting cơ bản hoàn tất; số dòng hiện tại: `dynamic-providers.js` 1055, `app.js`

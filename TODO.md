@@ -5,8 +5,8 @@
 
 ## Còn lại
 
-- [ ] Wave C Settings: chuyển các danh mục còn lại sang Svelte; thay shell search/dialog Settings
-      cũ.
+- [ ] Wave C Settings sau slices 1–6 (`SettingsNav`, Tools, ChatLive, MemoryData, System,
+      PersonaVoice): chuyển các danh mục còn lại sang Svelte; thay shell search/dialog Settings cũ.
 - [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 
