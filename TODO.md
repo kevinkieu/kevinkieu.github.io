@@ -1,10 +1,13 @@
-# TODO — Jarvis AI (cập nhật 2026-12-22 chiều)
+# TODO — Jarvis AI (cập nhật 2026-12-22 tối)
 
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
 ## Còn lại
 
+- [ ] Wave C Settings: chuyển các danh mục còn lại sang Svelte; thay shell search/dialog Settings
+      cũ.
+- [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)

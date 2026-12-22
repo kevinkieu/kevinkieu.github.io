@@ -172,4 +172,17 @@ having to ask again.
   episodes/facts/entities/edges; **Gist sync đã tích hợp** (b3e7fe3): payload
   `memoryEpisodes`/`memoryFacts`/`kgEntities`/`kgEdges`, hợp nhất union theo id (bản có timestamp
   mới hơn thắng), máy rỗng không xoá dữ liệu bên kia, payload legacy được chấp nhận.
-- Tests: 337 / 40 file (Playwright 37 E2E).
+
+### Wave C Settings Svelte & trạng thái 2026-12-22
+
+- **Settings Svelte slices 1–5** (commits `973804ce`, `c90e4224`, `f73c2f3b`): `SettingsNav`,
+  `SettingsToolsPage`, `SettingsChatLivePage`, `SettingsMemoryDataPage`, `SettingsSystemPage` mount
+  lazy theo danh mục trong `js/settings-modal-controller.js`; phải giữ nguyên ID/class legacy và
+  bridge vanilla (`initExternalConfigs`, `initCollapsibleSections`, storage/export listeners). Còn
+  các danh mục Settings khác và shell search/dialog cũ (vanilla) — tiếp tục strangler, không viết
+  lại toàn bộ.
+- **Follow-up chips đã gỡ vĩnh viễn** (`837595ba`); không khôi phục. `scripts/build-web.mjs` tự tăng
+  cache version (`?v=` + `CACHE_NAME`) mỗi lần build; APK chỉ build thủ công (`workflow_dispatch`).
+- **Live accent**: dòng giọng miền Nam `ad08adec` đã thêm cuối `getLiveCallSI()`; accent chưa xác
+  nhận, cần kiểm tra trên APK.
+- Tests: 457 / 53 file (Playwright 37 E2E).

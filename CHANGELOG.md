@@ -1,3 +1,22 @@
+## 2026-12-22 — Trạng thái cuối ngày: Wave C Settings tiếp tục
+
+- Wave C god-file splitting cơ bản hoàn tất; số dòng hiện tại: `dynamic-providers.js` 1055, `app.js`
+  1023, `sync.js` 1018, `tts.js` 1016, `medication.js` 1008, `live.js` 1003, `globals.js` 994,
+  `quota.js` 970, `chat-render.js` 918, `api-keys.js` 914, `rag.js` 875, `send-pipeline.js` 729.
+- Hoàn tất Settings Svelte slices 1–5: điều hướng 7 danh mục, Công cụ, Chat & Live, Bộ nhớ & Dữ
+  liệu, Hệ thống. Các commit tham chiếu: `973804ce`, `c90e4224`, `f73c2f3b`; sửa icon tìm kiếm
+  sidebar nằm trong `973804ce`. Wave C vẫn tiếp tục: còn các danh mục Settings khác và shell
+  search/dialog dùng implementation cũ.
+- Follow-up chips đã bị gỡ vĩnh viễn (`837595ba`); `scripts/build-web.mjs` tự tăng cache version mỗi
+  lần build; APK chỉ build thủ công qua `workflow_dispatch`. Live có dòng giọng miền Nam `ad08adec`,
+  accent chưa xác nhận và cần kiểm tra bằng APK.
+- Wave A/B đóng; Wave C đang tiến hành. Không khôi phục P5, P7, Smart Router, Wave 4, native
+  tool-calling, Pyodide, bottom nav, model filter hoặc follow-up chips.
+- **Xác minh**: `npm test` 457/457 pass (53 file), `npm run typecheck` pass, `npm run build:web`
+  pass (tự tăng cache 200 → 201), `npm run sync-assets` pass (2 file cập nhật, 210 file),
+  `npm run check-assets` pass (210 file khớp), `npm run check-map` pass. Không commit/push, không
+  bump phiên bản ứng dụng.
+
 ## 2026-12-22 — Wave C strangler slice 5: trang Cài đặt "Hệ thống" bằng Svelte island
 
 - Chuyển riêng ba fieldset **Hiệu năng & Tự bảo trì**, **Observability Dashboard** và **Phiên bản &
