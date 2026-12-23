@@ -3,6 +3,8 @@
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
+> Wave C Settings Svelte slices 1–11 xong; còn kiểm thử Live accent ad08adec trên APK ở dưới.
+
 ## Còn lại
 
 - [ ] Retest Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.

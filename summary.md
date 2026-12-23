@@ -6,7 +6,7 @@
 - **Là gì**: trợ lý AI cá nhân một người dùng — PWA + Android WebView, Vanilla JS ES modules +
   Svelte 5 islands (strangler), không bundler ở dev, esbuild khi build. IndexedDB
   `JavissUltimateOS_DB`, localStorage cho config/key, đồng bộ GitHub Gist 2 chiều.
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v209` (`?v=209`, tự tăng mỗi lần
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v210` (`?v=210`, tự tăng mỗi lần
   build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 39 E2E. Workflow APK chỉ build
   thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Wave C**: god-file splitting cơ bản xong — lớn nhất `js/dynamic-providers.js` 1055, `app` 1023,
@@ -19,7 +19,7 @@
   loop + MCP, persona.
 - **Khởi động lạnh đã nhanh**; lần vẽ lại toàn bộ sau snapshot 15 tin là cố ý bảo vệ dữ liệu — không
   "tối ưu" bỏ đi.
-- **Wave C Settings**: slices 1–10 hoàn tất — `SettingsNav`, bảy trang danh mục, shell dialog/
+- **Wave C Settings**: slices 1–11 hoàn tất — `SettingsNav`, bảy trang danh mục, shell dialog/
   search `SettingsShell`; giữ ID legacy, bridges, nested MCP dialog và search jump. Dòng giọng miền
   Nam Live (`ad08adec`) chưa xác nhận, cần kiểm tra trên APK. Slice 10 thêm shell Kho tri thức RAG
   (`RagKnowledgeModal.svelte`), giữ bốn pane, nested dialogs và bridge RAG vanilla.

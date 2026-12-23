@@ -1,3 +1,13 @@
+## 2026-12-23 — Wave C Svelte slice 11: xác minh Settings Model & API Key trên mobile
+
+- Xác nhận island `SettingsModelApiKeyPage.svelte` là slice 11 (đã được tạo trước đó), giữ markup,
+  ID/class legacy, back navigation và vanilla bridges cho key pools, provider/model forms và
+  keystore. Không thêm thay đổi UI/runtime vì slice đã hiện diện đầy đủ.
+- Xác minh Playwright mobile trang Model & API Key (1/1), không overflow và không page errors;
+  `npm test` 460/460 (54 file), `typecheck`, `typecheck:app`, `build:web`, `check-bundle` đều pass.
+- Build tự tăng cache 209 → 210; không bump app version, không commit/push. Asset sync/check chạy
+  sau.
+
 ## 2026-12-23 — Wave C strangler slice 10: shell Kho tri thức RAG bằng Svelte
 
 - Chuyển header, bốn tab và vùng chứa nội dung của `#knowledge-modal` sang
