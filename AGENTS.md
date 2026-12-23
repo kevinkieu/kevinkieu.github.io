@@ -185,4 +185,6 @@ having to ask again.
   cache version (`?v=` + `CACHE_NAME`) mỗi lần build; APK chỉ build thủ công (`workflow_dispatch`).
 - **Live accent**: dòng giọng miền Nam `ad08adec` đã thêm cuối `getLiveCallSI()`; accent chưa xác
   nhận, cần kiểm tra trên APK.
-- Tests: 457 / 53 file (Playwright 37 E2E).
+- **TTS Studio shell**: `TtsStudioModal.svelte` giữ outer native `#tts-studio-modal`, ID/class
+  legacy, mobile `data-mobile-tab` và nested confirm; `js/tts.js` tiếp tục là behavior/bridge owner.
+- Tests: 460 / 54 file (Playwright 40 E2E).

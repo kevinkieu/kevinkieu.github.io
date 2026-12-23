@@ -25,10 +25,10 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 
 ---
 
-## 📌 Hiện trạng & lộ trình (cập nhật 2026-12-16)
+## 📌 Hiện trạng & lộ trình (cập nhật 2026-12-23)
 
-- **Phiên bản**: 1.1.177 (android versionCode 177 / versionName 1.1.177); cache
-  `jarvis-ai-pwa-v177`.
+- **Phiên bản**: 1.1.180 (android versionCode 180 / versionName 1.1.180); cache
+  `jarvis-ai-pwa-v211`.
 - **Waves 1, 2A, 2B, 3A, 3B đã xong và push** (`3A 7343102`, `3B 8f4d4ec`). Wave 3B giữ ranh giới:
   state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte, globals shim removed,
   vanilla message rendering + fast-boot double render giữ nguyên.
@@ -46,7 +46,9 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 - **Roadmap tiếp theo (2026-12-16)**: cá nhân hóa hiện đại P1–P6 (Theme Studio + Dynamic Color, bố
   cục & chế độ đọc, Persona & Identity, Voice & Motion, Quick Actions & chế độ phiên, trang chủ
   Bento), P7 AI tự học gu gác lại; chi tiết ở `MODERNIZATION-PLAN.md` mục 11.
-- **Tests**: 367 unit test / 42 file; Playwright 37 E2E.
+- **Wave C Svelte**: Settings slices 1–11, RAG knowledge shell và TTS Studio shell đã hoàn tất; TTS
+  giữ native dialog, ID/class legacy, mobile tabs, nested confirm và vanilla bridge.
+- **Tests**: 460 unit test / 54 file; Playwright 40 E2E.
 - **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands cho một phần UI/state; không
   framework nặng toàn app; build production bằng esbuild.
 
@@ -458,9 +460,9 @@ conversations, split-screen bilateral live interpretation, and real-time interne
 capabilities. Live runs on Android via the native OkHttp WebSocket bridge; browsers/PWA are blocked
 by Google (1006) and show "Android app only".
 
-### Current State (2026-12-16)
+### Current State (2026-12-23)
 
-- **Version**: 1.1.177 (cache `jarvis-ai-pwa-v177`).
+- **Version**: 1.1.180 (cache `jarvis-ai-pwa-v211`).
 - **Waves 1, 2A, 2B, 3A, 3B done and pushed** (`3A 7343102`, `3B 8f4d4ec`); Wave 3B keeps its
   boundary: session/message state in a true Svelte reactive store, Sidebar session list in Svelte,
   globals shim removed, vanilla message rendering and fast-boot double render deliberately kept.
@@ -468,6 +470,8 @@ by Google (1006) and show "Android app only".
   `text`/`content` handling, multi-shape vector extraction, stronger contradiction guards; needs
   real-data/Android sync retest.
 - **Sidebar mobile bugfix v1.1.175** needs real-device Android retest.
+- **Wave C Svelte** completed Settings slices 1–11, the RAG knowledge shell, and the TTS Studio
+  shell while preserving legacy IDs/classes, mobile tabs, nested dialogs, and vanilla bridges.
 - **Smart Model Router `/auto` dropped permanently**.
 - **Wave 4 / Batch 4** (Cloudflare Workers + D1 sync with E2E encryption replacing Gist, `.jarvis`
   ZIP backup with checksum, BiometricPrompt, Android Share Intent, LiveProvider abstraction)

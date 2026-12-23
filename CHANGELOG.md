@@ -1,3 +1,14 @@
+## 2026-12-23 — Wave C Svelte slice 12: TTS Studio shell
+
+- Chuyển markup bên trong `#tts-studio-modal` sang `TtsStudioModal.svelte`, giữ native dialog shell,
+  toàn bộ ID/class legacy và fallback markup; `js/tts.js` tiếp tục sở hữu behavior, key count,
+  mobile tab state, generation/history và modal bridge.
+- Giữ nested `appConfirm()` dialog khi xóa lịch sử; thêm Playwright mobile kiểm tra mount, tabs,
+  `data-mobile-tab`, key bridge, nested confirm, overflow và close (1/1 pass).
+- Xác minh: `npm test` 460/460 (54 file), typecheck, typecheck:app, build:web, check-bundle,
+  sync-assets/check-assets, check-map. Build tự tăng cache version; không bump app version, commit
+  hoặc push.
+
 ## 2026-12-23 — Wave C Svelte slice 11: xác minh Settings Model & API Key trên mobile
 
 - Xác nhận island `SettingsModelApiKeyPage.svelte` là slice 11 (đã được tạo trước đó), giữ markup,

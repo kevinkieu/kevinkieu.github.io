@@ -601,3 +601,10 @@ dialog#tts-studio-modal[open] {
     font-size: 0.88rem;
   }
 }
+
+#tts-studio-svelte-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}

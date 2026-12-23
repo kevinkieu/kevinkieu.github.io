@@ -14,6 +14,7 @@ import SettingsAppearancePage from './SettingsAppearancePage.svelte';
 import SettingsModelApiKeyPage from './SettingsModelApiKeyPage.svelte';
 import SettingsShell from './SettingsShell.svelte';
 import RagKnowledgeModal from './RagKnowledgeModal.svelte';
+import TtsStudioModal from './TtsStudioModal.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -273,6 +274,22 @@ export function mountJarvisRagKnowledgeModal(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisTtsStudioModal(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('tts-studio-svelte-root');
+  if (!t || t.dataset.svelteTtsStudioModal === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(TtsStudioModal, { target: t });
+    t.dataset.svelteTtsStudioModal = '1';
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    console.error('[SvelteIsland] TtsStudioModal mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -350,6 +367,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSettingsAppearance = mountJarvisSettingsAppearance;
   window.mountJarvisSettingsModelApiKey = mountJarvisSettingsModelApiKey;
   window.mountJarvisRagKnowledgeModal = mountJarvisRagKnowledgeModal;
+  window.mountJarvisTtsStudioModal = mountJarvisTtsStudioModal;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -395,6 +413,7 @@ if (typeof window !== 'undefined') {
       ['SettingsPersonaVoicePage', () => { mountJarvisSettingsPersonaVoice(); }],
       ['SettingsAppearancePage', () => { mountJarvisSettingsAppearance(); }],
       ['RagKnowledgeModal', () => { mountJarvisRagKnowledgeModal(); }],
+      ['TtsStudioModal', () => { mountJarvisTtsStudioModal(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -430,6 +449,12 @@ if (typeof window !== 'undefined') {
     if (name === 'rag') {
       try { mountJarvisRagKnowledgeModal(); } catch (err) {
         console.error('[SvelteIsland] RAG lazy mount failed:', err);
+      }
+      return;
+    }
+    if (name === 'tts') {
+      try { mountJarvisTtsStudioModal(); } catch (err) {
+        console.error('[SvelteIsland] TTS lazy mount failed:', err);
       }
       return;
     }

@@ -6,8 +6,8 @@
 - **Là gì**: trợ lý AI cá nhân một người dùng — PWA + Android WebView, Vanilla JS ES modules +
   Svelte 5 islands (strangler), không bundler ở dev, esbuild khi build. IndexedDB
   `JavissUltimateOS_DB`, localStorage cho config/key, đồng bộ GitHub Gist 2 chiều.
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v210` (`?v=210`, tự tăng mỗi lần
-  build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 39 E2E. Workflow APK chỉ build
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v211` (`?v=211`, tự tăng mỗi lần
+  build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 40 E2E. Workflow APK chỉ build
   thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Wave C**: god-file splitting cơ bản xong — lớn nhất `js/dynamic-providers.js` 1055, `app` 1023,
   `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota` 970, `chat-render`
@@ -22,7 +22,8 @@
 - **Wave C Settings**: slices 1–11 hoàn tất — `SettingsNav`, bảy trang danh mục, shell dialog/
   search `SettingsShell`; giữ ID legacy, bridges, nested MCP dialog và search jump. Dòng giọng miền
   Nam Live (`ad08adec`) chưa xác nhận, cần kiểm tra trên APK. Slice 10 thêm shell Kho tri thức RAG
-  (`RagKnowledgeModal.svelte`), giữ bốn pane, nested dialogs và bridge RAG vanilla.
+  (`RagKnowledgeModal.svelte`), giữ bốn pane, nested dialogs và bridge RAG vanilla. TTS Studio shell
+  (`TtsStudioModal.svelte`) giữ native dialog, mobile tabs, nested confirm và bridge `js/tts.js`.
 - **Roadmap**: Wave A/B đóng, Wave C đang tiến hành; P5, P7, Smart Router, Wave 4, native
   tool-calling, Pyodide, bottom nav, model filter và follow-up chips đóng vĩnh viễn, không khôi
   phục.
