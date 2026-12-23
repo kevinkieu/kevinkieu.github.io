@@ -5,6 +5,7 @@
 
 ## Còn lại
 
+- [ ] Retest Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 

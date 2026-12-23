@@ -1,3 +1,15 @@
+## 2026-12-23 — Wave C strangler slice 10: shell Kho tri thức RAG bằng Svelte
+
+- Chuyển header, bốn tab và vùng chứa nội dung của `#knowledge-modal` sang
+  `RagKnowledgeModal.svelte`; giữ nguyên ID/class legacy, bốn pane RAG, nested dialogs và toàn bộ
+  bridge/listener vanilla cho memory, tài liệu, tester và memory graph.
+- Mount lazy cùng partial RAG, đồng bộ tab hai chiều với `knowledge-modal-controller.js`, có
+  fallback nếu mount thất bại; thêm Playwright mobile kiểm tra tab, pane, kích thước dialog và page
+  errors.
+- Xác minh: `npm test` 460/460 (54 file), typecheck + typecheck:app, build:web, check-bundle,
+  sync-assets/check-assets, check-map và Playwright mobile RAG 2/2 pass. `build:web` tự tăng cache
+  version 208 → 209; không bump phiên bản ứng dụng, commit hoặc push.
+
 ## 2026-12-23 — Wave C strangler slice 9: shell Settings và tìm kiếm bằng Svelte
 
 - Chuyển shell dialog Settings (header/close, vùng cuộn, ô tìm kiếm và điều hướng danh mục) sang

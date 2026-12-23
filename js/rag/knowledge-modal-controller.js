@@ -120,14 +120,17 @@
     document.querySelectorAll('.rag-tab-pane').forEach(pane => {
       pane.style.display = pane.id === `rag-pane-${tabName}` ? 'block' : 'none';
     });
+    window.dispatchEvent(new CustomEvent('jarvis-rag-tab-changed', { detail: { tab: tabName } }));
   }
 
   // --- INITIALIZE UI & EVENT LISTENERS ---
   function setupRAGListeners() {
     // 1. Chuyển đổi tab trong RAG Modal
-    document.querySelectorAll('.rag-tab-btn').forEach(btn => {
-      btn.onclick = () => switchRagTab(btn.getAttribute('data-tab'));
-    });
+    if (!document.getElementById('knowledge-modal-svelte-root')?.dataset.svelteRagKnowledgeModal) {
+      document.querySelectorAll('.rag-tab-btn').forEach(btn => {
+        btn.onclick = () => switchRagTab(btn.getAttribute('data-tab'));
+      });
+    }
 
     // 2. Thêm mẩu trí nhớ mới
     const btnSaveMemory = document.getElementById('btn-save-memory');

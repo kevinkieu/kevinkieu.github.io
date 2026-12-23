@@ -73,6 +73,9 @@
   trong `973804ce`. Slice 9 chuyển shell dialog/search sang `SettingsShell`, giữ ID/bridge và search
   jump.
 - Dòng giọng miền Nam Live (`ad08adec`): accent chưa xác nhận, cần kiểm tra trên APK.
+- Slice 10 Wave C: shell `#knowledge-modal` (header, bốn tab, vùng chứa pane) chuyển sang
+  `RagKnowledgeModal.svelte`; bốn pane, ID/class legacy, nested dialogs và listener RAG vanilla được
+  giữ nguyên. Playwright mobile kiểm tra mount/tab/pane/overflow; không đổi API dữ liệu.
 
 ## Không làm
 

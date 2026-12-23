@@ -13,6 +13,7 @@ import SettingsPersonaVoicePage from './SettingsPersonaVoicePage.svelte';
 import SettingsAppearancePage from './SettingsAppearancePage.svelte';
 import SettingsModelApiKeyPage from './SettingsModelApiKeyPage.svelte';
 import SettingsShell from './SettingsShell.svelte';
+import RagKnowledgeModal from './RagKnowledgeModal.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -247,6 +248,31 @@ export function mountJarvisSettingsModelApiKey(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisRagKnowledgeModal(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('knowledge-modal-svelte-root');
+  if (!t || t.dataset.svelteRagKnowledgeModal === '1') return null;
+  const modal = t.closest<HTMLElement>('#knowledge-modal');
+  const legacyBody = modal?.querySelector<HTMLElement>(':scope > .rag-modal-body');
+  if (!modal || !legacyBody) return null;
+  const fallback = t.innerHTML;
+  try {
+    const panes = Array.from(legacyBody.children);
+    t.replaceChildren();
+    modal.querySelector(':scope > .modal-header')?.remove();
+    modal.querySelector(':scope > .rag-tabs-header')?.remove();
+    legacyBody.remove();
+    const app = mount(RagKnowledgeModal, { target: t });
+    const slot = t.querySelector<HTMLElement>('#rag-modal-pane-slot');
+    if (slot) panes.forEach(pane => slot.append(pane));
+    t.dataset.svelteRagKnowledgeModal = '1';
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    console.error('[SvelteIsland] RagKnowledgeModal mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -323,6 +349,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSettingsPersonaVoice = mountJarvisSettingsPersonaVoice;
   window.mountJarvisSettingsAppearance = mountJarvisSettingsAppearance;
   window.mountJarvisSettingsModelApiKey = mountJarvisSettingsModelApiKey;
+  window.mountJarvisRagKnowledgeModal = mountJarvisRagKnowledgeModal;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -367,6 +394,7 @@ if (typeof window !== 'undefined') {
       ['SettingsSystemPage', () => { mountJarvisSettingsSystem(); }],
       ['SettingsPersonaVoicePage', () => { mountJarvisSettingsPersonaVoice(); }],
       ['SettingsAppearancePage', () => { mountJarvisSettingsAppearance(); }],
+      ['RagKnowledgeModal', () => { mountJarvisRagKnowledgeModal(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -398,7 +426,14 @@ if (typeof window !== 'undefined') {
   // Settings partial được nạp lười (js/modal-loader.js) — mount Svelte nav ngay
   // khi partial vào DOM, và openSettingsModal cũng gọi lại như lưới an toàn.
   document.addEventListener('jarvis:partial-injected', (e: Event) => {
-    if ((e as CustomEvent)?.detail?.name !== 'settings') return;
+    const name = (e as CustomEvent)?.detail?.name;
+    if (name === 'rag') {
+      try { mountJarvisRagKnowledgeModal(); } catch (err) {
+        console.error('[SvelteIsland] RAG lazy mount failed:', err);
+      }
+      return;
+    }
+    if (name !== 'settings') return;
     try {
       mountJarvisSettingsShell();
       mountJarvisSettingsTools();
