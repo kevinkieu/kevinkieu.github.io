@@ -76,6 +76,11 @@
 - Slice 10 Wave C: shell `#knowledge-modal` (header, bốn tab, vùng chứa pane) chuyển sang
   `RagKnowledgeModal.svelte`; bốn pane, ID/class legacy, nested dialogs và listener RAG vanilla được
   giữ nguyên. Playwright mobile kiểm tra mount/tab/pane/overflow; không đổi API dữ liệu.
+- Slices 12–16 Wave C: shell `TtsStudioModal`, `MedicationModal` (2 dialog sibling), `SyncModal`,
+  `TranslateModal` và `BriefingModal` (`#daily-briefing-modal`, sửa `#btn-discuss-briefing` dùng
+  `window.__jarvisCloseModalDialog?.(modal)`) đã chuyển sang Svelte; giữ nguyên ID/class legacy,
+  native dialogs, nested `appConfirm`/`appPrompt`, bridge vanilla và wrapper
+  `flex-direction:column; flex:1; min-width:0; min-height:0; width:100%`.
 
 ## Không làm
 

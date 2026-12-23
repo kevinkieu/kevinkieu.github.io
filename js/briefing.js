@@ -508,7 +508,7 @@ Hãy tạo một "Bản Tin Ngày Mới (Daily Briefing)" cực kỳ truyền c�
       btnDiscussBriefing.onclick = () => {
         const modal = $('daily-briefing-modal');
         const oLay = $('modal-overlay');
-        if (modal) modal.style.display = 'none';
+        if (modal) window.__jarvisCloseModalDialog?.(modal);
         if (oLay) oLay.style.display = 'none';
         const userInp = $('user-input');
         if (userInp) {

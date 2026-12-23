@@ -2269,7 +2269,8 @@
     -webkit-backdrop-filter: blur(6px);
   }
 
-  #sync-modal-svelte-root {
+  #sync-modal-svelte-root,
+  #briefing-modal-svelte-root {
     display: flex;
     flex-direction: column;
     flex: 1;

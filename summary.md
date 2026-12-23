@@ -6,9 +6,10 @@
 - **Là gì**: trợ lý AI cá nhân một người dùng — PWA + Android WebView, Vanilla JS ES modules +
   Svelte 5 islands (strangler), không bundler ở dev, esbuild khi build. IndexedDB
   `JavissUltimateOS_DB`, localStorage cho config/key, đồng bộ GitHub Gist 2 chiều.
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v215` (`?v=215`, tự tăng mỗi lần
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v216` (`?v=216`, tự tăng mỗi lần
   build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
-  HEAD). Workflow APK chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
+  HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
+  chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Wave C**: god-file splitting cơ bản xong — lớn nhất `js/dynamic-providers.js` 1055, `app` 1023,
   `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota` 970, `chat-render`
   918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng. Follow-up chips đã bỏ hẳn (`837595ba`).
@@ -33,7 +34,12 @@
   `min-height:0` giữ scroll và geometry desktop/mobile. Translate modal shell
   (`TranslateModal.svelte`) giữ native dialog `#live-translate-modal`, hai nửa xoay/chiều, chọn ngôn
   ngữ/model, micro/meter và bridge `js/translate.js`; root `#translate-svelte-root` flex
-  column/`min-height:0` giữ geometry desktop/mobile, nested `appConfirm`.
+  column/`min-height:0` giữ geometry desktop/mobile, nested `appConfirm`. Briefing modal shell
+  (`BriefingModal.svelte`, slice 16) giữ native dialog `#daily-briefing-modal`, ID/class legacy,
+  bridge `js/briefing.js` (đã sửa `#btn-discuss-briefing` gọi
+  `window.__jarvisCloseModalDialog?.(modal)`), nested `appPrompt`; root
+  `#briefing-modal-svelte-root` flex column/`min-height:0` giữ geometry desktop/mobile (đã thêm spec
+  `e2e/briefing-modal-svelte.spec.js`, chưa chạy Playwright trong shell allowlist).
 - **Tests**: 460 unit test / 54 file; Playwright 68 E2E (66 pass; 2 lỗi có sẵn ở HEAD: smoke
   delete-session `appNewSess is not defined`, baseline visual `chat-mobile.png`; Sync Modal 2/2 và
   Translate Modal 2/2 pass).

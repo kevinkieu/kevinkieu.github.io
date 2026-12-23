@@ -1,3 +1,30 @@
+## 2026-12-23 — Wave C Svelte slice 16: modal Bản tin ngày mới (Briefing)
+
+- Chuyển markup bên trong `#daily-briefing-modal` sang `BriefingModal.svelte` (header/ngày/đóng,
+  thanh công cụ nghe TTS/làm mới/copy/thảo luận tiếp, thanh vị trí dự báo + đổi thành phố/định vị
+  GPS, trạng thái loading và vùng nội dung markdown), giữ nguyên toàn bộ ID/class legacy,
+  `style="display: ..."`, `title`/`aria-label` và native dialog shell. `partials/briefing.html` giữ
+  `dialog#daily-briefing-modal` cùng root `#briefing-modal-svelte-root` và fallback markup.
+- Sửa nút `#btn-discuss-briefing` trong `js/briefing.js` gọi
+  `window.__jarvisCloseModalDialog?.(modal)` thay vì `modal.style.display = 'none'` để đóng native
+  dialog đúng cách (tránh giữ `open === true` trên top layer và khóa trang). Các bridge, luồng tạo
+  bản tin và nested `appPrompt` từ `#btn-change-location` tiếp tục do `js/briefing.js` sở hữu.
+- Thêm CSS `#briefing-modal-svelte-root` cạnh `#sync-modal-svelte-root` trong `css/style.css`
+  (`display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; width:100%`). Mount lazy
+  qua `mountJarvisBriefingModal` (window export, `mountAll`, listener `jarvis:partial-injected` tên
+  `briefing`, guard dataset `svelteBriefingModal='1'` và fallback khi mount lỗi).
+- Thêm Playwright `e2e/briefing-modal-svelte.spec.js` desktop 1440×1000 + mobile 390×844 kiểm tra
+  mount Svelte, geometry dialog/root/`.modal-scroll-body` (desktop `max-width: 660px`; lưu ý
+  `.u-40d2ff18` giữ `max-height: 75vh`), bridge ngày/vị trí/cache markdown, nested `appPrompt`,
+  `#btn-discuss-briefing`, đóng nút/ESC, overflow và page errors.
+- Xác minh: `npm test` 460/460 (54 file), `npm run typecheck` (0 lỗi),
+  `node --check js/briefing.js`, `npm run build:web` (cache 215 → 216, dist JS 949.2 KB,
+  `jarvis-svelte.js` 285.09 kB / gzip 76.84 kB), `npm run check-bundle` (JS 1032.1 KB / budget 1100
+  KB, CSS 166.7 KB, tổng 1198.8 KB), `npm run sync-assets` (6 file cập nhật, 210 file),
+  `npm run check-assets` (210 file khớp). Playwright E2E chưa chạy trong phiên này do
+  `test:e2e`/Playwright không nằm trong shell allowlist. Không bump phiên bản ứng dụng, không
+  commit/push.
+
 ## 2026-12-23 — Wave C Svelte slice 15: modal Phiên dịch trực tiếp
 
 - Chuyển markup bên trong `#live-translate-modal` sang `TranslateModal.svelte` (hai nửa khách xoay

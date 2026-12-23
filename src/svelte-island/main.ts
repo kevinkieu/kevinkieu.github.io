@@ -18,6 +18,7 @@ import TtsStudioModal from './TtsStudioModal.svelte';
 import MedicationModal from './MedicationModal.svelte';
 import SyncModal from './SyncModal.svelte';
 import TranslateModal from './TranslateModal.svelte';
+import BriefingModal from './BriefingModal.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -355,6 +356,22 @@ export function mountJarvisTranslateModal(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisBriefingModal(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('briefing-modal-svelte-root');
+  if (!t || t.dataset.svelteBriefingModal === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(BriefingModal, { target: t });
+    t.dataset.svelteBriefingModal = '1';
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    console.error('[SvelteIsland] BriefingModal mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -436,6 +453,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisMedicationModal = mountJarvisMedicationModal;
   window.mountJarvisSyncModal = mountJarvisSyncModal;
   window.mountJarvisTranslateModal = mountJarvisTranslateModal;
+  window.mountJarvisBriefingModal = mountJarvisBriefingModal;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -485,6 +503,7 @@ if (typeof window !== 'undefined') {
       ['MedicationModal', () => { mountJarvisMedicationModal(); }],
       ['SyncModal', () => { mountJarvisSyncModal(); }],
       ['TranslateModal', () => { mountJarvisTranslateModal(); }],
+      ['BriefingModal', () => { mountJarvisBriefingModal(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -544,6 +563,12 @@ if (typeof window !== 'undefined') {
     if (name === 'translate') {
       try { mountJarvisTranslateModal(); } catch (err) {
         console.error('[SvelteIsland] Translate lazy mount failed:', err);
+      }
+      return;
+    }
+    if (name === 'briefing') {
+      try { mountJarvisBriefingModal(); } catch (err) {
+        console.error('[SvelteIsland] Briefing lazy mount failed:', err);
       }
       return;
     }
