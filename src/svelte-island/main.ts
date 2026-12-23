@@ -16,6 +16,7 @@ import SettingsShell from './SettingsShell.svelte';
 import RagKnowledgeModal from './RagKnowledgeModal.svelte';
 import TtsStudioModal from './TtsStudioModal.svelte';
 import MedicationModal from './MedicationModal.svelte';
+import SyncModal from './SyncModal.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -321,6 +322,22 @@ export function mountJarvisMedicationModal(target?: HTMLElement | null) {
   return app;
 }
 
+export function mountJarvisSyncModal(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('sync-modal-svelte-root');
+  if (!t || t.dataset.svelteSyncModal === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    t.replaceChildren();
+    const app = mount(SyncModal, { target: t });
+    t.dataset.svelteSyncModal = '1';
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    console.error('[SvelteIsland] SyncModal mount failed:', e);
+    return null;
+  }
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -400,6 +417,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisRagKnowledgeModal = mountJarvisRagKnowledgeModal;
   window.mountJarvisTtsStudioModal = mountJarvisTtsStudioModal;
   window.mountJarvisMedicationModal = mountJarvisMedicationModal;
+  window.mountJarvisSyncModal = mountJarvisSyncModal;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -447,6 +465,7 @@ if (typeof window !== 'undefined') {
       ['RagKnowledgeModal', () => { mountJarvisRagKnowledgeModal(); }],
       ['TtsStudioModal', () => { mountJarvisTtsStudioModal(); }],
       ['MedicationModal', () => { mountJarvisMedicationModal(); }],
+      ['SyncModal', () => { mountJarvisSyncModal(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -494,6 +513,12 @@ if (typeof window !== 'undefined') {
     if (name === 'medication') {
       try { mountJarvisMedicationModal(); } catch (err) {
         console.error('[SvelteIsland] Medication lazy mount failed:', err);
+      }
+      return;
+    }
+    if (name === 'sync') {
+      try { mountJarvisSyncModal(); } catch (err) {
+        console.error('[SvelteIsland] Sync lazy mount failed:', err);
       }
       return;
     }

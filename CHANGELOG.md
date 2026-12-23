@@ -1,3 +1,24 @@
+## 2026-12-23 — Wave C Svelte slice 14: modal Đồng bộ Cloud (GitHub Gist)
+
+- Chuyển markup bên trong `#cloud-sync-modal` sang `SyncModal.svelte` (header, nút đóng, vùng cuộn,
+  PAT/Gist ID, trạng thái đồng bộ, auto-sync toggle, các nút Smart Sync/push/pull và hướng dẫn đa
+  thiết bị), giữ ID/class legacy, fallback markup và behavior/bridge trong `js/sync-cloud-modal.js`,
+  `js/sync.js`, `js/sync-gist-push.js`, `js/sync-cloud-restore.js`. Partial `partials/sync.html` vẫn
+  giữ native dialog `#cloud-sync-modal` và root `#sync-modal-svelte-root`.
+- Thêm CSS `#sync-modal-svelte-root`
+  (`display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; width:100%`) để giữ
+  layout/scroll trong dialog; mount lazy qua `mountJarvisSyncModal` (window export, `mountAll`,
+  listener `jarvis:partial-injected` tên `sync`, fallback + guard dataset khi mount lỗi).
+- Thêm Playwright `e2e/sync-modal-svelte.spec.js` desktop 1440×1000 + mobile 390×844 kiểm tra mount
+  Svelte, root lấp đầy dialog/căn giữa, scroll body, bridge PAT/ID/status/last-time/auto-sync,
+  nested `appConfirm` ConfirmModal từ nút Ghi đè Máy, đóng bằng nút/ESC, overflow và page errors.
+- Xác minh: `npm test` 460/460 (54 file), typecheck, typecheck:app, lint (0 lỗi), build:web (cache
+  213 → 214), check-bundle (JS 1032.0 KB trong budget), sync-assets/check-assets (210 file),
+  check-map, check-models; Playwright Sync Modal desktop/mobile 2/2 pass. Toàn bộ Playwright 64/66
+  pass: 2 lỗi có sẵn từ HEAD (smoke `delete session flow` do `appNewSess is not defined` trong
+  `session-message-controller.js`, và baseline visual `chat-mobile.png` lệch 3%). Không bump phiên
+  bản ứng dụng, không commit/push.
+
 ## 2026-12-23 — Wave C Svelte slice 13: Max Care medication modal
 
 - Chuyển markup bên trong hai native dialog sibling `#max-medication-modal` và `#max-form-modal`

@@ -192,4 +192,12 @@ having to ask again.
   `MedicationModal.svelte` nhận prop `part: 'main' | 'form'` để sở hữu markup bên trong cả hai
   dialog; `js/medication.js` tiếp tục là behavior/bridge owner. Không lồng dialog form vào dialog
   chính vì form phải mở độc lập được.
-- Tests: 460 / 54 file (Playwright 64 E2E; 62 pass, 2 lỗi có sẵn ở HEAD).
+- **Cloud sync modal shell**: `SyncModal.svelte` sở hữu markup bên trong `#cloud-sync-modal`;
+  `partials/sync.html` giữ native dialog shell + root `#sync-modal-svelte-root` (fallback markup),
+  CSS root `display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; width:100%` để
+  giữ scroll/layout/geometry; `js/sync-cloud-modal.js`, `js/sync.js`, `js/sync-gist-push.js`,
+  `js/sync-cloud-restore.js` tiếp tục sở hữu behavior/bridge và nested `appConfirm` ConfirmModal.
+  Mount lazy khi `jarvis:partial-injected` tên `sync` (và bước `mountAll`), guard
+  `svelteSyncModal='1'`, fallback khôi phục markup khi lỗi; E2E `e2e/sync-modal-svelte.spec.js` kiểm
+  tra desktop + mobile.
+- Tests: 460 / 54 file (Playwright 66 E2E; 64 pass, 2 lỗi có sẵn ở HEAD).
