@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
@@ -21,7 +22,6 @@ import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.view.Window
-import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -33,9 +33,11 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
-import androidx.annotation.NonNull
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -60,6 +62,30 @@ class MainActivity : AppCompatActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var mainPageLoadAttempts: Int = 0
     private var pendingAutoStartWakeWord: Boolean = false
+
+    private val fileChooserLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val cb = filePathCallback
+        if (cb != null) {
+            var results: Array<Uri>? = null
+            if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+                val dataString = result.data!!.dataString
+                if (dataString != null) {
+                    results = arrayOf(Uri.parse(dataString))
+                } else if (result.data!!.clipData != null) {
+                    val clipData = result.data!!.clipData!!
+                    val uris = ArrayList<Uri>()
+                    for (i in 0 until clipData.itemCount) {
+                        uris.add(clipData.getItemAt(i).uri)
+                    }
+                    results = uris.toTypedArray()
+                }
+            }
+            cb.onReceiveValue(results)
+            filePathCallback = null
+        }
+    }
+
+    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ -> }
 
     // Native WebSocket bridge (Gemini Live) — relay frames to/from JS
     private val nativeWsSockets = java.util.concurrent.ConcurrentHashMap<String, okhttp3.WebSocket>()
@@ -360,8 +386,6 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "JarvisAI"
         private const val LOCAL_ORIGIN = "https://appassets.androidplatform.net"
         private const val TARGET_URL = "https://appassets.androidplatform.net/assets/index.html"
-        private const val PERMISSION_REQ_CODE = 1001
-        private const val FILE_CHOOSER_REQ_CODE = 1002
         private const val MAX_MAIN_PAGE_LOAD_ATTEMPTS = 3
         private const val MAIN_PAGE_LOAD_TIMEOUT_MS = 45000L
 
@@ -402,7 +426,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         sInstance = this
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPressed()
+            }
+        })
 
         assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -414,12 +447,6 @@ class MainActivity : AppCompatActivity() {
         // qua WebViewAssetLoader trong WebViewClient.shouldInterceptRequest.
         // (không gọi ServiceWorkerController.getInstance())
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            val window = window
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-            window.statusBarColor = 0xFF0F172A.toInt()
-            window.navigationBarColor = 0xFF0F172A.toInt()
-        }
 
         setContentView(R.layout.activity_main)
 
@@ -441,20 +468,18 @@ class MainActivity : AppCompatActivity() {
         handleOpenTabIntent(intent)
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleOpenTabIntent(intent)
     }
 
     /**
-     * Android 15 (API 35) ép edge-to-edge với app targetSdk 35 nên WebView vẽ tràn dưới
-     * status bar và navigation bar. Bù lại bằng padding theo window insets để header
-     * của web app nằm dưới status bar, còn nội dung không bị thanh điều hướng che.
+     * Edge-to-edge được bật cho mọi phiên bản Android (và Android 15+ bắt buộc với targetSdk 35),
+     * nên WebView vẽ tràn dưới status bar/navigation bar. Bù lại bằng padding theo window insets
+     * để header của web app nằm dưới status bar, còn nội dung không bị thanh điều hướng che.
      */
     private fun applySystemBarInsets(root: View) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
-
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -690,7 +715,7 @@ class MainActivity : AppCompatActivity() {
 
                 val intent = fileChooserParams?.createIntent() ?: return false
                 return try {
-                    startActivityForResult(intent, FILE_CHOOSER_REQ_CODE)
+                    fileChooserLauncher.launch(intent)
                     true
                 } catch (e: Exception) {
                     this@MainActivity.filePathCallback = null
@@ -715,40 +740,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
         if (needRequest.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, needRequest.toTypedArray(), PERMISSION_REQ_CODE)
+            permissionLauncher.launch(needRequest.toTypedArray())
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, @NonNull permissions: Array<String>, @NonNull grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == FILE_CHOOSER_REQ_CODE) {
-            val cb = filePathCallback
-            if (cb != null) {
-                var results: Array<Uri>? = null
-                if (resultCode == Activity.RESULT_OK && data != null) {
-                    val dataString = data.dataString
-                    if (dataString != null) {
-                        results = arrayOf(Uri.parse(dataString))
-                    } else if (data.clipData != null) {
-                        val numSelected = data.clipData!!.itemCount
-                        val uris = ArrayList<Uri>()
-                        for (i in 0 until numSelected) {
-                            uris.add(data.clipData!!.getItemAt(i).uri)
-                        }
-                        results = uris.toTypedArray()
-                    }
-                }
-                cb.onReceiveValue(results)
-                filePathCallback = null
-            }
-        }
-    }
-
-    override fun onBackPressed() {
+    private fun handleBackPressed() {
         val wv = webView
         if (wv != null) {
             val checkModalJs = "(function() { " +
@@ -782,7 +778,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleExitApp() {
         if (System.currentTimeMillis() - lastBackPressTime < 2000) {
-            super.onBackPressed()
+            finish()
         } else {
             lastBackPressTime = System.currentTimeMillis()
             Toast.makeText(this, "Nhấn lần nữa để thoát Jarvis AI", Toast.LENGTH_SHORT).show()

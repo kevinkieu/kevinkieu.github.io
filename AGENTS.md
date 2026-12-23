@@ -29,6 +29,11 @@ boicanhduan.json if files were added or removed) so the next session starts accu
 
 - Frontend: HTML/CSS/Vanilla JS (ES Modules) + Svelte 5 islands cho một phần UI/state
 - Target device: Mobile Android & Desktop browser
+- Android native (2026-12-23): Kotlin 2.5.0, AGP 8.13.2, Gradle 8.14.9, compileSdk/targetSdk 35,
+  minSdk 24; edge-to-edge qua `enableEdgeToEdge` + padding window insets; Back qua
+  `OnBackPressedDispatcher`; xin quyền/chọn tệp qua Activity Result API. Cầu nối native WebSocket
+  OkHttp `JarvisNativeWs` cho Live là phần nhạy cảm — không đổi hành vi khi nâng toolchain/UI
+  native.
 
 ## Coding & Execution Rules
 

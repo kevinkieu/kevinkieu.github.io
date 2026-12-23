@@ -1,3 +1,27 @@
+## 2026-12-23 — Nâng cấp toolchain Android: Kotlin 2.5.0, AGP 8.13.2, Gradle 8.14.9
+
+- Khảo sát hiện trạng trước khi sửa: AGP 8.5.2, Gradle 8.7, Kotlin 1.9.24, `androidx.activity` 1.8.0
+  (kéo theo từ appcompat/material), compileSdk/targetSdk 35, minSdk 24.
+- Nâng cấp an toàn trong dòng 8.x: AGP 8.5.2 → 8.13.2, Gradle wrapper 8.7 → 8.14.9 (cập nhật cả
+  `.github/workflows/build-apk.yml`), Kotlin Gradle Plugin 1.9.24 → 2.5.0; thêm
+  `androidx.activity:activity-ktx:1.10.1`. Giữ compileSdk/targetSdk 35 và minSdk 24; không nhảy AGP
+  9 vì AGP 9 yêu cầu migrate built-in Kotlin/compileSdk/build-tools mới hơn — chọn bước nhỏ an toàn
+  nhất trước.
+- `MainActivity.kt`: thay `onBackPressed`/`super.onBackPressed()` bằng
+  `OnBackPressedDispatcher.addCallback` (logic đóng modal/WebView back/2 lần thoát giữ nguyên, lần
+  thoát thứ hai gọi `finish()`); chuyển xin quyền runtime và chọn tệp sang Activity Result API
+  (`ActivityResultContracts.RequestMultiplePermissions`, `StartActivityForResult`), bỏ
+  `onActivityResult`/`onRequestPermissionsResult`/`startActivityForResult`/`ActivityCompat`.
+- Edge-to-edge: gọi `enableEdgeToEdge` với `SystemBarStyle.dark(Color.TRANSPARENT)` trong
+  `onCreate`, padding window insets cho mọi phiên bản Android (trước chỉ API 35), theme đặt
+  status/navigation bar trong suốt. Giữ nguyên hoàn toàn hành vi cầu nối native WebSocket OkHttp
+  `JarvisNativeWs` cho Live.
+- Sửa chữ ký `onNewIntent(intent: Intent)` cho Kotlin 2.5 (non-null) — không đổi hành vi mở tab
+  thuốc.
+- Xác minh: `npm test` 460/460 (54 file); `./gradlew assembleDebug` + `assembleRelease` BUILD
+  SUCCESSFUL với Gradle 8.14.9 / AGP 8.13.2 / Kotlin 2.5.0 (SDK 35, build-tools 35.0.0 tự cài);
+  `npm run check-map` OK; không bump version, không commit/push.
+
 ## 2026-12-23 — Wave C Svelte slice 16: modal Bản tin ngày mới (Briefing)
 
 - Chuyển markup bên trong `#daily-briefing-modal` sang `BriefingModal.svelte` (header/ngày/đóng,

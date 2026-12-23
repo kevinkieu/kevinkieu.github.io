@@ -179,6 +179,11 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
   file.
 - **Tests**: 226 passed, typecheck 0 errors, lint 0 errors, check-map/check-assets OK. Android
   assets 161 file.
+- **2026-12-23 Nâng cấp toolchain Android ✅**: khảo sát AGP 8.5.2/Gradle 8.7/Kotlin 1.9.24 → nâng
+  an toàn AGP 8.13.2, Gradle 8.14.9, Kotlin 2.5.0, thêm activity-ktx 1.10.1; `MainActivity` chuyển
+  sang `OnBackPressedDispatcher`, Activity Result API, `enableEdgeToEdge` + insets mọi API; giữ
+  nguyên cầu nối native WebSocket OkHttp cho Live; `npm test` 460/460,
+  `assembleDebug`/`assembleRelease` OK.
 
 - **2026-12-14 Boot optimization round 1 ✅**: splash sớm + skeleton, main-thread first render, no
   markdown worker, getAllDataJson excludes backup, genai warm-up removed, sqlite/migration/keystore/

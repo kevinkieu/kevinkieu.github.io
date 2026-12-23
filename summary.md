@@ -6,6 +6,9 @@
 - **Là gì**: trợ lý AI cá nhân một người dùng — PWA + Android WebView, Vanilla JS ES modules +
   Svelte 5 islands (strangler), không bundler ở dev, esbuild khi build. IndexedDB
   `JavissUltimateOS_DB`, localStorage cho config/key, đồng bộ GitHub Gist 2 chiều.
+- **Toolchain Android**: Kotlin 2.5.0, AGP 8.13.2, Gradle 8.14.9, compileSdk/targetSdk 35, minSdk
+  24; `MainActivity` dùng `enableEdgeToEdge` + padding insets, `OnBackPressedDispatcher`, Activity
+  Result API; cầu nối native WebSocket `JarvisNativeWs` giữ nguyên hành vi.
 - **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v216` (`?v=216`, tự tăng mỗi lần
   build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
   HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK

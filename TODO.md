@@ -9,6 +9,8 @@
 
 ## Còn lại
 
+- [ ] Retest Android thật sau nâng toolchain: edge-to-edge insets, Back (đóng modal/2 lần thoát),
+      file chooser và quyền micro/camera (OnBackPressedDispatcher + Activity Result API).
 - [ ] Retest Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Retest visual Max Care trên điện thoại Android thật sau Svelte slice 13.

@@ -53,6 +53,9 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
   `js/medication.js`; Sync giữ native dialog, ID/class legacy, bridge sync vanilla và nested
   `appConfirm`; Translate giữ native dialog, hai nửa xoay/chiều, chọn ngôn ngữ/model, bridge
   `js/translate.js` và nested `appConfirm`.
+- **Android toolchain (2026-12-23)**: Kotlin 2.5.0, AGP 8.13.2, Gradle 8.14.9, compileSdk/targetSdk
+  35, minSdk 24; edge-to-edge (`enableEdgeToEdge` + padding insets), `OnBackPressedDispatcher`,
+  Activity Result API; cầu nối native WebSocket OkHttp cho Live giữ nguyên hành vi.
 - **Tests**: 460 unit test / 54 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD; Sync Modal
   2/2 và Translate Modal 2/2 pass).
 - **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands cho một phần UI/state; không
@@ -114,7 +117,7 @@ islands giữ nguyên markup/id legacy.
 ### Build & kiểm thử
 
 ```bash
-npm test              # Vitest, 337 test / 40 file
+npm test              # Vitest, 460 test / 54 file
 npm run typecheck     # tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js
 npm run typecheck:app # TypeScript strict cho src/svelte-island (tsconfig.app.json, 0 lỗi)
 npm run lint          # ESLint
@@ -153,8 +156,8 @@ _APK được build tự động bởi GitHub Actions khi push lên main/master.
 - **Backoff reconnect**: exponential + jitter cho fetch Gist pull/push (retry mạng/5xx/429).
 - **CI web job**: workflow `web-checks.yml` chạy `node --check`, `sync-assets --check`,
   `check-models`, `check-map` trên push/PR.
-- **Stack Android**: compileSdk/targetSdk 34→35, AGP 8.5.2, Gradle 8.7, Kotlin 1.9.24, appcompat
-  1.7.0, webkit 1.12.0, material 1.12.0. Cache v98.
+- **Stack Android (2026-12-23)**: compileSdk/targetSdk 35, minSdk 24, AGP 8.13.2, Gradle 8.14.9,
+  Kotlin 2.5.0, activity-ktx 1.10.1, appcompat 1.7.0, webkit 1.12.0, material 1.12.0. Cache v98.
 
 ### Cập nhật hiệu năng & hiện đại 2026-12-01 (Phase A–D)
 
