@@ -1,3 +1,20 @@
+## 2026-12-23 — Sửa treo splash trên Android sau nâng cấp edge-to-edge
+
+- Nguyên nhân gốc: trên một số WebView Android (sau khi bật `enableEdgeToEdge` + padding window
+  insets cho mọi API level), callback `requestAnimationFrame` dùng để ẩn splash sau first paint có
+  thể không bắn, khiến splash chỉ biến mất ở fallback 8s/15s và người dùng thấy ứng dụng "treo". Mã
+  cũ chỉ có fallback `setTimeout(..., 0)` khi `requestAnimationFrame` không tồn tại, không bao phủ
+  trường hợp hàm tồn tại nhưng callback không được gọi.
+- Sửa `js/app-search-bootstrap-controller.js`: làm cho `__hideSplashShowSkeleton` idempotent (guard
+  `__splashHidden`), giữ rAF cho first paint nhưng luôn có fallback `setTimeout(..., 100ms)` để ẩn
+  splash xác định; đồng thời resolve `appLoadSess` theo `window.loadSess` tại thời điểm gọi (lazy)
+  thay vì capture sớm, tránh mất bootstrap nếu thứ tự script khác nhau trên WebView.
+- Thêm regression test `e2e/boot-failsafe.spec.js`: giả lập `requestAnimationFrame` không bao giờ
+  gọi callback, kiểm tra splash ẩn trong 300ms.
+- Xác minh: `npm test` 460/460 pass (54 file); Playwright boot-failsafe pass;
+  `npm run sync-assets`/`check-assets` OK; build Android debug thành công. Không bump version, không
+  commit/push.
+
 ## 2026-12-23 — Sửa sạch 20 cảnh báo a11y của svelte-check, giữ nguyên hành vi
 
 - Sửa đủ 20 cảnh báo a11y ở 4 file Svelte mà không tắt/suppress và không đổi hành vi:

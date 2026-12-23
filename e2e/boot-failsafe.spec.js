@@ -81,3 +81,20 @@ test('boot: old WebView (deleted APIs) still mounts, no pageerror', async ({ pag
   await expect(page.locator('#chat-container')).toBeVisible();
   await expect(page.locator('#model-select')).toBeVisible();
 });
+
+test('boot: splash hidden within 1s even if requestAnimationFrame never fires', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = function () {
+      return 0; // never invoke callback
+    };
+  });
+  await page.goto('/');
+  await page.waitForTimeout(300);
+  const splashDisplay = await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    return sp ? sp.style.display : 'missing';
+  });
+  expect(splashDisplay).toBe('none');
+});

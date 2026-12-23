@@ -28,6 +28,9 @@
   loop + MCP, persona.
 - **Khởi động lạnh đã nhanh**; lần vẽ lại toàn bộ sau snapshot 15 tin là cố ý bảo vệ dữ liệu — không
   "tối ưu" bỏ đi.
+- **Sửa treo splash Android (2026-12-23)**: rAF hide splash có fallback `setTimeout(100ms)`
+  idempotent trong `js/app-search-bootstrap-controller.js`; resolve `window.loadSess` lazy;
+  regression test `e2e/boot-failsafe.spec.js`.
 - **Wave C Svelte**: Settings slices 1–11, `RagKnowledgeModal`, `TtsStudioModal` và
   `MedicationModal` đã migrate; medication giữ hai native dialog sibling, hai Svelte root, ID
   legacy, bridge `js/medication.js` và wrapper flex/min-height/`align-items: center` để dialog không

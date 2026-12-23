@@ -22,7 +22,8 @@
   const updateThinkingVisibility = window.updateThinkingVisibility;
   const appUpdateConfig = window.updateConfig;
   const appSwitchSess = window.switchSess;
-  const appLoadSess = window.loadSess;
+  const appLoadSess = () =>
+    typeof window.loadSess === 'function' ? window.loadSess() : Promise.resolve();
   const appSessionMatchesFilter = window.sessionMatchesFilter;
   const appRenderSel = window.renderSel;
   const appRenderTabs = window.renderTabs;
@@ -227,17 +228,22 @@
     document.head.appendChild(style);
   } catch (_) {}
 
-  // Ẩn splash ngay khi app-shell sẵn sàng (sau first paint), hiện skeleton thay thế
+  // Ẩn splash ngay khi app-shell sẵn sàng (sau first paint), hiện skeleton thay thế.
+  // Bảo vệ: trên một số WebView (Android edge-to-edge) requestAnimationFrame có thể
+  // không bắn callback → dùng thêm setTimeout dự phòng để không treo splash.
+  let __splashHidden = false;
   function __hideSplashShowSkeleton() {
+    if (__splashHidden) return;
+    __splashHidden = true;
     const sp = document.getElementById('jarvis-splash');
     if (sp) sp.style.display = 'none';
     __showChatSkeleton();
   }
   if (typeof requestAnimationFrame === 'function') {
     requestAnimationFrame(() => requestAnimationFrame(__hideSplashShowSkeleton));
-  } else {
-    setTimeout(__hideSplashShowSkeleton, 0);
   }
+  // Fallback xác định: luôn ẩn splash trong <=100ms dù rAF không bắn.
+  setTimeout(__hideSplashShowSkeleton, 100);
 
   // BOOTSTRAP APP: defer session load until after first paint to avoid blocking initial render.
   function __bootstrapLoadSess() {
