@@ -5,8 +5,8 @@
 
 > Wave C Settings Svelte slices 1–11, TTS Studio shell, MedicationModal slice 13, SyncModal slice
 > 14, TranslateModal slice 15, BriefingModal slice 16 và svelte-check trong `npm run typecheck`/CI
-> xong; còn kiểm thử Live accent ad08adec trên APK ở dưới. Max Care vẫn cần retest visual trên
-> phone.
+> xong (0 lỗi, 0 cảnh báo a11y sau khi sửa 4 file Svelte); còn kiểm thử Live accent ad08adec trên
+> APK ở dưới. Max Care vẫn cần retest visual trên phone.
 
 ## Còn lại
 

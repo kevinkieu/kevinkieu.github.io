@@ -16,7 +16,7 @@
     <div class="max-form-body">
       <!-- TÊN THUỐC -->
       <div class="max-field">
-        <label>Tên thuốc / Thực phẩm chức năng <span class="u-9841d46c">*</span></label>
+        <label for="max-input-name">Tên thuốc / Thực phẩm chức năng <span class="u-9841d46c">*</span></label>
         <input
           type="text"
           id="max-input-name"
@@ -36,8 +36,8 @@
 
       <!-- DẠNG THUỐC & BIỂU TƯỢNG -->
       <div class="max-field">
-        <label>Dạng thuốc</label>
-        <div class="max-type-grid" id="max-type-selector">
+        <span class="max-field-label" id="max-type-label">Dạng thuốc</span>
+        <div class="max-type-grid" id="max-type-selector" role="group" aria-labelledby="max-type-label">
           <div class="max-type-opt active" data-type="pill" data-icon="💊">
             <span class="type-icon">💊</span>
             <span class="type-name">Viên nén</span>
@@ -67,7 +67,7 @@
 
       <!-- LIỀU LƯỢNG -->
       <div class="max-field">
-        <label>Liều lượng mỗi lần</label>
+        <label for="max-input-dosage">Liều lượng mỗi lần</label>
         <input
           type="text"
           id="max-input-dosage"
@@ -87,8 +87,8 @@
 
       <!-- KHUNG GIỜ NHẮC TRONG NGÀY -->
       <div class="max-field">
-        <label>Giờ nhắc uống thuốc trong ngày (chọn 1 hoặc nhiều)</label>
-        <div class="max-time-quick-grid">
+        <span class="max-field-label" id="max-time-label">Giờ nhắc uống thuốc trong ngày (chọn 1 hoặc nhiều)</span>
+        <div class="max-time-quick-grid" role="group" aria-labelledby="max-time-label">
           <button type="button" class="max-time-chip" data-time="08:00">🌅 Sáng (08:00)</button>
           <button type="button" class="max-time-chip" data-time="12:00">☀️ Trưa (12:00)</button>
           <button type="button" class="max-time-chip" data-time="17:30">🌇 Chiều (17:30)</button>
@@ -106,7 +106,7 @@
 
       <!-- THỜI ĐIỂM UỐNG SO VỚI BỮA ĂN -->
       <div class="max-field">
-        <label>Thời điểm uống</label>
+        <label for="max-select-meal">Thời điểm uống</label>
         <select id="max-select-meal" class="modern-select">
           <option value="Sau bữa ăn (30 phút) 🍽️" selected>🍽️ Sau bữa ăn (30 phút)</option>
           <option value="Trước bữa ăn (30 phút) ⏰">⏰ Trước bữa ăn (30 phút)</option>
@@ -119,7 +119,7 @@
 
       <!-- GHI CHÚ -->
       <div class="max-field">
-        <label>Ghi chú thêm</label>
+        <label for="max-input-notes">Ghi chú thêm</label>
         <input
           type="text"
           id="max-input-notes"
@@ -205,3 +205,11 @@
     </div>
 </div>
 {/if}
+
+<style>
+  .max-field-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-main, #1e293b);
+  }
+</style>

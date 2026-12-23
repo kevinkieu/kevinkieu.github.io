@@ -456,8 +456,9 @@ Giữ nguyên agent loop/tool registry/MCP client hiện có, không mở rộng
 - [x] Thêm **svelte-check** `^4.8.2`: script `npm run typecheck:svelte`
       (`svelte-check --tsconfig     ./tsconfig.app.json`), gộp vào `npm run typecheck` (JS + TS +
       Svelte) và bước CI web-checks; sửa 15 lỗi thật (boolean attribute `selected`/`controls`,
-      listener `jarvis-rag-tab-changed` bằng `$effect`), giữ 20 cảnh báo a11y hiển thị trung thực (0
-      lỗi, không suppress). (2026-12-23)
+      listener `jarvis-rag-tab-changed` bằng `$effect`) và sửa sạch 20 cảnh báo a11y bằng
+      `label for`/`aria-labelledby`/`tabindex` (không suppress) — kết quả 0 lỗi, 0 cảnh báo.
+      (2026-12-23)
 - [ ] Thêm **Storybook** + 3 component đầu (Button, Modal, MessageBubble) để làm quen. (chưa)
 - [x] **Biome/ESLint**: perf budget script `scripts/check-bundle-size.js` → npm script
       `check-bundle` (CI web-checks). ✅

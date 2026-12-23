@@ -40,15 +40,15 @@
                 <span class="dp-block-title">🔧 Thêm / Sửa Provider</span>
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">ID provider <span class="dp-hint">(ví dụ: openrouter)</span></label>
+                <label class="dp-label" for="dp-provider-id">ID provider <span class="dp-hint">(ví dụ: openrouter)</span></label>
                 <input type="text" id="dp-provider-id" class="modern-input" placeholder="openrouter" />
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">Nhãn hiển thị</label>
+                <label class="dp-label" for="dp-provider-label">Nhãn hiển thị</label>
                 <input type="text" id="dp-provider-label" class="modern-input" placeholder="OpenRouter" />
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">Base URL</label>
+                <label class="dp-label" for="dp-provider-baseurl">Base URL</label>
                 <input
                   type="text"
                   id="dp-provider-baseurl"
@@ -58,11 +58,11 @@
               </div>
               <div class="dp-form-group dp-row-inline">
                 <div class="dp-form-half">
-                  <label class="dp-label">Số API Key (1-20)</label>
+                  <label class="dp-label" for="dp-provider-keycount">Số API Key (1-20)</label>
                   <input type="number" id="dp-provider-keycount" class="modern-input" value="5" min="1" max="20" />
                 </div>
                 <div class="dp-form-half">
-                  <label class="dp-label">Key prefix</label>
+                  <label class="dp-label" for="dp-provider-keyprefix">Key prefix</label>
                   <input
                     type="text"
                     id="dp-provider-keyprefix"
@@ -72,8 +72,13 @@
                 </div>
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">Danh sách Key</label>
-                <div id="dp-provider-keys" class="dp-key-inputs"></div>
+                <span class="dp-label" id="dp-provider-keys-label">Danh sách Key</span>
+                <div
+                  id="dp-provider-keys"
+                  class="dp-key-inputs"
+                  role="group"
+                  aria-labelledby="dp-provider-keys-label"
+                ></div>
                 <div id="dp-provider-msg" class="dp-msg"></div>
               </div>
               <div class="dp-actions dp-actions-stack">
@@ -88,24 +93,24 @@
                 <span class="dp-block-title">🤖 Thêm / Sửa Model</span>
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">ID model</label>
+                <label class="dp-label" for="dp-model-id">ID model</label>
                 <input type="text" id="dp-model-id" class="modern-input" placeholder="nvidia/nemotron-3.5-lightning" />
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">Nhãn model</label>
+                <label class="dp-label" for="dp-model-label">Nhãn model</label>
                 <input type="text" id="dp-model-label" class="modern-input" placeholder="Nemotron Lightning" />
               </div>
               <div class="dp-form-group">
-                <label class="dp-label">Provider</label>
+                <label class="dp-label" for="dp-model-provider">Provider</label>
                 <select id="dp-model-provider" class="modern-select"></select>
               </div>
               <div class="dp-form-group dp-row-inline">
                 <div class="dp-form-half">
-                  <label class="dp-label">Max input (context)</label>
+                  <label class="dp-label" for="dp-model-maxin">Max input (context)</label>
                   <input type="number" id="dp-model-maxin" class="modern-input" placeholder="ví dụ: 128000" />
                 </div>
                 <div class="dp-form-half">
-                  <label class="dp-label">Max output</label>
+                  <label class="dp-label" for="dp-model-maxout">Max output</label>
                   <input type="number" id="dp-model-maxout" class="modern-input" placeholder="ví dụ: 8192" />
                 </div>
               </div>

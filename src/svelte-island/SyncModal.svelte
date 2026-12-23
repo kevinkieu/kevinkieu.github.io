@@ -18,7 +18,7 @@
 
     <div class="settings-group">
       <legend>🔑 Thông tin xác thực GitHub</legend>
-      <label class="field-label">GitHub Personal Access Token (PAT):</label>
+      <label class="field-label" for="gist-pat-input">GitHub Personal Access Token (PAT):</label>
       <div style="display: flex" class="u-1c1a2431">
         <input
           type="password"
@@ -39,7 +39,7 @@
         >
       </small>
 
-      <label class="field-label u-77b5a338">Gist ID (Để trống nếu lần đầu đẩy lên):</label>
+      <label class="field-label u-77b5a338" for="gist-id-input">Gist ID (Để trống nếu lần đầu đẩy lên):</label>
       <div style="display: flex" class="u-1c1a2431">
         <input
           type="text"

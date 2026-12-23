@@ -219,9 +219,8 @@ having to ask again.
 
 - `npm run typecheck` = `tsc --noEmit` (JS) + `typecheck:app` (`tsconfig.app.json`) +
   `typecheck:svelte` (`svelte-check --tsconfig ./tsconfig.app.json`), chạy trong CI web-checks. Kết
-  quả hiện tại: 0 lỗi nhưng vẫn hiển thị trung thực 20 cảnh báo a11y mặc định (19
-  `a11y_label_has_associated_control`, 1 `a11y_interactive_supports_focus`) — không tắt/suppress để
-  giữ cảnh báo honest.
+  quả hiện tại: 0 lỗi, 0 cảnh báo (đã sửa sạch 20 cảnh báo a11y ở 4 file bằng `label for`/
+  `aria-labelledby`/`tabindex`, không tắt/suppress, giữ nguyên hành vi).
 - Svelte 5 + svelte-check: dùng boolean attribute (`selected`, `controls`), không viết
   `selected=""`/`controls=""`; custom event trên `window` dùng `$effect` +
   `window.addEventListener`/cleanup `removeEventListener` thay cho `on:custom-event` trên

@@ -28,7 +28,7 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
 ## 📌 Hiện trạng & lộ trình (cập nhật 2026-12-23)
 
 - **Phiên bản**: 1.1.180 (android versionCode 180 / versionName 1.1.180); cache
-  `jarvis-ai-pwa-v215`.
+  `jarvis-ai-pwa-v217`.
 - **Waves 1, 2A, 2B, 3A, 3B đã xong và push** (`3A 7343102`, `3B 8f4d4ec`). Wave 3B giữ ranh giới:
   state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte, globals shim removed,
   vanilla message rendering + fast-boot double render giữ nguyên.
@@ -120,7 +120,7 @@ islands giữ nguyên markup/id legacy.
 npm test              # Vitest, 460 test / 54 file
 npm run typecheck     # tsc --noEmit + typecheck:app + svelte-check (Svelte components)
 npm run typecheck:app # TypeScript strict cho src/svelte-island (tsconfig.app.json)
-npm run typecheck:svelte # svelte-check cho toàn bộ .svelte (0 lỗi, còn cảnh báo a11y hiển thị trung thực)
+npm run typecheck:svelte # svelte-check cho toàn bộ .svelte (0 lỗi, 0 cảnh báo)
 npm run lint          # ESLint
 npm run build:web     # dist/ đầy đủ (bundle + classic .min.js + rag.worker.js)
 npm run check-assets  # mirror android/app/src/main/assets khớp web root
@@ -472,7 +472,7 @@ by Google (1006) and show "Android app only".
 
 ### Current State (2026-12-23)
 
-- **Version**: 1.1.180 (cache `jarvis-ai-pwa-v215`).
+- **Version**: 1.1.180 (cache `jarvis-ai-pwa-v217`).
 - **Waves 1, 2A, 2B, 3A, 3B done and pushed** (`3A 7343102`, `3B 8f4d4ec`); Wave 3B keeps its
   boundary: session/message state in a true Svelte reactive store, Sidebar session list in Svelte,
   globals shim removed, vanilla message rendering and fast-boot double render deliberately kept.

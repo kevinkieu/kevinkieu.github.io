@@ -1,3 +1,19 @@
+## 2026-12-23 — Sửa sạch 20 cảnh báo a11y của svelte-check, giữ nguyên hành vi
+
+- Sửa đủ 20 cảnh báo a11y ở 4 file Svelte mà không tắt/suppress và không đổi hành vi:
+  `SettingsModelApiKeyPage.svelte` gắn `for` cho 10 label (provider/model) và chuyển label nhóm
+  "Danh sách Key" sang `span#dp-provider-keys-label` + `role="group" aria-labelledby`;
+  `MedicationModal.svelte` gắn `for` cho các label input/select, chuyển 2 nhóm Dạng thuốc và Giờ
+  nhắc sang `role="group" aria-labelledby` với `span.max-field-label` + CSS scoped giữ kiểu hiển
+  thị; `SyncModal.svelte` gắn `for="gist-pat-input"` và `for="gist-id-input"`; `Sidebar.svelte` thêm
+  `tabindex="-1"` cho dialog `#model-picker-popover`.
+- Kiểm chứng: `npm test` 460/460 pass (54 file); `npm run typecheck` 0 lỗi (svelte-check 0 lỗi, 0
+  cảnh báo); `npm run lint` 0 lỗi (1663 cảnh báo cũ); `check-models` và `check-map` (300 path) OK;
+  `npm run build:island` OK (`jarvis-svelte.js` 285.86 kB / gzip 77.02 kB, `jarvis-svelte.css` 3.69
+  kB) nhưng không chạy `build:web` nên cache giữ nguyên v217; `check-bundle` JS 1032.1 KB / ngân
+  sách 1100 KB OK; `sync-assets` cập nhật 2 file (tổng 210 file), `check-assets` OK. Không bump
+  version, không commit/push.
+
 ## 2026-12-23 — Thêm svelte-check vào typecheck/CI, sửa 15 lỗi kiểu Svelte thật
 
 - Thêm devDependency `svelte-check` `^4.8.2`; `npm run typecheck` giờ chạy chuỗi `tsc --noEmit` (JS)

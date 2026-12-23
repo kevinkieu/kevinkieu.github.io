@@ -415,6 +415,7 @@
                 class="model-picker-popover"
                 class:open={pickerOpen}
                 role="dialog"
+                tabindex="-1"
                 aria-label="Chọn model chat"
                 onkeydown={onPickerKeydown}
               >
