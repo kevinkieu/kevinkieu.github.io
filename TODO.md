@@ -3,9 +3,9 @@
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
-> Wave C Settings Svelte slices 1–11, TTS Studio shell, MedicationModal slice 13 và SyncModal slice
-> 14 xong; còn kiểm thử Live accent ad08adec trên APK ở dưới. Max Care vẫn cần retest visual trên
-> phone.
+> Wave C Settings Svelte slices 1–11, TTS Studio shell, MedicationModal slice 13, SyncModal slice 14
+> và TranslateModal slice 15 xong; còn kiểm thử Live accent ad08adec trên APK ở dưới. Max Care vẫn
+> cần retest visual trên phone.
 
 ## Còn lại
 

@@ -8,23 +8,25 @@
 > `MedicationModal.svelte` giữ hai native dialog sibling, hai Svelte root và bridge
 > `js/medication.js`, với kiểm tra geometry desktop/mobile; Sync modal `SyncModal.svelte` giữ native
 > dialog, ID/class legacy, bridge `js/sync-cloud-modal.js`/`js/sync.js` và wrapper
-> flex/min-height/width, với kiểm tra geometry desktop/mobile; file lớn nhất
-> `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
-> 1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline`
-> 729 dòng; tests 460 (54 file), Playwright 66 E2E (64 pass, 2 lỗi có sẵn ở HEAD). Đã bỏ hẳn
-> follow-up chips (`837595ba`); `scripts/build-web.mjs` tự tăng cache version mỗi lần build;
-> workflow APK chỉ build thủ công (`workflow_dispatch`). Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A
-> `7343102`, 3B `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store,
-> Sidebar session list Svelte, globals shim removed, vanilla message rendering + fast-boot double
-> render giữ nguyên. Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật). Bugfix RAG memory
-> gần trùng v1.1.176 (`js/rag/memory-dedup.js` + nút Gộp mục trùng + `SyncMerge.mergeKnowledge`
-> tombstone/updatedAt, cần retest dữ liệu thật/sync Android) đã vá tiếp v1.1.177 (alias chính tả
-> whisky/whiskey, đọc `text`/`content`/`title`, vector `vector`/`embedding` nhiều dạng, chặn mâu
-> thuẫn chặt hơn; cần retest dữ liệu thật/sync Android). Smart Model Router `/auto` bỏ hẳn
-> 2026-12-16. Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis` ZIP,
-> BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm — Gist
-> sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng hẳn.
-> Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Không còn nợ Phase 5/4/6.
+> flex/min-height/width, với kiểm tra geometry desktop/mobile; Translate modal
+> `TranslateModal.svelte` giữ native dialog `#live-translate-modal`, ID/class legacy, hai nửa
+> xoay/chiều, bridge `js/translate.js` và wrapper flex/min-height/width, với kiểm tra geometry
+> desktop/mobile; file lớn nhất `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016,
+> `medication` 1008, `live` 1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914,
+> `rag` 875, `send-pipeline` 729 dòng; tests 460 (54 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn
+> ở HEAD). Đã bỏ hẳn follow-up chips (`837595ba`); `scripts/build-web.mjs` tự tăng cache version mỗi
+> lần build; workflow APK chỉ build thủ công (`workflow_dispatch`). Waves 1, 2A, 2B, 3A, 3B đã xong
+> và push (3A `7343102`, 3B `8f4d4ec`); Wave 3B giữ ranh giới: state phiên/tin nhắn vào Svelte
+> reactive store, Sidebar session list Svelte, globals shim removed, vanilla message rendering +
+> fast-boot double render giữ nguyên. Bugfix Sidebar mobile v1.1.175 (cần retest thiết bị thật).
+> Bugfix RAG memory gần trùng v1.1.176 (`js/rag/memory-dedup.js` + nút Gộp mục trùng +
+> `SyncMerge.mergeKnowledge` tombstone/updatedAt, cần retest dữ liệu thật/sync Android) đã vá tiếp
+> v1.1.177 (alias chính tả whisky/whiskey, đọc `text`/`content`/`title`, vector `vector`/`embedding`
+> nhiều dạng, chặn mâu thuẫn chặt hơn; cần retest dữ liệu thật/sync Android). Smart Model Router
+> `/auto` bỏ hẳn 2026-12-16. Đợt 4/Wave 4 (Cloudflare Workers + D1/E2E thay Gist, backup `.jarvis`
+> ZIP, BiometricPrompt, Android Share Intent, LiveProvider) anh Huân xác nhận 2026-12-16 không làm —
+> Gist sync vẫn là cơ chế đồng bộ. Phase 4 (Voice local) và Phase 6 (Capacitor/Tauri) tiếp tục ngừng
+> hẳn. Phase 7 slice 1+2 xong (v1.1.169/170), Wave 3A xong (v1.1.173). Không còn nợ Phase 5/4/6.
 > **Roadmap:** cá nhân hóa P1–P6 đã xong, P7 đóng hẳn (không khôi phục); Wave C Settings slices 1–11
 > gồm `SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance và Model & API
 > Key và `SettingsShell` search/dialog; Live accent giọng miền Nam `ad08adec` chưa xác nhận, cần
@@ -36,8 +38,8 @@
 > **Trạng thái hiện tại:** v1.1.180, Vanilla JS (IIFE trên `window`) + Svelte 5 islands, IndexedDB,
 > PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6; Wave C Settings slices 1–11 xong
 > (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance, Model & API Key,
-> `SettingsShell`), ba modal TTS/Medication/Sync đã migrate Svelte. Dòng giọng miền Nam Live
-> `ad08adec` chưa xác nhận, cần kiểm tra trên APK. **Ngày:** 2026-12-23
+> `SettingsShell`), bốn modal TTS/Medication/Sync/Translate đã migrate Svelte. Dòng giọng miền Nam
+> Live `ad08adec` chưa xác nhận, cần kiểm tra trên APK. **Ngày:** 2026-12-23
 
 ---
 
@@ -54,7 +56,7 @@
 - **Hiệu năng đã được chăm sóc**: AudioWorklet, embedding batch, virtual scroll, lazy CSS/module,
   service worker v175, Android assets bundle.
 - **Chất lượng engineering**: Vitest 460/460 test (54 file), tsc 0 lỗi cho src/svelte-island,
-  ESLint, Playwright 66 E2E (64 pass, 2 lỗi có sẵn ở HEAD), CI web-checks,
+  ESLint, Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD), CI web-checks,
   check-models/check-map/check-assets.
 - **Bảo mật**: sanitize XSS, CSP, WebView bridge lockdown, keystore rotation.
 

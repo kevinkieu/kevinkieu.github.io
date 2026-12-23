@@ -1,3 +1,28 @@
+## 2026-12-23 — Wave C Svelte slice 15: modal Phiên dịch trực tiếp
+
+- Chuyển markup bên trong `#live-translate-modal` sang `TranslateModal.svelte` (hai nửa khách xoay
+  180°/người dùng, nút lật chiều, chọn ngôn ngữ khách, thanh chọn model + nhãn model, trạng thái,
+  nút micro/meter và nút đóng), giữ nguyên ID/class legacy, option/mặc định và native dialog shell.
+  `partials/translate.html` vẫn giữ `dialog#live-translate-modal` và root `#translate-svelte-root`
+  cùng fallback markup; `js/translate.js` tiếp tục sở hữu behavior, WebSocket, dialog bridge, lưu
+  chọn model và cập nhật badge/status.
+- Thêm CSS `#translate-svelte-root` trong `css/translate.css`
+  (`display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; width:100%`) để giữ
+  geometry trong dialog; mount lazy qua `mountJarvisTranslateModal` (window export, `mountAll`,
+  listener `jarvis:partial-injected` tên `translate`, guard dataset và fallback khi mount lỗi).
+- Thêm Playwright `e2e/translate-modal-svelte.spec.js` desktop 1440×1000 + mobile 390×844 kiểm tra
+  mount Svelte, root/dialog lấp đầy viewport, hai nửa + divider xếp đúng, bridge chọn ngôn
+  ngữ/model, badge, nút lật, lưu pref model, nested `appConfirm`, đóng bằng nút/ESC, overflow và
+  page errors.
+- Xác minh: `npm test` 460/460 (54 file), typecheck, typecheck:app, lint (0 lỗi), build:web (cache
+  214 → 215), check-bundle (JS 1032.0 KB trong budget), sync-assets/check-assets (210 file),
+  check-map (300 đường dẫn), check-models; Playwright Translate Modal desktop/mobile 2/2 pass. Hai
+  lượt toàn bộ Playwright 68 E2E đều 65 pass / 3 lỗi: 2 lỗi có sẵn từ HEAD (smoke
+  `delete session flow` do `appNewSess is not defined` trong `session-message-controller.js`, và
+  baseline visual `chat-mobile.png` lệch 3%), cộng thêm 1 snapshot/layout ngoài phạm vi flaky giữa
+  các lượt chạy song song (lượt 1 Theme Studio, lượt 2 Persona Avatar; Theme Studio pass khi chạy
+  lại riêng). Không bump phiên bản ứng dụng, không commit/push.
+
 ## 2026-12-23 — Wave C Svelte slice 14: modal Đồng bộ Cloud (GitHub Gist)
 
 - Chuyển markup bên trong `#cloud-sync-modal` sang `SyncModal.svelte` (header, nút đóng, vùng cuộn,

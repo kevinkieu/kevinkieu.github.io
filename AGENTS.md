@@ -200,4 +200,12 @@ having to ask again.
   Mount lazy khi `jarvis:partial-injected` tên `sync` (và bước `mountAll`), guard
   `svelteSyncModal='1'`, fallback khôi phục markup khi lỗi; E2E `e2e/sync-modal-svelte.spec.js` kiểm
   tra desktop + mobile.
-- Tests: 460 / 54 file (Playwright 66 E2E; 64 pass, 2 lỗi có sẵn ở HEAD).
+- **Translate modal shell**: `TranslateModal.svelte` sở hữu markup bên trong `#live-translate-modal`
+  (hai nửa xoay/chiều, chọn ngôn ngữ khách, chọn model + badge, trạng thái, micro/meter, nút đóng);
+  `partials/translate.html` giữ native dialog + root `#translate-svelte-root`/fallback markup; CSS
+  root flex-column/`flex:1`/`min-width:0`/ `min-height:0`/`width:100%` trong `css/translate.css`;
+  `js/translate.js` tiếp tục sở hữu behavior/WebSocket/bridge và pref model. Mount lazy khi
+  `jarvis:partial-injected` tên `translate` (và `mountAll`), guard `svelteTranslateModal='1'`,
+  fallback khi lỗi; E2E `e2e/translate-modal-svelte.spec.js` kiểm tra desktop + mobile, nested
+  `appConfirm` và bridge.
+- Tests: 460 / 54 file (Playwright 68 E2E; 66 pass, 2 lỗi có sẵn ở HEAD).
