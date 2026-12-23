@@ -4,8 +4,9 @@
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
 > Wave C Settings Svelte slices 1–11, TTS Studio shell, MedicationModal slice 13, SyncModal slice
-> 14, TranslateModal slice 15 và BriefingModal slice 16 xong; còn kiểm thử Live accent ad08adec trên
-> APK ở dưới. Max Care vẫn cần retest visual trên phone.
+> 14, TranslateModal slice 15, BriefingModal slice 16 và svelte-check trong `npm run typecheck`/CI
+> xong; còn kiểm thử Live accent ad08adec trên APK ở dưới. Max Care vẫn cần retest visual trên
+> phone.
 
 ## Còn lại
 
@@ -21,4 +22,4 @@
 - [ ] At-rest encryption full; RAG nâng cao (chunk ngữ nghĩa, cross-encoder re-ranker, eval set).
 - [ ] Persist HNSW index; vendor wa-sqlite + hnswlib-wasm; SQLite/OPFS cho sessions/messages;
       encrypted keystore wire vào api-keys.js.
-- [ ] Tailwind v4 thật; svelte-check; Web Vitals vào IndexedDB; Storybook/ADRs; Lighthouse CI.
+- [ ] Tailwind v4 thật; Web Vitals vào IndexedDB; Storybook/ADRs; Lighthouse CI.

@@ -118,8 +118,9 @@ islands giữ nguyên markup/id legacy.
 
 ```bash
 npm test              # Vitest, 460 test / 54 file
-npm run typecheck     # tsc --noEmit, root còn 4 lỗi baseline app.js/globals.js
-npm run typecheck:app # TypeScript strict cho src/svelte-island (tsconfig.app.json, 0 lỗi)
+npm run typecheck     # tsc --noEmit + typecheck:app + svelte-check (Svelte components)
+npm run typecheck:app # TypeScript strict cho src/svelte-island (tsconfig.app.json)
+npm run typecheck:svelte # svelte-check cho toàn bộ .svelte (0 lỗi, còn cảnh báo a11y hiển thị trung thực)
 npm run lint          # ESLint
 npm run build:web     # dist/ đầy đủ (bundle + classic .min.js + rag.worker.js)
 npm run check-assets  # mirror android/app/src/main/assets khớp web root

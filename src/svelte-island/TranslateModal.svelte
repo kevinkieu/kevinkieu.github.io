@@ -12,7 +12,7 @@
     <div class="translate-lang-badge">
       <span class="u-607b5942">🗣️</span>
       <select id="translate-guest-lang-select" class="translate-lang-select">
-        <option value="en" selected="">🇺🇸 English (US)</option>
+        <option value="en" selected>🇺🇸 English (US)</option>
       </select>
     </div>
     <button
@@ -48,7 +48,7 @@
 <div class="translate-divider">
   <div style="display: flex" class="u-09fe1948">
     <select id="translate-model-select" class="translate-model-select" title="Chọn mô hình dịch">
-      <option value="models/gemini-4-live" selected="">🚀 Gemini 4 Live (Khuyên dùng - Mới nhất)</option>
+      <option value="models/gemini-4-live" selected>🚀 Gemini 4 Live (Khuyên dùng - Mới nhất)</option>
       <option value="models/gemini-3.8-live">⚡ Gemini 3.8 Live (Cực mượt)</option>
       <option value="models/gemini-live-1">🎧 Gemini Live 1</option>
       <option value="models/gemini-3.5-live-translate-preview">🧪 Gemini 3.5 Live (Bản thử nghiệm)</option>

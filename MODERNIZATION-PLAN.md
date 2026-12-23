@@ -453,6 +453,11 @@ Giữ nguyên agent loop/tool registry/MCP client hiện có, không mở rộng
       `noEmit`, `allowJs`/`checkJs: false` cho biên JS), script `npm run typecheck:app`; giữ `js/`
       checkJs. Lưu ý `tsc` chỉ kiểm tra `.ts`/`.svelte.ts`, chưa kiểm tra block `<script lang="ts">`
       trong `.svelte` (repo chưa có `svelte-check`). (Wave 3A, 2026-12-16, v1.1.173)
+- [x] Thêm **svelte-check** `^4.8.2`: script `npm run typecheck:svelte`
+      (`svelte-check --tsconfig     ./tsconfig.app.json`), gộp vào `npm run typecheck` (JS + TS +
+      Svelte) và bước CI web-checks; sửa 15 lỗi thật (boolean attribute `selected`/`controls`,
+      listener `jarvis-rag-tab-changed` bằng `$effect`), giữ 20 cảnh báo a11y hiển thị trung thực (0
+      lỗi, không suppress). (2026-12-23)
 - [ ] Thêm **Storybook** + 3 component đầu (Button, Modal, MessageBubble) để làm quen. (chưa)
 - [x] **Biome/ESLint**: perf budget script `scripts/check-bundle-size.js` → npm script
       `check-bundle` (CI web-checks). ✅
@@ -764,7 +769,7 @@ nếu ưu tiên web-only.
 - At-rest encryption full (mã hoá toàn bộ dữ liệu lưu trên máy) — món bảo mật duy nhất còn giá trị
   thật, cân nhắc độc lập với P1–P6.
 - RAG nâng cao: chunk theo ngữ nghĩa, cross-encoder re-ranker, eval set.
-- Tailwind v4 thật, `svelte-check`, Web Vitals vào IndexedDB, Storybook/ADRs, Lighthouse CI.
+- Tailwind v4 thật, Web Vitals vào IndexedDB, Storybook/ADRs, Lighthouse CI.
 
 ---
 

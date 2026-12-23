@@ -17,9 +17,12 @@
     const tab = (event as CustomEvent<{ tab?: string }>).detail?.tab;
     if (tab && tabs.some(item => item.id === tab)) activeTab = tab;
   }
-</script>
 
-<svelte:window on:jarvis-rag-tab-changed={onTabChanged} />
+  $effect(() => {
+    window.addEventListener('jarvis-rag-tab-changed', onTabChanged);
+    return () => window.removeEventListener('jarvis-rag-tab-changed', onTabChanged);
+  });
+</script>
 
 <div class="modal-header">
   <div style="display: flex" class="u-5f9774bd">

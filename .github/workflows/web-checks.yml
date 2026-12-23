@@ -30,7 +30,7 @@ jobs:
           done
           echo "OK: all JS pass node --check"
 
-      - name: 🧪 typecheck
+      - name: 🧪 typecheck (JS + TS + Svelte)
         run: npm run typecheck
 
       - name: 🧹 lint

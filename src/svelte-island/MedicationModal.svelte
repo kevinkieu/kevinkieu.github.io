@@ -108,7 +108,7 @@
       <div class="max-field">
         <label>Thời điểm uống</label>
         <select id="max-select-meal" class="modern-select">
-          <option value="Sau bữa ăn (30 phút) 🍽️" selected="">🍽️ Sau bữa ăn (30 phút)</option>
+          <option value="Sau bữa ăn (30 phút) 🍽️" selected>🍽️ Sau bữa ăn (30 phút)</option>
           <option value="Trước bữa ăn (30 phút) ⏰">⏰ Trước bữa ăn (30 phút)</option>
           <option value="Trong bữa ăn 🥗">🥗 Trong bữa ăn</option>
           <option value="Khi bụng đói ⚡">⚡ Khi bụng đói</option>

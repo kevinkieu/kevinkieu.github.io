@@ -1,3 +1,25 @@
+## 2026-12-23 — Thêm svelte-check vào typecheck/CI, sửa 15 lỗi kiểu Svelte thật
+
+- Thêm devDependency `svelte-check` `^4.8.2`; `npm run typecheck` giờ chạy chuỗi `tsc --noEmit` (JS)
+  → `typecheck:app` (`tsc -p tsconfig.app.json`, strict TS cho `src/svelte-island`) →
+  `typecheck:svelte` (`svelte-check --tsconfig ./tsconfig.app.json`). Workflow
+  `.github/workflows/web-checks.yml` đổi bước thành `🧪 typecheck (JS + TS + Svelte)` và vẫn gọi
+  `npm run typecheck`; README cập nhật cách chạy.
+- Sửa đủ 15 lỗi thật đầu tiên của svelte-check: Boolean attributes `selected`/`controls` thay cho
+  `selected=""`/`controls=""` trong `TtsStudioModal.svelte`, `MedicationModal.svelte`,
+  `TranslateModal.svelte`; `RagKnowledgeModal.svelte` bỏ `on:jarvis-rag-tab-changed` trên
+  `<svelte:window>` (Svelte 5 không type custom event này) và chuyển sang `$effect` thêm/gỡ
+  `window.addEventListener('jarvis-rag-tab-changed', onTabChanged)` có cleanup.
+- Giữ trung thực 20 cảnh báo còn lại, không tắt/không suppress: 19 cảnh báo
+  `a11y_label_has_associated_control` (`SettingsModelApiKeyPage.svelte` 11, `MedicationModal.svelte`
+  6, `SyncModal.svelte` 2) và 1 cảnh báo `a11y_interactive_supports_focus` (`Sidebar.svelte`), hiển
+  thị mặc định khi chạy svelte-check.
+- Kiểm chứng: `npm test` 460/460 pass (54 file); `npm run typecheck` 0 lỗi (svelte-check 0 lỗi, 20
+  cảnh báo); `npm run lint` 0 lỗi (1663 cảnh báo cũ); `npm run check-models`, `check-map` (300 path)
+  OK; `npm run build:web` tự tăng cache 216 → 217 (`assets/vendor/jarvis-svelte.js` 285.20 kB / gzip
+  76.88 kB), `check-bundle` 1198.8 KB / ngân sách 1100 KB OK; `sync-assets` cập nhật 3 file (210
+  file), `check-assets` OK. Không bump version, không commit/push.
+
 ## 2026-12-23 — Nâng cấp toolchain Android: Kotlin 2.5.0, AGP 8.13.2, Gradle 8.14.9
 
 - Khảo sát hiện trạng trước khi sửa: AGP 8.5.2, Gradle 8.7, Kotlin 1.9.24, `androidx.activity` 1.8.0

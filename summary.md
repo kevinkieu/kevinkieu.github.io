@@ -9,10 +9,14 @@
 - **Toolchain Android**: Kotlin 2.5.0, AGP 8.13.2, Gradle 8.14.9, compileSdk/targetSdk 35, minSdk
   24; `MainActivity` dùng `enableEdgeToEdge` + padding insets, `OnBackPressedDispatcher`, Activity
   Result API; cầu nối native WebSocket `JarvisNativeWs` giữ nguyên hành vi.
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v216` (`?v=216`, tự tăng mỗi lần
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v217` (`?v=217`, tự tăng mỗi lần
   build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
   HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
   chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
+- **Typecheck/Svelte**: `svelte-check` `^4.8.2`; `npm run typecheck` chạy `tsc --noEmit` (JS) +
+  `typecheck:app` (TS strict) + `typecheck:svelte` (`svelte-check --tsconfig ./tsconfig.app.json`);
+  kết quả 0 lỗi, giữ trung thực 20 cảnh báo a11y hiển thị mặc định; CI web-checks chạy
+  `npm run typecheck` (JS + TS + Svelte).
 - **Wave C**: god-file splitting cơ bản xong — lớn nhất `js/dynamic-providers.js` 1055, `app` 1023,
   `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota` 970, `chat-render`
   918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng. Follow-up chips đã bỏ hẳn (`837595ba`).
