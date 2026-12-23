@@ -5,7 +5,6 @@
 
 ## Còn lại
 
-- [ ] Thay shell search/dialog Settings cũ sang Svelte (Wave C strangler).
 - [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 

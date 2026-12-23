@@ -12,6 +12,7 @@ import SettingsSystemPage from './SettingsSystemPage.svelte';
 import SettingsPersonaVoicePage from './SettingsPersonaVoicePage.svelte';
 import SettingsAppearancePage from './SettingsAppearancePage.svelte';
 import SettingsModelApiKeyPage from './SettingsModelApiKeyPage.svelte';
+import SettingsShell from './SettingsShell.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -58,6 +59,42 @@ export function mountJarvisSettingsNav(target?: HTMLElement | null) {
   } catch (e) {
     t.innerHTML = fallback;
     console.error('[SvelteIsland] SettingsNav mount failed:', e);
+    return null;
+  }
+}
+
+export function mountJarvisSettingsShell(target?: HTMLElement | null) {
+  const t = target ?? document.getElementById('settings-shell-root');
+  if (!t || t.dataset.svelteSettingsShell === '1') return null;
+  const fallback = t.innerHTML;
+  try {
+    const pages = document.querySelector('#settings-modal > .modal-scroll-body');
+    const pageNodes = pages ? Array.from(pages.children) : [];
+    t.replaceChildren();
+    const app = mount(SettingsShell, { target: t });
+    t.dataset.svelteSettingsShell = '1';
+    const categoryList = t.querySelector<HTMLElement>('#settings-category-list-shell');
+    if (categoryList) {
+      categoryList.id = 'settings-category-list';
+      categoryList.dataset.svelteSettingsNav = '1';
+    }
+    const search = t.querySelector<HTMLElement>('#settings-search-input-shell');
+    if (search) search.id = 'settings-search-input';
+    const empty = t.querySelector<HTMLElement>('#settings-search-empty-shell');
+    if (empty) empty.id = 'settings-search-empty';
+    const slot = t.querySelector<HTMLElement>('#settings-shell-pages-slot');
+    if (slot) {
+      const body = t.querySelector<HTMLElement>('#settings-shell-scroll-body');
+      if (body) {
+        for (const node of pageNodes) body.append(node);
+      }
+      pages?.remove();
+      slot.remove();
+    }
+    return app;
+  } catch (e) {
+    t.innerHTML = fallback;
+    console.error('[SvelteIsland] SettingsShell mount failed:', e);
     return null;
   }
 }
@@ -278,6 +315,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSidebar = mountJarvisSidebar;
   window.mountJarvisChatView = mountJarvisChatView;
   window.mountJarvisSettingsNav = mountJarvisSettingsNav;
+  window.mountJarvisSettingsShell = mountJarvisSettingsShell;
   window.mountJarvisSettingsTools = mountJarvisSettingsTools;
   window.mountJarvisSettingsChatLive = mountJarvisSettingsChatLive;
   window.mountJarvisSettingsMemoryData = mountJarvisSettingsMemoryData;
@@ -323,7 +361,7 @@ if (typeof window !== 'undefined') {
       ['Composer', () => { if (document.getElementById('composer-root')) mountJarvisComposer(); }],
       ['SidePanel', () => { if (document.getElementById('side-panel-root')) mountJarvisSidePanel(); }],
       ['PanelToggle', () => wirePanelToggleButton()],
-      ['SettingsNav', () => { mountJarvisSettingsNav(); }],
+      ['SettingsShell', () => { mountJarvisSettingsShell(); }],
       ['SettingsToolsPage', () => { mountJarvisSettingsTools(); }],
       ['SettingsMemoryDataPage', () => { mountJarvisSettingsMemoryData(); }],
       ['SettingsSystemPage', () => { mountJarvisSettingsSystem(); }],
@@ -362,7 +400,7 @@ if (typeof window !== 'undefined') {
   document.addEventListener('jarvis:partial-injected', (e: Event) => {
     if ((e as CustomEvent)?.detail?.name !== 'settings') return;
     try {
-      mountJarvisSettingsNav();
+      mountJarvisSettingsShell();
       mountJarvisSettingsTools();
       mountJarvisSettingsMemoryData();
       mountJarvisSettingsSystem();

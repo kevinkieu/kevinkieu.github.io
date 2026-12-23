@@ -1,3 +1,13 @@
+## 2026-12-23 — Wave C strangler slice 9: shell Settings và tìm kiếm bằng Svelte
+
+- Chuyển shell dialog Settings (header/close, vùng cuộn, ô tìm kiếm và điều hướng danh mục) sang
+  `SettingsShell.svelte`; giữ nguyên dialog `#settings-modal`, ID legacy và các bridge vanilla.
+- Giữ nguyên bảy node trang danh mục và dialog MCP lồng bên trong; tìm kiếm vẫn lọc nhóm cài đặt, mở
+  đúng trang khớp và giữ điều hướng back/mobile.
+- Xác minh: `npm test` 460/460 (54 file), typecheck + typecheck:app, build:web, check-bundle,
+  sync-assets/check-assets, check-map và Playwright mobile `settings-svelte-nav` pass (1/1).
+- `build:web` tự tăng cache version 206 → 207; không bump phiên bản ứng dụng, commit hoặc push.
+
 ## 2026-12-23 — Wave C strangler slice 7: trang Cài đặt "Giao diện" bằng Svelte island
 
 - Chuyển nội dung trang Giao diện sang `SettingsAppearancePage.svelte`, giữ nguyên các ID/class

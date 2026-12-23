@@ -132,6 +132,9 @@
 
   async function openSettingsModal(scrollTargetId) {
     if (window.ModalLoader) await window.ModalLoader.ensure('settings');
+    try {
+      window.mountJarvisSettingsShell?.();
+    } catch (_) {}
     // Wave C slice 2: lưới an toàn mount trang Công cụ TRƯỚC hydrate để input
     // Svelte nhận giá trị từ initExternalConfigs/hydrateSettingsModalDOM.
     try {
@@ -192,7 +195,7 @@
     // Wave C: Svelte SettingsNav (nếu island đã nạp) — lưới an toàn khi event
     // partial-injected xảy ra trước lúc main.ts đăng ký listener.
     try {
-      window.mountJarvisSettingsNav?.();
+      window.mountJarvisSettingsShell?.();
     } catch (_) {}
     // Wire category navigation (only once)
     wireSettingsCategoryNavigation();
