@@ -4,10 +4,12 @@
 > 1–11 đã hoàn tất (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance,
 > Model & API Key, `SettingsShell` search/dialog); slice 10 chuyển shell Kho tri thức RAG sang
 > `RagKnowledgeModal`; TTS Studio shell `TtsStudioModal.svelte` đã chuyển markup sang Svelte, giữ
-> native dialog, mobile tabs, nested confirm và bridge `js/tts.js`; file lớn nhất
-> `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
-> 1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline`
-> 729 dòng; tests 460 (54 file), Playwright 40 E2E. Đã bỏ hẳn follow-up chips (`837595ba`);
+> native dialog, mobile tabs, nested confirm và bridge `js/tts.js`; Medication modal
+> `MedicationModal.svelte` giữ hai native dialog sibling, hai Svelte root và bridge
+> `js/medication.js`, với kiểm tra geometry desktop/mobile; file lớn nhất `js/dynamic-providers.js`
+> 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota`
+> 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng; tests 460 (54 file),
+> Playwright 64 E2E (62 pass, 2 lỗi có sẵn ở HEAD). Đã bỏ hẳn follow-up chips (`837595ba`);
 > `scripts/build-web.mjs` tự tăng cache version mỗi lần build; workflow APK chỉ build thủ công
 > (`workflow_dispatch`). Waves 1, 2A, 2B, 3A, 3B đã xong và push (3A `7343102`, 3B `8f4d4ec`); Wave
 > 3B giữ ranh giới: state phiên/tin nhắn vào Svelte reactive store, Sidebar session list Svelte,
@@ -50,7 +52,8 @@
 - **Hiệu năng đã được chăm sóc**: AudioWorklet, embedding batch, virtual scroll, lazy CSS/module,
   service worker v175, Android assets bundle.
 - **Chất lượng engineering**: Vitest 460/460 test (54 file), tsc 0 lỗi cho src/svelte-island,
-  ESLint, Playwright 39 E2E, CI web-checks, check-models/check-map/check-assets.
+  ESLint, Playwright 64 E2E (2 lỗi có sẵn ở HEAD), CI web-checks,
+  check-models/check-map/check-assets.
 - **Bảo mật**: sanitize XSS, CSP, WebView bridge lockdown, keystore rotation.
 
 ### 1.2 Điểm nghẽn / nợ kỹ thuật (cần hiện đại hóa)

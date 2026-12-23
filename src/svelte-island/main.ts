@@ -15,6 +15,7 @@ import SettingsModelApiKeyPage from './SettingsModelApiKeyPage.svelte';
 import SettingsShell from './SettingsShell.svelte';
 import RagKnowledgeModal from './RagKnowledgeModal.svelte';
 import TtsStudioModal from './TtsStudioModal.svelte';
+import MedicationModal from './MedicationModal.svelte';
 import { enqueueConfirm } from './confirm-store';
 import { uiStore, subscribeUI, snapshot } from './store.svelte';
 import { installSessionBridge } from './session-store.svelte';
@@ -290,6 +291,36 @@ export function mountJarvisTtsStudioModal(target?: HTMLElement | null) {
   }
 }
 
+export function mountJarvisMedicationModal(target?: HTMLElement | null) {
+  const mainTarget = target ?? document.getElementById('medication-svelte-root');
+  let app: ReturnType<typeof mount> | null = null;
+  if (mainTarget && mainTarget.dataset.svelteMedicationModal !== '1') {
+    const fallback = mainTarget.innerHTML;
+    try {
+      mainTarget.replaceChildren();
+      app = mount(MedicationModal, { target: mainTarget, props: { part: 'main' } });
+      mainTarget.dataset.svelteMedicationModal = '1';
+    } catch (e) {
+      mainTarget.innerHTML = fallback;
+      console.error('[SvelteIsland] MedicationModal mount failed:', e);
+      return null;
+    }
+  }
+  const formTarget = document.getElementById('medication-form-svelte-root');
+  if (formTarget && formTarget.dataset.svelteMedicationForm !== '1') {
+    const fallbackForm = formTarget.innerHTML;
+    try {
+      formTarget.replaceChildren();
+      mount(MedicationModal, { target: formTarget, props: { part: 'form' } });
+      formTarget.dataset.svelteMedicationForm = '1';
+    } catch (e) {
+      formTarget.innerHTML = fallbackForm;
+      console.error('[SvelteIsland] MedicationModal form mount failed:', e);
+    }
+  }
+  return app;
+}
+
 export function mountJarvisSidePanel(target?: HTMLElement | null) {
   const t = target ?? document.getElementById('side-panel-root');
   if (!t) return null;
@@ -368,6 +399,7 @@ if (typeof window !== 'undefined') {
   window.mountJarvisSettingsModelApiKey = mountJarvisSettingsModelApiKey;
   window.mountJarvisRagKnowledgeModal = mountJarvisRagKnowledgeModal;
   window.mountJarvisTtsStudioModal = mountJarvisTtsStudioModal;
+  window.mountJarvisMedicationModal = mountJarvisMedicationModal;
 
   // Phase 3: registry agent dùng chung (RAG search + MCP nối lười lúc gọi)
   const agentRegistry = createDefaultRegistry({
@@ -414,6 +446,7 @@ if (typeof window !== 'undefined') {
       ['SettingsAppearancePage', () => { mountJarvisSettingsAppearance(); }],
       ['RagKnowledgeModal', () => { mountJarvisRagKnowledgeModal(); }],
       ['TtsStudioModal', () => { mountJarvisTtsStudioModal(); }],
+      ['MedicationModal', () => { mountJarvisMedicationModal(); }],
     ];
     for (const [name, fn] of steps) {
       try {
@@ -455,6 +488,12 @@ if (typeof window !== 'undefined') {
     if (name === 'tts') {
       try { mountJarvisTtsStudioModal(); } catch (err) {
         console.error('[SvelteIsland] TTS lazy mount failed:', err);
+      }
+      return;
+    }
+    if (name === 'medication') {
+      try { mountJarvisMedicationModal(); } catch (err) {
+        console.error('[SvelteIsland] Medication lazy mount failed:', err);
       }
       return;
     }

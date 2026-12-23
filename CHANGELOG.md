@@ -1,3 +1,19 @@
+## 2026-12-23 — Wave C Svelte slice 13: Max Care medication modal
+
+- Chuyển markup bên trong hai native dialog sibling `#max-medication-modal` và `#max-form-modal`
+  sang `MedicationModal.svelte` (prop `part: 'main' | 'form'`), giữ ID/class legacy, fallback markup
+  và bridge/behavior vanilla trong `js/medication.js`. Partial vẫn sở hữu hai dialog shell và hai
+  Svelte root để dialog form mở độc lập hoặc chồng trên dialog chính.
+- Root Svelte và nội dung đặt flex-column, `align-items: center`, `flex: 1`/`min-height: 0` để bảo
+  toàn căn giữa, scroll và geometry trong dialog. Thêm Playwright desktop + mobile kiểm tra căn
+  giữa, chiều cao/scroll, form box trong viewport, mở form độc lập, tràn ngang và dialog cha-thai.
+- Xác minh: `npm test` 460/460 (54 file), typecheck, typecheck:app, lint, build:web (cache 212 →
+  213), check-bundle (JS 1032.0 KB trong budget), sync-assets/check-assets (210 file), check-map,
+  check-models; Playwright Max Care desktop/mobile 2/2 pass. Toàn bộ Playwright 62/64: 2 lỗi có sẵn
+  từ HEAD (smoke `delete session flow` do `appNewSess is not defined` trong
+  `session-message-controller.js`, và baseline visual `chat-mobile.png` lệch 3%). Không bump phiên
+  bản ứng dụng, không commit/push.
+
 ## 2026-12-23 — Wave C Svelte slice 12: TTS Studio shell
 
 - Chuyển markup bên trong `#tts-studio-modal` sang `TtsStudioModal.svelte`, giữ native dialog shell,

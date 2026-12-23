@@ -4,12 +4,13 @@
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
 > Wave C Settings Svelte slices 1–11 và TTS Studio shell xong; còn kiểm thử Live accent ad08adec
-> trên APK ở dưới.
+> trên APK ở dưới. MedicationModal Svelte slice 13 xong; Max Care vẫn cần retest visual trên phone.
 
 ## Còn lại
 
 - [ ] Retest Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
+- [ ] Retest visual Max Care trên điện thoại Android thật sau Svelte slice 13.
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)

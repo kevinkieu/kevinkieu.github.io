@@ -187,4 +187,9 @@ having to ask again.
   nhận, cần kiểm tra trên APK.
 - **TTS Studio shell**: `TtsStudioModal.svelte` giữ outer native `#tts-studio-modal`, ID/class
   legacy, mobile `data-mobile-tab` và nested confirm; `js/tts.js` tiếp tục là behavior/bridge owner.
-- Tests: 460 / 54 file (Playwright 40 E2E).
+- **Medication modal shell**: `partials/medication.html` giữ hai native dialog sibling
+  `#max-medication-modal` và `#max-form-modal` cùng fallback markup/hai Svelte root;
+  `MedicationModal.svelte` nhận prop `part: 'main' | 'form'` để sở hữu markup bên trong cả hai
+  dialog; `js/medication.js` tiếp tục là behavior/bridge owner. Không lồng dialog form vào dialog
+  chính vì form phải mở độc lập được.
+- Tests: 460 / 54 file (Playwright 64 E2E; 62 pass, 2 lỗi có sẵn ở HEAD).
