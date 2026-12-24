@@ -27,11 +27,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: 🐘 Cài đặt Gradle Runner
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          cache-disabled: true
-
       - name: 📦 Cài đặt dependencies (npm ci — cần esbuild cho build:web)
         run: npm ci
 
@@ -53,11 +48,13 @@ jobs:
           node scripts/sync-web-assets.js --source dist
           node scripts/sync-web-assets.js --source dist --check
 
-      - name: ⚙️ Khởi tạo Gradle Wrapper & Cấp quyền thực thi
+      - name: ⚙️ Kiểm tra Gradle Wrapper & Cấp quyền thực thi
         run: |
-          cd android
-          gradle wrapper --gradle-version 8.14.9
-          chmod +x gradlew
+          # Dùng wrapper đã commit (Gradle 8.14.9), KHÔNG chạy `gradle` hệ thống của runner:
+          # runner có thể cài Gradle cũ (< 8.13) không tương thích AGP 8.13.2.
+          grep -q 'gradle-8.14.9-bin.zip' android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x android/gradlew
+          ./android/gradlew -p android --version
 
       - name: 🏷️ Bump Version Code & Version Name (không trùng tag release cũ)
         id: version

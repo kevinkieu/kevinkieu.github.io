@@ -1,6 +1,6 @@
 # Jarvis AI — Đề xuất hiện đại hóa (Modernization Plan)
 
-> **Tiến độ (cập nhật 2026-12-23):** Wave C god-file splitting cơ bản xong; Settings Svelte slices
+> **Tiến độ (cập nhật 2026-12-24):** Wave C god-file splitting cơ bản xong; Settings Svelte slices
 > 1–11 đã hoàn tất (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance,
 > Model & API Key, `SettingsShell` search/dialog); slice 10 chuyển shell Kho tri thức RAG sang
 > `RagKnowledgeModal`; TTS Studio shell `TtsStudioModal.svelte` đã chuyển markup sang Svelte, giữ
@@ -43,7 +43,7 @@
 > PWA + Android WebView, đã qua Waves 1–3B + Wave C và P1–P6; Wave C Settings slices 1–11 xong
 > (`SettingsNav`, Tools, ChatLive, MemoryData, System, PersonaVoice, Appearance, Model & API Key,
 > `SettingsShell`), bốn modal TTS/Medication/Sync/Translate đã migrate Svelte. Dòng giọng miền Nam
-> Live `ad08adec` chưa xác nhận, cần kiểm tra trên APK. **Ngày:** 2026-12-23
+> Live `ad08adec` chưa xác nhận, cần kiểm tra trên APK. **Ngày:** 2026-12-24
 
 ---
 
@@ -184,6 +184,11 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
   sang `OnBackPressedDispatcher`, Activity Result API, `enableEdgeToEdge` + insets mọi API; giữ
   nguyên cầu nối native WebSocket OkHttp cho Live; `npm test` 460/460,
   `assembleDebug`/`assembleRelease` OK.
+- **2026-12-24 Sửa CI build APK ✅**: workflow `.github/workflows/build-apk.yml` bỏ `gradle wrapper`
+  bằng Gradle hệ thống của runner (bản cũ < 8.13 fail cấu hình AGP 8.13.2) và bỏ `setup-gradle@v3`;
+  dùng `android/gradlew` wrapper đã commit (Gradle 8.14.9), kiểm tra `gradle-wrapper.properties`.
+  Xác minh local `assembleDebug`/`assembleRelease` BUILD SUCCESSFUL, `npm test` 460/460, không để
+  lại daemon.
 
 - **2026-12-14 Boot optimization round 1 ✅**: splash sớm + skeleton, main-thread first render, no
   markdown worker, getAllDataJson excludes backup, genai warm-up removed, sqlite/migration/keystore/

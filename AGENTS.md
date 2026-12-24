@@ -225,3 +225,12 @@ having to ask again.
   `selected=""`/`controls=""`; custom event trên `window` dùng `$effect` +
   `window.addEventListener`/cleanup `removeEventListener` thay cho `on:custom-event` trên
   `<svelte:window>`.
+
+### Android CI / Gradle wrapper (2026-12-24)
+
+- **Không gọi `gradle` hệ thống của GitHub runner để tạo wrapper**
+  (`gradle wrapper --gradle-version ...`). Runner có thể cài Gradle < 8.13, không tương thích AGP
+  8.13.2, sẽ fail ngay khi cấu hình project. Luôn dùng `android/gradlew` +
+  `android/gradle/wrapper/gradle-wrapper.properties` đã commit (Gradle 8.14.9); workflow chỉ
+  `chmod +x android/gradlew` rồi chạy trực tiếp wrapper. `gradle/actions/setup-gradle` không cần khi
+  `cache-disabled: true` và không dùng Gradle hệ thống.

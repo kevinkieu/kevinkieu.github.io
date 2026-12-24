@@ -1,3 +1,21 @@
+## 2026-12-24 — Sửa workflow build APK sau nâng cấp AGP 8.13.2/Gradle 8.14.9
+
+- Nguyên nhân lỗi CI: workflow `.github/workflows/build-apk.yml` chạy
+  `gradle wrapper --gradle-version 8.14.9` bằng Gradle hệ thống có sẵn của runner (bản cũ < 8.13).
+  Khi Gradle cũ nạp `android/build.gradle` (AGP 8.13.2/Kotlin 2.5.0) thì cấu hình project thất bại
+  trước khi kịp tạo wrapper; lỗi tái hiện local với Gradle 8.7
+  (`Failed to apply plugin 'com.android.internal.application' ... AndroidProblemReporterProvider`).
+  Trước đây AGP 8.5.2 chạy được với Gradle 8.7 của runner nên lỗi chỉ lộ ra sau đợt nâng toolchain.
+- Sửa workflow: bỏ bước `gradle wrapper` dùng Gradle hệ thống và bỏ `gradle/actions/setup-gradle@v3`
+  (đang `cache-disabled: true`, không cần thiết); thay bằng bước kiểm tra
+  `gradle-wrapper.properties` trỏ đúng `gradle-8.14.9-bin.zip`, cấp quyền thực thi `android/gradlew`
+  và in `./android/gradlew -p android --version` — luôn dùng wrapper đã commit trong repo.
+- Xác minh local: `npm test` 460/460 (54 file); `check-models`, `check-map`, `check-assets` OK
+  (`sync-assets` cập nhật 2 file index.html/sw.js vào Android assets);
+  `./gradlew --no-daemon assembleDebug` và `assembleRelease` đều BUILD SUCCESSFUL với Gradle
+  8.14.9/AGP 8.13.2/Kotlin 2.5.0 (JDK 17); đã chạy `./gradlew --stop`, không còn Gradle/Kotlin
+  daemon hay emulator. Không bump version, không commit/push.
+
 ## 2026-12-23 — Sửa treo splash trên Android sau nâng cấp edge-to-edge
 
 - Nguyên nhân gốc: trên một số WebView Android (sau khi bật `enableEdgeToEdge` + padding window

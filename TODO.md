@@ -1,4 +1,4 @@
-# TODO — Jarvis AI (cập nhật 2026-12-23)
+# TODO — Jarvis AI (cập nhật 2026-12-24)
 
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
