@@ -245,6 +245,24 @@
   // Fallback xác định: luôn ẩn splash trong <=100ms dù rAF không bắn.
   setTimeout(__hideSplashShowSkeleton, 100);
 
+  // RESUME guard: khi app quay lại từ nền/recents, WebView có thể không re-paint
+  // hoặc splash bị kẹt hiển thị. Luôn ẩn splash khi trang visible trở lại.
+  function __hideSplashOnResume() {
+    const sp = document.getElementById('jarvis-splash');
+    if (sp) sp.style.display = 'none';
+    try {
+      __showChatSkeleton();
+    } catch (_) {}
+  }
+  window.__jarvisHideSplash = __hideSplashOnResume;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      try {
+        __hideSplashOnResume();
+      } catch (_) {}
+    }
+  });
+
   // BOOTSTRAP APP: defer session load until after first paint to avoid blocking initial render.
   function __bootstrapLoadSess() {
     appLoadSess().catch(e => console.warn('[Bootstrap] loadSess lỗi:', e));

@@ -98,3 +98,26 @@ test('boot: splash hidden within 1s even if requestAnimationFrame never fires', 
   });
   expect(splashDisplay).toBe('none');
 });
+
+test('boot: splash hidden on resume (visibilitychange visible)', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(300);
+  // Giả lập splash bị kẹt hiển thị sau resume
+  await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    if (sp) sp.style.display = 'flex';
+  });
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible',
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForTimeout(100);
+  const splashDisplay = await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    return sp ? sp.style.display : 'missing';
+  });
+  expect(splashDisplay).toBe('none');
+});

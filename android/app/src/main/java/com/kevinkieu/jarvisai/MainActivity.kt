@@ -785,6 +785,42 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        // WebView phải được tạm dừng theo lifecycle Activity để giải phóng CPU/GPU
+        // và để JS timers bị pause đúng cách khi app xuống nền. Nếu không gọi,
+        // WebView có thể giữ trạng thái "paused" sau khi quay lại → splash treo.
+        try { webView?.onPause() } catch (_: Exception) { }
+        try { webView?.pauseTimers() } catch (_: Exception) { }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Khôi phục WebView sau khi quay lại từ nền/recents. Bắt buộc gọi resumeTimers/
+        // onResume để rAF/setTimeout và render hoạt động lại, nếu không splash có thể treo.
+        try { webView?.onResume() } catch (_: Exception) { }
+        try { webView?.resumeTimers() } catch (_: Exception) { }
+        try {
+            val root = findViewById<View>(R.id.app_root)
+            if (root != null) ViewCompat.requestApplyInsets(root)
+        } catch (_: Exception) { }
+        // Ẩn splash phòng trường hợp web layer còn treo sau resume.
+        try {
+            webView?.post {
+                webView?.evaluateJavascript(
+                    "(function(){try{var s=document.getElementById('jarvis-splash');if(s)s.style.display='none';if(window.__jarvisHideSplash)window.__jarvisHideSplash();}catch(e){}})();",
+                    null
+                )
+            }
+        } catch (_: Exception) { }
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        try { webView?.onResume() } catch (_: Exception) { }
+        try { webView?.resumeTimers() } catch (_: Exception) { }
+    }
+
     override fun onDestroy() {
         // Đóng mọi native WebSocket đang mở (Gemini Live bridge)
         for (ws in nativeWsSockets.values) {

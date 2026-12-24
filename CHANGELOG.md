@@ -1,3 +1,22 @@
+## 2026-12-24 — Sửa treo splash khi quay lại app (resume) trên Android
+
+- Nguyên nhân gốc: `MainActivity` không override `onPause()`/`onResume()`/`onRestart()` và không gọi
+  `WebView.onPause()`/`onResume()`/`pauseTimers()`/`resumeTimers()`. Khi app xuống nền (Home, tắt
+  màn hình) rồi mở lại từ recents, WebView có thể giữ trạng thái tạm dừng → `requestAnimationFrame`
+  và `setTimeout` không bắn lại → splash `#jarvis-splash` không được ẩn → ứng dụng "treo". Đồng thời
+  JS không có guard resume nên splash kẹt hiển thị khi `visibilitychange` về `visible`.
+- Sửa `MainActivity.kt`: thêm `onPause()` gọi `webView.onPause()` + `webView.pauseTimers()`;
+  `onResume()` gọi `webView.onResume()` + `webView.resumeTimers()`, `requestApplyInsets(root)` để
+  khôi phục edge-to-edge, và evaluate JS ẩn splash; thêm `onRestart()` khôi phục tương tự.
+- Sửa `js/app-search-bootstrap-controller.js`: thêm `__hideSplashOnResume()` luôn ẩn
+  `#jarvis-splash` và hiện skeleton, gắn `window.__jarvisHideSplash`, và listener `visibilitychange`
+  (state `visible`) gọi hàm này. Đồng bộ Android assets (`npm run sync-assets`/`check-assets` OK).
+- Thêm regression test `e2e/boot-failsafe.spec.js`: giả lập splash kẹt hiển thị rồi kích hoạt
+  `visibilitychange` → `visible`, kiểm tra splash ẩn trong 100ms.
+- Xác minh: `npm test` 460/460 pass (54 file); Playwright boot-failsafe pass (6/6);
+  `./gradlew --offline assembleDebug` BUILD SUCCESSFUL; đã `./gradlew --stop`, không còn
+  daemon/emulator.
+
 ## 2026-12-24 — Sửa workflow build APK sau nâng cấp AGP 8.13.2/Gradle 8.14.9
 
 - Nguyên nhân lỗi CI: workflow `.github/workflows/build-apk.yml` chạy

@@ -33,6 +33,10 @@
 - **Sửa treo splash Android (2026-12-23)**: rAF hide splash có fallback `setTimeout(100ms)`
   idempotent trong `js/app-search-bootstrap-controller.js`; resolve `window.loadSess` lazy;
   regression test `e2e/boot-failsafe.spec.js`.
+- **Sửa treo splash khi resume (2026-12-24)**: `MainActivity` thêm `onPause`/`onResume`/`onRestart`
+  gọi `WebView.onPause/onResume/pauseTimers/resumeTimers`, khôi phục insets edge-to-edge và ẩn
+  splash; JS `__hideSplashOnResume` + listener `visibilitychange`; regression test
+  `e2e/boot-failsafe.spec.js`.
 - **Wave C Svelte**: Settings slices 1–11, `RagKnowledgeModal`, `TtsStudioModal` và
   `MedicationModal` đã migrate; medication giữ hai native dialog sibling, hai Svelte root, ID
   legacy, bridge `js/medication.js` và wrapper flex/min-height/`align-items: center` để dialog không
