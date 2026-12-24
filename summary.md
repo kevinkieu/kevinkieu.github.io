@@ -10,7 +10,9 @@
   24; `MainActivity` dùng `enableEdgeToEdge` + padding insets, `OnBackPressedDispatcher`, Activity
   Result API; cầu nối native WebSocket `JarvisNativeWs` giữ nguyên hành vi. Workflow `build-apk.yml`
   dùng `android/gradlew` (wrapper đã commit, Gradle 8.14.9) thay vì gọi `gradle` hệ thống của runner
-  (bản cũ < 8.13 fail với AGP 8.13.2); đã bỏ `setup-gradle@v3` thừa.
+  (bản cũ < 8.13 fail với AGP 8.13.2); bật cache Gradle bằng `gradle/actions/setup-gradle@v6`
+  (`gradle-version: wrapper`, `cache-provider: basic`, không tải Gradle 9.6) và cache npm bằng
+  `actions/setup-node@v4` (`cache: 'npm'`).
 - **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v217` (`?v=217`, tự tăng mỗi lần
   build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
   HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK

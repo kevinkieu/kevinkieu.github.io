@@ -189,6 +189,10 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
   dùng `android/gradlew` wrapper đã commit (Gradle 8.14.9), kiểm tra `gradle-wrapper.properties`.
   Xác minh local `assembleDebug`/`assembleRelease` BUILD SUCCESSFUL, `npm test` 460/460, không để
   lại daemon.
+- **2026-12-24 Bật cache CI build APK ✅**: `.github/workflows/build-apk.yml` dùng
+  `gradle/actions/setup-gradle@v6` với `gradle-version: wrapper` (giữ Gradle 8.14.9 cho AGP 8.13.2,
+  không tải 9.6), `cache-provider: basic`, `cache-disabled: false`; `actions/setup-node@v4` bật
+  `cache: 'npm'` theo `package-lock.json`. `npm test` 460/460, `check-map` OK.
 
 - **2026-12-14 Boot optimization round 1 ✅**: splash sớm + skeleton, main-thread first render, no
   markdown worker, getAllDataJson excludes backup, genai warm-up removed, sqlite/migration/keystore/

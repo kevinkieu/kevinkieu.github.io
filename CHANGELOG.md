@@ -1,3 +1,13 @@
+## 2026-12-24 — Bật cache Gradle/npm cho workflow build APK
+
+- Sửa `.github/workflows/build-apk.yml`: bật cache npm cho `actions/setup-node@v4` (`cache: 'npm'`,
+  dùng `package-lock.json` ở gốc repo) và bật cache Gradle bằng `gradle/actions/setup-gradle@v6`.
+- Giữ nguyên wrapper đã commit (Gradle 8.14.9, tương thích AGP 8.13.2): đặt
+  `gradle-version: wrapper` để action không tải Gradle mới (9.6) và không dùng `gradle` hệ thống của
+  runner; `cache-provider: basic` (open-source, qua `actions/cache`) với `cache-disabled: false`.
+- Xác minh: `npm test` 460/460 pass (54 file); `npm run check-map` OK; YAML workflow hợp lệ. Không
+  commit/push/bump, không chạy Gradle daemon/emulator local.
+
 ## 2026-12-24 — Sửa treo splash khi quay lại app (resume) trên Android
 
 - Nguyên nhân gốc: `MainActivity` không override `onPause()`/`onResume()`/`onRestart()` và không gọi

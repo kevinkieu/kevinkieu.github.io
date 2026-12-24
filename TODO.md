@@ -15,6 +15,7 @@
 - [ ] Retest Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Kiểm tra Live giọng miền Nam (`ad08adec`) trên APK; xác nhận accent thực tế.
 - [ ] Retest visual Max Care trên điện thoại Android thật sau Svelte slice 13.
+- [ ] Chạy thử workflow `build-apk.yml` trên GitHub Actions để xác nhận cache Gradle/npm hoạt động.
 - [ ] Nếu bật mã hóa at-rest: passphrase không lưu localStorage, nâng vòng lặp PBKDF2.
 
 ## Tuỳ chọn / không phải nợ (chỉ làm khi sếp chọn)

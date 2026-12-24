@@ -20,12 +20,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: ☕ Cài đặt JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+
+      - name: ⚡ Thiết lập Gradle + cache (giữ nguyên wrapper 8.14.9)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # "wrapper" để action dùng đúng wrapper đã commit (Gradle 8.14.9), KHÔNG tải Gradle
+          # mới nhất (9.6) vốn không tương thích AGP 8.13.2.
+          gradle-version: wrapper
+          # Cache open-source qua actions/cache (không cần license/enhanced preview).
+          cache-provider: basic
+          cache-disabled: false
 
       - name: 📦 Cài đặt dependencies (npm ci — cần esbuild cho build:web)
         run: npm ci
