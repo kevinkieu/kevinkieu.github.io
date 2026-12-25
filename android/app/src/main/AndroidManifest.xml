@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Yêu cầu user cấp quyền không tối ưu pin để alarm chạy khi màn hình tắt -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
@@ -45,10 +47,13 @@
         </activity>
 
         <!-- RECEIVER NHẮC UỐNG THUỐC (MAX CARE PILL REMINDER & ALARMS) -->
+        <!-- exported=true: BOOT_COMPLETED & QUICKBOOT_POWERON là broadcast từ system.
+             Trên Android 14+ (API 34), receiver bắt buộc phải exported=true để nhận được.
+             Các action tuỳ chỉnh (ACTION_MEDICATION_ALARM/TAKEN/SNOOZE) chỉ được gửi nội bộ. -->
         <receiver
             android:name=".MedicationAlarmReceiver"
             android:enabled="true"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.kevinkieu.jarvisai.ACTION_MEDICATION_ALARM" />
                 <action android:name="com.kevinkieu.jarvisai.ACTION_MEDICATION_TAKEN" />

@@ -251,6 +251,13 @@ async function loadSess() {
       await switchSess(activeId);
     } catch (e) {
       console.warn('Fast-boot render lỗi:', e);
+      try {
+        const sp = document.getElementById('jarvis-splash');
+        if (sp) sp.style.display = 'none';
+      } catch (_) {}
+      try {
+        if (typeof window.__hideChatSkeleton === 'function') window.__hideChatSkeleton();
+      } catch (_) {}
     }
   }
   try {
@@ -331,6 +338,13 @@ async function loadSess() {
     }
   } catch (e) {
     console.error('Lỗi khởi động loadSess:', e);
+    try {
+      const sp = document.getElementById('jarvis-splash');
+      if (sp) sp.style.display = 'none';
+    } catch (_) {}
+    try {
+      if (typeof window.__hideChatSkeleton === 'function') window.__hideChatSkeleton();
+    } catch (_) {}
     setTimeout(() => {
       try {
         renderFolders();

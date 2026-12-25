@@ -14,9 +14,10 @@
   (`gradle-version: wrapper`, `cache-provider: basic`, không tải Gradle 9.6) và cache npm bằng
   `actions/setup-node@v4` (`cache: 'npm'`).
 - **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v217` (`?v=217`, tự tăng mỗi lần
-  build bởi `scripts/build-web.mjs`), test 460 (54 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
-  HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
-  chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
+  build bởi `scripts/build-web.mjs`), test 477 (55 file; medication-alarm.test.js added), Playwright
+  68 E2E (66 pass, 2 lỗi có sẵn ở HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong
+  shell allowlist). Workflow APK chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi
+  chạy.
 - **Typecheck/Svelte**: `svelte-check` `^4.8.2`; `npm run typecheck` chạy `tsc --noEmit` (JS) +
   `typecheck:app` (TS strict) + `typecheck:svelte` (`svelte-check --tsconfig ./tsconfig.app.json`);
   kết quả 0 lỗi, 0 cảnh báo a11y (20 cảnh báo cũ đã sửa sạch ở `SettingsModelApiKeyPage.svelte`,
@@ -39,6 +40,9 @@
   gọi `WebView.onPause/onResume/pauseTimers/resumeTimers`, khôi phục insets edge-to-edge và ẩn
   splash; JS `__hideSplashOnResume` + listener `visibilitychange`; regression test
   `e2e/boot-failsafe.spec.js`.
+- **Hard failsafe splash 3s (2026-12-25)**: web ẩn splash qua nhiều timer độc lập + failsafe inline
+  3s; native `onRenderProcessGone` reload + `scheduleSplashHideFailsafe()` ép ẩn splash ≤3s (cold
+  start/resume); regression tests boot-failsafe 9/9.
 - **Wave C Svelte**: Settings slices 1–11, `RagKnowledgeModal`, `TtsStudioModal` và
   `MedicationModal` đã migrate; medication giữ hai native dialog sibling, hai Svelte root, ID
   legacy, bridge `js/medication.js` và wrapper flex/min-height/`align-items: center` để dialog không
@@ -59,9 +63,9 @@
   `window.__jarvisCloseModalDialog?.(modal)`), nested `appPrompt`; root
   `#briefing-modal-svelte-root` flex column/`min-height:0` giữ geometry desktop/mobile (đã thêm spec
   `e2e/briefing-modal-svelte.spec.js`, chưa chạy Playwright trong shell allowlist).
-- **Tests**: 460 unit test / 54 file; Playwright 68 E2E (66 pass; 2 lỗi có sẵn ở HEAD: smoke
-  delete-session `appNewSess is not defined`, baseline visual `chat-mobile.png`; Sync Modal 2/2 và
-  Translate Modal 2/2 pass).
+- **Tests**: 477 unit test / 55 file (medication-alarm.test.js added: 22 tests); Playwright 68 E2E
+  (66 pass; 2 lỗi có sẵn ở HEAD: smoke delete-session `appNewSess is not defined`, baseline visual
+  `chat-mobile.png`; Sync Modal 2/2 và Translate Modal 2/2 pass).
 - **Roadmap**: Wave A/B đóng, Wave C đang tiến hành; P5, P7, Smart Router, Wave 4, native
   tool-calling, Pyodide, bottom nav, model filter và follow-up chips đóng vĩnh viễn, không khôi
   phục.

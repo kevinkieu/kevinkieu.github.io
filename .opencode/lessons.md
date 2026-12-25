@@ -17,3 +17,14 @@
 - [2026-12-23] Tool edit failed: Found 2 matches for oldString, but expected exactly one. Add more
   surrounding context to make oldString unique, or set replaceAll to true to replace every
   occurrence.
+- [2026-12-25] Tool question failed: This non-interactive run cannot ask the user questions, so the
+  question was cancelled. Continue without an answer; make reasonable assumptions and state them.
+- [2026-12-25] Tool edit failed: Could not find oldString in /home/kevin/Huan Projects/Jarvis
+  AI/android/app/src/main/AndroidManifest.xml. It must match exactly, including whitespace and
+  indentation. The closest lines in the file: 48: <receiver 49:
+  android:name=".MedicationAlarmReceiver" 50: android:enabled="true…
+- [2026-12-25] Tool compress failed: Invalid arguments for tool "compress": - topic: Invalid input:
+  expected string, received undefined Arguments provided: { "content": [ { "startId": "@b2@",
+  "endId": "@58@", "summary": "## Task\nInvestigate & fix: Jarvis AI medication reminder set 11:55
+  daily never notifies. Inv…
+- [2026-12-25] Tool edit failed: No changes to apply: oldString and newString are identical.

@@ -17,7 +17,9 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.view.View
@@ -93,6 +95,7 @@ class MainActivity : AppCompatActivity() {
     private val nativeWsClient = okhttp3.OkHttpClient()
 
     private val mainPageLoadTimeout = Runnable { retryMainPageLoad("page load timeout") }
+    private val splashHideFailsafe = Runnable { hideSplashNative() }
 
     private inner class NativeStorageBridge(context: Context) {
         private val prefs: SharedPreferences = context.getSharedPreferences("JarvisPersistentStore", Context.MODE_PRIVATE)
@@ -225,6 +228,37 @@ class MainActivity : AppCompatActivity() {
         fun scheduleMedicationAlarm(medId: String?, medName: String?, dosage: String?, timeStr: String?, mealNote: String?): Boolean {
             return try {
                 if (timeStr == null) return false
+
+                // 1. Đảm bảo quyền exact alarm (Android 12+)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val am = getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
+                    if (am != null && !am.canScheduleExactAlarms()) {
+                        Log.w(TAG, "scheduleMedicationAlarm: canScheduleExactAlarms=false — mở Alarms & reminders để cấp quyền")
+                        // Mở settings để user cấp quyền — không block, vẫn fallback
+                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                        intent.data = Uri.parse("package:$packageName")
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                    }
+                }
+
+                // 2. Đảm bảo quyền POST_NOTIFICATIONS (Android 13+)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (ContextCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        Log.w(TAG, "scheduleMedicationAlarm: POST_NOTIFICATIONS chưa được cấp — thử request")
+                        val permissions = ArrayList<String>()
+                        permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+                        permissionLauncher.launch(permissions.toTypedArray())
+                    }
+                }
+
+                // 3. Yêu cầu không tối ưu pin (battery optimization) — quan trọng trên OriginOS
+                requestBatteryOptimizationExemption()
+
                 val parts = timeStr.split(":")
                 val hour = parts[0].trim().toInt()
                 val minute = parts[1].trim().toInt()
@@ -259,6 +293,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun rescheduleAllMedications() {
+            requestBatteryOptimizationExemption()
             MedicationAlarmReceiver.rescheduleAllMedications(this@MainActivity)
         }
 
@@ -464,6 +499,7 @@ class MainActivity : AppCompatActivity() {
             webView?.restoreState(savedInstanceState)
             scheduleMainPageLoadTimeout()
         }
+        scheduleSplashHideFailsafe(3000L)
 
         handleOpenTabIntent(intent)
     }
@@ -511,6 +547,25 @@ class MainActivity : AppCompatActivity() {
     private fun scheduleMainPageLoadTimeout() {
         mainHandler.removeCallbacks(mainPageLoadTimeout)
         mainHandler.postDelayed(mainPageLoadTimeout, MAIN_PAGE_LOAD_TIMEOUT_MS)
+    }
+
+    private fun scheduleSplashHideFailsafe(delayMs: Long = 3000L) {
+        mainHandler.removeCallbacks(splashHideFailsafe)
+        mainHandler.postDelayed(splashHideFailsafe, delayMs)
+    }
+
+    private fun hideSplashNative() {
+        val wv = webView ?: return
+        try {
+            wv.post {
+                try {
+                    wv.evaluateJavascript(
+                        "(function(){try{var s=document.getElementById('jarvis-splash');if(s)s.style.display='none';if(window.__jarvisHideSplash)window.__jarvisHideSplash();}catch(e){}})();",
+                        null
+                    )
+                } catch (_: Exception) { }
+            }
+        } catch (_: Exception) { }
     }
 
     private fun retryMainPageLoad(reason: String) {
@@ -655,6 +710,8 @@ class MainActivity : AppCompatActivity() {
                 if (url == null || !url.startsWith(LOCAL_ORIGIN)) return
                 isPageLoaded = true
                 mainHandler.removeCallbacks(mainPageLoadTimeout)
+                mainHandler.removeCallbacks(splashHideFailsafe)
+                hideSplashNative()
                 if ("medication" == pendingOpenTab) {
                     pendingOpenTab = null
                     view?.postDelayed({
@@ -670,6 +727,14 @@ class MainActivity : AppCompatActivity() {
                     mainHandler.removeCallbacks(mainPageLoadTimeout)
                     mainHandler.postDelayed({ retryMainPageLoad("main frame load error") }, 500L)
                 }
+            }
+
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                Log.e(TAG, "WebView render process gone; crashed=${detail?.didCrash()}")
+                isPageLoaded = false
+                // Khôi phục bằng cách tải lại trang (và WebView sẽ được tái tạo nếu cần).
+                mainHandler.postDelayed({ loadMainPage() }, 500L)
+                return true
             }
         }
 
@@ -785,6 +850,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Kiểm tra quyền không tối ưu pin (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).
+     * Trên OriginOS/OEM, app bị kill khi xuống nền → AlarmManager exact alarm bị chặn.
+     * KHÔNG mở Settings mỗi lần schedule — chỉ hiện toast ngắn nếu chưa được cấp quyền.
+     * User có thể chủ động mở Settings → Apps → Jarvis AI → Battery → Unrestricted.
+     */
+    private fun requestBatteryOptimizationExemption() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
+            if (pm.isIgnoringBatteryOptimizations(packageName)) return
+            // Không mở Settings — chỉ hiện toast ngắn để không làm gián đoạn scheduling.
+            Toast.makeText(this, "⚠️ Pin: Jarvis cần chạy nền để nhắc thuốc đúng giờ", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Log.w(TAG, "requestBatteryOptimizationExemption error: ${e.message}")
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         // WebView phải được tạm dừng theo lifecycle Activity để giải phóng CPU/GPU
@@ -813,6 +896,7 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         } catch (_: Exception) { }
+        scheduleSplashHideFailsafe(3000L)
     }
 
     override fun onRestart() {

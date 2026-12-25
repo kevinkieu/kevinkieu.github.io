@@ -235,23 +235,47 @@
   function __hideSplashShowSkeleton() {
     if (__splashHidden) return;
     __splashHidden = true;
-    const sp = document.getElementById('jarvis-splash');
-    if (sp) sp.style.display = 'none';
-    __showChatSkeleton();
+    try {
+      const sp = document.getElementById('jarvis-splash');
+      if (sp) sp.style.display = 'none';
+    } catch (_) {}
+    try {
+      __showChatSkeleton();
+    } catch (_) {}
+    try {
+      if (typeof window.__jarvisHideSplash === 'function') window.__jarvisHideSplash();
+    } catch (_) {}
   }
+  // Bảo vệ: rAF có thể không bắn callback trên một số WebView.
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(__hideSplashShowSkeleton));
+    try {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(__hideSplashShowSkeleton);
+      });
+    } catch (_) {
+      setTimeout(__hideSplashShowSkeleton, 0);
+    }
   }
-  // Fallback xác định: luôn ẩn splash trong <=100ms dù rAF không bắn.
-  setTimeout(__hideSplashShowSkeleton, 100);
+  // Fallback xác định: luôn ẩn splash dù rAF/timer bị pause.
+  [0, 16, 50, 100, 250, 500, 1000, 2000, 3000].forEach(function (t) {
+    setTimeout(__hideSplashShowSkeleton, t);
+  });
+  // Ẩn splash ngay khi có lỗi JS trong quá trình boot.
+  window.addEventListener('error', __hideSplashShowSkeleton);
+  window.addEventListener('unhandledrejection', __hideSplashShowSkeleton);
 
   // RESUME guard: khi app quay lại từ nền/recents, WebView có thể không re-paint
   // hoặc splash bị kẹt hiển thị. Luôn ẩn splash khi trang visible trở lại.
   function __hideSplashOnResume() {
-    const sp = document.getElementById('jarvis-splash');
-    if (sp) sp.style.display = 'none';
+    try {
+      const sp = document.getElementById('jarvis-splash');
+      if (sp) sp.style.display = 'none';
+    } catch (_) {}
     try {
       __showChatSkeleton();
+    } catch (_) {}
+    try {
+      __hideSplashShowSkeleton();
     } catch (_) {}
   }
   window.__jarvisHideSplash = __hideSplashOnResume;
@@ -265,7 +289,18 @@
 
   // BOOTSTRAP APP: defer session load until after first paint to avoid blocking initial render.
   function __bootstrapLoadSess() {
-    appLoadSess().catch(e => console.warn('[Bootstrap] loadSess lỗi:', e));
+    try {
+      const p = appLoadSess();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function (e) {
+          console.warn('[Bootstrap] loadSess lỗi:', e);
+          __hideSplashShowSkeleton();
+        });
+      }
+    } catch (e) {
+      console.warn('[Bootstrap] loadSess lỗi:', e);
+      __hideSplashShowSkeleton();
+    }
   }
   if (typeof requestIdleCallback === 'function') {
     requestIdleCallback(__bootstrapLoadSess, { timeout: 200 });
@@ -273,11 +308,18 @@
     setTimeout(__bootstrapLoadSess, 0);
   }
   // Fallback ẩn splash nếu loadSess treo
-  setTimeout(() => {
-    const sp = document.getElementById('jarvis-splash');
-    if (sp) sp.style.display = 'none';
-    __hideChatSkeleton();
-  }, 8000);
+  setTimeout(function () {
+    try {
+      const sp = document.getElementById('jarvis-splash');
+      if (sp) sp.style.display = 'none';
+    } catch (_) {}
+    try {
+      __hideChatSkeleton();
+    } catch (_) {}
+    try {
+      __hideSplashShowSkeleton();
+    } catch (_) {}
+  }, 3000);
 
   initSelectionToolbar();
 })();

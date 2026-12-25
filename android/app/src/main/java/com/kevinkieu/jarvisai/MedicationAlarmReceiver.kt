@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.RingtoneManager
@@ -15,9 +16,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -68,6 +71,26 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         if (nm == null) return
+
+        // Android 13+ (API 33): kiểm tra quyền POST_NOTIFICATIONS trước khi post
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val notifPerm = ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.POST_NOTIFICATIONS
+            )
+            if (notifPerm != PackageManager.PERMISSION_GRANTED) {
+                Log.w(TAG, "POST_NOTIFICATIONS chưa được cấp quyền — thông báo thuốc sẽ bị hệ thống chặn.")
+                // Vẫn cố gắng post (trên một số OEM nó vẫn hiển thị), nhưng ghi log rõ.
+            }
+        }
+
+        // Cảnh báo nếu app bị tối ưu pin (OriginOS/OEM có thể chặn alarm)
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        if (pm != null && !pm.isIgnoringBatteryOptimizations(
+                context.packageName ?: "unknown"
+            )
+        ) {
+            Log.w(TAG, "App đang bị tối ưu pin — hệ thống có thể trì hoãn hoặc không đánh thức alarm.")
+        }
 
         createNotificationChannel(context, nm)
 
@@ -177,14 +200,25 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
             val snoozeTime = System.currentTimeMillis() + 10 * 60 * 1000L
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (am.canScheduleExactAlarms()) {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
+                    } else {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
+                    }
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
                 } else {
                     am.setExact(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
                 }
             } catch (se: SecurityException) {
-                Log.w(TAG, "SecurityException snoozing alarm: ${se.message}, falling back to inexact")
-                am.set(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
+                Log.w(TAG, "SecurityException snoozing alarm: ${se.message}, falling back to setAndAllowWhileIdle")
+                try {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
+                } catch (e2: Exception) {
+                    Log.e(TAG, "setAndAllowWhileIdle also failed: ${e2.message}, trying inexact set()")
+                    am.set(AlarmManager.RTC_WAKEUP, snoozeTime, pi)
+                }
             } catch (ex: Exception) {
                 Log.e(TAG, "Exception snoozing alarm: ${ex.message}")
             }
@@ -267,15 +301,35 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
             val pi = PendingIntent.getBroadcast(context, reqCode, intent, piFlags)
 
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Android 12+ (API 31): kiểm tra quyền exact alarm trước khi gọi.
+                    // Trên Android 14+ (API 34), SCHEDULE_EXACT_ALARM default OFF.
+                    if (am.canScheduleExactAlarms()) {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                        Log.d(TAG, "Scheduled EXACT alarm for $medName at $timeStr (epoch: $triggerAtMillis)")
+                    } else {
+                        // Không có quyền exact → dùng setAndAllowWhileIdle (chính xác hơn set() vì
+                        // không bị gom batch như inexact alarm, nhưng vẫn cần wake lock).
+                        // Trên Android 14+ người dùng có thể cấp quyền từ
+                        // Settings → Apps → Jarvis AI → Alarms & reminders.
+                        Log.w(TAG, "SCHEDULE_EXACT_ALARM chưa được cấp quyền — dùng fallback setAndAllowWhileIdle cho $medName at $timeStr.")
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                    }
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                    Log.d(TAG, "Scheduled exact alarm for $medName at $timeStr (epoch: $triggerAtMillis)")
                 } else {
                     am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                    Log.d(TAG, "Scheduled alarm for $medName at $timeStr (epoch: $triggerAtMillis)")
                 }
-                Log.d(TAG, "Scheduled alarm for $medName at $timeStr (epoch: $triggerAtMillis)")
             } catch (se: SecurityException) {
-                Log.w(TAG, "SecurityException scheduling exact alarm: ${se.message}, falling back to inexact")
-                am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                Log.w(TAG, "SecurityException scheduling exact alarm: ${se.message}, falling back to setAndAllowWhileIdle")
+                try {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                } catch (e2: Exception) {
+                    Log.e(TAG, "setAndAllowWhileIdle also failed: ${e2.message}, trying inexact set()")
+                    am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+                }
             } catch (ex: Exception) {
                 Log.e(TAG, "Exception scheduling alarm: ${ex.message}")
             }

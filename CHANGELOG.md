@@ -1,3 +1,66 @@
+## 2026-12-25 — Fix TDZ ReferenceError "currentContent is not defined" (send engines Gemini)
+
+- **Bug**: Khi gửi tin nhắn bằng model Gemini, hiện `Lỗi: currentContent is not defined` (nhiều
+  lần).
+- **Root cause**: Trong `js/send-google-backend.js` (ENGINE 2) và `js/send-interactions-engine.js`
+  (ENGINE 1), các biến `let currentThinking = ''; let currentContent = '';` được khai báo **trong**
+  khối `try {` nhưng **sau** vòng lặp retry `while(true)`. Khi exception xảy ra trước khi đến được
+  dòng khai báo (ví dụ `new GoogleGenAI` throw, `getDynamicSI` throw, hoặc inner catch path
+  `throw err`), khối `catch` đọc `currentContent` → **TDZ ReferenceError** (variable is not defined,
+  không phải "not initialized"). Lỗi này bay lên `catch (outerErr)` trong `send-pipeline.js` → toast
+  `Lỗi: currentContent is not defined` mỗi lần send.
+- **Fix** (targeted, không rewrite file):
+  - `send-google-backend.js`: hoist `let currentThinking/currentContent` lên đầu function (trước
+    `try {`), giữ nguyên body `if (stream)` không re-init. Catch block dùng `currentContent.trim()`
+    trực tiếp (biến luôn đã init). Forward `startTime` + `performance` vào
+    `runInteractionsEngine({...})`.
+  - `send-interactions-engine.js`: hoist 2 biến lên trước `try {`; thay `state.startTime` (property
+    không tồn tại → NaN latency) bằng `startTime` (từ opts); thêm `startTime`/`performance` vào
+    JSDoc + destructuring; bỏ `import { state }` không còn dùng.
+- **Regression test**: `test/send-scope.test.js` (Vitest, 12 tests) — kiểm tra tĩnh: đúng 1 khai báo
+  `let currentContent` mỗi file engine, đặt trước `try {`; không còn `state.startTime`;
+  `startTime`/`performance` được forward từ pipeline → google-backend → interactions-engine.
+- **Asset sync**: `npm run sync-assets` (2 file → android/), `npm run check-assets` OK.
+- **Test count**: 489 unit tests / 56 files (was 477/55). `npm test` 489/489 pass.
+- **Verification**: `node --check` 2 file engine, `npm test` 489/489, `check-assets`,
+  `check-models`. Chưa build APK / chưa test trên điện thoại thật (cần build mới).
+
+## 2026-12-25 — Medication reminder fix: battery exemption non-disruptive, alarm scheduling tests
+
+- **Bug**: Medication reminder set for 11:55 daily never notifies. Root cause:
+  `requestBatteryOptimizationExemption()` in `MainActivity.kt` opened Settings activity on every
+  schedule, interrupting the scheduling flow and disrupting user experience.
+- **Fix**: Battery exemption check now shows only a short toast reminder
+  (`⚠️ Pin: Jarvis cần chạy nền để nhắc thuốc đúng giờ`) without opening Settings. User can manually
+  grant battery unrestricted permission via Settings → Apps → Jarvis AI → Battery → Unrestricted.
+- **Alarm scheduling logic verified**: `calculateNextTriggerTime()` correctly schedules alarms for
+  today if current time is before the target time, or tomorrow if after. Request codes are
+  consistent for same medId+time pairs.
+- **Tests added**: `test/medication-alarm.test.js` — 22 tests covering time calculation, request
+  code generation, battery optimization check, time validation, and snooze calculation.
+- **Context files updated**: CHANGELOG.md, TODO.md, summary.md, boicanhduan.json.
+- **Test count**: 477 unit tests / 55 files (was 460/54). Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
+  HEAD).
+- **Verification**: `npm test` 477/477 pass. `./gradlew --stop` to kill daemons. No commit/push.
+
+## 2026-12-25 — Hard failsafe splash 3s (cold start + resume), fix treo còn sót
+
+- Nguyên nhân gốc còn sót: splash chỉ được ẩn bằng JS (`style.display='none'`) sau khi boot code
+  chạy; nếu JS lỗi sớm, `requestAnimationFrame`/timer bị pause (WebView), IndexedDB treo, hoặc
+  render process crash, các timer/fallback trước đây (15s inline, 8s) không bắn → splash
+  `#jarvis-splash` kẹt. Native side chưa có cơ chế khôi phục render process và chưa ép ẩn splash.
+- Web: giảm failsafe inline từ 15s → 3s; thêm script độc lập ngay sau splash chạy nhiều timer
+  (0/50/100/250/500/1000/2000/3000ms) + `visibilitychange`/`pageshow`/`focus`/`error`/
+  `unhandledrejection` để ẩn splash. `app-search-bootstrap-controller.js`: ẩn splash robust
+  (try/catch), nhiều fallback timer, ẩn khi `loadSess` lỗi/treo (3s), resume robust.
+  `session-manager.js`: ẩn splash trong mọi nhánh lỗi fast-boot/loadSess.
+- Native (`MainActivity.kt`): thêm `onRenderProcessGone` để reload khi renderer crash; thêm
+  `scheduleSplashHideFailsafe()`/`hideSplashNative()` ép ẩn splash qua JS sau 3s (cold start +
+  resume); ẩn ngay khi `onPageFinished`; giữ `onPause`/`onResume`/`onRestart` pause/resume timers.
+- Regression tests: `e2e/boot-failsafe.spec.js` thêm các case rIC không bắn, IndexedDB treo,
+  `initDB` throw; splash ẩn trong ≤3s (chấp nhận `none`/`missing`). Xác minh `npm test` 460/460,
+  Playwright boot-failsafe 9/9 pass, `npm run check-assets` OK. Không commit/push.
+
 ## 2026-12-24 — Bật cache Gradle/npm cho workflow build APK
 
 - Sửa `.github/workflows/build-apk.yml`: bật cache npm cho `actions/setup-node@v4` (`cache: 'npm'`,

@@ -7,8 +7,8 @@
     "platforms": ["Web", "PWA", "Android (WebView + native medication alarms)"],
     "versioning": "Android versionCode 180 / versionName 1.1.180 (android/app/build.gradle); workflow APK chỉ build thủ công (workflow_dispatch) và tự tăng GitHub release tag khi chạy; cache buster ?v= trong index.html và sw cache jarvis-ai-pwa-vN được scripts/build-web.mjs tự tăng +1 đồng bộ mỗi lần build (hiện ?v=217 / v217); bump-version.js đồng bộ luôn meta jarvis-app-version + package.json",
     "roadmap": {
-      "updated": "2026-12-24",
-      "status": "Wave A/B closed; Wave C in progress: god-file splitting cơ bản xong, Settings Svelte slices 1-11, RagKnowledgeModal, TtsStudioModal, MedicationModal, SyncModal, TranslateModal (slice 15) và BriefingModal (slice 16) shell done; svelte-check đã sửa sạch 20 cảnh báo a11y ở 4 file Svelte (0 lỗi, 0 cảnh báo, giữ nguyên hành vi); Android CI build-apk.yml đã sửa dùng wrapper gradlew commit sẵn (Gradle 8.14.9) thay vì gradle hệ thống runner cũ fail với AGP 8.13.2, và bật cache Gradle/npm bằng gradle/actions/setup-gradle@v6 (gradle-version: wrapper, cache-provider: basic, cache-disabled: false) + setup-node cache npm (2026-12-24). Giữ ID/class legacy, native dialogs, sibling form dialog, nested confirm/prompt và bridge vanilla (#btn-discuss-briefing đã sửa dùng __jarvisCloseModalDialog). Medication wrapper có flex/min-height/align-items:center để giữ căn giữa + geometry desktop/mobile; Sync/Translate/Briefing wrapper flex-column/min-height:0 giữ scroll và geometry desktop/mobile (spec E2E briefing đã thêm, chưa chạy Playwright trong shell allowlist). Personalization P1-P6 done; P5, P7, Smart Router, Wave 4, native tool calling, Pyodide, bottom nav, model filter, follow-up chips closed permanently. Live Southern-accent ad08adec unconfirmed (needs APK check).",
+      "updated": "2026-12-25",
+      "status": "Wave A/B closed; Wave C in progress: god-file splitting cơ bản xong, Settings Svelte slices 1-11, RagKnowledgeModal, TtsStudioModal, MedicationModal, SyncModal, TranslateModal (slice 15) và BriefingModal (slice 16) shell done; svelte-check đã sửa sạch 20 cảnh báo a11y ở 4 file Svelte (0 lỗi, 0 cảnh báo, giữ nguyên hành vi); Android CI build-apk.yml đã sửa dùng wrapper gradlew commit sẵn (Gradle 8.14.9) thay vì gradle hệ thống runner cũ fail với AGP 8.13.2, và bật cache Gradle/npm bằng gradle/actions/setup-gradle@v6 (gradle-version: wrapper, cache-provider: basic, cache-disabled: false) + setup-node cache npm (2026-12-24). Medication reminder fix done: battery exemption non-disruptive (no Settings popup), alarm scheduling tests added (22 tests). Giữ ID/class legacy, native dialogs, sibling form dialog, nested confirm/prompt và bridge vanilla (#btn-discuss-briefing đã sửa dùng __jarvisCloseModalDialog). Medication wrapper có flex/min-height/align-items:center để giữ căn giữa + geometry desktop/mobile; Sync/Translate/Briefing wrapper flex-column/min-height:0 giữ scroll và geometry desktop/mobile (spec E2E briefing đã thêm, chưa chạy Playwright trong shell allowlist). Personalization P1-P6 done; P5, P7, Smart Router, Wave 4, native tool calling, Pyodide, bottom nav, model filter, follow-up chips closed permanently. Live Southern-accent ad08adec unconfirmed (needs APK check).",
       "next": "Confirm Live accent ad08adec on APK; Gate 0 real-device retest (MODERNIZATION-PLAN.md section 11), including Max Care styling on phone; Sync modal retest on phone; Translate modal retest on phone; optional items only (at-rest encryption full, advanced RAG, Tailwind v4/Web Vitals/Storybook/Lighthouse CI).",
       "source": "DeepSeek (Sandbase) proposal in OpenCode session 2026-12-16, reviewed/reordered by Tony."
     }
@@ -21,7 +21,7 @@
     "versioning_script": "bump-version.js",
     "asset_sync": "scripts/sync-web-assets.js",
     "npm_scripts": {
-      "test": "npx vitest run — chạy toàn bộ test (test/*.test.js, 54 file / 460 test)",
+      "test": "npx vitest run — chạy toàn bộ test (test/*.test.js, 55 file / 477 test)",
       "test:watch": "npx vitest",
       "check-models": "node scratch/check_model_registry.js — đối chiếu optgroup model trong index.html ↔ COMPAT_PROVIDERS ↔ COMPAT_MODEL_OPTS",
       "smoke:openrouter": "node scratch/openrouter_nemotron_smoke.js — gọi thật OpenRouter khi có OPENROUTER_API_KEY",
@@ -431,7 +431,9 @@
         "e2e/settings-svelte-persona-voice.spec.js": "Wave C strangler slice 6 E2E Playwright mobile 390×844: SettingsPersonaVoicePage mount trong #settings-category-nhan-vat-giong (data-svelte-settings-persona-voice=1), giữ control persona/TTS legacy, 3 accordion, nested #personas-modal, back/đóng modal, không tràn ngang và không pageerror.",
         "test/send-turn-resilience.test.js": "Unit test failover/timeout/observability của js/send-turn-resilience.js: retry key Google khác khi 403/429/400, timeout Google attempt, stream im lặng → 504, record TTFT/lỗi/failover.",
         "test/theme-pack.test.js": "P1 slice 1: unit test pure logic theme pack (normalize/parse/serialize/defaults).",
-        "test/dynamic-color.test.js": "P1 slice 2: unit test pure logic Dynamic Color — parse/chuyển đổi màu, contrastRatio WCAG, ensureContrast chỉnh lightness đủ 4.5, extractPalette từ pixel RGBA tổng hợp (bỏ alpha trong suốt, chọn seed bão hoà), derive theme tokens light/dark đạt tương phản, round-trip config theme pack + buildDynamicCSS + validate palette/wallpaper."
+        "test/dynamic-color.test.js": "P1 slice 2: unit test pure logic Dynamic Color — parse/chuyển đổi màu, contrastRatio WCAG, ensureContrast chỉnh lightness đủ 4.5, extractPalette từ pixel RGBA tổng hợp (bỏ alpha trong suốt, chọn seed bão hoà), derive theme tokens light/dark đạt tương phản, round-trip config theme pack + buildDynamicCSS + validate palette/wallpaper.",
+        "test/medication-alarm.test.js": "Regression tests cho logic đặt báo thức thuốc (MedicationAlarmReceiver/MainActivity): 22 test phủ calculateNextTriggerTime (hôm nay vs ngày mai), request code consistency (cùng medId+thời gian → cùng mã), battery optimization check, time validation, snooze calculation — pure-logic mirror, không cần Android runtime.",
+        "test/send-scope.test.js": "Regression test (Vitest, 12 tests) cho lỗi TDZ 'currentContent is not defined' ở send engines Gemini: kiểm tra tĩnh rằng đúng 1 khai báo `let currentContent` mỗi file engine và đặt TRƯỚC khối `try {`; không còn `state.startTime` (property không tồn tại); `startTime`/`performance` được forward từ send-pipeline → send-google-backend → send-interactions-engine."
       }
     },
     {
@@ -513,7 +515,7 @@
   "changelog": {
     "file": "CHANGELOG.md",
     "note": "Lịch sử thay đổi nằm ở CHANGELOG.md (entry trước 2026-12-14 ở docs/archive/). File này chỉ là bản đồ code cho máy đọc.",
-    "entries": 127,
-    "last_change_date": "2026-12-23"
+    "entries": 147,
+    "last_change_date": "2026-12-25"
   }
 }

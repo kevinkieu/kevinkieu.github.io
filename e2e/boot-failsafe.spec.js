@@ -121,3 +121,58 @@ test('boot: splash hidden on resume (visibilitychange visible)', async ({ page }
   });
   expect(splashDisplay).toBe('none');
 });
+
+test('boot: splash hidden within 3s even if requestIdleCallback never fires', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.requestIdleCallback = function () {
+      return 0; // never invoke callback
+    };
+  });
+  await page.goto('/');
+  await page.waitForTimeout(3200);
+  const splashDisplay = await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    return sp ? sp.style.display : 'missing';
+  });
+  expect(['none', 'missing']).toContain(splashDisplay);
+});
+
+test('boot: splash hidden within 3s even if IndexedDB open hangs', async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = window.indexedDB;
+    window.indexedDB = {
+      open: function () {
+        return { onsuccess: null, onerror: null, onupgradeneeded: null, onblocked: null };
+      },
+      deleteDatabase: orig && orig.deleteDatabase ? orig.deleteDatabase.bind(orig) : function () {},
+      cmp:
+        orig && orig.cmp
+          ? orig.cmp.bind(orig)
+          : function () {
+              return 0;
+            },
+    };
+  });
+  await page.goto('/');
+  await page.waitForTimeout(3200);
+  const splashDisplay = await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    return sp ? sp.style.display : 'missing';
+  });
+  expect(['none', 'missing']).toContain(splashDisplay);
+});
+
+test('boot: splash hidden within 3s even if global initDB throws', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.initDB = function () {
+      throw new Error('initDB boom');
+    };
+  });
+  await page.waitForTimeout(3200);
+  const splashDisplay = await page.evaluate(() => {
+    const sp = document.getElementById('jarvis-splash');
+    return sp ? sp.style.display : 'missing';
+  });
+  expect(['none', 'missing']).toContain(splashDisplay);
+});

@@ -118,6 +118,8 @@ export async function runGoogleBackend(ctx) {
     isImageRejection,
     chatHistory,
     DOM,
+    startTime,
+    performance,
   });
   finalResp = ixResult.finalResp;
   pS = ixResult.pS;
@@ -130,6 +132,11 @@ export async function runGoogleBackend(ctx) {
   }
 
   // --- ENGINE 2: GOOGLE GENAI (Stream GenerateContent - fallback) ---
+  // Khai báo currentThinking/currentContent ngay đầu try (trước vòng lặp retry) để
+  // catch bên dưới luôn truy cập được — tránh TDZ ReferenceError khi lỗi xảy ra
+  // trước khi đến dòng khai báo cũ (bug "currentContent is not defined").
+  let currentThinking = '';
+  let currentContent = '';
   try {
     const ai = new GoogleGenAI({ apiKey: gKey });
 
@@ -223,8 +230,6 @@ export async function runGoogleBackend(ctx) {
       }
     }
 
-    let currentThinking = '';
-    let currentContent = '';
     if (stream) {
       const streamIterator = stream[Symbol.asyncIterator] ? stream[Symbol.asyncIterator]() : stream;
       while (true) {

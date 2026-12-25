@@ -365,7 +365,7 @@
             box.appendChild(inner);
             document.body.appendChild(box);
           } catch (e) {}
-        }, 15000);
+        }, 3000);
       })();
     </script>
 
@@ -609,6 +609,33 @@
         }
       }
     </style>
+    <!-- Hard failsafe: splash MUST disappear within 3s no matter what (JS error, rAF hang, timers paused). -->
+    <script>
+      (function () {
+        try {
+          function __jarvisHideSplashNow() {
+            try {
+              var sp = document.getElementById('jarvis-splash');
+              if (sp) sp.style.display = 'none';
+            } catch (e) {}
+            try {
+              if (typeof window.__hideChatSkeleton === 'function') window.__hideChatSkeleton();
+            } catch (e) {}
+          }
+          window.__jarvisHideSplash = __jarvisHideSplashNow;
+          [0, 50, 100, 250, 500, 1000, 2000, 3000].forEach(function (t) {
+            setTimeout(__jarvisHideSplashNow, t);
+          });
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') __jarvisHideSplashNow();
+          });
+          window.addEventListener('pageshow', __jarvisHideSplashNow);
+          window.addEventListener('focus', __jarvisHideSplashNow);
+          window.addEventListener('error', __jarvisHideSplashNow);
+          window.addEventListener('unhandledrejection', __jarvisHideSplashNow);
+        } catch (e) {}
+      })();
+    </script>
     <!-- DRAG & DROP OVERLAY (DESKTOP) -->
     <div id="drop-overlay">
       <svg class="icon icon-lg" style="width: 48px; height: 48px" viewBox="0 0 24 24">

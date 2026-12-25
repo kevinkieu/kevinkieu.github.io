@@ -2,9 +2,7 @@
 // Nạp sau send-pipeline.js. Export runInteractionsEngine() để pipeline gọi.
 // Giữ nguyên tuyệt đối hành vi ENGINE 1 từ send-pipeline.js.
 
-import { state } from './state.js';
-
-// NOTE: window.* is owned by globals.js. state.* accesses window.* via accessors.
+// NOTE: window.* is owned by globals.js.
 
 /**
  * Chạy ENGINE 1: Google GenAI (Interactions API) với previousInteractionId chaining.
@@ -38,6 +36,8 @@ import { state } from './state.js';
  *   isImageRejection: (msg: string) => boolean,
  *   chatHistory: Array<any>,
  *   DOM: any,
+ *   startTime: number,
+ *   performance: {now: () => number},
  * }} opts
  * @returns {Promise<{finalResp: string, pS: boolean, recordedIxId: string|null, streamFinishReason: string|null, lastErr: any|null}>}
  */
@@ -72,6 +72,8 @@ export const runInteractionsEngine = async opts => {
     isImageRejection,
     chatHistory,
     DOM,
+    startTime,
+    performance,
   } = opts;
 
   let finalResp = '';
@@ -82,6 +84,11 @@ export const runInteractionsEngine = async opts => {
 
   // --- ENGINE 1: GOOGLE GENAI (Interactions API) ---
   if (currentEngine === 'interactions' && !usesCompatGateway && !usesExplabs) {
+    // Khai báo currentThinking/currentContent ngay đầu try (trước vòng lặp retry) để
+    // catch bên dưới luôn truy cập được — tránh TDZ ReferenceError khi lỗi xảy ra
+    // trước khi đến dòng khai báo cũ (bug "currentContent is not defined").
+    let currentThinking = '';
+    let currentContent = '';
     try {
       // Sử dụng GoogleGenAI từ bundled version (qua Proxy trong globals.js)
       const ai = new GoogleGenAI({ apiKey: gKey });
@@ -192,9 +199,6 @@ export const runInteractionsEngine = async opts => {
         }
       }
 
-      // Khai báo ở phạm vi này để khối xử lý stream và catch bên dưới dùng chung.
-      let currentThinking = '';
-      let currentContent = '';
       if (genaiRes) {
         let genaiDone = false;
         let chunkCount = 0;
@@ -215,7 +219,7 @@ export const runInteractionsEngine = async opts => {
             finalResp = formatThinkingResponse(currentThinking, currentContent, modelLabelOf(am));
             renderer.push(finalResp);
             if ($('latency-val') && !pS)
-              $('latency-val').innerText = String(Math.round(performance.now() - state.startTime));
+              $('latency-val').innerText = String(Math.round(performance.now() - startTime));
             pS = true;
           }
           if (chunk.interactionId) interactionId = chunk.interactionId;

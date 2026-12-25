@@ -1,12 +1,13 @@
-# TODO — Jarvis AI (cập nhật 2026-12-24)
+# TODO — Jarvis AI (cập nhật 2026-12-25)
 
 > Chỉ ghi việc chưa xong. Lịch sử: CHANGELOG.md. Roadmap: docs/ROADMAP-2026.md,
 > MODERNIZATION-PLAN.md mục 11. Xong việc thì ghi CHANGELOG và xoá dòng ở đây.
 
 > Wave C Settings Svelte slices 1–11, TTS Studio shell, MedicationModal slice 13, SyncModal slice
 > 14, TranslateModal slice 15, BriefingModal slice 16 và svelte-check trong `npm run typecheck`/CI
-> xong (0 lỗi, 0 cảnh báo a11y sau khi sửa 4 file Svelte); còn kiểm thử Live accent ad08adec trên
-> APK ở dưới. Max Care vẫn cần retest visual trên phone.
+> xong (0 lỗi, 0 cảnh báo a11y sau khi sửa 4 file Svelte); Medication reminder fix xong (battery
+> exemption non-disruptive, 22 tests added); còn kiểm thử Live accent ad08adec trên APK ở dưới. Max
+> Care vẫn cần retest visual trên phone.
 
 ## Còn lại
 
