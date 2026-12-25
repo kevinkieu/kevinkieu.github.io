@@ -10,14 +10,14 @@
   24; `MainActivity` dùng `enableEdgeToEdge` + padding insets, `OnBackPressedDispatcher`, Activity
   Result API; cầu nối native WebSocket `JarvisNativeWs` giữ nguyên hành vi. Workflow `build-apk.yml`
   dùng `android/gradlew` (wrapper đã commit, Gradle 8.14.9) thay vì gọi `gradle` hệ thống của runner
-  (bản cũ < 8.13 fail với AGP 8.13.2); bật cache Gradle bằng `gradle/actions/setup-gradle@v6`
-  (`gradle-version: wrapper`, `cache-provider: basic`, không tải Gradle 9.6) và cache npm bằng
-  `actions/setup-node@v4` (`cache: 'npm'`).
+  (bản cũ < 8.13 fail với AGP 8.13.2); cache Gradle bằng `actions/cache@v4` chỉ cho
+  `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists` (thay `setup-gradle@v6` gây 429 stack
+  `ProducerGuard`), key theo file build Android; `android/gradle.properties` retry 6 lần/backoff
+  1500ms; cache npm bằng `actions/setup-node@v4` (`cache: 'npm'`).
 - **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v217` (`?v=217`, tự tăng mỗi lần
-  build bởi `scripts/build-web.mjs`), test 477 (55 file; medication-alarm.test.js added), Playwright
-  68 E2E (66 pass, 2 lỗi có sẵn ở HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong
-  shell allowlist). Workflow APK chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi
-  chạy.
+  build bởi `scripts/build-web.mjs`), test 489 (56 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
+  HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
+  chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Typecheck/Svelte**: `svelte-check` `^4.8.2`; `npm run typecheck` chạy `tsc --noEmit` (JS) +
   `typecheck:app` (TS strict) + `typecheck:svelte` (`svelte-check --tsconfig ./tsconfig.app.json`);
   kết quả 0 lỗi, 0 cảnh báo a11y (20 cảnh báo cũ đã sửa sạch ở `SettingsModelApiKeyPage.svelte`,

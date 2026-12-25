@@ -57,10 +57,11 @@ Dual-Screen Face-to-Face Interpreter, and Real-Time Web Search._
   35, minSdk 24; edge-to-edge (`enableEdgeToEdge` + padding insets), `OnBackPressedDispatcher`,
   Activity Result API; cầu nối native WebSocket OkHttp cho Live giữ nguyên hành vi. Workflow APK
   (`build-apk.yml`, 2026-12-24) dùng wrapper `android/gradlew` đã commit thay vì `gradle` hệ thống
-  của runner (bản cũ fail với AGP 8.13.2); cache Gradle qua `gradle/actions/setup-gradle@v6`
-  (`gradle-version: wrapper`, `cache-provider: basic`) và cache npm qua `setup-node`
-  (`cache: 'npm'`).
-- **Tests**: 460 unit test / 54 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD; Sync Modal
+  của runner (bản cũ fail với AGP 8.13.2); cache Gradle qua `actions/cache@v4` chỉ cho
+  `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists` (thay `setup-gradle@v6` gây 429
+  `ProducerGuard`, 2026-12-25), retry 429/5xx trong `android/gradle.properties`, và cache npm qua
+  `setup-node` (`cache: 'npm'`).
+- **Tests**: 489 unit test / 56 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD; Sync Modal
   2/2 và Translate Modal 2/2 pass).
 - **Stack**: Vanilla JavaScript (ES Modules) + Svelte 5 islands cho một phần UI/state; không
   framework nặng toàn app; build production bằng esbuild.

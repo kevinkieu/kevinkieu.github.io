@@ -233,7 +233,12 @@ having to ask again.
   8.13.2, sẽ fail ngay khi cấu hình project. Luôn dùng `android/gradlew` +
   `android/gradle/wrapper/gradle-wrapper.properties` đã commit (Gradle 8.14.9); workflow chỉ
   `chmod +x android/gradlew` rồi chạy trực tiếp wrapper.
-- **Bật cache Gradle bằng `gradle/actions/setup-gradle@v6`** với `gradle-version: wrapper` (không
-  đặt version mới/`current` để tránh tải Gradle 9.6 không tương thích AGP 8.13.2) và
-  `cache-provider: basic`, `cache-disabled: false`; `actions/setup-node@v4` bật `cache: 'npm'`.
-  Không dùng `setup-java` `cache: gradle` song song vì sẽ chồng cache Gradle User Home.
+- **Không dùng `gradle/actions/setup-gradle`.** Cấu hình basic cache của nó từng gây fail compile
+  (stack `ProducerGuard`/`DefaultCacheAwareExternalResourceAccessor`) khi tải lạnh bị Maven Central
+  trả 429. Dùng `actions/cache@v4` chỉ cho `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists`
+  (KHÔNG cache Gradle User Home/lock), key theo
+  `hashFiles('android/**/*.gradle', 'android/gradle.properties', 'android/gradle/wrapper/gradle-wrapper.properties')` +
+  `restore-keys` theo OS. Giữ `android/gradlew` Gradle 8.14.9; `setup-node@v4` bật `cache: 'npm'`.
+- `android/gradle.properties` đặt `systemProp.org.gradle.internal.repository.max.tentatives=6` và
+  `initial.backoff=1500` để retry 429/5xx lâu hơn. Không dùng `setup-java` `cache: gradle` song song
+  vì sẽ chồng cache Gradle User Home.

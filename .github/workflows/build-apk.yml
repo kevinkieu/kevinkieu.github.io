@@ -28,15 +28,18 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: ⚡ Thiết lập Gradle + cache (giữ nguyên wrapper 8.14.9)
-        uses: gradle/actions/setup-gradle@v6
+      - name: ⚡ Cache Gradle dependencies & wrapper (giữ nguyên wrapper 8.14.9)
+        uses: actions/cache@v4
         with:
-          # "wrapper" để action dùng đúng wrapper đã commit (Gradle 8.14.9), KHÔNG tải Gradle
-          # mới nhất (9.6) vốn không tương thích AGP 8.13.2.
-          gradle-version: wrapper
-          # Cache open-source qua actions/cache (không cần license/enhanced preview).
-          cache-provider: basic
-          cache-disabled: false
+          # Chỉ cache phần tải về ổn định (không cache Gradle User Home/lock file). Key theo
+          # nội dung build Android nên commit mới vẫn khôi phục được dependencies, tránh tải
+          # lại toàn bộ từ Maven Central mỗi lần chạy (gây 429 Too Many Requests).
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: 📦 Cài đặt dependencies (npm ci — cần esbuild cho build:web)
         run: npm ci

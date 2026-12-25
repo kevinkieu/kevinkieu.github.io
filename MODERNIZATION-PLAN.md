@@ -193,6 +193,14 @@ budget CI/Lighthouse nếu muốn. | | 12 | **CSS lớn & inline styles** | `sty
   `gradle/actions/setup-gradle@v6` với `gradle-version: wrapper` (giữ Gradle 8.14.9 cho AGP 8.13.2,
   không tải 9.6), `cache-provider: basic`, `cache-disabled: false`; `actions/setup-node@v4` bật
   `cache: 'npm'` theo `package-lock.json`. `npm test` 460/460, `check-map` OK.
+- **2026-12-25 Sửa cache CI build APK sau fail compile ✅**: stack
+  `ProducerGuard`/`DefaultCacheAwareExternalResourceAccessor` do tải lạnh bị Maven Central trả 429
+  (retry mặc định 3 lần/backoff ngắn không đủ). Thay `setup-gradle@v6` bằng `actions/cache@v4` chỉ
+  cache `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists` (key theo file build Android +
+  restore-keys OS, không cache Gradle User Home/lock); giữ wrapper Gradle 8.14.9; thêm
+  `systemProp.org.gradle.internal.repository.max.tentatives=6` và `initial.backoff=1500` vào
+  `android/gradle.properties`. Local `assembleRelease` BUILD SUCCESSFUL, `--stop` tắt daemon,
+  `npm test` 489/489 (56 file), check-models/check-assets/check-map OK. Chưa chạy lại Actions.
 
 - **2026-12-14 Boot optimization round 1 ✅**: splash sớm + skeleton, main-thread first render, no
   markdown worker, getAllDataJson excludes backup, genai warm-up removed, sqlite/migration/keystore/

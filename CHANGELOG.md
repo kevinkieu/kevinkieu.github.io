@@ -1,3 +1,24 @@
+## 2026-12-25 — Fix CI APK: cache Gradle ổn định, tránh 429 Maven Central
+
+- **Bug**: Workflow `build-apk.yml` fail bước compile sau khi bật cache ở `3254f7b3` với stack
+  `ProducerGuard` / `DefaultCacheAwareExternalResourceAccessor` — Gradle tải lạnh dependencies bị
+  Maven Central trả 429 Too Many Requests, retry mặc định (3 lần, backoff ngắn) không đủ.
+- **Fix**:
+  - `.github/workflows/build-apk.yml`: thay `gradle/actions/setup-gradle@v6` bằng `actions/cache@v4`
+    chỉ cache `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists` (không cache Gradle User
+    Home/lock), key theo
+    `hashFiles('android/**/*.gradle', 'android/gradle.properties', 'android/gradle/wrapper/gradle-wrapper.properties')` +
+    `restore-keys` theo OS. Giữ nguyên wrapper `android/gradlew` Gradle 8.14.9, `setup-node` cache
+    npm, `setup-java`.
+  - `android/gradle.properties`: thêm `systemProp.org.gradle.internal.repository.max.tentatives=6`
+    và `systemProp.org.gradle.internal.repository.initial.backoff=1500` để retry lâu hơn khi
+    429/5xx.
+- **Verification**: `./gradlew assembleRelease` BUILD SUCCESSFUL (55s), `./gradlew --stop` tắt
+  daemon; `npm test` 489/489 (56 file), `check-models`, `check-assets`, `check-map`, YAML hợp lệ (18
+  steps). Chưa chạy lại trên GitHub Actions. No commit/push.
+- **Context files updated**: CHANGELOG.md, TODO.md, summary.md, MODERNIZATION-PLAN.md,
+  boicanhduan.json, AGENTS.md, README.md.
+
 ## 2026-12-25 — Fix TDZ ReferenceError "currentContent is not defined" (send engines Gemini)
 
 - **Bug**: Khi gửi tin nhắn bằng model Gemini, hiện `Lỗi: currentContent is not defined` (nhiều

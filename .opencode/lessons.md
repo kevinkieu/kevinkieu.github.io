@@ -28,3 +28,6 @@
   "endId": "@58@", "summary": "## Task\nInvestigate & fix: Jarvis AI medication reminder set 11:55
   daily never notifies. Inv…
 - [2026-12-25] Tool edit failed: No changes to apply: oldString and newString are identical.
+- [2026-12-25] Tool websearch failed: Web search request failed (HTTP 432)
+- [2026-12-25] Tool webfetch failed: Unable to fetch
+  https://raw.githubusercontent.com/gradle/gradle/v8.14.3/subprojects/resources-http/src/main/java/org/gradle/internal/resource/transport/http/HttpClientHelper.java
