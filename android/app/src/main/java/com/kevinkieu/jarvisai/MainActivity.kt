@@ -657,9 +657,13 @@ class MainActivity : AppCompatActivity() {
                     val resp = assetLoader!!.shouldInterceptRequest(uri)
                     if (resp != null) {
                         val path = (uri.path ?: "").lowercase()
+                        val headers = (resp.responseHeaders ?: emptyMap()).toMutableMap()
                         if (path.endsWith(".js") || path.endsWith(".mjs") || path.endsWith(".css") || path.endsWith(".woff2")) {
-                            val headers = (resp.responseHeaders ?: emptyMap()).toMutableMap()
-                            headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                            headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+                        } else if (path.endsWith(".html") || path.endsWith("/")) {
+                            headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+                        }
+                        if (headers != (resp.responseHeaders ?: emptyMap())) {
                             resp.responseHeaders = headers
                         }
                         return resp

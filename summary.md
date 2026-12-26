@@ -14,7 +14,7 @@
   `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists` (thay `setup-gradle@v6` gây 429 stack
   `ProducerGuard`), key theo file build Android; `android/gradle.properties` retry 6 lần/backoff
   1500ms; cache npm bằng `actions/setup-node@v4` (`cache: 'npm'`).
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v217` (`?v=217`, tự tăng mỗi lần
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v219` (`?v=219`, tự tăng mỗi lần
   build bởi `scripts/build-web.mjs`), test 489 (56 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
   HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
   chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
@@ -66,8 +66,8 @@
   `window.__jarvisCloseModalDialog?.(modal)`), nested `appPrompt`; root
   `#briefing-modal-svelte-root` flex column/`min-height:0` giữ geometry desktop/mobile (đã thêm spec
   `e2e/briefing-modal-svelte.spec.js`, chưa chạy Playwright trong shell allowlist).
-- **Tests**: 477 unit test / 55 file (medication-alarm.test.js added: 22 tests); Playwright 68 E2E
-  (66 pass; 2 lỗi có sẵn ở HEAD: smoke delete-session `appNewSess is not defined`, baseline visual
+- **Tests**: 489 unit test / 56 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD). (66 pass; 2
+  lỗi có sẵn ở HEAD: smoke delete-session `appNewSess is not defined`, baseline visual
   `chat-mobile.png`; Sync Modal 2/2 và Translate Modal 2/2 pass).
 - **Roadmap**: Wave A/B đóng, Wave C đang tiến hành; P5, P7, Smart Router, Wave 4, native
   tool-calling, Pyodide, bottom nav, model filter và follow-up chips đóng vĩnh viễn, không khôi

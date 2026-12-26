@@ -1,3 +1,25 @@
+## 2026-12-26 — Startup diagnostics overlay + stale-asset cache fix (Android blank screen)
+
+- **Bug**: After splash hides (3s hard cap), main UI stays blank and even the 5s error/retry box
+  from 33a5bd6 does not appear on Android APK v1.1.344. Suggests startup code never runs or fails
+  before the watchdog is armed, likely stale immutable-cached JS/CSS served after APK update (lazy
+  modules keep fixed `?v=1`) plus no on-device diagnostic.
+- **Fix**:
+  - `index.html`: add a last-resort startup diagnostics overlay armed by an inline classic script in
+    `<head>` _before_ any module loads. It captures `window.onerror` + `unhandledrejection`, logs
+    milestones with timestamps, polls for `#session-select`/`#chat-container` (or
+    `__jarvisMarkReady`), and renders an on-screen log + "Tải lại" button if not ready within 8s. No
+    bundle dependency.
+  - `js/app-search-bootstrap-controller.js`: `__bootstrapLoadSess` now marks ready / logs milestones
+    on success/error instead of only `.catch` (preserves retry UI).
+  - `MainActivity.kt` `shouldInterceptRequest`: drop `immutable` + 1-year max-age for
+    `.js/.mjs/.css/.woff2` (now `public, max-age=0, must-revalidate`) and add `no-store` for
+    `.html`, so WebView revalidates local assets after APK update.
+- **Tests/build**: `npm test` 489/489 (56 file); `npm run typecheck` 0; `npm run build:web` OK
+  (cache 218→219, bundle 393.0 KB); `check-bundle` JS 1034.2 KB / budget 1100 KB OK; `check-assets`
+  OK (206 file); `check-models`, `check-map` OK. Synced Android assets (2 file).
+- **Context files updated**: CHANGELOG.md, TODO.md, summary.md, boicanhduan.json.
+
 ## 2026-12-26 — Fix boot/render stall on Android: IndexedDB hang timeout + 5s error/retry UI
 
 - **Bug**: Splash disappears via 3s failsafe but main UI stays blank (dark) on cold start/resume.

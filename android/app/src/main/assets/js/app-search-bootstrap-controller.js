@@ -291,15 +291,30 @@
   function __bootstrapLoadSess() {
     try {
       const p = appLoadSess();
-      if (p && typeof p.catch === 'function') {
-        p.catch(function (e) {
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          try {
+            if (typeof window.__jarvisBootMilestone === 'function')
+              window.__jarvisBootMilestone('loadSess-done');
+            if (typeof window.__jarvisMarkReady === 'function')
+              window.__jarvisMarkReady('loadSess-done');
+          } catch (_) {}
+        }).catch(function (e) {
           console.warn('[Bootstrap] loadSess lỗi:', e);
           __hideSplashShowSkeleton();
+          try {
+            if (typeof window.__jarvisBootMilestone === 'function')
+              window.__jarvisBootMilestone('loadSess-error: ' + (e && e.message ? e.message : e));
+          } catch (_) {}
         });
       }
     } catch (e) {
       console.warn('[Bootstrap] loadSess lỗi:', e);
       __hideSplashShowSkeleton();
+      try {
+        if (typeof window.__jarvisBootMilestone === 'function')
+          window.__jarvisBootMilestone('loadSess-throw: ' + (e && e.message ? e.message : e));
+      } catch (_) {}
     }
   }
   if (typeof requestIdleCallback === 'function') {
