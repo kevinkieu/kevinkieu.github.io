@@ -1372,5 +1372,62 @@
         update();
       })();
     </script>
+    <!-- Boot watchdog: nếu UI chính chưa render sau 5s, hiện màn hình lỗi + nút tải lại. -->
+    <script>
+      (function () {
+        function uiReady() {
+          return !!document.getElementById('session-select') && !!document.getElementById('chat-container');
+        }
+        function showError() {
+          if (uiReady()) {
+            const old = document.getElementById('jarvis-boot-error');
+            if (old) old.remove();
+            return;
+          }
+          if (document.getElementById('jarvis-boot-error')) return;
+          try {
+            const sp = document.getElementById('jarvis-splash');
+            if (sp) sp.style.display = 'none';
+          } catch (e) {}
+          try {
+            if (typeof window.__hideChatSkeleton === 'function') window.__hideChatSkeleton();
+          } catch (e) {}
+          const box = document.createElement('div');
+          box.id = 'jarvis-boot-error';
+          box.style.cssText =
+            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#fff;font-family:system-ui,sans-serif;padding:24px;text-align:center;';
+          const inner = document.createElement('div');
+          const h = document.createElement('div');
+          h.style.cssText = 'font-size:1.6rem;font-weight:700;margin-bottom:12px;';
+          h.textContent = 'Jarvis AI';
+          const p = document.createElement('div');
+          p.style.cssText = 'color:#fca5a5;margin-bottom:16px;max-width:420px;word-break:break-word;';
+          p.textContent = 'Không thể khởi động giao diện. Vui lòng tải lại.';
+          const btn = document.createElement('button');
+          btn.textContent = 'Tải lại';
+          btn.style.cssText =
+            'padding:10px 18px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;';
+          btn.onclick = function () {
+            location.reload();
+          };
+          inner.appendChild(h);
+          inner.appendChild(p);
+          inner.appendChild(btn);
+          box.appendChild(inner);
+          document.body.appendChild(box);
+        }
+        // Kiểm tra sau 5s, 6s, 8s; nếu UI xuất hiện thì gỡ overlay (nếu có).
+        [5000, 6000, 8000].forEach(function (t) {
+          setTimeout(function () {
+            if (uiReady()) {
+              const old = document.getElementById('jarvis-boot-error');
+              if (old) old.remove();
+            } else {
+              showError();
+            }
+          }, t);
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -260,9 +260,22 @@ async function loadSess() {
       } catch (_) {}
     }
   }
+  let d = null;
   try {
     await initDB();
-    let d = await getAllFromDB();
+    d = await getAllFromDB();
+  } catch (e) {
+    console.error('Lỗi khởi động loadSess (DB):', e);
+    try {
+      const sp = document.getElementById('jarvis-splash');
+      if (sp) sp.style.display = 'none';
+    } catch (_) {}
+    try {
+      if (typeof window.__hideChatSkeleton === 'function') window.__hideChatSkeleton();
+    } catch (_) {}
+    d = [];
+  }
+  try {
     if ((!d || d.length === 0) && window.JarvisNativeBridge) {
       try {
         const bridge = window.JarvisNativeBridge;
@@ -344,6 +357,9 @@ async function loadSess() {
     } catch (_) {}
     try {
       if (typeof window.__hideChatSkeleton === 'function') window.__hideChatSkeleton();
+    } catch (_) {}
+    try {
+      if (!sessions || sessions.length === 0) await newSess();
     } catch (_) {}
     setTimeout(() => {
       try {

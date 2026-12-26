@@ -31,3 +31,7 @@
 - [2026-12-25] Tool websearch failed: Web search request failed (HTTP 432)
 - [2026-12-25] Tool webfetch failed: Unable to fetch
   https://raw.githubusercontent.com/gradle/gradle/v8.14.3/subprojects/resources-http/src/main/java/org/gradle/internal/resource/transport/http/HttpClientHelper.java
+- [2026-12-26] Tool edit failed: Could not find oldString in js/session-manager.js. It must match
+  exactly, including whitespace and indentation. The closest lines in the file: 263: try { 264:
+  await initDB(); 265: let d = await getAllFromDB(); 266: if ((!d || d.length === 0) &&
+  window.JarvisNativeBridge) {

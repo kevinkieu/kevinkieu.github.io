@@ -43,6 +43,9 @@
 - **Hard failsafe splash 3s (2026-12-25)**: web ẩn splash qua nhiều timer độc lập + failsafe inline
   3s; native `onRenderProcessGone` reload + `scheduleSplashHideFailsafe()` ép ẩn splash ≤3s (cold
   start/resume); regression tests boot-failsafe 9/9.
+- **Boot/render stall fix (2026-12-26)**: IndexedDB hang timeout 4s trong `js/database.js`
+  (`initDB`/`getAllFromDB`), `loadSess()` fallback tạo phiên mới, watchdog 5s hiện overlay lỗi + nút
+  "Tải lại" trong `index.html`. Regression `e2e/boot-ui-render.spec.js` (3 test) pass.
 - **Wave C Svelte**: Settings slices 1–11, `RagKnowledgeModal`, `TtsStudioModal` và
   `MedicationModal` đã migrate; medication giữ hai native dialog sibling, hai Svelte root, ID
   legacy, bridge `js/medication.js` và wrapper flex/min-height/`align-items: center` để dialog không

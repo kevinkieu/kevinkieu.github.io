@@ -37,8 +37,30 @@
 
   // --- INITIALIZE DATABASE ---
   function initDB() {
+    if (typeof indexedDB === 'undefined' || indexedDB === null) {
+      return Promise.reject(new Error('IndexedDB unavailable'));
+    }
     return new Promise((res, rej) => {
-      const rq = indexedDB.open(DB_NAME, 10);
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        rej(new Error('initDB timeout (IndexedDB hang)'));
+      }, 4000);
+      const finish = (ok, val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok) res(val);
+        else rej(val);
+      };
+      let rq;
+      try {
+        rq = indexedDB.open(DB_NAME, 10);
+      } catch (err) {
+        finish(false, err);
+        return;
+      }
       rq.onupgradeneeded = e => {
         let d = e.target.result;
         if (!d.objectStoreNames.contains(STORE_NAME))
@@ -142,9 +164,9 @@
         } else {
           setTimeout(__deferSync, 1000);
         }
-        res();
+        finish(true);
       };
-      rq.onerror = e => rej(e);
+      rq.onerror = e => finish(false, e);
     });
   }
 
@@ -235,12 +257,29 @@
       }
     }
     return new Promise((resolve, reject) => {
+      if (!db) {
+        resolve([]);
+        return;
+      }
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        resolve([]);
+      }, 4000);
+      const finish = (ok, val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok) resolve(val);
+        else reject(val);
+      };
       try {
         const rq = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
-        rq.onsuccess = () => resolve(rq.result || []);
-        rq.onerror = err => reject(err);
+        rq.onsuccess = () => finish(true, rq.result || []);
+        rq.onerror = err => finish(false, err);
       } catch (err) {
-        reject(err);
+        finish(false, err);
       }
     });
   }

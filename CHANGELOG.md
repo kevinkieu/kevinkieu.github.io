@@ -1,3 +1,20 @@
+## 2026-12-26 — Fix boot/render stall on Android: IndexedDB hang timeout + 5s error/retry UI
+
+- **Bug**: Splash disappears via 3s failsafe but main UI stays blank (dark) on cold start/resume.
+  Likely IndexedDB open hang (or Svelte mount delay) left `loadSess` waiting forever, so
+  sidebar/chat view never hydrated.
+- **Fix**:
+  - `js/database.js`: `initDB()` and `getAllFromDB()` now have 4s timeouts; missing `indexedDB`
+    rejects instead of hanging.
+  - `js/session-manager.js`: `loadSess()` handles DB timeout/failure, restores from native bridge
+    when possible, and creates a new session so the UI still renders.
+  - `index.html`: boot watchdog shows a visible error overlay with "Tải lại" retry button if
+    `#session-select`/`#chat-container` are not present after 5s.
+  - Synced Android assets.
+- **Tests**: added `e2e/boot-ui-render.spec.js` (normal render, IDB hang render, 5s error UI);
+  `npm test` 489/489; `npm run typecheck` 0; Playwright 3/3 new pass.
+- **Context files updated**: CHANGELOG.md, TODO.md, summary.md, boicanhduan.json.
+
 ## 2026-12-25 — Fix CI APK: cache Gradle ổn định, tránh 429 Maven Central
 
 - **Bug**: Workflow `build-apk.yml` fail bước compile sau khi bật cache ở `3254f7b3` với stack
