@@ -663,9 +663,7 @@ class MainActivity : AppCompatActivity() {
                         } else if (path.endsWith(".html") || path.endsWith("/")) {
                             headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
                         }
-                        if (headers != (resp.responseHeaders ?: emptyMap())) {
-                            resp.responseHeaders = headers
-                        }
+                        resp.responseHeaders = headers
                         return resp
                     }
                 }
