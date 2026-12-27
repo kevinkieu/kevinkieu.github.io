@@ -70,12 +70,65 @@
             },
             { once: true }
           );
+          function __diagElVisible(el) {
+            if (!el) return false;
+            try {
+              if (el.hasAttribute && el.hasAttribute('hidden')) return false;
+              var r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+              var hasSize = !!(el.offsetWidth || el.offsetHeight || (r && (r.width > 0 || r.height > 0)));
+              if (!hasSize) return false;
+              var st = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
+              if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return false;
+              return true;
+            } catch (_) {
+              return !!el;
+            }
+          }
+          function __diagForceVisible() {
+            try {
+              ['session-select', 'chat-container'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                try {
+                  el.removeAttribute('hidden');
+                } catch (_) {}
+                try {
+                  var st = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
+                  if (!st || st.display === 'none') el.style.display = '';
+                  if (st && st.visibility === 'hidden') el.style.visibility = 'visible';
+                  if (st && (st.opacity === '0' || st.opacity === '0.0')) el.style.opacity = '1';
+                } catch (_) {}
+                try {
+                  if (!(el.offsetWidth || el.offsetHeight)) {
+                    el.style.minWidth = '1px';
+                    el.style.minHeight = '1px';
+                  }
+                } catch (_) {}
+              });
+              var root = document.getElementById('chat-view-root') || document.querySelector('.main-content');
+              if (root) {
+                try {
+                  var rst = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(root) : null;
+                  if (!rst || rst.display === 'none') root.style.display = '';
+                } catch (_) {}
+              }
+            } catch (_) {}
+          }
+          function __diagUIReady() {
+            var a = document.getElementById('session-select');
+            var b = document.getElementById('chat-container');
+            if (__diagElVisible(a) && __diagElVisible(b)) return true;
+            __diagForceVisible();
+            a = document.getElementById('session-select');
+            b = document.getElementById('chat-container');
+            return __diagElVisible(a) && __diagElVisible(b);
+          }
           function readyCheck() {
             try {
               if (window.__jarvisAppReady) return true;
-              if (document.getElementById('session-select') && document.getElementById('chat-container')) {
+              if (__diagUIReady()) {
                 window.__jarvisAppReady = true;
-                log('READY: dom-elements-present');
+                log('READY: dom-elements-visible');
                 return true;
               }
             } catch (_) {}
@@ -1498,8 +1551,58 @@
     <!-- Boot watchdog: nếu UI chính chưa render sau 5s, hiện màn hình lỗi + nút tải lại. -->
     <script>
       (function () {
+        function __bootElVisible(el) {
+          if (!el) return false;
+          try {
+            if (el.hasAttribute && el.hasAttribute('hidden')) return false;
+            var r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+            var hasSize = !!(el.offsetWidth || el.offsetHeight || (r && (r.width > 0 || r.height > 0)));
+            if (!hasSize) return false;
+            var st = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
+            if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) return false;
+            return true;
+          } catch (_) {
+            return !!el;
+          }
+        }
+        function __bootForceVisible() {
+          try {
+            ['session-select', 'chat-container'].forEach(function (id) {
+              var el = document.getElementById(id);
+              if (!el) return;
+              try {
+                el.removeAttribute('hidden');
+              } catch (_) {}
+              try {
+                var st = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
+                if (!st || st.display === 'none') el.style.display = '';
+                if (st && st.visibility === 'hidden') el.style.visibility = 'visible';
+                if (st && (st.opacity === '0' || st.opacity === '0.0')) el.style.opacity = '1';
+              } catch (_) {}
+              try {
+                if (!(el.offsetWidth || el.offsetHeight)) {
+                  el.style.minWidth = '1px';
+                  el.style.minHeight = '1px';
+                }
+              } catch (_) {}
+            });
+            var root = document.getElementById('chat-view-root') || document.querySelector('.main-content');
+            if (root) {
+              try {
+                var rst = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(root) : null;
+                if (!rst || rst.display === 'none') root.style.display = '';
+              } catch (_) {}
+            }
+          } catch (_) {}
+        }
         function uiReady() {
-          return !!document.getElementById('session-select') && !!document.getElementById('chat-container');
+          var a = document.getElementById('session-select');
+          var b = document.getElementById('chat-container');
+          if (__bootElVisible(a) && __bootElVisible(b)) return true;
+          __bootForceVisible();
+          a = document.getElementById('session-select');
+          b = document.getElementById('chat-container');
+          return __bootElVisible(a) && __bootElVisible(b);
         }
         function showError() {
           if (uiReady()) {

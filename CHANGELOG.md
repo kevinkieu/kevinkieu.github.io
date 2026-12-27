@@ -1,3 +1,20 @@
+## 2026-12-27 — Watchdogs check real visibility (Android blank screen v1.1.345)
+
+- **Bug**: Blank screen on Android APK v1.1.345: watchdogs only checked that
+  `#session-select`/`#chat-container` existed, so they reported ready even when the elements were
+  hidden or had zero size; the 8s diagnostics overlay therefore never appeared.
+- **Fix**: Inline diagnostics `readyCheck` and boot watchdog `uiReady` now verify real visibility
+  (not hidden, `display`/`visibility` not none/hidden, opacity not 0, and width/height > 0 via
+  `offsetWidth/offsetHeight`/`getBoundingClientRect`). When elements exist but are hidden/zero-size,
+  attempt to force them visible (remove `hidden`, restore `display`/`visibility`/`opacity`, set
+  `minWidth/minHeight`, unhide `#chat-view-root`/`.main-content`) before declaring failure.
+  Diagnostics overlay and retry button are retained.
+- **Files**: `index.html` (inline diagnostics + boot watchdog), mirrored to
+  `android/app/src/main/assets/index.html` via `npm run sync-assets`.
+- **Tests**: `npm test` 489/489 pass (56 files). E2E not run in this environment (Playwright browser
+  launch issue); existing boot specs remain compatible with the new visibility checks.
+- **Context files updated**: CHANGELOG.md, summary.md.
+
 ## 2026-12-26 — Startup diagnostics overlay + stale-asset cache fix (Android blank screen)
 
 - **Bug**: After splash hides (3s hard cap), main UI stays blank and even the 5s error/retry box
