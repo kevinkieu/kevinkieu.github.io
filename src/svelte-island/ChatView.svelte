@@ -24,16 +24,15 @@
   let headerTriggerLabel = $state('Đang tải…');
   let headerThinking = $state('minimal');
 
+  // Top bar only: keep the thinking badge compact so the model name keeps priority.
   const THINKING_SHORT_LABELS: Record<string, string> = {
-    minimal: 'Min (Tối thiểu)',
-    low: 'Low (Thấp)',
-    medium: 'Med (Chuẩn)',
-    high: 'High (Sâu)',
+    minimal: 'Min',
+    low: 'Low',
+    medium: 'Med',
+    high: 'High',
+    xhigh: 'XHigh',
   };
   function thinkingShortLabel(v: string): string {
-    const w = window as any;
-    const full = (w.THINKING_LEVEL_LABELS && w.THINKING_LEVEL_LABELS[v]) || '';
-    if (full) return String(full);
     return THINKING_SHORT_LABELS[v] || v;
   }
 

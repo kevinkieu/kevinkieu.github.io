@@ -1,3 +1,14 @@
+## 2026-12-29 — Dropdown positioning + top bar thinking label (phone test)
+
+- **Thay đổi**: Sửa dropdown model top bar trên điện thoại: panel dùng `position: fixed`, canh giữa
+  viewport bằng `left: 50%` + `transform: translateX(-50%)`, `max-width: 92vw`,
+  `min-width: min(320px, 92vw)` và canh dưới header; không còn lệch trái/cắt mép màn hình. Rút gọn
+  badge mức suy luận ở top bar còn `Min`/`Low`/`Med`/`High` (không kèm bản dịch) để tên model được
+  ưu tiên không bị cắt thành `G...`. Giữ nguyên 3 nút tròn ở cuối sidebar.
+- **File**: `src/svelte-island/ChatView.svelte`, `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test`, `npm run typecheck`, `npm run build:island`,
+  `npm run sync-assets`/`check-assets`.
+
 ## 2026-12-29 — UI slice 1 dropdown fixes (phone test)
 
 - **Thay đổi**: Sửa defect dropdown top bar từ test điện thoại: panel model rộng hơn (min 320px, max
