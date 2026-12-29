@@ -1,3 +1,13 @@
+## 2026-12-29 — UI slice 3: chat frame Gemini-like (user bubble right, AI flat, floating composer)
+
+- **Thay đổi**: Làm mới khung chat theo Google Gemini: tin nhắn người dùng là bong bóng bo tròn bên
+  phải; tin nhắn AI phẳng, không bong bóng, full width; khoảng cách sạch. Thanh nhập dưới cùng bo
+  tròn nổi với các nút plus/mic/gửi; mobile-first. Giữ nguyên top bar, danh sách sidebar và 3 nút
+  tròn.
+- **File**: `css/style.css` (đồng bộ `android/app/src/main/assets/css/style.css`).
+- **Kiểm chứng**: `npm test` 489/489 (56 file), Playwright visual regression 3/3 (cập nhật
+  baseline), `npm run sync-assets`/`check-assets`.
+
 ## 2026-12-29 — Fix top bar model selector overlap (ellipsis)
 
 - **Thay đổi**: Sửa chồng lấn tên model và nhãn mức suy luận (`Low`) trên thanh trên cùng ở rộng
