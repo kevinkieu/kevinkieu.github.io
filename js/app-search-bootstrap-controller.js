@@ -158,6 +158,12 @@
         DOM.thinking.value = savedThk;
       }
       appUpdateConfig();
+      try {
+        if (typeof window.__jarvisRefreshHeaderThinking === 'function')
+          window.__jarvisRefreshHeaderThinking();
+        if (typeof window.__jarvisRefreshHeaderModelPicker === 'function')
+          window.__jarvisRefreshHeaderModelPicker();
+      } catch (_) {}
       // Cập nhật global default model cho phiên mới (chỉ khi người dùng chủ động đổi model)
       try {
         localStorage.setItem('jarvis_global_model', DOM.model.value);

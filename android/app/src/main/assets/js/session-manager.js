@@ -569,6 +569,13 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     // Nếu phiên cũ lưu mức thinking không còn tồn tại (vd 'none' của Flash Lite), rơi về mức hợp lệ đầu tiên
     if (DOM.thinking && !DOM.thinking.value)
       DOM.thinking.value = DOM.thinking.options[0]?.value || 'minimal';
+    // Đồng bộ nhãn mức suy luận trong top bar (slice 1) khi mở lại phiên
+    try {
+      if (typeof window.__jarvisRefreshHeaderThinking === 'function')
+        window.__jarvisRefreshHeaderThinking();
+      if (typeof window.__jarvisRefreshHeaderModelPicker === 'function')
+        window.__jarvisRefreshHeaderModelPicker();
+    } catch (_) {}
     if (DOM.toggleGlob) DOM.toggleGlob.checked = s.useGlob !== false;
     if (DOM.toggleSearch) DOM.toggleSearch.checked = s.sch || false;
     if (typeof window.__syncWebChip === 'function') window.__syncWebChip();

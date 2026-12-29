@@ -1,3 +1,14 @@
+## 2026-12-29 — UI slice 1 dropdown fixes (phone test)
+
+- **Thay đổi**: Sửa defect dropdown top bar từ test điện thoại: panel model rộng hơn (min 320px, max
+  92vw), tên model hiển thị đầy đủ, badge không bị cắt; hiển thị mức suy luận hiện tại ở top bar
+  (badge cạnh tên model) và trạng thái chọn trong panel; đồng bộ/persist mức suy luận theo phiên và
+  khôi phục khi mở lại. Giữ 3 nút tròn sidebar.
+- **File**: `src/svelte-island/ChatView.svelte`, `js/session-manager.js`,
+  `js/app-search-bootstrap-controller.js`, `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test`, `npm run typecheck`, `npm run build:island`,
+  `npm run sync-assets`/`check-assets`.
+
 ## 2026-12-29 — UI redo slice 1: Gemini-style top bar
 
 - **Thay đổi**: Làm mới thanh top bar theo Google Gemini app: bên trái nút mở sidebar; giữa là tên

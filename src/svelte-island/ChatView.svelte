@@ -24,6 +24,19 @@
   let headerTriggerLabel = $state('Đang tải…');
   let headerThinking = $state('minimal');
 
+  const THINKING_SHORT_LABELS: Record<string, string> = {
+    minimal: 'Min (Tối thiểu)',
+    low: 'Low (Thấp)',
+    medium: 'Med (Chuẩn)',
+    high: 'High (Sâu)',
+  };
+  function thinkingShortLabel(v: string): string {
+    const w = window as any;
+    const full = (w.THINKING_LEVEL_LABELS && w.THINKING_LEVEL_LABELS[v]) || '';
+    if (full) return String(full);
+    return THINKING_SHORT_LABELS[v] || v;
+  }
+
   function badgesFor(modelId: string): { text: string; cls: string }[] {
     const out: { text: string; cls: string }[] = [];
     const w = window as any;
@@ -45,6 +58,7 @@
     if (!sel) return;
     const opt = sel.options[sel.selectedIndex];
     headerTriggerLabel = opt ? opt.textContent.trim() : 'Chọn model';
+    syncThinkingFromMain();
   }
 
   function rebuildHeader() {
@@ -85,13 +99,13 @@
     if (typeof w.renderKeyPoolMenu === 'function') w.renderKeyPoolMenu();
   }
 
-  function openHeaderPicker() { headerPickerOpen = true; rebuildHeader(); }
+  function openHeaderPicker() { headerPickerOpen = true; rebuildHeader(); syncThinkingFromMain(); }
   function closeHeaderPicker() { headerPickerOpen = false; }
   function toggleHeaderPicker() { if (headerPickerOpen) closeHeaderPicker(); else openHeaderPicker(); }
 
   function syncThinkingFromMain() {
     const el = document.getElementById('thinking-level') as HTMLSelectElement | null;
-    if (el) headerThinking = el.value;
+    if (el) headerThinking = el.value || headerThinking;
   }
   function onHeaderThinkingChange(e: Event) {
     const v = (e.target as HTMLSelectElement).value;
@@ -121,6 +135,7 @@
     };
     attach();
     (window as any).__jarvisRefreshHeaderModelPicker = snapshotHeader;
+    (window as any).__jarvisRefreshHeaderThinking = () => { syncThinkingFromMain(); };
     return () => {
       stop = true;
       if (mo) mo.disconnect();
@@ -129,6 +144,7 @@
       const tl = document.getElementById('thinking-level') as HTMLSelectElement | null;
       if (tl) tl.removeEventListener('change', syncThinkingFromMain);
       delete (window as any).__jarvisRefreshHeaderModelPicker;
+      delete (window as any).__jarvisRefreshHeaderThinking;
     };
   });
 
@@ -162,6 +178,7 @@
                 onclick={toggleHeaderPicker}
               >
                 <span class="model-picker-label">{headerTriggerLabel}</span>
+                <span id="header-thinking-badge" class="header-thinking-badge" aria-label="Mức suy luận hiện tại">{thinkingShortLabel(headerThinking)}</span>
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-chevron-down" /></svg>
               </button>
               <div
