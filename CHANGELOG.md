@@ -1,3 +1,13 @@
+## 2026-12-29 — Fix top bar model selector overlap (ellipsis)
+
+- **Thay đổi**: Sửa chồng lấn tên model và nhãn mức suy luận (`Low`) trên thanh trên cùng ở rộng
+  360px: `.model-picker-label` trong `.header-model-trigger` quay về `overflow: hidden` +
+  `text-overflow: ellipsis` (thay vì `overflow: visible`/`clip`), nên tên model một dòng và cắt với
+  dấu ba chấm, nhãn suy luận giữ dạng pill riêng không bị đè. Giữ danh sách model sidebar và 3 nút.
+- **File**: `css/style.css` (đồng bộ `android/app/src/main/assets/css/style.css`).
+- **Kiểm chứng**: Playwright visual regression (cập nhật baseline),
+  `npm run sync-assets`/`check-assets`.
+
 ## 2026-12-29 — UI slice 2 + top bar declutter (Gemini-like)
 
 - **Thay đổi**: Top bar chỉ còn nút sidebar, bộ chọn model rộng (hiện đầy đủ tên) và menu "…";

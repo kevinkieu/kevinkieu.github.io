@@ -850,8 +850,8 @@
   .header-center .model-picker-trigger .model-picker-label {
     flex: 1 1 auto;
     min-width: 0;
-    overflow: visible;
-    text-overflow: clip;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
   .header-center .model-picker-trigger {
