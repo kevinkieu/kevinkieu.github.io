@@ -12,21 +12,247 @@
     const meta = document.querySelector('meta[name="jarvis-app-version"]');
     if (meta) appVersion = meta.getAttribute('content') || '…';
   });
+
+  // --- Top-bar model picker (Gemini-style) ---
+  // Đồng bộ với #model-select và #thinking-level đang tồn tại trong sidebar (nguồn state).
+  interface PickerItem { value: string; label: string; provider: string; badges: { text: string; cls: string }[]; }
+  interface PickerGroup { label: string; count: number; items: PickerItem[]; }
+
+  let headerModelSelect = $state<HTMLSelectElement | null>(null);
+  let headerPickerOpen = $state(false);
+  let headerGroups = $state<PickerGroup[]>([]);
+  let headerTriggerLabel = $state('Đang tải…');
+  let headerThinking = $state('minimal');
+
+  // Top bar only: keep the thinking badge compact so the model name keeps priority.
+  const THINKING_SHORT_LABELS: Record<string, string> = {
+    minimal: 'Min',
+    low: 'Low',
+    medium: 'Med',
+    high: 'High',
+    xhigh: 'XHigh',
+  };
+  function thinkingShortLabel(v: string): string {
+    return THINKING_SHORT_LABELS[v] || v;
+  }
+
+  function badgesFor(modelId: string): { text: string; cls: string }[] {
+    const out: { text: string; cls: string }[] = [];
+    const w = window as any;
+    let meta: any = null;
+    try { meta = w.getModelMeta?.(modelId)?.model || null; } catch { meta = null; }
+    const id = String(modelId || '').toLowerCase();
+    const modalities = Array.isArray(meta?.inputModalities) ? meta.inputModalities : [];
+    const vision = modalities.includes('image') || /(gemini|gpt-4o|gpt-5|claude|qwen.*vl|llama.*vision|nemotron.*vl)/.test(id);
+    if (vision) out.push({ text: 'Vision', cls: 'b-vision' });
+    const reasoning = !!meta && (Array.isArray(meta.thinkingLevels) || !!meta.reasoning || !!meta.reasoningBudgets || (Array.isArray(meta.levels) && meta.noReasoning !== true) || !!meta.nvThinking);
+    const reasoningById = /(thinking|reason|deepseek|qwq|nemotron|hydrogen|gemini-(3\.[678]|4))\b/.test(id);
+    if (reasoning || reasoningById) out.push({ text: 'Reasoning', cls: 'b-reason' });
+    if (/(flash|lite|lightning|bolt|mini|nano|small|free|e[0-9]b|a[0-9]+b)/.test(id)) out.push({ text: 'Fast', cls: 'b-fast' });
+    return out.slice(0, 3);
+  }
+
+  function snapshotHeader() {
+    const sel = headerModelSelect;
+    if (!sel) return;
+    const opt = sel.options[sel.selectedIndex];
+    headerTriggerLabel = opt ? opt.textContent.trim() : 'Chọn model';
+    syncThinkingFromMain();
+  }
+
+  function rebuildHeader() {
+    const sel = headerModelSelect;
+    if (!sel) return;
+    const next: PickerGroup[] = [];
+    const pushItem = (o: HTMLOptionElement, provider: string) => ({
+      value: o.value, label: o.textContent.trim(), provider, badges: badgesFor(o.value),
+    });
+    Array.from(sel.children).forEach(child => {
+      if (child.tagName === 'OPTGROUP') {
+        const og = child as HTMLOptGroupElement;
+        const items = Array.from(og.querySelectorAll('option')).map(o => pushItem(o as HTMLOptionElement, (o as HTMLOptionElement).dataset.provider || ''));
+        next.push({ label: og.label.replace(/^[^\p{L}\p{N}]+/u, '').trim() || og.label, count: items.length, items });
+      } else if (child.tagName === 'OPTION') {
+        const o = child as HTMLOptionElement;
+        let g = next.find(x => x.label === 'Khác');
+        if (!g) { g = { label: 'Khác', count: 0, items: [] }; next.push(g); }
+        g.items.push(pushItem(o, o.dataset.provider || ''));
+        g.count = g.items.length;
+      }
+    });
+    headerGroups = next;
+    snapshotHeader();
+  }
+
+  function selectHeaderModel(value: string, provider: string) {
+    const sel = headerModelSelect;
+    if (!sel) return;
+    const opts = Array.from(sel.options);
+    const match = opts.find(o => o.value === value && (!provider || o.dataset.provider === provider)) || opts.find(o => o.value === value);
+    if (!match) return;
+    sel.selectedIndex = opts.indexOf(match);
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    snapshotHeader();
+    closeHeaderPicker();
+    const w = window as any;
+    if (typeof w.renderKeyPoolMenu === 'function') w.renderKeyPoolMenu();
+  }
+
+  function openHeaderPicker() { headerPickerOpen = true; rebuildHeader(); syncThinkingFromMain(); }
+  function closeHeaderPicker() { headerPickerOpen = false; }
+  function toggleHeaderPicker() { if (headerPickerOpen) closeHeaderPicker(); else openHeaderPicker(); }
+
+  function syncThinkingFromMain() {
+    const el = document.getElementById('thinking-level') as HTMLSelectElement | null;
+    if (el) headerThinking = el.value || headerThinking;
+  }
+  function onHeaderThinkingChange(e: Event) {
+    const v = (e.target as HTMLSelectElement).value;
+    headerThinking = v;
+    const el = document.getElementById('thinking-level') as HTMLSelectElement | null;
+    if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+
+  $effect(() => {
+    let mo: MutationObserver | null = null;
+    let tries = 0;
+    let stop = false;
+    const attach = () => {
+      if (stop) return;
+      const sel = document.getElementById('model-select') as HTMLSelectElement | null;
+      if (!sel) { if (tries++ < 50) setTimeout(attach, 100); return; }
+      headerModelSelect = sel;
+      rebuildHeader();
+      mo = new MutationObserver(() => rebuildHeader());
+      mo.observe(sel, { childList: true, subtree: true });
+      sel.addEventListener('change', snapshotHeader);
+      const tl = document.getElementById('thinking-level') as HTMLSelectElement | null;
+      if (tl) {
+        syncThinkingFromMain();
+        tl.addEventListener('change', syncThinkingFromMain);
+      }
+    };
+    attach();
+    (window as any).__jarvisRefreshHeaderModelPicker = snapshotHeader;
+    (window as any).__jarvisRefreshHeaderThinking = () => { syncThinkingFromMain(); };
+    return () => {
+      stop = true;
+      if (mo) mo.disconnect();
+      const sel = document.getElementById('model-select') as HTMLSelectElement | null;
+      if (sel) sel.removeEventListener('change', snapshotHeader);
+      const tl = document.getElementById('thinking-level') as HTMLSelectElement | null;
+      if (tl) tl.removeEventListener('change', syncThinkingFromMain);
+      delete (window as any).__jarvisRefreshHeaderModelPicker;
+      delete (window as any).__jarvisRefreshHeaderThinking;
+    };
+  });
+
+  $effect(() => {
+    if (!headerPickerOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      const root = document.getElementById('header-model-picker');
+      if (root && !root.contains(e.target as Node)) closeHeaderPicker();
+    };
+    document.addEventListener('click', onDoc, true);
+    return () => document.removeEventListener('click', onDoc, true);
+  });
 </script>
 
         <header class="main-header">
           <div class="header-left">
-            <button id="toggle-sidebar-btn" class="icon-btn mobile-only" aria-label="Mở Sidebar" title="Mở Sidebar">
+            <button id="toggle-sidebar-btn" class="icon-btn" aria-label="Mở Sidebar" title="Mở Sidebar">
               <svg class="icon" viewBox="0 0 24 24"><use href="#i-menu" /></svg>
             </button>
-            <div class="header-brand">
-              <span class="header-brand-name">Jarvis AI</span>
-              <span class="pulse-dot" title="Hệ thống trực tuyến"></span>
-              <span class="version-badge mobile-hidden" title="Phiên bản ứng dụng">v{appVersion}</span>
+          </div>
+
+          <div class="header-center">
+            <div class="model-picker header-model-picker" id="header-model-picker">
+              <button
+                type="button"
+                id="header-model-trigger"
+                class="model-picker-trigger header-model-trigger"
+                aria-haspopup="listbox"
+                aria-expanded={headerPickerOpen}
+                aria-controls="header-model-popover"
+                onclick={toggleHeaderPicker}
+              >
+                <span class="model-picker-label">{headerTriggerLabel}</span>
+                <span id="header-thinking-badge" class="header-thinking-badge" aria-label="Mức suy luận hiện tại">{thinkingShortLabel(headerThinking)}</span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-chevron-down" /></svg>
+              </button>
+              <div
+                id="header-model-popover"
+                class="model-picker-popover header-model-popover"
+                class:open={headerPickerOpen}
+                role="dialog"
+                tabindex="-1"
+                aria-label="Chọn model chat"
+                onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeHeaderPicker(); } }}
+              >
+                <div class="model-picker-status">
+                  <span>Google: {(() => {
+                    try {
+                      let n = 0;
+                      for (let i = 1; i <= 10; i++) {
+                        const k = (window as any).localStorage?.getItem(`jarvis_api_${i}`) || '';
+                        if (k.trim()) n++;
+                      }
+                      return n;
+                    } catch { return 0; }
+                  })()} key</span>
+                  <span class="model-picker-count">{headerGroups.reduce((n, g) => n + g.items.length, 0)} model</span>
+                </div>
+                <div id="header-model-list" class="model-picker-list" role="listbox" aria-label="Danh sách model">
+                  {#each headerGroups as g (g.label)}
+                    <div class="mp-group-label">{g.label} <span class="mp-group-count">({g.items.length})</span></div>
+                    {#each g.items as it (it.provider + '::' + it.value)}
+                      <button
+                        type="button"
+                        class="model-picker-item"
+                        role="option"
+                        aria-selected={it.value === headerModelSelect?.value}
+                        onclick={() => selectHeaderModel(it.value, it.provider)}
+                      >
+                        <span class="mp-item-label">{it.label}</span>
+                        <span class="mp-badges">
+                          {#each it.badges as b (b.text)}
+                            <span class="mbadge {b.cls}">{b.text}</span>
+                          {/each}
+                        </span>
+                      </button>
+                    {/each}
+                  {/each}
+                </div>
+                <div class="header-thinking-row">
+                  <label for="header-thinking-level" class="field-label">Mức suy luận:</label>
+                  <select
+                    id="header-thinking-level"
+                    class="modern-select"
+                    bind:value={headerThinking}
+                    onchange={onHeaderThinkingChange}
+                  >
+                    <option value="minimal">Min (Tối thiểu)</option>
+                    <option value="low">Low (Thấp)</option>
+                    <option value="medium">Med (Chuẩn)</option>
+                    <option value="high">High (Sâu)</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="header-right">
+            <!-- NEW CHAT (Gemini top bar) -->
+            <button
+              id="btn-new-chat"
+              class="icon-btn"
+              type="button"
+              onclick={() => (window as any).newSess?.()}
+              title="Phiên chat mới"
+              aria-label="Phiên chat mới"
+            >
+              <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+            </button>
             <!-- Nút dùng nhiều nhất trên mobile giữ nguyên vị trí (không bao giờ bị đưa vào menu "...") -->
             <!-- CLOUD SYNC HEADER BUTTON (DESKTOP ONLY - ON MOBILE IT IS ON THE INPUT TOOLBAR) -->
             <button
@@ -65,19 +291,6 @@
               <span class="mobile-hidden">Trí nhớ</span>
             </button>
 
-            <!-- THEME BUTTON -->
-            <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon" /></svg>
-              <span class="mobile-hidden">Tự động</span>
-            </button>
-
-            <!-- QUICK COMMAND PALETTE BUTTON -->
-            <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap" /></svg>
-              <span class="mobile-hidden">Lệnh</span>
-              <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd>
-            </button>
-
             <!-- MENU "..." CHỨA CÁC NÚT ÍT DÙNG (hiện ra khi bấm) -->
             <div class="header-more-wrap">
               <button
@@ -92,6 +305,19 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-more" /></svg>
               </button>
               <div id="header-more-panel" class="header-more-panel">
+                <!-- THEME BUTTON -->
+                <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon" /></svg>
+                  <span class="mobile-hidden">Tự động</span>
+                </button>
+
+                <!-- QUICK COMMAND PALETTE BUTTON -->
+                <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap" /></svg>
+                  <span class="mobile-hidden">Lệnh</span>
+                  <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd>
+                </button>
+
                 <!-- LIVE TRANSLATE DUAL SCREEN BUTTON -->
                 <button
                   id="btn-open-live-translate"
@@ -167,8 +393,8 @@
           </div>
         </header>
 
-        <!-- MULTI TABS CONTAINER -->
-        <div id="tabs-container"></div>
+        <!-- MULTI TABS CONTAINER (removed in UI slice 2; kept hidden for compat) -->
+        <div id="tabs-container" style="display: none"></div>
 
         <!-- CHAT MESSAGE LIST -->
         <div id="chat-container"></div>

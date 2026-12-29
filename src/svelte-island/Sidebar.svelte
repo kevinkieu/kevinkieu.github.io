@@ -305,7 +305,7 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message" /></svg>
               Phiên Hội Thoại
             </div>
-            <select id="session-select" class="modern-select">
+            <select id="session-select" class="modern-select" style="display: none">
               {#if sessionOptions.length === 0}
                 <option value="">(Không có phiên khớp)</option>
               {:else}
@@ -314,6 +314,18 @@
                 {/each}
               {/if}
             </select>
+            <div id="session-list" class="session-list" role="list">
+              {#each sessionOptions as opt (opt.id)}
+                <button
+                  type="button"
+                  class="session-list-item"
+                  class:active={opt.id === sessionStore.activeId}
+                  onclick={() => window.switchSess?.(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              {/each}
+            </div>
 
             <!-- COLOR TAG SELECTOR ROW -->
             <div class="color-row">
@@ -388,96 +400,21 @@
               Kho tri thức
             </button>
 
-            <!-- GEMINI MODEL SELECT + MODEL PICKER POPOVER -->
-            <div class="field-block model-picker" id="model-picker">
-              <span class="field-label">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-bot" /></svg>
-                Model chat chính:
-              </span>
-              <!-- select gốc (ẩn) — nguồn state/persistence/event cho mọi module cũ -->
+            <!-- Hidden source selects kept for compatibility (selectors moved to top bar) -->
+            <div style="display: none">
               <select id="model-select" class="modern-select model-select-native" aria-label="Model chat chính" tabindex="-1">
                 <!-- Options được render động bởi js/dynamic-providers.js từ model-registry.js -->
               </select>
-              <button
-                type="button"
-                id="model-picker-trigger"
-                class="model-picker-trigger"
-                aria-haspopup="listbox"
-                aria-expanded={pickerOpen}
-                aria-controls="model-picker-popover"
-                onclick={togglePicker}
-              >
-                <span class="model-picker-label">{triggerLabel}</span>
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-chevron-down" /></svg>
-              </button>
-              <div
-                id="model-picker-popover"
-                class="model-picker-popover"
-                class:open={pickerOpen}
-                role="dialog"
-                tabindex="-1"
-                aria-label="Chọn model chat"
-                onkeydown={onPickerKeydown}
-              >
-                <div class="model-picker-status">
-                  <span>Google: {googleKeyCount()} key</span>
-                  <span class="model-picker-count">{groups.reduce((n, g) => n + g.items.length, 0)} model</span>
-                </div>
-                <div id="model-picker-list" class="model-picker-list" role="listbox" aria-label="Danh sách model">
-                  {#each groups as g (g.label)}
-                    <div class="mp-group-label">{g.label} <span class="mp-group-count">({g.items.length})</span></div>
-                    {#each g.items as it (it.provider + '::' + it.value)}
-                      <button
-                        type="button"
-                        class="model-picker-item"
-                        role="option"
-                        aria-selected={it.value === modelSelect?.value}
-                        onclick={() => selectModel(it.value, it.provider)}
-                      >
-                        <span class="mp-item-label">{it.label}</span>
-                        <span class="mp-badges">
-                          {#each it.badges as b (b.text)}
-                            <span class="mbadge {b.cls}">{b.text}</span>
-                          {/each}
-                        </span>
-                      </button>
-                    {/each}
-                  {/each}
-                </div>
-              </div>
-            </div>
-
-            <!-- ENGINE & THINKING -->
-            <div class="field-block">
-              <span class="field-label">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-bolt" /></svg>
-                Động cơ AI (Engine):
-              </span>
               <select id="engine-select" class="modern-select">
                 <option value="stream" selected>Chuẩn — tự xoay key &amp; thử lại</option>
                 <option value="interactions">Nâng cao — giữ phiên phía Google</option>
               </select>
-            </div>
-
-            <div class="field-block">
-              <span class="field-label">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
-                Mức suy luận:
-              </span>
               <select id="thinking-level" class="modern-select">
                 <option value="minimal" selected>Min (Tối thiểu)</option>
                 <option value="low">Low (Thấp)</option>
                 <option value="medium">Med (Chuẩn)</option>
                 <option value="high">High (Sâu)</option>
               </select>
-            </div>
-
-            <!-- KEY POOL: 1 menu dùng chung, tự đổi danh sách key theo nền tảng của model đang chọn -->
-            <div class="field-block">
-              <span class="field-label" id="key-pool-label">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-key" /></svg>
-                Google API Key:
-              </span>
               <select id="key-pool-select" class="modern-select">
                 <option value="auto">Tự động xoay tua</option>
               </select>

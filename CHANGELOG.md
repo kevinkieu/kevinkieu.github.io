@@ -1,3 +1,97 @@
+## 2026-12-29 — Fix top bar model selector overlap (ellipsis)
+
+- **Thay đổi**: Sửa chồng lấn tên model và nhãn mức suy luận (`Low`) trên thanh trên cùng ở rộng
+  360px: `.model-picker-label` trong `.header-model-trigger` quay về `overflow: hidden` +
+  `text-overflow: ellipsis` (thay vì `overflow: visible`/`clip`), nên tên model một dòng và cắt với
+  dấu ba chấm, nhãn suy luận giữ dạng pill riêng không bị đè. Giữ danh sách model sidebar và 3 nút.
+- **File**: `css/style.css` (đồng bộ `android/app/src/main/assets/css/style.css`).
+- **Kiểm chứng**: Playwright visual regression (cập nhật baseline),
+  `npm run sync-assets`/`check-assets`.
+
+## 2026-12-29 — UI slice 2 + top bar declutter (Gemini-like)
+
+- **Thay đổi**: Top bar chỉ còn nút sidebar, bộ chọn model rộng (hiện đầy đủ tên) và menu "…";
+  chuyển nút theme và nút lệnh nhanh (Ctrl+K) vào menu "…", giữ nguyên chức năng. Sidebar bỏ các
+  dropdown model/thinking/engine/key pool và thanh tab trình duyệt; thêm danh sách phiên cuộn, phiên
+  đang mở được highlight, nút thêm/đổi tên/xóa vẫn truy cập được; giữ 3 nút tròn cuối sidebar. Ẩn
+  `#tabs-container` để tương thích ngược. Chốt canh khởi động đổi sang kiểm tra `#session-list` thay
+  `#session-select` đã ẩn, tránh ép hiện lại dropdown cũ.
+- **File**: `src/svelte-island/ChatView.svelte`, `src/svelte-island/Sidebar.svelte`,
+  `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test` 489/489 (56 file), `npm run typecheck` 0 lỗi/cảnh báo,
+  `npm run build:web`, `npm run sync-assets`/`check-assets`.
+
+## 2026-12-29 — Dropdown positioning + top bar thinking label (phone test)
+
+- **Thay đổi**: Sửa dropdown model top bar trên điện thoại: panel dùng `position: fixed`, canh giữa
+  viewport bằng `left: 50%` + `transform: translateX(-50%)`, `max-width: 92vw`,
+  `min-width: min(320px, 92vw)` và canh dưới header; không còn lệch trái/cắt mép màn hình. Rút gọn
+  badge mức suy luận ở top bar còn `Min`/`Low`/`Med`/`High` (không kèm bản dịch) để tên model được
+  ưu tiên không bị cắt thành `G...`. Giữ nguyên 3 nút tròn ở cuối sidebar.
+- **File**: `src/svelte-island/ChatView.svelte`, `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test`, `npm run typecheck`, `npm run build:island`,
+  `npm run sync-assets`/`check-assets`.
+
+## 2026-12-29 — UI slice 1 dropdown fixes (phone test)
+
+- **Thay đổi**: Sửa defect dropdown top bar từ test điện thoại: panel model rộng hơn (min 320px, max
+  92vw), tên model hiển thị đầy đủ, badge không bị cắt; hiển thị mức suy luận hiện tại ở top bar
+  (badge cạnh tên model) và trạng thái chọn trong panel; đồng bộ/persist mức suy luận theo phiên và
+  khôi phục khi mở lại. Giữ 3 nút tròn sidebar.
+- **File**: `src/svelte-island/ChatView.svelte`, `js/session-manager.js`,
+  `js/app-search-bootstrap-controller.js`, `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test`, `npm run typecheck`, `npm run build:island`,
+  `npm run sync-assets`/`check-assets`.
+
+## 2026-12-29 — UI redo slice 1: Gemini-style top bar
+
+- **Thay đổi**: Làm mới thanh top bar theo Google Gemini app: bên trái nút mở sidebar; giữa là tên
+  model hiện tại + chevron, bấm mở dropdown chọn model và mức suy luận (đồng bộ với
+  `#model-select`/`#thinking-level` hiện có); bên phải nút phiên chat mới + menu "…" (overflow, giữ
+  các nút cũ bên trong). Giữ nguyên 3 nút tròn ở cuối sidebar. Chưa gỡ tabs (slice 2).
+- **File**: `src/svelte-island/ChatView.svelte`, `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test` 489/489 (56 file), `npm run typecheck` 0 lỗi/cảnh báo,
+  `npm run build:island`, `npm run sync-assets`/`check-assets` OK.
+
+## 2026-12-27 — Watchdogs check real visibility (Android blank screen v1.1.345)
+
+- **Bug**: Blank screen on Android APK v1.1.345: watchdogs only checked that
+  `#session-select`/`#chat-container` existed, so they reported ready even when the elements were
+  hidden or had zero size; the 8s diagnostics overlay therefore never appeared.
+- **Fix**: Inline diagnostics `readyCheck` and boot watchdog `uiReady` now verify real visibility
+  (not hidden, `display`/`visibility` not none/hidden, opacity not 0, and width/height > 0 via
+  `offsetWidth/offsetHeight`/`getBoundingClientRect`). When elements exist but are hidden/zero-size,
+  attempt to force them visible (remove `hidden`, restore `display`/`visibility`/`opacity`, set
+  `minWidth/minHeight`, unhide `#chat-view-root`/`.main-content`) before declaring failure.
+  Diagnostics overlay and retry button are retained.
+- **Files**: `index.html` (inline diagnostics + boot watchdog), mirrored to
+  `android/app/src/main/assets/index.html` via `npm run sync-assets`.
+- **Tests**: `npm test` 489/489 pass (56 files). E2E not run in this environment (Playwright browser
+  launch issue); existing boot specs remain compatible with the new visibility checks.
+- **Context files updated**: CHANGELOG.md, summary.md.
+
+## 2026-12-26 — Startup diagnostics overlay + stale-asset cache fix (Android blank screen)
+
+- **Bug**: After splash hides (3s hard cap), main UI stays blank and even the 5s error/retry box
+  from 33a5bd6 does not appear on Android APK v1.1.344. Suggests startup code never runs or fails
+  before the watchdog is armed, likely stale immutable-cached JS/CSS served after APK update (lazy
+  modules keep fixed `?v=1`) plus no on-device diagnostic.
+- **Fix**:
+  - `index.html`: add a last-resort startup diagnostics overlay armed by an inline classic script in
+    `<head>` _before_ any module loads. It captures `window.onerror` + `unhandledrejection`, logs
+    milestones with timestamps, polls for `#session-select`/`#chat-container` (or
+    `__jarvisMarkReady`), and renders an on-screen log + "Tải lại" button if not ready within 8s. No
+    bundle dependency.
+  - `js/app-search-bootstrap-controller.js`: `__bootstrapLoadSess` now marks ready / logs milestones
+    on success/error instead of only `.catch` (preserves retry UI).
+  - `MainActivity.kt` `shouldInterceptRequest`: drop `immutable` + 1-year max-age for
+    `.js/.mjs/.css/.woff2` (now `public, max-age=0, must-revalidate`) and add `no-store` for
+    `.html`, so WebView revalidates local assets after APK update.
+- **Tests/build**: `npm test` 489/489 (56 file); `npm run typecheck` 0; `npm run build:web` OK
+  (cache 218→219, bundle 393.0 KB); `check-bundle` JS 1034.2 KB / budget 1100 KB OK; `check-assets`
+  OK (206 file); `check-models`, `check-map` OK. Synced Android assets (2 file).
+- **Context files updated**: CHANGELOG.md, TODO.md, summary.md, boicanhduan.json.
+
 ## 2026-12-26 — Fix boot/render stall on Android: IndexedDB hang timeout + 5s error/retry UI
 
 - **Bug**: Splash disappears via 3s failsafe but main UI stays blank (dark) on cold start/resume.
