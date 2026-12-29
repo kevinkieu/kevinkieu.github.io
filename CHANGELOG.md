@@ -1,3 +1,13 @@
+## 2026-12-29 — UI redo slice 1: Gemini-style top bar
+
+- **Thay đổi**: Làm mới thanh top bar theo Google Gemini app: bên trái nút mở sidebar; giữa là tên
+  model hiện tại + chevron, bấm mở dropdown chọn model và mức suy luận (đồng bộ với
+  `#model-select`/`#thinking-level` hiện có); bên phải nút phiên chat mới + menu "…" (overflow, giữ
+  các nút cũ bên trong). Giữ nguyên 3 nút tròn ở cuối sidebar. Chưa gỡ tabs (slice 2).
+- **File**: `src/svelte-island/ChatView.svelte`, `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test` 489/489 (56 file), `npm run typecheck` 0 lỗi/cảnh báo,
+  `npm run build:island`, `npm run sync-assets`/`check-assets` OK.
+
 ## 2026-12-27 — Watchdogs check real visibility (Android blank screen v1.1.345)
 
 - **Bug**: Blank screen on Android APK v1.1.345: watchdogs only checked that
