@@ -823,7 +823,7 @@
   .header-center .model-picker {
     position: relative;
     width: 100%;
-    max-width: 300px;
+    max-width: 520px;
   }
   .header-center .model-picker-popover {
     position: fixed;
@@ -850,6 +850,9 @@
   .header-center .model-picker-trigger .model-picker-label {
     flex: 1 1 auto;
     min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
   }
   .header-center .model-picker-trigger {
     width: 100%;
@@ -4319,6 +4322,30 @@
   }
   .sidebar-section-grow {
     flex: 1;
+  }
+  .session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    max-height: 40vh;
+    padding: 4px 0;
+  }
+  .session-list-item {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .session-list-item.active {
+    border-color: var(--primary);
+    background: var(--primary-container);
+    color: var(--primary);
+    font-weight: 600;
   }
   .color-row {
     display: flex;

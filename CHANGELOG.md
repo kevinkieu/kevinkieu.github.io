@@ -1,3 +1,16 @@
+## 2026-12-29 — UI slice 2 + top bar declutter (Gemini-like)
+
+- **Thay đổi**: Top bar chỉ còn nút sidebar, bộ chọn model rộng (hiện đầy đủ tên) và menu "…";
+  chuyển nút theme và nút lệnh nhanh (Ctrl+K) vào menu "…", giữ nguyên chức năng. Sidebar bỏ các
+  dropdown model/thinking/engine/key pool và thanh tab trình duyệt; thêm danh sách phiên cuộn, phiên
+  đang mở được highlight, nút thêm/đổi tên/xóa vẫn truy cập được; giữ 3 nút tròn cuối sidebar. Ẩn
+  `#tabs-container` để tương thích ngược. Chốt canh khởi động đổi sang kiểm tra `#session-list` thay
+  `#session-select` đã ẩn, tránh ép hiện lại dropdown cũ.
+- **File**: `src/svelte-island/ChatView.svelte`, `src/svelte-island/Sidebar.svelte`,
+  `css/style.css`; build island + sync assets.
+- **Kiểm chứng**: `npm test` 489/489 (56 file), `npm run typecheck` 0 lỗi/cảnh báo,
+  `npm run build:web`, `npm run sync-assets`/`check-assets`.
+
 ## 2026-12-29 — Dropdown positioning + top bar thinking label (phone test)
 
 - **Thay đổi**: Sửa dropdown model top bar trên điện thoại: panel dùng `position: fixed`, canh giữa

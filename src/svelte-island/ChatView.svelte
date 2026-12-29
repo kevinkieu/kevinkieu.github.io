@@ -291,19 +291,6 @@
               <span class="mobile-hidden">Trí nhớ</span>
             </button>
 
-            <!-- THEME BUTTON -->
-            <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon" /></svg>
-              <span class="mobile-hidden">Tự động</span>
-            </button>
-
-            <!-- QUICK COMMAND PALETTE BUTTON -->
-            <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap" /></svg>
-              <span class="mobile-hidden">Lệnh</span>
-              <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd>
-            </button>
-
             <!-- MENU "..." CHỨA CÁC NÚT ÍT DÙNG (hiện ra khi bấm) -->
             <div class="header-more-wrap">
               <button
@@ -318,6 +305,19 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-more" /></svg>
               </button>
               <div id="header-more-panel" class="header-more-panel">
+                <!-- THEME BUTTON -->
+                <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon" /></svg>
+                  <span class="mobile-hidden">Tự động</span>
+                </button>
+
+                <!-- QUICK COMMAND PALETTE BUTTON -->
+                <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap" /></svg>
+                  <span class="mobile-hidden">Lệnh</span>
+                  <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd>
+                </button>
+
                 <!-- LIVE TRANSLATE DUAL SCREEN BUTTON -->
                 <button
                   id="btn-open-live-translate"
@@ -393,8 +393,8 @@
           </div>
         </header>
 
-        <!-- MULTI TABS CONTAINER -->
-        <div id="tabs-container"></div>
+        <!-- MULTI TABS CONTAINER (removed in UI slice 2; kept hidden for compat) -->
+        <div id="tabs-container" style="display: none"></div>
 
         <!-- CHAT MESSAGE LIST -->
         <div id="chat-container"></div>
