@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 
 const imageGenSrc = fs.readFileSync(path.resolve('js/image-gen.js'), 'utf8');
+const imageGenCss = fs.readFileSync(path.resolve('css/image-gen.css'), 'utf8');
 const chatRenderSrc = fs.readFileSync(path.resolve('js/chat-render.js'), 'utf8');
 
 function loadImageGen() {
@@ -266,5 +267,21 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     const modal = document.getElementById('image-gen-modal');
     expect(modal).toBeTruthy();
     expect(modal.classList.contains('open')).toBe(true);
+  });
+
+  it('uses theme-aware tokens for dialog text, prompt and aspect buttons', () => {
+    expect(imageGenCss).not.toMatch(/var\(--text\s*[,)]/);
+    expect(imageGenCss).not.toContain('var(--input-bg');
+    const block = selector => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = imageGenCss.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      return match ? match[1] : '';
+    };
+    expect(block('.image-gen-dialog')).toMatch(/color:\s*var\(--text-main/);
+    expect(block('.image-gen-prompt')).toMatch(/color:\s*var\(--text-main/);
+    expect(block('.image-gen-prompt')).toMatch(/background:\s*var\(--bg-input/);
+    expect(block('.image-gen-aspect')).toMatch(/color:\s*var\(--text-main/);
+    expect(block('.image-gen-aspect')).toMatch(/background:\s*var\(--bg-input/);
+    expect(block('.image-gen-aspect.active')).toMatch(/background:\s*var\(--primary-container/);
   });
 });

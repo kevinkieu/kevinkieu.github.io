@@ -45,3 +45,6 @@
   thành nút tròn thứ 4 2: 3: - **Thay đổi**: G…
 - [2026-12-30] Tool edit failed: Could not find oldString in boicanhduan.json. It must match
   exactly, including whitespace and indentation.
+- [2026-12-30] Tool read failed: File not found: /home/kevin/Huan Projects/Jarvis
+  AI/playwright.config.ts Did you mean one of these? /home/kevin/Huan Projects/Jarvis
+  AI/playwright.config.mjs
