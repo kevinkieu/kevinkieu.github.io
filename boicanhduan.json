@@ -106,7 +106,8 @@
         "css/translate.css": "Style trình phiên dịch 2 màn hình; #translate-svelte-root flex-column/flex:1/min-width:0/min-height:0/width:100% giữ geometry trong native dialog.",
         "css/rag.css": "Style knowledge/RAG/tìm kiếm.",
         "css/medication.css": "Style modal Nhắc thuốc Max (Max Care): overlay, tabs, thẻ thuốc, form, lịch sử, tủ thuốc; flex/min-height 0 + align-items:center cho Svelte root để nội dung cuộn đúng và căn giữa trong dialog.",
-        "css/theme-packs.css": "Theme Studio preset packs + wallpaper (P1 slice 1+2): CSS token overrides theo data-theme-pack (default/minimal/cyberpunk/nature/pastel/amoled/sepia/dynamic) cho light/dark/amoled/sepia, UI cards .theme-pack-*; lớp #wallpaper-layer fixed sau app (dim overlay, blur thật chỉ desktop >768px, mobile <=768px tắt filter hoàn toàn), reduced-motion và UI điều khiển ảnh nền .wallpaper-*."
+        "css/theme-packs.css": "Theme Studio preset packs + wallpaper (P1 slice 1+2): CSS token overrides theo data-theme-pack (default/minimal/cyberpunk/nature/pastel/amoled/sepia/dynamic) cho light/dark/amoled/sepia, UI cards .theme-pack-*; lớp #wallpaper-layer fixed sau app (dim overlay, blur thật chỉ desktop >768px, mobile <=768px tắt filter hoàn toàn), reduced-motion và UI điều khiển ảnh nền .wallpaper-*.",
+        "css/image-gen.css": "Style modal Tạo ảnh SenseNova, ảnh tham chiếu (preview + nút xoá), spinner loading, lightbox xem ảnh đầy đủ, khối ảnh + thumbnail tham chiếu trong bong bóng chat."
       }
     },
     {
@@ -217,7 +218,8 @@
         "js/crypto/key-storage.js": "Encrypted key storage adapter (Phase 1.1).",
         "js/storage/migration-importer.js": "One-shot importer IndexedDB -> SQLite (Phase 1.2).",
         "js/storage/session-store.js": "Session store strangler shim IDB<->SQLite (Phase 1.3b).",
-        "js/fact-check.js": "Fact-check pipeline: claim extraction (Gemini Flash Lite) -> web search (executeLiveSearch) -> verdict badge (supported/contradicted/unverified) với nguồn. Pure logic + orchestration UI; module lazy factcheck ?v=2; cờ jarvis_fact_check_enabled. Wave 2A: normalizeFactCheck (lọc nguồn http(s), verdict lạ -> unverified, dữ liệu hỏng bỏ qua) + saveFactCheckResult gắn msg.factCheck và lưu cùng session qua saveToDB (IndexedDB + SQLite song song + fast-boot snapshot)."
+        "js/fact-check.js": "Fact-check pipeline: claim extraction (Gemini Flash Lite) -> web search (executeLiveSearch) -> verdict badge (supported/contradicted/unverified) với nguồn. Pure logic + orchestration UI; module lazy factcheck ?v=2; cờ jarvis_fact_check_enabled. Wave 2A: normalizeFactCheck (lọc nguồn http(s), verdict lạ -> unverified, dữ liệu hỏng bỏ qua) + saveFactCheckResult gắn msg.factCheck và lưu cùng session qua saveToDB (IndexedDB + SQLite song song + fast-boot snapshot).",
+        "js/image-gen.js": "Tạo ảnh SenseNova U1.6 Lite (lazy module): modal prompt + tỷ lệ 1:1/9:16/16:9 và 2K (2048x2048, 1536x2720, 2720x1536) + upload nhiều ảnh tham chiếu (preview, nút xoá; có ảnh thì POST /v1/images/edits images:[{image_url}] prompt_extend, không ảnh thì /v1/images/generations; watermark:false, b64_json PNG), xoay key SenseNova, loading/result viewer ảnh đầy đủ, tải ảnh, lưu msg.image (kèm referenceImages) vào lịch sử phiên, lệnh /image, nút Tạo ảnh trong ChatView."
       }
     },
     {
@@ -433,7 +435,8 @@
         "test/dynamic-color.test.js": "P1 slice 2: unit test pure logic Dynamic Color — parse/chuyển đổi màu, contrastRatio WCAG, ensureContrast chỉnh lightness đủ 4.5, extractPalette từ pixel RGBA tổng hợp (bỏ alpha trong suốt, chọn seed bão hoà), derive theme tokens light/dark đạt tương phản, round-trip config theme pack + buildDynamicCSS + validate palette/wallpaper.",
         "test/medication-alarm.test.js": "Regression tests cho logic đặt báo thức thuốc (MedicationAlarmReceiver/MainActivity): 22 test phủ calculateNextTriggerTime (hôm nay vs ngày mai), request code consistency (cùng medId+thời gian → cùng mã), battery optimization check, time validation, snooze calculation — pure-logic mirror, không cần Android runtime.",
         "test/medication-recurrence.test.js": "Unit/regression tests cho js/medication-recurrence.js: dữ liệu cũ mặc định daily, once (đúng ngày giờ, đã qua → null tự tắt), interval mỗi N ngày + startDate (biên tháng/năm/năm nhuận), weekdays Mon-Sun (ISO 1..7, Chủ nhật, chỉ Thứ 2), tóm tắt lịch tiếng Việt và fallback dữ liệu lỗi.",
-        "test/send-scope.test.js": "Regression test (Vitest, 12 tests) cho lỗi TDZ 'currentContent is not defined' ở send engines Gemini: kiểm tra tĩnh rằng đúng 1 khai báo `let currentContent` mỗi file engine và đặt TRƯỚC khối `try {`; không còn `state.startTime` (property không tồn tại); `startTime`/`performance` được forward từ send-pipeline → send-google-backend → send-interactions-engine."
+        "test/send-scope.test.js": "Regression test (Vitest, 12 tests) cho lỗi TDZ 'currentContent is not defined' ở send engines Gemini: kiểm tra tĩnh rằng đúng 1 khai báo `let currentContent` mỗi file engine và đặt TRƯỚC khối `try {`; không còn `state.startTime` (property không tồn tại); `startTime`/`performance` được forward từ send-pipeline → send-google-backend → send-interactions-engine.",
+        "test/image-gen.test.js": "Unit test jsdom cho module tạo ảnh SenseNova: endpoint/size 2K/Bearer, watermark:false, /images/edits với ảnh tham chiếu, preview/xoá ảnh, lưu lịch sử, render ảnh + thumbnail trong chat, toast lỗi, modal."
       }
     },
     {

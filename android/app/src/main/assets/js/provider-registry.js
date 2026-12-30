@@ -12,6 +12,7 @@
     GEMINI: 'gemini',
     OPENAI_COMPAT: 'openai_compat',
     EXPERIENTIAL_LABS: 'explabs',
+    IMAGE_GEN: 'image_gen',
   };
 
   // --- ICON / MÀU MẶC ĐỊNH ---
@@ -21,6 +22,7 @@
     openrouter: '🛰️',
     cohere: '🤝',
     explabs: '🌐',
+    sensenova: '🎨',
   };
 
   // --- REGISTRY CHÍNH ---
@@ -347,6 +349,29 @@
         },
       ],
     },
+
+    sensenova: {
+      id: 'sensenova',
+      label: 'SenseNova (Tạo ảnh)',
+      type: PROVIDER_TYPE.IMAGE_GEN,
+      baseUrl: 'https://token.sensenova.ai/v1',
+      keyCount: 3,
+      keyPrefix: 'jarvis_sensenova_keys',
+      keyNamePrefix: 'jarvis_sensenova_keys_name',
+      usagePrefix: 'jarvis_sensenova_usage',
+      icon: '🎨',
+      extraHeaders: null,
+      includeReasoning: false,
+      unsupportedParams: [],
+      reasoningEffortParam: '',
+      models: [
+        {
+          id: 'sensenova-u1.6-lite',
+          label: 'SenseNova U1.6 Lite (Tạo ảnh)',
+          inputModalities: ['text'],
+        },
+      ],
+    },
   };
 
   // --- HELPER FUNCTIONS ---
@@ -495,6 +520,7 @@
     const models = {};
 
     Object.values(PROVIDER_REGISTRY).forEach(p => {
+      if (p.type === PROVIDER_TYPE.IMAGE_GEN) return;
       providers[p.id] = {
         id: p.id,
         label: p.label,

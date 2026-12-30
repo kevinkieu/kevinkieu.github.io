@@ -1,0 +1,719 @@
+/* ==========================================================================
+   Jarvis AI - Tạo ảnh SenseNova (js/image-gen.js)
+   Lazy-loaded module: nút "Tạo ảnh" và lệnh /image <prompt>.
+   API: POST https://token.sensenova.ai/v1/images/generations
+   Model: sensenova-u1.6-lite — OpenAPI tương thích OpenAI (b64_json PNG).
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const ls = window.ls || localStorage;
+  const MODEL = 'sensenova-u1.6-lite';
+  const DEFAULT_BASE = 'https://token.sensenova.ai/v1';
+  const ASPECTS = [
+    { id: '1:1', label: '1:1 (1024²)', size: '1024x1024' },
+    { id: '9:16', label: '9:16 (576×1024)', size: '576x1024' },
+    { id: '16:9', label: '16:9 (1024×576)', size: '1024x576' },
+    { id: '1:1-2k', label: '1:1 2K (2048²)', size: '2048x2048' },
+    { id: '9:16-2k', label: '9:16 2K (1536×2720)', size: '1536x2720' },
+    { id: '16:9-2k', label: '16:9 2K (2720×1536)', size: '2720x1536' },
+  ];
+  const REFERENCE_MAX_BYTES = 10 * 1024 * 1024;
+  const REFERENCE_MIN_SIDE = 256;
+  const REFERENCE_MAX_SIDE = 4096;
+  const REFERENCE_MAX_RATIO = 2;
+  const REFERENCE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+  let referenceImages = [];
+  let generating = false;
+
+  function toast(msg, type) {
+    if (typeof window.showToast === 'function') window.showToast(msg, type || 'info');
+    else console.log(`[image-gen:${type || 'info'}] ${msg}`);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(
+      /[&<>"']/g,
+      m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]
+    );
+  }
+
+  function getBaseUrl() {
+    const p = typeof window.getProvider === 'function' ? window.getProvider('sensenova') : null;
+    return ((p && p.baseUrl) || DEFAULT_BASE).replace(/\/+$/, '');
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ''));
+      fr.onerror = () =>
+        reject(new Error(`Không đọc được tệp ${file && file.name ? file.name : ''}`.trim()));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function loadImageDimensions(dataUrl) {
+    return new Promise((resolve, reject) => {
+      if (typeof Image === 'undefined') {
+        resolve({ width: 0, height: 0 });
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const width = Number(img.naturalWidth || img.width || 0);
+        const height = Number(img.naturalHeight || img.height || 0);
+        resolve({ width, height });
+      };
+      img.onerror = () => reject(new Error('Không đọc được kích thước ảnh tham chiếu'));
+      img.src = dataUrl;
+    });
+  }
+
+  function validateReferenceDimensions(width, height, label) {
+    const name = label ? `${label}: ` : '';
+    if (!width || !height) throw new Error(`${name}không đọc được kích thước ảnh tham chiếu`);
+    if (
+      width < REFERENCE_MIN_SIDE ||
+      height < REFERENCE_MIN_SIDE ||
+      width > REFERENCE_MAX_SIDE ||
+      height > REFERENCE_MAX_SIDE
+    ) {
+      throw new Error(
+        `${name}kích thước ảnh phải trong khoảng ${REFERENCE_MIN_SIDE}–${REFERENCE_MAX_SIDE}px mỗi cạnh`
+      );
+    }
+    const ratio = Math.max(width / height, height / width);
+    if (ratio > REFERENCE_MAX_RATIO + 1e-6) {
+      throw new Error(`${name}tỷ lệ ảnh tham chiếu phải trong khoảng 2:1`);
+    }
+  }
+
+  function serializeReferences(refs) {
+    return (Array.isArray(refs) ? refs : [])
+      .map(r => {
+        if (typeof r === 'string')
+          return { dataUrl: r, name: '', type: '', size: 0, width: 0, height: 0 };
+        if (!r || typeof r !== 'object') return null;
+        const dataUrl = String(r.dataUrl || r.image_url || r.imageUrl || '');
+        if (!dataUrl) return null;
+        return {
+          dataUrl,
+          name: String(r.name || ''),
+          type: String(r.type || ''),
+          size: Number(r.size) || 0,
+          width: Number(r.width) || 0,
+          height: Number(r.height) || 0,
+        };
+      })
+      .filter(r => r && r.dataUrl.startsWith('data:image/'));
+  }
+
+  async function addReferenceFiles(files) {
+    const list = Array.from(files || []);
+    let added = 0;
+    for (const file of list) {
+      if (!file) continue;
+      const name = file.name || `reference-${Date.now()}.png`;
+      const type = String(file.type || '').toLowerCase();
+      try {
+        if (!REFERENCE_MIME_TYPES.includes(type)) {
+          throw new Error(`${name}: chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP`);
+        }
+        if (Number(file.size) > REFERENCE_MAX_BYTES) {
+          throw new Error(`${name}: ảnh vượt quá 10MB`);
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        if (!dataUrl.startsWith('data:image/'))
+          throw new Error(`${name}: tệp không phải ảnh hợp lệ`);
+        const dim = await loadImageDimensions(dataUrl);
+        validateReferenceDimensions(dim.width, dim.height, name);
+        referenceImages.push({
+          id: `ref_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name,
+          type,
+          size: Number(file.size) || 0,
+          width: dim.width,
+          height: dim.height,
+          dataUrl,
+        });
+        added++;
+      } catch (e) {
+        toast((e && e.message) || 'Không thêm được ảnh tham chiếu', 'danger');
+      }
+    }
+    if (added) renderReferencePreviews();
+    return added;
+  }
+
+  function removeReferenceImage(id) {
+    referenceImages = referenceImages.filter(r => r.id !== id);
+    renderReferencePreviews();
+  }
+
+  function clearReferenceImages() {
+    referenceImages = [];
+    renderReferencePreviews();
+  }
+
+  function renderReferencePreviews() {
+    const list = $('image-gen-refs');
+    if (!list) return;
+    if (!referenceImages.length) {
+      list.innerHTML = '<div class="image-gen-refs-empty">Chưa có ảnh tham chiếu</div>';
+      return;
+    }
+    list.innerHTML = referenceImages
+      .map(
+        r => `
+      <div class="image-gen-ref-item" data-ref-id="${esc(r.id)}">
+        <img class="image-gen-ref-thumb" src="${esc(r.dataUrl)}" alt="${esc(r.name || 'Ảnh tham chiếu')}" />
+        <button type="button" class="image-gen-ref-remove" data-remove-ref="${esc(r.id)}" aria-label="Xoá ảnh tham chiếu ${esc(r.name || '')}" title="Xoá ảnh tham chiếu">✕</button>
+        <span class="image-gen-ref-name" title="${esc(r.name || '')}">${esc(r.name || 'Ảnh tham chiếu')}</span>
+      </div>`
+      )
+      .join('');
+  }
+
+  function getSelectedAspect() {
+    const saved = ls.getItem('jarvis_image_gen_aspect') || '1:1';
+    return ASPECTS.find(a => a.id === saved) || ASPECTS[0];
+  }
+
+  function getZeroBasedSelectedSlot() {
+    const raw = ls.getItem('jarvis_selected_sensenova_slot');
+    if (raw === null || raw === undefined || raw === '' || raw === 'auto' || raw === '-1') {
+      return -1;
+    }
+    const n = parseInt(raw, 10);
+    if (!Number.isFinite(n) || n < 0) return -1;
+    return n;
+  }
+
+  async function decryptIfNeeded(raw) {
+    if (!raw) return '';
+    let k = String(raw).trim();
+    if (k.startsWith('JVENC_') || k.startsWith('ENC_')) {
+      k = typeof window.deobfuscateKey === 'function' ? window.deobfuscateKey(k) : k;
+    }
+    if (k.startsWith('JVKS_')) {
+      try {
+        if (!window.secureKeyStorage) await import('./crypto/key-storage.js');
+        const sks = window.secureKeyStorage;
+        if (sks && sks.getPassphrase()) k = await sks.loadKey('sensenova-slot', k);
+      } catch (_) {
+        k = '';
+      }
+    }
+    return String(k || '').trim();
+  }
+
+  async function collectKeys() {
+    const p = typeof window.getProvider === 'function' ? window.getProvider('sensenova') : null;
+    const prefix = (p && p.keyPrefix) || 'jarvis_sensenova_keys';
+    const count = (p && p.keyCount) || 3;
+    const slots = [];
+    for (let i = 1; i <= count; i++) {
+      const raw = (ls.getItem(`${prefix}_${i}`) || '').trim();
+      let k = raw;
+      if (k.startsWith('JVENC_') || k.startsWith('ENC_')) {
+        k = typeof window.deobfuscateKey === 'function' ? window.deobfuscateKey(k) : k;
+      }
+      if (k.startsWith('JVKS_')) {
+        try {
+          if (!window.secureKeyStorage) await import('./crypto/key-storage.js');
+          const sks = window.secureKeyStorage;
+          if (sks && sks.getPassphrase()) k = await sks.loadKey(`${prefix}_${i}`, k);
+        } catch (_) {
+          k = '';
+        }
+      }
+      if (k) slots.push({ slot: i, key: String(k).trim() });
+    }
+    if (slots.length) return slots;
+    // Fallback: mảng runtime đã giải mã (nếu api-keys đã nạp)
+    const arr = Array.isArray(window.sensenovaKeys) ? window.sensenovaKeys : [];
+    return arr.filter(Boolean).map((key, idx) => ({ slot: idx + 1, key }));
+  }
+
+  async function resolveKeyCandidates() {
+    const slots = await collectKeys();
+    if (!slots.length) return [];
+    const sel = getZeroBasedSelectedSlot();
+    if (sel >= 0) {
+      const chosen = slots.find(s => s.slot - 1 === sel);
+      if (chosen) return [chosen];
+      const byOrder = slots[sel];
+      if (byOrder) return [byOrder];
+    }
+    const startIdx = Math.max(0, Number(window.sensenovaKeyIndex) || 0) % slots.length;
+    return [...slots.slice(startIdx), ...slots.slice(0, startIdx)];
+  }
+
+  function extractError(json, status) {
+    const e = json && json.error;
+    if (e && typeof e === 'object') return e.message || e.code || `HTTP ${status}`;
+    if (typeof e === 'string' && e) return e;
+    if (json && typeof json.message === 'string') return json.message;
+    return `HTTP ${status}`;
+  }
+
+  async function fetchImageWithKey(key, prompt, size, refs) {
+    const refList = serializeReferences(refs);
+    const hasRefs = refList.length > 0;
+    const url = `${getBaseUrl()}/images/${hasRefs ? 'edits' : 'generations'}`;
+    const payload = /** @type {any} */ ({
+      model: MODEL,
+      prompt,
+      n: 1,
+      size,
+      watermark: false,
+      response_format: 'b64_json',
+    });
+    if (hasRefs) {
+      payload.images = refList.map(r => ({ image_url: r.dataUrl }));
+      payload.prompt_extend = true;
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 180000) : null;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+        },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      const text = await res.text();
+      let json = null;
+      try {
+        json = text ? JSON.parse(text) : null;
+      } catch (_) {
+        json = null;
+      }
+      if (!res.ok) {
+        const err = /** @type {any} */ (new Error(extractError(json, res.status)));
+        err.status = res.status;
+        throw err;
+      }
+      const item = json && Array.isArray(json.data) ? json.data[0] : null;
+      if (!item) throw new Error('Phản hồi không có dữ liệu ảnh');
+      if (item.b64_json) {
+        const fmt = (json.output_format || 'png').toLowerCase();
+        const mime = fmt === 'jpeg' || fmt === 'jpg' ? 'image/jpeg' : `image/${fmt}`;
+        return {
+          dataUrl: `data:${mime};base64,${item.b64_json}`,
+          format: fmt,
+          usage: json.usage || null,
+        };
+      }
+      if (item.url) {
+        const r2 = await fetch(item.url);
+        if (!r2.ok) throw new Error('Không tải được ảnh từ URL trả về');
+        const blob = await r2.blob();
+        const dataUrl = await new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result || ''));
+          fr.onerror = () => reject(new Error('Không đọc được ảnh'));
+          fr.readAsDataURL(blob);
+        });
+        return { dataUrl, format: blob.type.split('/')[1] || 'png', usage: json.usage || null };
+      }
+      throw new Error('Phản hồi không chứa ảnh');
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function requestImage(prompt, aspectId, refs) {
+    const aspect = ASPECTS.find(a => a.id === aspectId) || getSelectedAspect();
+    const referenceList = serializeReferences(refs);
+    const candidates = await resolveKeyCandidates();
+    if (!candidates.length) {
+      const err = /** @type {any} */ (
+        new Error('Chưa có SenseNova API Key. Vào Cài đặt → Model & API Key để nhập key.')
+      );
+      err.code = 'NO_KEY';
+      throw err;
+    }
+    let lastErr = null;
+    for (const cand of candidates) {
+      try {
+        const result = await fetchImageWithKey(cand.key, prompt, aspect.size, referenceList);
+        window.sensenovaKeyIndex = (cand.slot - 1) % Math.max(1, candidates.length);
+        if (typeof window.recordSenseNovaRequest === 'function') {
+          try {
+            window.recordSenseNovaRequest(cand.slot, MODEL);
+          } catch (_) {}
+        }
+        return { ...result, slot: cand.slot, aspect, referenceImages: referenceList };
+      } catch (e) {
+        lastErr = e;
+        const status = Number(e && e.status) || 0;
+        // Chỉ thử key kế tiếp với lỗi xác thực / hạn ngạch / máy chủ
+        if (![401, 403, 429, 500, 502, 503, 504].includes(status)) break;
+      }
+    }
+    throw lastErr || new Error('Tạo ảnh thất bại');
+  }
+
+  // --- CHAT HISTORY MESSAGE HELPERS ---
+  function getActiveSession() {
+    const sessions = window.sessions || [];
+    return sessions.find(s => s.id === window.activeId) || null;
+  }
+
+  function persistHistory(session) {
+    try {
+      if (session) session.his = window.chatHistory || [];
+      if (typeof window.saveToDB === 'function' && session) window.saveToDB(session);
+      if (typeof window.reRenderHistory === 'function') window.reRenderHistory();
+    } catch (e) {
+      console.warn('[image-gen] persist history failed', e);
+    }
+  }
+
+  function msgId() {
+    return `img_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function nowTime() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function downloadDataUrl(dataUrl, filename) {
+    try {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename || `sensenova-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (_) {
+      toast('Không thể tải ảnh', 'danger');
+    }
+  }
+
+  // --- MODAL UI ---
+  function ensureModal() {
+    let modal = $('image-gen-modal');
+    if (modal) return modal;
+    modal = document.createElement('div');
+    modal.id = 'image-gen-modal';
+    modal.className = 'image-gen-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Tạo ảnh SenseNova');
+    modal.innerHTML = `
+      <div class="image-gen-dialog" role="document">
+        <div class="image-gen-header">
+          <strong>🎨 Tạo ảnh — SenseNova U1.6 Lite</strong>
+          <button type="button" class="image-gen-close" id="image-gen-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="image-gen-body">
+          <label class="image-gen-label" for="image-gen-prompt">Mô tả ảnh</label>
+          <textarea id="image-gen-prompt" class="image-gen-prompt" rows="3" placeholder="Ví dụ: Mèo mướp ngồi trên mái nhà Sài Gòn lúc hoàng hôn, phong cách điện ảnh..."></textarea>
+          <div class="image-gen-refs-head">
+            <span class="image-gen-label">Ảnh tham chiếu (tuỳ chọn)</span>
+            <button type="button" class="btn image-gen-ref-add" id="image-gen-ref-add">📎 Thêm ảnh tham chiếu</button>
+            <input type="file" id="image-gen-ref-input" class="image-gen-ref-input" accept="image/png,image/jpeg,image/webp" multiple />
+          </div>
+          <div class="image-gen-refs" id="image-gen-refs" aria-live="polite"></div>
+          <div class="image-gen-ref-hint">PNG/JPEG/WebP, tối đa 10MB mỗi ảnh, cạnh 256–4096px. Có ảnh tham chiếu sẽ gửi qua /images/edits để chỉnh ảnh theo mô tả.</div>
+          <div class="image-gen-label">Tỷ lệ ảnh</div>
+          <div class="image-gen-aspects" id="image-gen-aspects" role="radiogroup" aria-label="Tỷ lệ ảnh">
+            ${ASPECTS.map(
+              a =>
+                `<button type="button" class="image-gen-aspect" role="radio" aria-checked="false" data-aspect="${a.id}">${a.label}</button>`
+            ).join('')}
+          </div>
+          <div class="image-gen-actions">
+            <button type="button" id="image-gen-submit" class="btn primary">✨ Tạo ảnh</button>
+            <span id="image-gen-status" class="image-gen-status" aria-live="polite"></span>
+          </div>
+          <div id="image-gen-result" class="image-gen-result"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closeImageGen();
+    });
+    $('image-gen-close').addEventListener('click', closeImageGen);
+    $('image-gen-aspects').addEventListener('click', e => {
+      const btn = e.target.closest('[data-aspect]');
+      if (!btn) return;
+      selectAspect(btn.dataset.aspect);
+      ls.setItem('jarvis_image_gen_aspect', btn.dataset.aspect);
+    });
+    $('image-gen-ref-add')?.addEventListener('click', () => $('image-gen-ref-input')?.click());
+    $('image-gen-ref-input')?.addEventListener('change', async e => {
+      const input = /** @type {HTMLInputElement} */ (e.target);
+      await addReferenceFiles(input.files);
+      input.value = '';
+    });
+    $('image-gen-refs')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-ref]');
+      if (!btn) return;
+      removeReferenceImage(btn.dataset.removeRef);
+    });
+    renderReferencePreviews();
+    $('image-gen-submit').addEventListener('click', () => {
+      const prompt = ($('image-gen-prompt')?.value || '').trim();
+      if (!prompt) {
+        toast('Hãy nhập mô tả ảnh', 'warning');
+        $('image-gen-prompt')?.focus();
+        return;
+      }
+      startGeneration(prompt, getSelectedAspect().id);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeImageGen();
+    });
+    return modal;
+  }
+
+  function selectAspect(aspectId) {
+    const modal = ensureModal();
+    modal.querySelectorAll('.image-gen-aspect').forEach(b => {
+      const active = b.dataset.aspect === aspectId;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function setModalLoading(loading) {
+    const modal = ensureModal();
+    const btn = $('image-gen-submit');
+    if (btn) {
+      btn.disabled = loading;
+      btn.textContent = loading ? '⏳ Đang tạo ảnh...' : '✨ Tạo ảnh';
+    }
+    const status = $('image-gen-status');
+    if (loading) {
+      status.innerHTML =
+        '<span class="image-gen-spinner"></span> SenseNova đang vẽ ảnh, vui lòng chờ...';
+    } else if (status) {
+      status.textContent = '';
+    }
+  }
+
+  function renderModalResult(image, prompt) {
+    const box = $('image-gen-result');
+    if (!box) return;
+    if (!image || !image.dataUrl) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = `
+      <img src="${esc(image.dataUrl)}" alt="${esc(prompt || 'Ảnh tạo bởi SenseNova')}" class="image-gen-preview-img" />
+      <div class="image-gen-result-actions">
+        <button type="button" class="btn" id="image-gen-download">⬇️ Tải ảnh</button>
+        <span class="image-gen-meta">${esc(image.aspect || '1:1')} · ${esc(MODEL)}</span>
+      </div>
+    `;
+    $('image-gen-download')?.addEventListener('click', () => {
+      downloadDataUrl(image.dataUrl, `sensenova-${Date.now()}.png`);
+    });
+  }
+
+  function openImageGen(prefillPrompt) {
+    const modal = ensureModal();
+    selectAspect(getSelectedAspect().id);
+    renderReferencePreviews();
+    if (typeof prefillPrompt === 'string' && prefillPrompt.length) {
+      const input = $('image-gen-prompt');
+      if (input) input.value = prefillPrompt;
+    }
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    requestAnimationFrame(() => $('image-gen-prompt')?.focus());
+  }
+
+  function closeImageGen() {
+    const modal = $('image-gen-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.style.display = 'none';
+    if (referenceImages.length) clearReferenceImages();
+  }
+
+  // --- GENERATION FLOW ---
+  async function startGeneration(prompt, aspectId, opts) {
+    const p = String(prompt || '').trim();
+    if (!p) {
+      toast('Cú pháp: /image <mô tả ảnh>', 'warning');
+      return;
+    }
+    if (generating) {
+      toast('Đang có ảnh khác được tạo, vui lòng chờ xong!', 'warning');
+      return;
+    }
+    generating = true;
+    const aspect = ASPECTS.find(a => a.id === aspectId) || getSelectedAspect();
+    const refs =
+      opts && Array.isArray(opts.references)
+        ? serializeReferences(opts.references)
+        : serializeReferences(referenceImages);
+    openImageGen(p);
+    selectAspect(aspect.id);
+    setModalLoading(true);
+    renderModalResult(null);
+    const box = $('image-gen-result');
+    if (box) {
+      box.innerHTML =
+        '<div class="image-gen-result-loading"><span class="image-gen-spinner"></span> Đang tạo ảnh...</div>';
+    }
+
+    // Ghi tin nhắn vào lịch sử phiên (người dùng + placeholder đang tải)
+    const hist = Array.isArray(window.chatHistory) ? window.chatHistory : (window.chatHistory = []);
+    const session = getActiveSession();
+    const userMsg = {
+      role: 'user',
+      text: `/image ${p}`,
+      time: nowTime(),
+      generatedImage: true,
+    };
+    const botMsg = {
+      role: 'model',
+      text: `🎨 Đang tạo ảnh (${aspect.id})...`,
+      time: nowTime(),
+      model: MODEL,
+      imagePending: true,
+      imageId: msgId(),
+      imagePrompt: p,
+      imageAspect: aspect.id,
+    };
+    hist.push(userMsg, botMsg);
+    persistHistory(session);
+
+    try {
+      const result = await requestImage(p, aspect.id, refs);
+      botMsg.text = `🖼️ Ảnh đã tạo cho: ${p}`;
+      botMsg.imagePending = false;
+      botMsg.image = {
+        dataUrl: result.dataUrl,
+        prompt: p,
+        aspect: aspect.id,
+        size: aspect.size,
+        model: MODEL,
+        format: result.format || 'png',
+        createdAt: Date.now(),
+        referenceImages: refs,
+      };
+      botMsg.model = MODEL;
+      renderModalResult(botMsg.image, p);
+      setModalLoading(false);
+      persistHistory(session);
+      toast('✅ Đã tạo ảnh xong!', 'success');
+    } catch (e) {
+      const msg = (e && e.message) || 'Tạo ảnh thất bại';
+      botMsg.text = `❌ Không tạo được ảnh: ${msg}`;
+      botMsg.imagePending = false;
+      botMsg.imageError = msg;
+      setModalLoading(false);
+      const boxEl = $('image-gen-result');
+      if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">❌ ${esc(msg)}</div>`;
+      persistHistory(session);
+      toast(`Lỗi tạo ảnh SenseNova: ${msg}`, 'danger');
+    } finally {
+      generating = false;
+    }
+  }
+
+  function runImageCommand(arg) {
+    const prompt = String(arg || '').trim();
+    if (!prompt) {
+      openImageGen();
+      toast('Nhập mô tả ảnh rồi bấm Tạo ảnh, hoặc gõ /image <mô tả ảnh>', 'info');
+      return;
+    }
+    startGeneration(prompt, getSelectedAspect().id);
+  }
+
+  // --- VIEW FULL / DOWNLOAD FROM CHAT ---
+  function getImageFromMessage(idx) {
+    const hist = window.chatHistory || [];
+    const m = hist[idx];
+    return m && m.image && m.image.dataUrl ? m.image : null;
+  }
+
+  function ensureLightbox() {
+    let lb = $('image-viewer-overlay');
+    if (lb) return lb;
+    lb = document.createElement('div');
+    lb.id = 'image-viewer-overlay';
+    lb.className = 'image-viewer-overlay';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', 'Xem ảnh đầy đủ');
+    lb.innerHTML = `
+      <div class="image-viewer-inner">
+        <img id="image-viewer-img" src="" alt="Ảnh đầy đủ" />
+        <div class="image-viewer-bar">
+          <button type="button" class="btn primary" id="image-viewer-download">⬇️ Tải ảnh</button>
+          <button type="button" class="btn" id="image-viewer-close">✕ Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(lb);
+    lb.addEventListener('click', e => {
+      if (e.target === lb) closeImageViewer();
+    });
+    $('image-viewer-close')?.addEventListener('click', closeImageViewer);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && lb.classList.contains('open')) closeImageViewer();
+    });
+    return lb;
+  }
+
+  let viewerDataUrl = '';
+  function viewChatImage(idx) {
+    const image = getImageFromMessage(idx);
+    if (!image) return;
+    const lb = ensureLightbox();
+    viewerDataUrl = image.dataUrl;
+    const img = $('image-viewer-img');
+    if (img) img.src = image.dataUrl;
+    const dl = $('image-viewer-download');
+    if (dl) {
+      dl.onclick = () => downloadDataUrl(viewerDataUrl, `sensenova-${Date.now()}.png`);
+    }
+    lb.classList.add('open');
+    lb.style.display = 'flex';
+  }
+
+  function closeImageViewer() {
+    const lb = $('image-viewer-overlay');
+    if (!lb) return;
+    lb.classList.remove('open');
+    lb.style.display = 'none';
+  }
+
+  function downloadChatImage(idx) {
+    const image = getImageFromMessage(idx);
+    if (!image) return;
+    downloadDataUrl(image.dataUrl, `sensenova-${Date.now()}.png`);
+  }
+
+  window.openImageGen = openImageGen;
+  window.closeImageGen = closeImageGen;
+  window.runImageCommand = runImageCommand;
+  window.startImageGeneration = startGeneration;
+  window.viewChatImage = viewChatImage;
+  window.downloadChatImage = downloadChatImage;
+  window.__jarvisImageGen = {
+    requestImage,
+    getSelectedAspect,
+    ASPECTS,
+    MODEL,
+    addReferenceFiles,
+    removeReferenceImage,
+    clearReferenceImages,
+    getReferences: () => referenceImages.slice(),
+  };
+})();

@@ -1,3 +1,56 @@
+## 2026-12-30 — Tạo ảnh SenseNova: ảnh tham chiếu, size 2K, watermark=false
+
+- **Ảnh tham chiếu**: modal Tạo ảnh thêm nút "📎 Thêm ảnh tham chiếu" (chọn nhiều PNG/JPEG/WebP, tối
+  đa 10MB, cạnh 256–4096px, tỷ lệ ≤ 2:1), xem trước thumbnail và nút ✕ xoá từng ảnh.
+  - Có ảnh tham chiếu → gửi `POST /v1/images/edits` với payload đã kiểm thử thật:
+    `images: [{ image_url: dataUrl }]`, `prompt`, `n: 1`, `size`, `watermark: false`,
+    `prompt_extend: true`, `response_format: 'b64_json'`. Không có ảnh tham chiếu vẫn dùng
+    `/v1/images/generations` (cũng thêm `watermark: false`).
+  - Ảnh tham chiếu lưu trong `msg.image.referenceImages` nên hiển thị thumbnail trong bong bóng chat
+    và còn sau reload; fast-boot snapshot `jarvis_fast_boot_session` bỏ data ảnh (cả ảnh chính lẫn
+    thumbnail tham chiếu) và `session-manager.js` buộc reswitch để nạp lại bản đầy đủ từ IndexedDB.
+- **Size 2K**: thêm 1:1 2K (2048x2048), 9:16 2K (1536x2720), 16:9 2K (2720x1536) bên cạnh 3 size
+  1024 cũ; đã kiểm thử 200 với API thật.
+- **Kiểm tra**: `test/image-gen.test.js` 10 test (thêm test /edits, 2K, preview/xoá ảnh, lưu lịch
+  sử, render trong chat); `npm test`, `npm run typecheck`, `npm run build:web`, `sync-assets`,
+  `check-assets`, `check-map`, `check-bundle` pass.
+
+## 2026-12-30 — Tạo ảnh SenseNova (sensenova-u1.6-lite) + lệnh /image
+
+- **Tính năng mới**: Tạo ảnh bằng SenseNova U1.6 Lite qua endpoint OpenAI-compatible
+  `POST https://token.sensenova.ai/v1/images/generations` (`response_format: 'b64_json'`, PNG).
+  - Lệnh chat `/image <mô tả>` (alias `/taoanh`, `/tao-anh`) và nút "🎨 Tạo ảnh" trong composer +
+    action sheet mobile (`ChatView.svelte`) + mục Command Palette.
+  - 3 tỷ lệ: 1:1 (1024x1024), 9:16 (576x1024), 16:9 (1024x576) — lưu lựa chọn vào
+    `localStorage['jarvis_image_gen_aspect']`.
+  - Trạng thái loading trong modal và trong bong bóng chat; ảnh kết quả hiển thị trong chat, bấm ảnh
+    hoặc "🔍 Xem đầy đủ" mở lightbox phóng to, có nút "⬇️ Tải ảnh" tải PNG.
+  - Ảnh lưu trong lịch sử phiên
+    (`msg.image = { dataUrl, prompt, aspect, size, model, format, createdAt }`) nên giữ nguyên sau
+    reload; fast-boot snapshot `jarvis_fast_boot_session` bỏ `dataUrl` ảnh để tránh vượt hạn mức
+    localStorage.
+  - Toast lỗi khi API lỗi/thiếu key; key SenseNova xoay tua qua bể 3 ô.
+- **Bể key SenseNova**: `provider-registry.js` thêm provider `sensenova` (`PROVIDER_TYPE.IMAGE_GEN`,
+  `jarvis_sensenova_keys_1..3` / `_name_1..3`, usage `jarvis_sensenova_usage`), không hiện trong
+  model chat (`dynamic-providers-runtime.js` bỏ provider `image_gen` khỏi COMPAT_PROVIDERS);
+  `api-keys.js` / `api-key-pool-ui.js` / `quota.js` thêm ô nhập key, badge đếm request, migrate
+  JVKS_, xoay slot; `key-config-sync.js` tự đưa key vào `externalConfigs` (JVENC_).
+- **Gist/backup sync**: `sync.js`, `sync-merge-core.js` (BUILTIN_KEY_PROVIDERS),
+  `sync-gist-push.js`, `sync-cloud-restore.js`, `sync-local-ahead.js`, `sync-cloud-merge.js`,
+  `export.js` thêm `sensenovaKeys/Names` + `keyUsageSensenova` (key trong backup JSON được obfuscate
+  `JVENC_`).
+- **Settings**: `SettingsModelApiKeyPage.svelte` thêm khối 🎨 SenseNova API Key (chọn slot, bảng
+  key, trạng thái, mô tả Base URL/model).
+- **Module lazy**: `js/image-gen.js` + `css/image-gen.css` đăng ký trong `js/module-loader.js`
+  (`MODULES.imageGen`, stub `openImageGen`/`runImageCommand`/`viewChatImage`/`downloadChatImage`,
+  INTENT_MAP) và `scripts/build-web.mjs` LAZY; `chat-render.js` render ảnh/loading trong bong bóng
+  chat (`renderGeneratedImage` + delegation view/download).
+- **Context**: `boicanhduan.json` thêm `js/image-gen.js` + `css/image-gen.css`; test
+  `test/image-gen.test.js`.
+- **Kiểm tra**: `npm test` 515 tests/57 files pass; `npm run typecheck` 0 lỗi; `npm run build:web`;
+  `npm run sync-assets` + `check-assets`; `check-map`; `npm run check-bundle` JS 1064.4 KB < 1100
+  KB.
+
 ## 2026-12-30 — Fix smoke E2E delete/rename session: appNewSess undefined & confirm modal timing
 
 - **Root cause**: Session & Message controller (ES module) referenced globals (`appNewSess`,

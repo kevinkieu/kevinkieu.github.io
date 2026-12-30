@@ -362,6 +362,23 @@
       run: () => (typeof window.exportChatPDF === 'function' ? window.exportChatPDF() : null),
     },
     {
+      id: 'image',
+      title: 'Tạo ảnh bằng SenseNova U1.6 Lite',
+      shortcut: '/image',
+      icon: '🎨',
+      run: () => {
+        const open = () => {
+          if (typeof window.openImageGen === 'function') window.openImageGen();
+        };
+        if (typeof window.ensureModule === 'function') {
+          window
+            .ensureModule('imageGen')
+            .then(open)
+            .catch(() => {});
+        } else open();
+      },
+    },
+    {
       id: 'agent',
       title: 'Agent mode — gõ /agent <mục tiêu> để chạy tool tự động',
       shortcut: '/agent',
@@ -453,6 +470,21 @@
     }
     if (cmdWord === '/help' || cmdWord === '/cmd' || cmdWord === '/commands') {
       openCommandPalette();
+      return true;
+    }
+    if (cmdWord === '/image' || cmdWord === '/taoanh' || cmdWord === '/tao-anh') {
+      const prompt = text.slice(cmdWord.length).trim();
+      const run = () => {
+        if (typeof window.runImageCommand === 'function') window.runImageCommand(prompt);
+      };
+      if (typeof window.ensureModule === 'function') {
+        window
+          .ensureModule('imageGen')
+          .then(run)
+          .catch(() => showToast('Không tải được module tạo ảnh!', 'danger'));
+      } else {
+        run();
+      }
       return true;
     }
     // Ghi nhớ nhanh: /remember <nội dung> (hoặc /nho)

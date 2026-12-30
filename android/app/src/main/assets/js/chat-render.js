@@ -454,6 +454,49 @@
     attachCodePreviewButtons(el);
   }
 
+  function renderGeneratedImage(contentEl, msg, idx) {
+    if (!contentEl || !msg) return false;
+    if (msg.imagePending) {
+      contentEl.innerHTML = '<div class="chat-image-loading">Đang tạo ảnh bằng SenseNova...</div>';
+      return true;
+    }
+    const img = msg.image;
+    if (!img || typeof img.dataUrl !== 'string' || !img.dataUrl.startsWith('data:image/'))
+      return false;
+    const safePrompt = escapeHtml(img.prompt || msg.imagePrompt || '');
+    const refs = Array.isArray(img.referenceImages)
+      ? img.referenceImages.filter(
+          r => r && typeof r.dataUrl === 'string' && r.dataUrl.startsWith('data:image/')
+        )
+      : [];
+    const refsHtml = refs.length
+      ? `
+        <div class="chat-gen-refs">
+          <div class="chat-gen-refs-label">🖼️ Ảnh tham chiếu (${refs.length})</div>
+          <div class="chat-gen-refs-list">
+            ${refs
+              .map((r, i) => {
+                const rName = r.name || `Ảnh tham chiếu ${i + 1}`;
+                return `<img class="chat-gen-ref-thumb" src="${escapeHtml(r.dataUrl)}" alt="${escapeHtml(rName)}" title="${escapeHtml(rName)}" loading="lazy" decoding="async" />`;
+              })
+              .join('')}
+          </div>
+        </div>`
+      : '';
+    contentEl.innerHTML = `
+      <div class="chat-gen-image-wrap">
+        <img class="chat-gen-image" src="${escapeHtml(img.dataUrl)}" alt="${safePrompt || 'Ảnh tạo bởi SenseNova'}" data-idx="${idx}" data-action="view-image" loading="lazy" decoding="async" />
+        <div class="chat-gen-image-caption">🎨 ${safePrompt || 'Ảnh SenseNova'} · ${escapeHtml(img.aspect || '1:1')}</div>
+        ${refsHtml}
+        <div class="chat-gen-image-actions">
+          <button class="action-btn" data-idx="${idx}" data-action="view-image" title="Nhấn để xem ảnh đầy đủ">🔍 Xem đầy đủ</button>
+          <button class="action-btn" data-idx="${idx}" data-action="download-image" title="Tải ảnh về máy">⬇️ Tải ảnh</button>
+        </div>
+      </div>
+    `;
+    return true;
+  }
+
   // --- APPEND SINGLE MESSAGE ---
   async function appendMsg(sd, t, i, iHL = false, targetHost = null) {
     t = t || '';
@@ -545,7 +588,7 @@
     const contentEl = m.querySelector('.msg-content');
     if (sd === 'user') {
       contentEl.innerHTML = escapeHtml(t).replace(/\n/g, '<br>');
-    } else {
+    } else if (!renderGeneratedImage(contentEl, chatHistory()[i], i)) {
       await renderMsgContent(contentEl, t);
     }
     if (sd !== 'user' && chatHistory()[i]?.factCheck) {
@@ -683,6 +726,8 @@
       const contentEl = m.querySelector('.msg-content');
       if (msg.role === 'user') {
         contentEl.innerHTML = escapeHtml(msg.text || '').replace(/\n/g, '<br>');
+      } else if (renderGeneratedImage(contentEl, msg, i)) {
+        // Ảnh SenseNova: render trực tiếp, không cần markdown worker
       } else {
         // Defer heavy rendering
         setTimeout(async () => {
@@ -849,6 +894,18 @@
   };
 
   document.addEventListener('click', e => {
+    const viewImgBtn = e.target.closest('[data-action="view-image"]');
+    if (viewImgBtn) {
+      const idx = Number(viewImgBtn.dataset.idx);
+      if (typeof window.viewChatImage === 'function') window.viewChatImage(idx);
+      return;
+    }
+    const dlImgBtn = e.target.closest('[data-action="download-image"]');
+    if (dlImgBtn) {
+      const idx = Number(dlImgBtn.dataset.idx);
+      if (typeof window.downloadChatImage === 'function') window.downloadChatImage(idx);
+      return;
+    }
     const copyBtn = e.target.closest('[data-action="copy-msg"]');
     if (copyBtn) {
       if (typeof window.copy === 'function') window.copy(copyBtn);

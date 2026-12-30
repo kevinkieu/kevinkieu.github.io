@@ -303,7 +303,14 @@
   }
   function getProviderIcon(providerId) {
     if (typeof window.getProviderIcon === 'function') return window.getProviderIcon(providerId);
-    const icons = { google: '🤖', nvidia: '🟢', openrouter: '🛰️', cohere: '🤝', explabs: '🌐' };
+    const icons = {
+      google: '🤖',
+      nvidia: '🟢',
+      openrouter: '🛰️',
+      cohere: '🤝',
+      explabs: '🌐',
+      sensenova: '🎨',
+    };
     return icons[providerId] || '📦';
   }
   function getProviderColor(providerId) {
@@ -313,6 +320,7 @@
       openrouter: '#f59e0b',
       cohere: '#6366f1',
       explabs: '#0ea5e9',
+      sensenova: '#e11d48',
     };
     return colors[providerId] || '#8b5cf6';
   }
@@ -323,6 +331,7 @@
       openrouter: '245,158,11',
       cohere: '99,102,241',
       explabs: '14,165,233',
+      sensenova: '225,29,72',
     };
     return rgbs[providerId] || '139,92,246';
   }
@@ -794,6 +803,9 @@
   const explabsUsage = createSlotUsageTracker('jarvis_explabs_usage', () => updateExplabsQuotaUI());
   const nvidiaUsage = createSlotUsageTracker('jarvis_nvidia_usage', () => updateNvidiaQuotaUI());
   const cohereUsage = createSlotUsageTracker('jarvis_cohere_usage', () => updateCohereQuotaUI());
+  const sensenovaUsage = createSlotUsageTracker('jarvis_sensenova_usage', () =>
+    updateSenseNovaQuotaUI()
+  );
 
   const loadOpenRouterUsageData = () => openRouterUsage.load();
   const setOpenRouterUsageData = d => openRouterUsage.set(d);
@@ -822,6 +834,13 @@
   const isLocalCohereUsageAhead = u => cohereUsage.isAhead(u);
   const getCohereUsageCount = i => cohereUsage.count(i);
   const recordCohereRequest = (i, m) => cohereUsage.record(i, m);
+
+  const loadSenseNovaUsageData = () => sensenovaUsage.load();
+  const setSenseNovaUsageData = d => sensenovaUsage.set(d);
+  const mergeRemoteSenseNovaUsage = u => sensenovaUsage.merge(u);
+  const isLocalSenseNovaUsageAhead = u => sensenovaUsage.isAhead(u);
+  const getSenseNovaUsageCount = i => sensenovaUsage.count(i);
+  const recordSenseNovaRequest = (i, m) => sensenovaUsage.record(i, m);
 
   // Helper: lấy key count từ registry
   function getProviderKeyCount(providerId) {
@@ -892,6 +911,10 @@
     updateProviderQuotaUI('cohere', 'cohere', getCohereUsageCount);
   }
 
+  function updateSenseNovaQuotaUI() {
+    updateProviderQuotaUI('sensenova', 'sensenova', getSenseNovaUsageCount);
+  }
+
   // --- GENERIC TRACKER CHO DYNAMIC PROVIDER ---
   const _dynamicUsageTrackers = new Map();
   function _makeDynamicTracker(providerId) {
@@ -960,6 +983,14 @@
   window.setExplabsUsageData = setExplabsUsageData;
   window.mergeRemoteExplabsUsage = mergeRemoteExplabsUsage;
   window.isLocalExplabsUsageAhead = isLocalExplabsUsageAhead;
+
+  window.getSenseNovaUsageCount = getSenseNovaUsageCount;
+  window.recordSenseNovaRequest = recordSenseNovaRequest;
+  window.updateSenseNovaQuotaUI = updateSenseNovaQuotaUI;
+  window.loadSenseNovaUsageData = loadSenseNovaUsageData;
+  window.setSenseNovaUsageData = setSenseNovaUsageData;
+  window.mergeRemoteSenseNovaUsage = mergeRemoteSenseNovaUsage;
+  window.isLocalSenseNovaUsageAhead = isLocalSenseNovaUsageAhead;
 
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-action="select-key-slot-quick"]');

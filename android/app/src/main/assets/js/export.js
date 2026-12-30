@@ -175,7 +175,7 @@
     });
 
     // Built-in OpenAI-compat providers (from registry)
-    const builtInProviders = ['openrouter', 'explabs', 'nvidia', 'cohere'];
+    const builtInProviders = ['openrouter', 'explabs', 'nvidia', 'cohere', 'sensenova'];
     builtInProviders.forEach(providerId => {
       const count = getProviderKeyCount(providerId);
       const keyPrefix = getProviderKeyPrefix(providerId);

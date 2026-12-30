@@ -154,6 +154,13 @@
       }
       if (
         !isLocalAhead &&
+        cloudData?.keyUsageSensenova &&
+        typeof window.isLocalSenseNovaUsageAhead === 'function'
+      ) {
+        if (window.isLocalSenseNovaUsageAhead(cloudData.keyUsageSensenova)) isLocalAhead = true;
+      }
+      if (
+        !isLocalAhead &&
         cloudData?.keyUsageNvidia &&
         typeof window.isLocalNvidiaUsageAhead === 'function'
       ) {

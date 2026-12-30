@@ -201,6 +201,12 @@
     setSlotKeysList('cohere', 'cohere-key', keys, () => window.initCohereKeys?.());
   const setCohereKeyNamesList = names =>
     setSlotKeyNamesList('cohere', 'cohere-key', names, () => window.initCohereKeys?.());
+  const getSenseNovaKeysList = obf => getSlotKeysList('sensenova', obf);
+  const getSenseNovaKeyNamesList = () => getSlotKeyNamesList('sensenova');
+  const setSenseNovaKeysList = keys =>
+    setSlotKeysList('sensenova', 'sensenova-key', keys, () => window.initSenseNovaKeys?.());
+  const setSenseNovaKeyNamesList = names =>
+    setSlotKeyNamesList('sensenova', 'sensenova-key', names, () => window.initSenseNovaKeys?.());
   const getExternalConfigsObj = obf =>
     typeof window.getExternalConfigsObj === 'function' ? window.getExternalConfigsObj(obf) : {};
   const setExternalConfigsObj = obj =>
@@ -704,6 +710,10 @@
             typeof window.loadNvidiaUsageData === 'function' ? window.loadNvidiaUsageData() : null,
           keyUsageCohere:
             typeof window.loadCohereUsageData === 'function' ? window.loadCohereUsageData() : null,
+          keyUsageSensenova:
+            typeof window.loadSenseNovaUsageData === 'function'
+              ? window.loadSenseNovaUsageData()
+              : null,
           settings: {
             keys: getGoogleKeysList(true),
             keyNames: getGoogleKeyNamesList(),
@@ -715,6 +725,8 @@
             nvidiaKeyNames: getNvidiaKeyNamesList(),
             cohereKeys: getCohereKeysList(true),
             cohereKeyNames: getCohereKeyNamesList(),
+            sensenovaKeys: getSenseNovaKeysList(true),
+            sensenovaKeyNames: getSenseNovaKeyNamesList(),
             externalConfigs: getExternalConfigsObj(true),
             dynamicProviders: window.DynamicProviders?.exportConfig(true),
             dynamicProvidersUpdatedAt:
@@ -953,11 +965,13 @@
     getExplabsKeysList,
     getNvidiaKeysList,
     getCohereKeysList,
+    getSenseNovaKeysList,
     getGoogleKeyNamesList,
     getOpenRouterKeyNamesList,
     getExplabsKeyNamesList,
     getNvidiaKeyNamesList,
     getCohereKeyNamesList,
+    getSenseNovaKeyNamesList,
     getExternalConfigsObj,
     getDOM,
     pushGistData,
@@ -997,6 +1011,8 @@
     setNvidiaKeyNamesList,
     setCohereKeysList,
     setCohereKeyNamesList,
+    setSenseNovaKeysList,
+    setSenseNovaKeyNamesList,
     setExternalConfigsObj,
     getDOM,
     writeSyncMap,

@@ -43,3 +43,5 @@
   unclosed group AI/CHANGELOG.md. It must match exactly, including whitespace and indentation. The
   closest lines in the file: 1: ## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức
   thành nút tròn thứ 4 2: 3: - **Thay đổi**: G…
+- [2026-12-30] Tool edit failed: Could not find oldString in boicanhduan.json. It must match
+  exactly, including whitespace and indentation.

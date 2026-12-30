@@ -138,6 +138,11 @@
       label: 'Cửa sổ Cài đặt',
       silent: true,
     },
+    imageGen: {
+      files: ['./js/image-gen.js?v=1'],
+      css: ['./css/image-gen.css?v=1'],
+      label: 'Tạo ảnh SenseNova',
+    },
   };
 
   // Hàm công khai của các module trên được index.html gọi trực tiếp qua onclick.
@@ -179,6 +184,7 @@
     readerMode: ['openReaderMode', 'closeReaderMode'],
     mcpSettings: ['openMcpServersModal', 'closeMcpServersModal'],
     settingsModal: ['openSettingsModal'],
+    imageGen: ['openImageGen', 'runImageCommand', 'viewChatImage', 'downloadChatImage'],
   };
 
   const loaded = Object.create(null);
@@ -375,6 +381,8 @@
   // Chỉ cần rê chuột (desktop) hoặc chạm (mobile) vào nút mở tính năng là bắt
   // đầu tải partial + module, nên cú bấm thật gần như không phải chờ.
   const INTENT_MAP = {
+    openImageGen: 'imageGen',
+    runImageCommand: 'imageGen',
     openTTSStudioModal: 'tts',
     openLiveTranslateModal: 'translate',
     openKnowledgeModal: 'rag',

@@ -79,7 +79,7 @@
   const mergeRemoteSettings = (remoteSettings, remoteTs) =>
     syncSettingsMerge().mergeRemoteSettings(remoteSettings, remoteTs);
 
-  const BUILTIN_KEY_PROVIDERS = ['openrouter', 'explabs', 'nvidia', 'cohere'];
+  const BUILTIN_KEY_PROVIDERS = ['openrouter', 'explabs', 'nvidia', 'cohere', 'sensenova'];
   function collectKeySnapshot() {
     const d = requireDeps();
     const out = {};
@@ -132,6 +132,7 @@
       explabs: { keys: s.explabsKeys, names: s.explabsKeyNames, pid: 'explabs' },
       nvidia: { keys: s.nvidiaKeys, names: s.nvidiaKeyNames, pid: 'nvidia' },
       cohere: { keys: s.cohereKeys, names: s.cohereKeyNames, pid: 'cohere' },
+      sensenova: { keys: s.sensenovaKeys, names: s.sensenovaKeyNames, pid: 'sensenova' },
     };
     Object.values(builtinMap).forEach(({ keys, names, pid }) => {
       const cnt = d.getProviderKeyCount(pid);

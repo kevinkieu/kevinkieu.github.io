@@ -211,7 +211,27 @@
           rag: s.rag,
           color: s.color,
           sys: s.sys,
-          his: (s.his || []).slice(-15),
+          his: (s.his || []).slice(-15).map(function (m) {
+            if (!m || !m.image) return m;
+            const img = m.image;
+            const hasData = typeof img.dataUrl === 'string' && img.dataUrl.length > 0;
+            const refs = Array.isArray(img.referenceImages) ? img.referenceImages : [];
+            const hasRefData = refs.some(function (r) {
+              return r && typeof r.dataUrl === 'string' && r.dataUrl.length > 0;
+            });
+            if (!hasData && !hasRefData) return m;
+            const imgCopy = Object.assign({}, img, { dataUrl: '' });
+            if (hasRefData) {
+              imgCopy.referenceImages = refs.map(function (r) {
+                if (!r || !r.dataUrl) return r;
+                return Object.assign({}, r, { dataUrl: '' });
+              });
+            }
+            return Object.assign({}, m, {
+              image: imgCopy,
+              imagePending: hasData || !!m.imagePending,
+            });
+          }),
         };
         ls.setItem('jarvis_fast_boot_session', JSON.stringify(snap));
       }

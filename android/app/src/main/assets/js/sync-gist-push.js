@@ -36,11 +36,13 @@
       getExplabsKeysList,
       getNvidiaKeysList,
       getCohereKeysList,
+      getSenseNovaKeysList,
       getGoogleKeyNamesList,
       getOpenRouterKeyNamesList,
       getExplabsKeyNamesList,
       getNvidiaKeyNamesList,
       getCohereKeyNamesList,
+      getSenseNovaKeyNamesList,
       getExternalConfigsObj,
       getDOM,
       pushGistData,
@@ -152,6 +154,10 @@
               typeof window.loadCohereUsageData === 'function'
                 ? window.loadCohereUsageData()
                 : null,
+            keyUsageSensenova:
+              typeof window.loadSenseNovaUsageData === 'function'
+                ? window.loadSenseNovaUsageData()
+                : null,
             settings: {
               keys: getGoogleKeysList(true),
               keyNames: getGoogleKeyNamesList(),
@@ -163,6 +169,8 @@
               nvidiaKeyNames: getNvidiaKeyNamesList(),
               cohereKeys: getCohereKeysList(true),
               cohereKeyNames: getCohereKeyNamesList(),
+              sensenovaKeys: getSenseNovaKeysList(true),
+              sensenovaKeyNames: getSenseNovaKeyNamesList(),
               externalConfigs: getExternalConfigsObj(true),
               dynamicProviders: window.DynamicProviders?.exportConfig(true),
               dynamicProvidersUpdatedAt:

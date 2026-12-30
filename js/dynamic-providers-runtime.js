@@ -33,7 +33,7 @@
     // COMPAT_PROVIDERS cho gateway OpenAI-compatible
     const compatProviders = {};
     Object.values(providers).forEach(p => {
-      if (p.type === 'gemini' || p.id === 'explabs') return; // Google + Experiential Labs không qua gateway OpenAI-compatible
+      if (p.type === 'gemini' || p.type === 'image_gen' || p.id === 'explabs') return; // Google + Experiential Labs + SenseNova tạo ảnh không qua gateway chat OpenAI-compatible
       const keyPrefix = p.keyPrefix;
       const keyCount = p.keyCount;
       // Get model IDs for this provider (user-facing model IDs)
