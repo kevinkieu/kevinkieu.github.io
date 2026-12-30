@@ -327,19 +327,6 @@
               {/each}
             </div>
 
-            <!-- COLOR TAG SELECTOR ROW -->
-            <div class="color-row">
-              <span class="color-row-label">Màu nhãn:</span>
-              <div class="color-picker-row" id="session-color-picker" role="group" aria-label="Gán màu nhãn cho phiên">
-                <button type="button" class="color-chip-btn" data-color="#2563eb" title="Xanh Dương" aria-label="Nhãn màu Xanh Dương"></button>
-                <button type="button" class="color-chip-btn" data-color="#10b981" title="Xanh Lá" aria-label="Nhãn màu Xanh Lá"></button>
-                <button type="button" class="color-chip-btn" data-color="#f59e0b" title="Vàng Cam" aria-label="Nhãn màu Vàng Cam"></button>
-                <button type="button" class="color-chip-btn" data-color="#ef4444" title="Đỏ" aria-label="Nhãn màu Đỏ"></button>
-                <button type="button" class="color-chip-btn" data-color="#8b5cf6" title="Tím" aria-label="Nhãn màu Tím"></button>
-                <button type="button" class="color-chip-btn color-chip-none" data-color="none" title="Không màu" aria-label="Bỏ nhãn màu">×</button>
-              </div>
-            </div>
-
             <!-- CONTEXT & SEARCH TOGGLES -->
             <div class="toggles-box">
               <label class="toggle-label">
@@ -390,16 +377,6 @@
                 Trí nhớ Vector RAG
               </label>
             </div>
-            <button
-              id="btn-open-knowledge-sidebar"
-              class="btn knowledge-sidebar-btn"
-              onclick={() => window.openKnowledgeModal?.()}
-              title="Quản lý Kho Tri Thức Cá Nhân & RAG Studio"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book" /></svg>
-              Kho tri thức
-            </button>
-
             <!-- Hidden source selects kept for compatibility (selectors moved to top bar) -->
             <div style="display: none">
               <select id="model-select" class="modern-select model-select-native" aria-label="Model chat chính" tabindex="-1">
@@ -483,6 +460,15 @@
               aria-label="Hệ thống &amp; Cấu hình"
             >
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-settings" /></svg>
+            </button>
+            <button
+              id="btn-open-knowledge-sidebar"
+              class="btn btn-circle-action btn-circle-knowledge"
+              onclick={() => window.openKnowledgeModal?.()}
+              title="Quản lý Kho Tri Thức Cá Nhân & RAG Studio"
+              aria-label="Kho tri thức"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book" /></svg>
             </button>
           </div>
         </div>

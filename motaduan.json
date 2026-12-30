@@ -410,7 +410,7 @@
     "components": {
       "buttons": ".btn (primary/danger/warning/success/ghost, sm/lg/full-width), .icon-btn, .header-pill (header buttons), .fab (mobile FAB)",
       "inputs": ".modern-input, .modern-select (custom arrow SVG), .modern-textarea, .slider-row (range + label)",
-      "chips": ".color-chip-btn (session color), .follow-up-chip, .tool-chip (input toolbar), .tts-chip-btn, .tts-expr-btn",
+      "chips": ".follow-up-chip, .tool-chip (input toolbar), .tts-chip-btn, .tts-expr-btn",
       "modals": ".modal-box (centered, max-width, scroll body), .modal-header (title + close), .modal-scroll-body, .modal-overlay-bg (backdrop)",
       "tabs": "#tabs-container (horizontal scroll, drag reorder), .tab-item (active border-bottom primary)",
       "badges": ".pulse-dot (online), .version-badge, .rag-status-badge, .auto-memory-pill, .deep-research .dr-badge",
@@ -450,7 +450,7 @@
     "module_load_order": [
       "1. <head>: window.ensureGoogleGenAI() (lazy import assets/vendor/genai.mjs, fallback CDN esm.sh @google/genai@^1.0.0, warm-up requestIdleCallback)",
       "2. End of <body> (classic defer scripts): assets/vendor/marked.min.js → perf-marks.js → sanitize.js → backoff.js → sync-merge.js → globals.js → chat-ui-helpers.js → ui-notify.js → session-manager.js → hands-free.js → message-tts.js → native-sync.js → offline-queue-ui.js → confirm-modal.js → lazy-libs.js → modal-loader.js → module-loader.js",
-      "3. <script type=\"module\"> tiếp theo: search.js → extract.js → blob.js → quota.js → storage-manager.js → color-tags.js → follow-up-chips.js → selection-toolbar.js → web-share-target.js → key-config-sync.js → commands.js → cipher.js → database.js → session-cleanup.js → gesture-manager.js → gesture-settings.js → debug-overlay.js → provider-registry.js → model-registry.js → failover.js → offline-queue.js → dynamic-providers.js → chat-render.js → chat-format.js → uploads.js → msg-actions.js → persona-config.js → theme-scheduler.js → personalization.js → app.js → state.js → send-pipeline.js → api-keys.js → eventBus.js"
+      "3. <script type=\"module\"> tiếp theo: search.js → extract.js → blob.js → quota.js → storage-manager.js → follow-up-chips.js → selection-toolbar.js → web-share-target.js → key-config-sync.js → commands.js → cipher.js → database.js → session-cleanup.js → gesture-manager.js → gesture-settings.js → debug-overlay.js → provider-registry.js → model-registry.js → failover.js → offline-queue.js → dynamic-providers.js → chat-render.js → chat-format.js → uploads.js → msg-actions.js → persona-config.js → theme-scheduler.js → personalization.js → app.js → state.js → send-pipeline.js → api-keys.js → eventBus.js"
     ],
     "lazy_loading": {
       "modal_loader": "js/modal-loader.js: ensure('tts'|'translate'|'rag'|'sync'|'settings'|'medication'|'briefing') → fetch partials/*.html?v=N → inject before #modal-overlay",
@@ -465,7 +465,7 @@
     "android_webview": "Mixed content never allow, file access disabled, universal access from file URLs disabled, third-party cookies disabled"
   },
   "testing_and_quality": {
-    "unit_tests": "vitest + jsdom (17 file, 162 test): api-key-validation, assets-mirror, blob, chat-format, dynamic-providers, extract, failover, jvenc-roundtrip, local-llm, markdown.worker, offline-queue, persona-config, refactored-modules, sanitize, search, session-cleanup, sync-merge",
+    "unit_tests": "vitest + jsdom (55 file, 487 test): api-key-validation, assets-mirror, blob, chat-format, dynamic-providers, extract, failover, jvenc-roundtrip, local-llm, markdown.worker, offline-queue, persona-config, sanitize, search, session-cleanup, sync-merge",
     "e2e_tests": "Playwright (chromium headless): smoke app load + button bindings + rename/delete session flow",
     "checks": [
       "check-models (registry consistency)",
@@ -509,7 +509,7 @@
     ],
     "css": ["style.css (core), live.css, tts.css, translate.css, rag.css, debug-overlay.css"],
     "js": [
-      "globals.js, lazy-libs.js, modal-loader.js, module-loader.js, confirm-modal.js, chat-ui-helpers.js, ui-notify.js, session-manager.js, hands-free.js, message-tts.js, native-sync.js, offline-queue-ui.js, send-pipeline.js, perf-marks.js, key-config-sync.js, persona-config.js, personalization.js, theme-scheduler.js, color-tags.js, follow-up-chips.js, selection-toolbar.js, web-share-target.js, storage-manager.js, session-cleanup.js, gesture-settings.js, local-llm.js, provider-registry.js, model-registry.js, offline-queue.js, failover.js, chat-format.js, uploads.js, msg-actions.js, dynamic-providers.js, chat-render.js, app.js, database.js, api-keys.js, commands.js, search.js, extract.js, blob.js, markdown.worker.js, export.js, cipher.js, quota.js, briefing.js, medication.js, sanitize.js, sync.js, sync-merge.js, eventBus.js, rag-core.js, state.js, rag.worker.js, sync-merge.worker.js, live.js, audio-worklet-processor.js, backoff.js, gesture-manager.js, debug-overlay.js, tts.js, translate.js, rag.js"
+      "globals.js, lazy-libs.js, modal-loader.js, module-loader.js, confirm-modal.js, chat-ui-helpers.js, ui-notify.js, session-manager.js, hands-free.js, message-tts.js, native-sync.js, offline-queue-ui.js, send-pipeline.js, perf-marks.js, key-config-sync.js, persona-config.js, personalization.js, theme-scheduler.js, follow-up-chips.js, selection-toolbar.js, web-share-target.js, storage-manager.js, session-cleanup.js, gesture-settings.js, local-llm.js, provider-registry.js, model-registry.js, offline-queue.js, failover.js, chat-format.js, uploads.js, msg-actions.js, dynamic-providers.js, chat-render.js, app.js, database.js, api-keys.js, commands.js, search.js, extract.js, blob.js, markdown.worker.js, export.js, cipher.js, quota.js, briefing.js, medication.js, sanitize.js, sync.js, sync-merge.js, eventBus.js, rag-core.js, state.js, rag.worker.js, sync-merge.worker.js, live.js, audio-worklet-processor.js, backoff.js, gesture-manager.js, debug-overlay.js, tts.js, translate.js, rag.js"
     ],
     "partials": ["tts.html, translate.html, sync.html, settings.html, rag.html, medication.html, briefing.html"],
     "android": [

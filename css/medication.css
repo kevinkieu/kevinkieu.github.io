@@ -990,10 +990,6 @@ dialog.max-sub-overlay::backdrop {
   outline-offset: 2px;
 }
 
-.color-chip-btn:focus-visible {
-  outline-offset: 3px;
-}
-
 .key-validate-hint {
   transition: color 0.2s ease;
 }
