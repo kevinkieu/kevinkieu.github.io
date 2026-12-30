@@ -14,8 +14,12 @@
   `~/.gradle/caches/modules-2` + `~/.gradle/wrapper/dists` (thay `setup-gradle@v6` gây 429 stack
   `ProducerGuard`), key theo file build Android; `android/gradle.properties` retry 6 lần/backoff
   1500ms; cache npm bằng `actions/setup-node@v4` (`cache: 'npm'`).
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v219` (`?v=219`, tự tăng mỗi lần
-  build bởi `scripts/build-web.mjs`), test 510 (56 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
+- **Tạo ảnh**: SenseNova U1.6 Lite (`js/image-gen.js` lazy + `css/image-gen.css`, lệnh `/image`, nút
+  🎨 Tạo ảnh, tỷ lệ 1:1/9:16/16:9 (+ 2K 2048²/1536×2720/2720×1536), ảnh tham chiếu upload nhiều ảnh
+  qua `/images/edits` (`images:[{image_url}]`), `watermark:false`, lưu ảnh + thumbnail tham chiếu
+  trong `his[].image`, key `jarvis_sensenova_keys_1..3` đồng bộ Gist/backup JVENC_).
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v222` (`?v=222`, tự tăng mỗi lần
+  build bởi `scripts/build-web.mjs`), test 520 (57 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
   HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
   chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Typecheck/Svelte**: `svelte-check` `^4.8.2`; `npm run typecheck` chạy `tsc --noEmit` (JS) +

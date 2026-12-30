@@ -1,0 +1,270 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+
+const imageGenSrc = fs.readFileSync(path.resolve('js/image-gen.js'), 'utf8');
+const chatRenderSrc = fs.readFileSync(path.resolve('js/chat-render.js'), 'utf8');
+
+function loadImageGen() {
+  // Ensure a clean window state
+
+  new Function(imageGenSrc)();
+}
+
+describe('image-gen.js (SenseNova lazy module)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.body.innerHTML = '';
+    window.sensenovaKeys = [];
+    window.sensenovaKeyIndex = 0;
+    window.sessions = [{ id: 's1', name: 'Test', his: [] }];
+    window.activeId = 's1';
+    window.chatHistory = [];
+    window.showToast = vi.fn();
+    window.saveToDB = vi.fn();
+    window.reRenderHistory = vi.fn();
+    localStorage.setItem('jarvis_sensenova_keys_1', 'sk-test-1');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('exposes public API and aspect choices including 2K sizes', () => {
+    loadImageGen();
+    expect(typeof window.openImageGen).toBe('function');
+    expect(typeof window.runImageCommand).toBe('function');
+    expect(typeof window.viewChatImage).toBe('function');
+    expect(typeof window.downloadChatImage).toBe('function');
+    const aspects = window.__jarvisImageGen.ASPECTS.map(a => a.id);
+    expect(aspects).toEqual(['1:1', '9:16', '16:9', '1:1-2k', '9:16-2k', '16:9-2k']);
+    const byId = Object.fromEntries(window.__jarvisImageGen.ASPECTS.map(a => [a.id, a.size]));
+    expect(byId['9:16-2k']).toBe('1536x2720');
+    expect(byId['16:9-2k']).toBe('2720x1536');
+    expect(byId['1:1-2k']).toBe('2048x2048');
+  });
+
+  it('calls SenseNova OpenAI-compatible endpoint with size, watermark=false and Bearer key', async () => {
+    loadImageGen();
+    const fetchMock = vi.fn(async (url, init) => {
+      expect(url).toBe('https://token.sensenova.ai/v1/images/generations');
+      expect(init.method).toBe('POST');
+      expect(init.headers.Authorization).toBe('Bearer sk-test-1');
+      const body = JSON.parse(init.body);
+      expect(body.model).toBe('sensenova-u1.6-lite');
+      expect(body.size).toBe('576x1024');
+      expect(body.n).toBe(1);
+      expect(body.watermark).toBe(false);
+      expect(body.images).toBeUndefined();
+      return new Response(
+        JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }),
+        { status: 200 }
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await window.__jarvisImageGen.requestImage('a cat', '9:16');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(res.dataUrl).toBe('data:image/png;base64,aGVsbG8=');
+    expect(res.aspect.id).toBe('9:16');
+  });
+
+  it('supports 2K sizes on generations endpoint', async () => {
+    loadImageGen();
+    const sizes = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url, init) => {
+        sizes.push(JSON.parse(init.body).size);
+        return new Response(
+          JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }),
+          { status: 200 }
+        );
+      })
+    );
+    await window.__jarvisImageGen.requestImage('tall', '9:16-2k');
+    await window.__jarvisImageGen.requestImage('wide', '16:9-2k');
+    await window.__jarvisImageGen.requestImage('square', '1:1-2k');
+    expect(sizes).toEqual(['1536x2720', '2720x1536', '2048x2048']);
+  });
+
+  it('sends reference images via /images/edits with verified images[].image_url format', async () => {
+    loadImageGen();
+    const fetchMock = vi.fn(async (url, init) => {
+      expect(url).toBe('https://token.sensenova.ai/v1/images/edits');
+      expect(init.headers.Authorization).toBe('Bearer sk-test-1');
+      const body = JSON.parse(init.body);
+      expect(body.model).toBe('sensenova-u1.6-lite');
+      expect(body.prompt).toBe('add a hat');
+      expect(body.size).toBe('1536x2720');
+      expect(body.n).toBe(1);
+      expect(body.watermark).toBe(false);
+      expect(body.prompt_extend).toBe(true);
+      expect(body.response_format).toBe('b64_json');
+      expect(body.images).toEqual([
+        { image_url: 'data:image/png;base64,QUFB' },
+        { image_url: 'data:image/jpeg;base64,QkJC' },
+      ]);
+      return new Response(
+        JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }),
+        { status: 200 }
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await window.__jarvisImageGen.requestImage('add a hat', '9:16-2k', [
+      { dataUrl: 'data:image/png;base64,QUFB', name: 'a.png' },
+      { dataUrl: 'data:image/jpeg;base64,QkJC', name: 'b.jpg' },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(res.referenceImages).toHaveLength(2);
+  });
+
+  it('previews selected reference images and removes them', async () => {
+    class MockImage {
+      constructor() {
+        this.width = 512;
+        this.height = 512;
+        this.naturalWidth = 512;
+        this.naturalHeight = 512;
+      }
+      set src(v) {
+        this._src = v;
+        setTimeout(() => this.onload && this.onload(), 0);
+      }
+      get src() {
+        return this._src;
+      }
+    }
+    vi.stubGlobal('Image', MockImage);
+    loadImageGen();
+    window.openImageGen();
+    const file = new File([new Uint8Array([1, 2, 3])], 'ref.png', { type: 'image/png' });
+    const added = await window.__jarvisImageGen.addReferenceFiles([file]);
+    expect(added).toBe(1);
+    const refsEl = document.getElementById('image-gen-refs');
+    expect(refsEl.querySelectorAll('.image-gen-ref-item')).toHaveLength(1);
+    expect(refsEl.querySelector('.image-gen-ref-remove')).toBeTruthy();
+    expect(window.__jarvisImageGen.getReferences()).toHaveLength(1);
+    refsEl.querySelector('.image-gen-ref-remove').click();
+    expect(refsEl.querySelectorAll('.image-gen-ref-item')).toHaveLength(0);
+    expect(window.__jarvisImageGen.getReferences()).toHaveLength(0);
+  });
+
+  it('saves reference images in chat history on successful generation', async () => {
+    class MockImage {
+      constructor() {
+        this.width = 512;
+        this.height = 512;
+        this.naturalWidth = 512;
+        this.naturalHeight = 512;
+      }
+      set src(v) {
+        this._src = v;
+        setTimeout(() => this.onload && this.onload(), 0);
+      }
+      get src() {
+        return this._src;
+      }
+    }
+    vi.stubGlobal('Image', MockImage);
+    loadImageGen();
+    window.openImageGen();
+    const file = new File([new Uint8Array([1, 2, 3])], 'ref.png', { type: 'image/png' });
+    await window.__jarvisImageGen.addReferenceFiles([file]);
+    const fetchMock = vi.fn(async (url, init) => {
+      expect(url).toBe('https://token.sensenova.ai/v1/images/edits');
+      const body = JSON.parse(init.body);
+      expect(body.images).toHaveLength(1);
+      expect(body.images[0].image_url).toContain('data:image/png;base64,');
+      return new Response(
+        JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }),
+        { status: 200 }
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await window.startImageGeneration('cat with reference', '1:1');
+    expect(window.chatHistory).toHaveLength(2);
+    expect(window.chatHistory[1].image.referenceImages).toHaveLength(1);
+    expect(window.chatHistory[1].image.referenceImages[0].name).toBe('ref.png');
+    expect(window.chatHistory[1].image.referenceImages[0].dataUrl).toContain(
+      'data:image/png;base64,'
+    );
+    expect(window.saveToDB).toHaveBeenCalled();
+  });
+
+  it('records error toast and failed history message on API error', async () => {
+    loadImageGen();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () => new Response(JSON.stringify({ error: { message: 'bad key' } }), { status: 401 })
+      )
+    );
+    await window.startImageGeneration('test prompt', '1:1');
+    expect(window.showToast).toHaveBeenCalledWith(
+      expect.stringContaining('Lỗi tạo ảnh SenseNova'),
+      'danger'
+    );
+    expect(window.chatHistory.length).toBe(2);
+    expect(window.chatHistory[0].text).toContain('/image test prompt');
+    expect(window.chatHistory[1].imageError).toBeTruthy();
+    expect(window.saveToDB).toHaveBeenCalled();
+  });
+
+  it('shows generated image and saves it to session history', async () => {
+    loadImageGen();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }), {
+            status: 200,
+          })
+      )
+    );
+    await window.startImageGeneration('city sunset', '16:9');
+    expect(window.chatHistory.length).toBe(2);
+    expect(window.chatHistory[1].image.dataUrl).toContain('data:image/png;base64,');
+    expect(window.chatHistory[1].image.aspect).toBe('16:9');
+    expect(window.chatHistory[1].imagePending).toBe(false);
+  });
+
+  it('renders generated image and reference thumbnails in chat history', async () => {
+    document.body.innerHTML = '<div id="chat"></div>';
+    window.DOM = { chat: document.getElementById('chat') };
+    new Function(chatRenderSrc)();
+    window.chatHistory = [
+      {
+        role: 'model',
+        text: '🖼️ Ảnh đã tạo',
+        time: '12:00',
+        image: {
+          dataUrl: 'data:image/png;base64,aGVsbG8=',
+          prompt: 'cat',
+          aspect: '1:1',
+          referenceImages: [
+            { dataUrl: 'data:image/png;base64,QUFB', name: 'ref-a.png' },
+            { dataUrl: 'data:image/jpeg;base64,QkJC', name: 'ref-b.jpg' },
+          ],
+        },
+      },
+    ];
+    await window.appendMsg('model', '🖼️ Ảnh đã tạo', 0);
+    const chat = document.getElementById('chat');
+    expect(chat.querySelector('.chat-gen-image')).toBeTruthy();
+    const thumbs = chat.querySelectorAll('.chat-gen-ref-thumb');
+    expect(thumbs).toHaveLength(2);
+    expect(thumbs[0].getAttribute('src')).toBe('data:image/png;base64,QUFB');
+    expect(thumbs[0].getAttribute('title')).toBe('ref-a.png');
+    expect(thumbs[1].getAttribute('title')).toBe('ref-b.jpg');
+  });
+
+  it('opens modal when runImageCommand is called without prompt', () => {
+    loadImageGen();
+    window.runImageCommand('');
+    const modal = document.getElementById('image-gen-modal');
+    expect(modal).toBeTruthy();
+    expect(modal.classList.contains('open')).toBe(true);
+  });
+});

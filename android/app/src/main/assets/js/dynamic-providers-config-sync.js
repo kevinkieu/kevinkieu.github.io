@@ -247,7 +247,7 @@
     }
     // Provider do provider-registry quản lý key (NVIDIA/OpenRouter/Cohere) dùng đúng prefix
     // của registry để không tạo kho key thứ hai (_api vs _keys)
-    ['nvidia', 'openrouter', 'cohere'].forEach(id => {
+    ['nvidia', 'openrouter', 'cohere', 'sensenova'].forEach(id => {
       const meta = canonicalKeyMeta(id);
       if (meta && providers[id]) {
         providers[id].keyPrefix = meta.keyPrefix;
@@ -274,6 +274,7 @@
     nvidia: ['jarvis_nvidia_api', 'jarvis_nvidia_api_name'],
     openrouter: ['jarvis_openrouter_api', 'jarvis_openrouter_api_name'],
     cohere: ['jarvis_cohere_api', 'jarvis_cohere_api_name'],
+    sensenova: ['jarvis_sensenova_api', 'jarvis_sensenova_api_name'],
   };
   function migrateKeyPrefixes() {
     const { ls, getProviders, setProviders, canonicalKeyMeta } = requireDeps();

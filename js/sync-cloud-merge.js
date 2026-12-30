@@ -345,6 +345,10 @@
       const usageChanged = window.mergeRemoteNvidiaUsage(cloudData.keyUsageNvidia);
       if (usageChanged) hasChanges = true;
     }
+    if (cloudData.keyUsageSensenova && typeof window.mergeRemoteSenseNovaUsage === 'function') {
+      const usageChanged = window.mergeRemoteSenseNovaUsage(cloudData.keyUsageSensenova);
+      if (usageChanged) hasChanges = true;
+    }
 
     return {
       finalSessions,

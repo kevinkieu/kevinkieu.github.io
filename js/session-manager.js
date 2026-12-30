@@ -298,6 +298,10 @@ async function loadSess() {
       const fullSessions = d.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
       const fastActiveId = fastSess ? fastSess.id : null;
       const fastMsgCount = fastSess ? (fastSess.his || []).length : null;
+      const fastHasStrippedImage =
+        !!fastSess &&
+        Array.isArray(fastSess.his) &&
+        fastSess.his.some(m => m && m.image && m.imagePending && !m.image.dataUrl);
       sessions = fullSessions;
       // Defer sidebar extras (folders/snippets) to avoid blocking first render
       setTimeout(() => {
@@ -334,7 +338,8 @@ async function loadSess() {
       const needReswitch =
         !fastSess ||
         activeId !== fastActiveId ||
-        (fastMsgCount !== null && fullMsgCount !== fastMsgCount);
+        (fastMsgCount !== null && fullMsgCount !== fastMsgCount) ||
+        fastHasStrippedImage;
       if (needReswitch) {
         await switchSess(activeId);
       }

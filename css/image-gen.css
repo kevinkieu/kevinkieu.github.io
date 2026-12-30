@@ -1,0 +1,334 @@
+/* Jarvis AI - Tạo ảnh SenseNova (css/image-gen.css) */
+.image-gen-overlay,
+.image-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+.image-gen-overlay.open,
+.image-viewer-overlay.open {
+  display: flex;
+}
+.image-gen-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-card, #1e1e2e);
+  color: var(--text, #fff);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  border-radius: 16px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+.image-gen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+}
+.image-gen-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.image-gen-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.image-gen-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.image-gen-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted, #9ca3af);
+}
+.image-gen-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: var(--input-bg, rgba(255, 255, 255, 0.06));
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.image-gen-aspects {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.image-gen-refs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.image-gen-ref-add {
+  font-size: 0.78rem;
+  padding: 6px 10px;
+}
+.image-gen-ref-input {
+  display: none;
+}
+.image-gen-refs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.image-gen-refs-empty {
+  font-size: 0.76rem;
+  color: var(--text-muted, #9ca3af);
+  opacity: 0.85;
+}
+.image-gen-ref-item {
+  position: relative;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.image-gen-ref-thumb {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: rgba(0, 0, 0, 0.25);
+}
+.image-gen-ref-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.25));
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.68rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.image-gen-ref-name {
+  font-size: 0.68rem;
+  color: var(--text-muted, #9ca3af);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.image-gen-ref-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted, #9ca3af);
+  line-height: 1.35;
+}
+.image-gen-aspect {
+  flex: 1;
+  min-width: 90px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.image-gen-aspect.active {
+  border-color: var(--primary, #8b5cf6);
+  background: rgba(139, 92, 246, 0.18);
+  color: var(--primary, #a78bfa);
+}
+.image-gen-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.image-gen-status {
+  font-size: 0.78rem;
+  color: var(--text-muted, #9ca3af);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.image-gen-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--primary, #a78bfa);
+  border-radius: 50%;
+  animation: image-gen-spin 0.8s linear infinite;
+  vertical-align: middle;
+}
+@keyframes image-gen-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.image-gen-result {
+  min-height: 0;
+}
+.image-gen-result-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--border, rgba(255, 255, 255, 0.2));
+  font-size: 0.85rem;
+  color: var(--text-muted, #9ca3af);
+}
+.image-gen-preview-img {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.image-gen-result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.image-gen-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted, #9ca3af);
+}
+.image-gen-error {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  font-size: 0.84rem;
+}
+
+/* Tin nhắn ảnh trong chat */
+.chat-gen-image-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: min(100%, 420px);
+  margin-top: 4px;
+}
+.chat-gen-image {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.15));
+  cursor: zoom-in;
+  background: rgba(0, 0, 0, 0.2);
+}
+.chat-gen-image-caption {
+  font-size: 0.78rem;
+  color: var(--text-muted, #9ca3af);
+  margin-top: 6px;
+  word-break: break-word;
+}
+.chat-gen-refs {
+  margin-top: 6px;
+}
+.chat-gen-refs-label {
+  font-size: 0.72rem;
+  color: var(--text-muted, #9ca3af);
+  margin-bottom: 4px;
+}
+.chat-gen-refs-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chat-gen-ref-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: rgba(0, 0, 0, 0.25);
+}
+.chat-gen-image-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.chat-image-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--border, rgba(255, 255, 255, 0.2));
+  font-size: 0.85rem;
+  color: var(--text-muted, #9ca3af);
+}
+.chat-image-loading::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--primary, #a78bfa);
+  border-radius: 50%;
+  animation: image-gen-spin 0.8s linear infinite;
+}
+
+/* Viewer ảnh đầy đủ */
+.image-viewer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 96vw;
+  max-height: 94vh;
+}
+#image-viewer-img {
+  max-width: 94vw;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+  background: #000;
+}
+.image-viewer-bar {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 768px) {
+  .image-gen-overlay,
+  .image-viewer-overlay {
+    backdrop-filter: none;
+  }
+  .chat-gen-image {
+    max-height: 280px;
+  }
+  .chat-gen-ref-thumb {
+    width: 48px;
+    height: 48px;
+  }
+}

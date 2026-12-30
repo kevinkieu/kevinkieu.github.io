@@ -147,7 +147,7 @@
             <!-- ============ SHARED-KEY PROVIDER PANELS ============ -->
             <div class="dp-block dp-shared-keys-block">
               <div class="dp-block-header">
-                <span class="dp-block-title">🔑 API Keys — OpenRouter · Experiential Labs · NVIDIA · Cohere</span>
+                <span class="dp-block-title">🔑 API Keys — OpenRouter · Experiential Labs · NVIDIA · Cohere · SenseNova</span>
               </div>
 
               <div class="dp-form-group">
@@ -232,6 +232,23 @@
                   Base URL: https://api.cohere.ai/compatibility/v1 — dùng cho command-a-plus-05-2026 và
                   command-a-reasoning-08-2025. Model Cohere native API. Mỗi request tự chuyển sang key kế tiếp và ghi bộ
                   đếm riêng cho từng ô.
+                </div>
+              </div>
+
+              <div class="dp-form-group">
+                <div class="settings-inline-row">
+                  <span class="field-label">🎨 SenseNova API Key (Tạo ảnh):</span>
+                  <select id="sensenova-key-select-settings" class="modern-select">
+                    <option value="auto">🔄 Tự động xoay tua</option>
+                  </select>
+                </div>
+                <div class="api-keys-grid u-31a7911a" id="sensenova-keys-container"></div>
+                <div style="display: flex" class="u-67306efe">
+                  <span id="sensenova-key-status-msg" class="u-6ca1df54"></span>
+                </div>
+                <div class="u-390a1d8a">
+                  Base URL: https://token.sensenova.ai/v1 — model sensenova-u1.6-lite, dùng cho lệnh /image và nút Tạo ảnh trong chat.
+                  Ảnh PNG được lưu vào lịch sử phiên. Key được mã hoá JVENC_ khi đồng bộ Gist và sao lưu.
                 </div>
               </div>
             </div>

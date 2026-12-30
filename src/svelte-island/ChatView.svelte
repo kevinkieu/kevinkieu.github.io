@@ -503,6 +503,15 @@
             </button>
 
             <button
+              id="btn-open-image-gen"
+              class="tool-chip chip-secondary tool-chip-image"
+              onclick={() => window.openImageGen?.()}
+              title="Tạo ảnh bằng SenseNova U1.6 Lite"
+            >
+              🎨 Tạo ảnh
+            </button>
+
+            <button
               id="btn-composer-more"
               class="tool-chip composer-more-btn"
               onclick={() => window.toggleComposerMore?.()}
@@ -523,6 +532,9 @@
             </button>
             <button id="btn-more-tts" class="tool-chip" role="menuitem" onclick={() => window.openTTSStudioModal?.()}>
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg> Studio TTS
+            </button>
+            <button id="btn-more-image" class="tool-chip" role="menuitem" onclick={() => window.openImageGen?.()}>
+              🎨 Tạo ảnh
             </button>
             <button id="btn-more-briefing" class="tool-chip" role="menuitem" onclick={() => window.openDailyBriefing?.()}>
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise" /></svg> Bản tin

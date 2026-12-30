@@ -28,6 +28,7 @@
       EL_META,
       NV_META,
       CO_META,
+      SN_META,
       readRawOrKey,
       readRawOrName,
       readRawElKey,
@@ -36,6 +37,8 @@
       readRawNvName,
       readRawCoKey,
       readRawCoName,
+      readRawSnKey,
+      readRawSnName,
     } = deps;
     SLOT_SELECT_GROUPS.push(
       {
@@ -85,6 +88,18 @@
         short: 'CO',
         usageFn: 'getCohereUsageCount',
         indexVar: 'cohereKeyIndex',
+      },
+      {
+        kind: 'sensenova',
+        storage: 'jarvis_selected_sensenova_slot',
+        count: SN_META.keyCount,
+        readKey: readRawSnKey,
+        readName: readRawSnName,
+        ids: ['sensenova-key-select-settings'],
+        icon: '🎨',
+        short: 'SN',
+        usageFn: 'getSenseNovaUsageCount',
+        indexVar: 'sensenovaKeyIndex',
       }
     );
   }
@@ -181,12 +196,30 @@
     ).join('');
   }
 
+  function renderSenseNovaKeysContainer() {
+    const { $, getKeyCount } = getDeps();
+    const container = $('sensenova-keys-container');
+    if (!container) return;
+    const count = getKeyCount('sensenova') || 3;
+    container.innerHTML = Array.from(
+      { length: count },
+      (_, i) => `
+      <div class="api-key-row" style="display:flex;gap:6px;align-items:center;">
+        <input type="text" id="sensenova-key-name-${i + 1}" placeholder="Tên gợi nhớ ${i + 1}" class="modern-input" style="width:115px;flex:0 0 115px;font-size:0.8rem;padding:7px 10px;" title="Tên gợi nhớ cho SenseNova Key ${i + 1}">
+        <input type="password" id="sensenova-key-${i + 1}" placeholder="SenseNova API Key ${i + 1}" class="modern-input" style="flex:1;min-width:110px;font-size:0.8rem;padding:7px 10px;" title="Dán SenseNova API Key vào đây">
+        <span id="sensenova-key-badge-${i + 1}" style="font-size:0.68rem;font-weight:700;padding:4px 6px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.05);white-space:nowrap;border:1px solid var(--border);flex-shrink:0;">SN: 0 req</span>
+      </div>
+    `
+    ).join('');
+  }
+
   function renderAllKeyContainers() {
     renderGoogleKeysContainer();
     renderOpenRouterKeysContainer();
     renderExplabsKeysContainer();
     renderNvidiaKeysContainer();
     renderCohereKeysContainer();
+    renderSenseNovaKeysContainer();
   }
 
   // --- SLOT SELECT GROUPS ---
@@ -273,6 +306,11 @@
       label: '🤝 Cohere API Key:',
       selectId: 'cohere-key-select-settings',
       hintFn: v => slotHint('cohere', v),
+    },
+    sensenova: {
+      label: '🎨 SenseNova API Key:',
+      selectId: 'sensenova-key-select-settings',
+      hintFn: v => slotHint('sensenova', v),
     },
   };
 

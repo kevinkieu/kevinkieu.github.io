@@ -42,7 +42,9 @@
       setNvidiaKeysList,
       setNvidiaKeyNamesList,
       setCohereKeysList,
+      setSenseNovaKeysList,
       setCohereKeyNamesList,
+      setSenseNovaKeyNamesList,
       setExternalConfigsObj,
       getDOM,
       writeSyncMap,
@@ -137,6 +139,9 @@
         if (parsed.settings.nvidiaKeyNames) setNvidiaKeyNamesList(parsed.settings.nvidiaKeyNames);
         if (parsed.settings.cohereKeys) setCohereKeysList(parsed.settings.cohereKeys);
         if (parsed.settings.cohereKeyNames) setCohereKeyNamesList(parsed.settings.cohereKeyNames);
+        if (parsed.settings.sensenovaKeys) setSenseNovaKeysList(parsed.settings.sensenovaKeys);
+        if (parsed.settings.sensenovaKeyNames)
+          setSenseNovaKeyNamesList(parsed.settings.sensenovaKeyNames);
         if (parsed.settings.externalConfigs) setExternalConfigsObj(parsed.settings.externalConfigs);
         if (
           parsed.settings.dynamicProviders &&
@@ -273,6 +278,11 @@
       }
       window.updateNvidiaQuotaUI?.();
       window.updateCohereQuotaUI?.();
+      if (parsed.keyUsageSensenova && typeof window.setSenseNovaUsageData === 'function') {
+        window.setSenseNovaUsageData(parsed.keyUsageSensenova);
+        window.updateSenseNovaQuotaUI?.();
+      }
+      window.updateSenseNovaQuotaUI?.();
 
       let importedKCount = 0;
       if (

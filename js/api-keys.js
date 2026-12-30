@@ -40,6 +40,7 @@
   const EL_KEY_COUNT = () => getKeyCount('explabs');
   const NV_KEY_COUNT = () => getKeyCount('nvidia');
   const CO_KEY_COUNT = () => getKeyCount('cohere');
+  const SN_KEY_COUNT = () => getKeyCount('sensenova') || 3;
 
   // --- READ HELPERS ---
   const readRawKey = i =>
@@ -93,6 +94,11 @@
         keyNamePrefix: 'jarvis_cohere_keys_name',
         keyCount: 3,
       },
+      sensenova: {
+        keyPrefix: 'jarvis_sensenova_keys',
+        keyNamePrefix: 'jarvis_sensenova_keys_name',
+        keyCount: 3,
+      },
     };
     return fallbacks[providerId] || fallbacks.openrouter;
   };
@@ -101,6 +107,7 @@
   const EL_META = getProviderMeta('explabs');
   const NV_META = getProviderMeta('nvidia');
   const CO_META = getProviderMeta('cohere');
+  const SN_META = getProviderMeta('sensenova');
 
   const {
     readKey: readRawOrKey,
@@ -122,6 +129,11 @@
     readName: readRawCoName,
     findSlot: findCohereSlotIndexForKey,
   } = makeReadHelpers('cohere', CO_META.keyPrefix, CO_META.keyNamePrefix, CO_META.keyCount);
+  const {
+    readKey: readRawSnKey,
+    readName: readRawSnName,
+    findSlot: findSenseNovaSlotIndexForKey,
+  } = makeReadHelpers('sensenova', SN_META.keyPrefix, SN_META.keyNamePrefix, SN_META.keyCount);
 
   // --- KEY POOL UI & SLOT SELECTS (Wave C vòng 2): tách sang js/api-key-pool-ui.js ---
   const poolUi = window.JarvisApiKeyPoolUI;
@@ -141,10 +153,13 @@
     readRawNvName,
     readRawCoKey,
     readRawCoName,
+    readRawSnKey,
+    readRawSnName,
     OR_META,
     EL_META,
     NV_META,
     CO_META,
+    SN_META,
   });
   const {
     renderAllKeyContainers,
@@ -401,6 +416,33 @@
     if (typeof window.updateCohereQuotaUI === 'function') window.updateCohereQuotaUI();
   }
 
+  // --- INIT SENSENOVA KEYS FROM LOCALSTORAGE ---
+  function initSenseNovaKeys() {
+    const keys = [];
+    for (let i = 1; i <= SN_META.keyCount; i++) {
+      let k = readRawSnKey(i);
+      const n = readRawSnName(i);
+      if (k.startsWith('JVENC_') || k.startsWith('ENC_')) {
+        k = deobfuscateKey(k);
+        ls.setItem(`${SN_META.keyPrefix}_${i}`, k);
+      }
+      const el = $(`sensenova-key-${i}`);
+      if (el) el.value = k;
+      const nameEl = $(`sensenova-key-name-${i}`);
+      if (nameEl) nameEl.value = n;
+      if (k) keys.push(k);
+    }
+    window.sensenovaKeys = keys;
+    window.sensenovaKeyIndex = 0;
+    const s = $('sensenova-key-status-msg');
+    if (s) {
+      s.innerText = keys.length ? `✅ Có ${keys.length} SenseNova Key` : '⚠️ Chưa có Key';
+      s.style.color = keys.length ? 'var(--success)' : 'var(--danger)';
+    }
+    renderSlotSelects(SLOT_SELECT_GROUPS.find(g => g.kind === 'sensenova'));
+    if (typeof window.updateSenseNovaQuotaUI === 'function') window.updateSenseNovaQuotaUI();
+  }
+
   // --- ASYNC DECRYPT PASS (Phase 1.1, opt-in encrypted at-rest) ---
   // Khi có passphrase, giải mã các slot JVKS_ đã lưu và cập nhật window.* + input.
   async function decryptStoredKeys() {
@@ -469,6 +511,7 @@
     await decryptPool(EL_META, readRawElKey, 'explabs-key', 'explabsKeys', 'explabsKeyIndex');
     await decryptPool(NV_META, readRawNvKey, 'nvidia-key', 'nvidiaKeys', 'nvidiaKeyIndex');
     await decryptPool(CO_META, readRawCoKey, 'cohere-key', 'cohereKeys', 'cohereKeyIndex');
+    await decryptPool(SN_META, readRawSnKey, 'sensenova-key', 'sensenovaKeys', 'sensenovaKeyIndex');
   }
 
   // --- INIT EXTERNAL CONFIGURATIONS ---
@@ -617,12 +660,23 @@
       ls.setItem(`${CO_META.keyNamePrefix}_${i}`, coName);
     }
 
+    // SenseNova keys
+    for (let i = 1; i <= SN_META.keyCount; i++) {
+      const snVal = $(`sensenova-key-${i}`)?.value.trim() || '';
+      const snName = $(`sensenova-key-name-${i}`)?.value.trim() || '';
+      const snStored =
+        pass && snVal && sks ? await sks.storeKey(`${SN_META.keyPrefix}_${i}`, snVal) : snVal;
+      ls.setItem(`${SN_META.keyPrefix}_${i}`, snStored);
+      ls.setItem(`${SN_META.keyNamePrefix}_${i}`, snName);
+    }
+
     initAPIKeys();
     initExternalConfigs();
     initOpenRouterKeys();
     initExplabsKeys();
     initNvidiaKeys();
     initCohereKeys();
+    initSenseNovaKeys();
 
     // Đẩy ngay API key ngoài lên Cloud Gist
     if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
@@ -696,6 +750,8 @@
   window.findNvidiaSlotIndexForKey = findNvidiaSlotIndexForKey;
   window.initCohereKeys = initCohereKeys;
   window.findCohereSlotIndexForKey = findCohereSlotIndexForKey;
+  window.initSenseNovaKeys = initSenseNovaKeys;
+  window.findSenseNovaSlotIndexForKey = findSenseNovaSlotIndexForKey;
   window.refreshSlotKeySelects = refreshSlotKeySelects;
   window.renderKeyPoolMenu = renderKeyPoolMenu;
   window.handleCheckExplabsDuplicates = handleCheckExplabsDuplicates;
@@ -716,6 +772,7 @@
     initExplabsKeys();
     initNvidiaKeys();
     initCohereKeys();
+    initSenseNovaKeys();
     wireSettingsKeyInputs();
     wireSettingsKeyButtons();
     wireKeystoreUI();
@@ -883,7 +940,7 @@
           return;
         }
         let total = 0;
-        for (const prefix of ['jarvis', 'openrouter', 'explabs', 'nvidia', 'cohere']) {
+        for (const prefix of ['jarvis', 'openrouter', 'explabs', 'nvidia', 'cohere', 'sensenova']) {
           // map provider → keyPrefix actually used
         }
         total += await sks.migratePlainToEncrypted('jarvis_api', 10);
@@ -891,6 +948,7 @@
         total += await sks.migratePlainToEncrypted('jarvis_explabs_api', EL_META.keyCount);
         total += await sks.migratePlainToEncrypted('jarvis_nvidia_keys', NV_META.keyCount);
         total += await sks.migratePlainToEncrypted('jarvis_cohere_keys', CO_META.keyCount);
+        total += await sks.migratePlainToEncrypted('jarvis_sensenova_keys', SN_META.keyCount);
         setMsg(`✅ Đã migrate ${total} slot`, 'var(--success)');
         if (typeof window.initAPIKeys === 'function') window.initAPIKeys();
       };
