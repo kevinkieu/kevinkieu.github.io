@@ -84,8 +84,8 @@
       label: 'Kiểm chứng',
     },
     medication: {
-      files: ['./js/medication.js?v=77'],
-      css: ['./css/medication.css?v=158'],
+      files: ['./js/medication-recurrence.js?v=1', './js/medication.js?v=78'],
+      css: ['./css/medication.css?v=159'],
       modal: 'medication',
       label: 'Nhắc thuốc Max',
     },

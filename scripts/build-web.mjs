@@ -122,6 +122,7 @@ const LAZY = [
   'sync-local-ahead.js',
   'sync-cloud-merge.js',
   'sync.js',
+  'medication-recurrence.js',
   'medication.js',
   'live-transcript.js',
   'live-audio.js',

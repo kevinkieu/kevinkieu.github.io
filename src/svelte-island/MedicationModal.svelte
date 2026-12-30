@@ -104,6 +104,52 @@
         </div>
       </div>
 
+      <!-- CHU KỲ NHẮC -->
+      <div class="max-field">
+        <label for="max-select-recurrence">Chu kỳ nhắc thuốc</label>
+        <select id="max-select-recurrence" class="modern-select">
+          <option value="daily" selected>Hằng ngày</option>
+          <option value="interval">Mỗi N ngày</option>
+          <option value="weekdays">Theo thứ trong tuần</option>
+          <option value="once">Một lần duy nhất</option>
+        </select>
+        <div id="max-recurrence-once" class="max-recurrence-panel" style="display: none">
+          <label for="max-input-once-date">Ngày uống (một lần)</label>
+          <input type="date" id="max-input-once-date" class="modern-input" />
+        </div>
+        <div id="max-recurrence-interval" class="max-recurrence-panel" style="display: none">
+          <div class="max-recurrence-row">
+            <div>
+              <label for="max-input-interval-days">Mỗi bao nhiêu ngày?</label>
+              <input
+                type="number"
+                id="max-input-interval-days"
+                class="modern-input"
+                min="1"
+                step="1"
+                value="2"
+              />
+            </div>
+            <div>
+              <label for="max-input-interval-start">Bắt đầu từ ngày</label>
+              <input type="date" id="max-input-interval-start" class="modern-input" />
+            </div>
+          </div>
+        </div>
+        <div id="max-recurrence-weekdays" class="max-recurrence-panel" style="display: none">
+          <span class="max-field-label" id="max-weekdays-label">Chọn các thứ trong tuần</span>
+          <div class="max-weekday-row" role="group" aria-labelledby="max-weekdays-label">
+            <button type="button" class="max-weekday-chip" data-weekday="1">T2</button>
+            <button type="button" class="max-weekday-chip" data-weekday="2">T3</button>
+            <button type="button" class="max-weekday-chip" data-weekday="3">T4</button>
+            <button type="button" class="max-weekday-chip" data-weekday="4">T5</button>
+            <button type="button" class="max-weekday-chip" data-weekday="5">T6</button>
+            <button type="button" class="max-weekday-chip" data-weekday="6">T7</button>
+            <button type="button" class="max-weekday-chip" data-weekday="7">CN</button>
+          </div>
+        </div>
+      </div>
+
       <!-- THỜI ĐIỂM UỐNG SO VỚI BỮA ĂN -->
       <div class="max-field">
         <label for="max-select-meal">Thời điểm uống</label>

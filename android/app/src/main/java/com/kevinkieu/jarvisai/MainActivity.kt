@@ -270,19 +270,28 @@ class MainActivity : AppCompatActivity() {
                 // 3. Yêu cầu không tối ưu pin (battery optimization) — quan trọng trên OriginOS
                 requestBatteryOptimizationExemption()
 
-                val parts = timeStr.split(":")
-                val hour = parts[0].trim().toInt()
-                val minute = parts[1].trim().toInt()
-                val cal = Calendar.getInstance()
-                cal.set(Calendar.HOUR_OF_DAY, hour)
-                cal.set(Calendar.MINUTE, minute)
-                cal.set(Calendar.SECOND, 0)
-                cal.set(Calendar.MILLISECOND, 0)
-                if (cal.timeInMillis <= System.currentTimeMillis()) {
-                    cal.add(Calendar.DAY_OF_YEAR, 1)
+                val now = System.currentTimeMillis()
+                val med = MedicationAlarmReceiver.findMedication(this@MainActivity, medId)
+                val triggerAt: Long? = if (med != null) {
+                    MedicationAlarmReceiver.calculateNextTriggerMillis(med, timeStr, now)
+                } else {
+                    val parts = timeStr.split(":")
+                    val hour = parts[0].trim().toInt()
+                    val minute = parts[1].trim().toInt()
+                    val cal = Calendar.getInstance()
+                    cal.set(Calendar.HOUR_OF_DAY, hour)
+                    cal.set(Calendar.MINUTE, minute)
+                    cal.set(Calendar.SECOND, 0)
+                    cal.set(Calendar.MILLISECOND, 0)
+                    if (cal.timeInMillis <= now) cal.add(Calendar.DAY_OF_YEAR, 1)
+                    cal.timeInMillis
+                }
+                if (triggerAt == null) {
+                    Log.d(TAG, "scheduleMedicationAlarm: no next occurrence for medId=$medId time=$timeStr")
+                    return false
                 }
                 MedicationAlarmReceiver.scheduleAlarm(
-                    this@MainActivity, medId, medName, dosage, timeStr, mealNote, cal.timeInMillis
+                    this@MainActivity, medId, medName, dosage, timeStr, mealNote, triggerAt
                 )
                 true
             } catch (e: Exception) {

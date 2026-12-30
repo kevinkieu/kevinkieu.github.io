@@ -35,7 +35,7 @@ function ko(e) {
   var t = wo(e, "string");
   return bi(t) == "symbol" ? t : t + "";
 }
-function ue(e, t, n) {
+function de(e, t, n) {
   return (t = ko(t)) in e ? Object.defineProperty(e, t, {
     value: n,
     enumerable: !0,
@@ -46,7 +46,7 @@ function ue(e, t, n) {
 var _a, Bv = 1 << 24, Yt = 1024, Zt = 2048, ct = 4096, ys = 8192, Vr = 16384, ws = 32768, Qa = 1 << 25, ra = 65536, Ov = 1 << 17, Rv = 1 << 18, li = 1 << 19, xo = 1 << 20, Nn = 1 << 25, er = 1 << 21, ks = 1 << 22, Kn = 1 << 23, So = 1 << 27, Dn = 1 << 26, Bn = /* @__PURE__ */ Symbol("$state"), Wr = /* @__PURE__ */ Symbol("component"), Fr = /* @__PURE__ */ Symbol("legacy props"), To = /* @__PURE__ */ Symbol("proxy path"), Ya = /* @__PURE__ */ Symbol("attributes"), Za = /* @__PURE__ */ Symbol("class"), Mo = /* @__PURE__ */ Symbol("style"), Ni = /* @__PURE__ */ Symbol("text"), hi = /* @__PURE__ */ Symbol("form reset");
 var es = new class extends Error {
   constructor(...t) {
-    super(...t), ue(this, "name", "StaleReactionError"), ue(this, "message", "The reaction that called `getAbortSignal()` was re-run or destroyed");
+    super(...t), de(this, "name", "StaleReactionError"), de(this, "message", "The reaction that called `getAbortSignal()` was re-run or destroyed");
   }
 }(), Eo = !!(!((_a = globalThis.document) === null || _a === void 0) && _a.contentType) && /* @__PURE__ */ globalThis.document.contentType.includes("xml");
 var $o = {
@@ -90,7 +90,7 @@ function _(e) {
     ve = e;
   }
 }
-function X(e = 1) {
+function U(e = 1) {
   if (ie) {
     for (var t = e, n = ve; t--; ) n = /* @__PURE__ */ tn(n);
     ve = n;
@@ -186,7 +186,7 @@ function Bi(e, t, n, i, a = null, s = !1) {
     }
     if (_s(e) === Jr) {
       l = {}, t.set(e, l), a !== null && t.set(a, l);
-      for (var u of Object.keys(e)) l[u] = Bi(e[u], t, n, i, null, s);
+      for (var d of Object.keys(e)) l[d] = Bi(e[d], t, n, i, null, s);
       return l;
     }
     if (e instanceof Date)
@@ -260,17 +260,17 @@ function Ss(e = {}) {
 function $i() {
   return !ca || De !== null && De.l === null;
 }
-var $ = null;
+var C = null;
 function tl(e) {
-  $ = e;
+  C = e;
 }
 var ji = 0, Oi = [];
 function gn(e) {
-  var t = $;
-  return $ = e, ji += 1, ie && e !== null && (At(!1), Oi.push(ji)), t;
+  var t = C;
+  return C = e, ji += 1, ie && e !== null && (At(!1), Oi.push(ji)), t;
 }
 function bn(e) {
-  Oi[Oi.length - 1] === ji && (Oi.pop(), At(!0)), ji -= 1, $ = e;
+  Oi[Oi.length - 1] === ji && (Oi.pop(), At(!0)), ji -= 1, C = e;
 }
 function nl(e, t) {
   if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
@@ -281,15 +281,15 @@ function Ts(e, t) {
 function le(e, t, n) {
   nl(e, t), t.set(e, n);
 }
-function B(e, t, n) {
+function O(e, t, n) {
   if (typeof e == "function" ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
   throw new TypeError("Private element is not present on this object");
 }
-function de(e, t, n) {
-  return e.set(B(e, t), n), n;
+function ue(e, t, n) {
+  return e.set(O(e, t), n), n;
 }
 function g(e, t) {
-  return e.get(B(e, t));
+  return e.get(O(e, t));
 }
 function Fo(e, t, n, i) {
   var a = ae, s = t.map($i() ? mi : Ms);
@@ -297,16 +297,16 @@ function Fo(e, t, n, i) {
     i(s);
     return;
   }
-  var r = e.filter((u) => !u.settled);
+  var r = e.filter((d) => !d.settled);
   if (r.length > 0) {
     var l = Uo(), o = il();
-    (r.length === 1 ? r[0].promise : Promise.all(r.map((u) => u.promise))).then(() => {
+    (r.length === 1 ? r[0].promise : Promise.all(r.map((d) => d.promise))).then(() => {
       if ((a.f & 16384) === 0) {
         l(r[0].run.get_batch());
         try {
           c();
-        } catch (u) {
-          Ut(u, a);
+        } catch (d) {
+          Ut(d, a);
         }
         ts();
       }
@@ -318,15 +318,15 @@ function Fo(e, t, n, i) {
         i(s);
         return;
       }
-      var u = n.map((f) => /* @__PURE__ */ Yo(f)), h = null;
+      var d = n.map((f) => /* @__PURE__ */ Yo(f)), h = null;
       fa(() => {
-        for (var f of u) if (Zo(f)) {
+        for (var f of d) if (Zo(f)) {
           p(f);
           return;
         }
         h !== null ? K.revalidate_branch(h) : h = kt(() => {
           try {
-            i([...s, ...u]);
+            i([...s, ...d]);
           } catch (m) {
             Ut(m, a);
           }
@@ -336,7 +336,7 @@ function Fo(e, t, n, i) {
   }
 }
 function Uo() {
-  var e = ae, t = oe, n = De, i = K, a = Le ? $ : null;
+  var e = ae, t = oe, n = De, i = K, a = Le ? C : null;
   if (0) var s;
   return function(l = i) {
     en(e), Pt(t), ai(n), Le && tl(a), l !== null && (e.f & 16384) === 0 && Et(l).activate();
@@ -383,53 +383,53 @@ function Yo(e, t, n, i) {
   var a = ki(ze);
   a.f |= ks;
   var s = /* @__PURE__ */ new Set(), r = Qo, l = r && K, o = r && [];
-  function c(u = !1) {
+  function c(d = !1) {
     var h = o;
     if (h !== null) {
-      o = u ? null : [], u && (l = null);
+      o = d ? null : [], d && (l = null);
       for (const f of h) f();
     }
   }
   return qc(() => {
-    var u, h = ae, f = zr();
+    var d, h = ae, f = zr();
     try {
       var m = e();
       if (m === ze) return;
       var b = Promise.resolve(m), k = Ue == null ? void 0 : Ue.signal;
-      b.then((C) => {
-        ts(), k != null && k.aborted || f.resolve(C);
-      }, (C) => {
-        ts(), !(k != null && k.aborted || C === es && r === null) && f.reject(C === es ? Vt : C);
+      b.then(($) => {
+        ts(), k != null && k.aborted || f.resolve($);
+      }, ($) => {
+        ts(), !(k != null && k.aborted || $ === es && r === null) && f.reject($ === es ? Vt : $);
       });
-    } catch (C) {
-      f.reject(C);
+    } catch ($) {
+      f.reject($);
     }
     var v = K, w = il();
-    (u = v.async_deriveds.get(h)) === null || u === void 0 || u.reject(Vt), s.add(f), v.async_deriveds.set(h, f);
-    const S = (C, E = void 0) => {
-      if (o !== null && E !== Vt) {
+    (d = v.async_deriveds.get(h)) === null || d === void 0 || d.reject(Vt), s.add(f), v.async_deriveds.set(h, f);
+    const S = ($, M = void 0) => {
+      if (o !== null && M !== Vt) {
         var T;
         if ((T = l) !== null && T !== void 0 || (l = v), Et(v) !== Et(l)) {
           o.push(() => {
-            var O = (h.f & 16384) !== 0 || (v.linked ? v.async_deriveds.get(h) !== f : !Et(v).linked);
-            S(C, O ? Vt : E);
+            var N = (h.f & 16384) !== 0 || (v.linked ? v.async_deriveds.get(h) !== f : !Et(v).linked);
+            S($, N ? Vt : M);
           });
           return;
         }
       }
-      if (w(), s.delete(f), E) {
-        if (o !== null && l !== null && (s.size > 0 || E === Vt) && Et(l) === Et(v) && Et(v).async_deriveds.get(h) === f) {
+      if (w(), s.delete(f), M) {
+        if (o !== null && l !== null && (s.size > 0 || M === Vt) && Et(l) === Et(v) && Et(v).async_deriveds.get(h) === f) {
           l = null, c();
           return;
-        } else if (E === Vt) return;
+        } else if (M === Vt) return;
       }
-      var P = a.equals(C) && !E && (a.f & 8388608) === 0;
-      Et(v).capture(a, E != null ? E : C, P, !!E), r !== null && (r.switch(v), r.continued.push(() => c(!0)), r = null), i == null || i(E), i = void 0;
+      var A = a.equals($) && !M && (a.f & 8388608) === 0;
+      Et(v).capture(a, M != null ? M : $, A, !!M), r !== null && (r.switch(v), r.continued.push(() => c(!0)), r = null), i == null || i(M), i = void 0;
     };
-    f.promise.then(S, (C) => S(null, C || "unknown"));
+    f.promise.then(S, ($) => S(null, $ || "unknown"));
   }), pa(() => {
     i == null || i(Vt), i = void 0;
-    for (const u of s) u.reject(Vt);
+    for (const d of s) d.reject(Vt);
     o !== null && queueMicrotask(() => c(!0));
   }), a;
 }
@@ -451,10 +451,10 @@ function ec(e) {
   var t = e.effects;
   if (t !== null) {
     e.effects = null;
-    for (var n = 0; n < t.length; n += 1) ut(t[n]);
+    for (var n = 0; n < t.length; n += 1) dt(t[n]);
   }
 }
-function ua(e) {
+function da(e) {
   var t = ae, n = e.parent;
   if (!Jt && n !== null && e.v !== ze && (n.f & 24576) !== 0)
     return Co(), Ei(e), e.v;
@@ -470,7 +470,7 @@ function _i(e) {
   var t = e;
   if (ba(t)) {
     var n = _e == null ? void 0 : _e.records, i = n == null ? void 0 : n.get(t);
-    i !== void 0 && Zi(i.deps, i.dv) ? (n.delete(t), ql(t, i)) : ua(t);
+    i !== void 0 && Zi(i.deps, i.dv) ? (n.delete(t), ql(t, i)) : da(t);
   }
 }
 function Ji(e) {
@@ -482,8 +482,8 @@ function Ji(e) {
   else if (o !== void 0 && Zi(o.deps, o.dv)) n = o;
   else if (s === void 0 && !l && e.dv !== null && Zi(e.deps, e.dv)) n = e;
   else {
-    var c, u;
-    ua(e), n = (c = (u = a.records) === null || u === void 0 ? void 0 : u.get(e)) !== null && c !== void 0 ? c : e;
+    var c, d;
+    da(e), n = (c = (d = a.records) === null || d === void 0 ? void 0 : d.get(e)) !== null && c !== void 0 ? c : e;
   }
   return (e.f & 512) !== 0 ? t.set(e, n) : Fe !== null && zc(e, n, i), n;
 }
@@ -503,7 +503,7 @@ var sl, it = null, An = null, K = null, Ri = null, ce = null;
 function ns(e) {
   ce = e;
 }
-function da(e) {
+function ua(e) {
   var t = ce = {
     reverted_values: new Map(ce == null ? void 0 : ce.reverted_values),
     derived_cache: /* @__PURE__ */ new Map(),
@@ -517,23 +517,23 @@ function rl(e) {
     t.reverted_values.delete(e), t.derived_cache.clear();
 }
 var V = null, Re = null, _e = null, is = null, Ki = /* @__PURE__ */ new Set(), qn = /* @__PURE__ */ new Set(), gi = !1, yi = null, zi = null, ll = 0;
-var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa = /* @__PURE__ */ new WeakMap(), ft = /* @__PURE__ */ new WeakMap(), cn = /* @__PURE__ */ new WeakMap(), vi = /* @__PURE__ */ new WeakMap(), dn = /* @__PURE__ */ new WeakMap(), ln = /* @__PURE__ */ new WeakMap(), Yn = /* @__PURE__ */ new WeakMap(), Un = /* @__PURE__ */ new WeakMap(), ka = /* @__PURE__ */ new WeakMap(), ci = /* @__PURE__ */ new WeakMap(), U = /* @__PURE__ */ new WeakSet(), mn = class ol {
+var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa = /* @__PURE__ */ new WeakMap(), ft = /* @__PURE__ */ new WeakMap(), cn = /* @__PURE__ */ new WeakMap(), vi = /* @__PURE__ */ new WeakMap(), un = /* @__PURE__ */ new WeakMap(), ln = /* @__PURE__ */ new WeakMap(), Yn = /* @__PURE__ */ new WeakMap(), Un = /* @__PURE__ */ new WeakMap(), ka = /* @__PURE__ */ new WeakMap(), ci = /* @__PURE__ */ new WeakMap(), X = /* @__PURE__ */ new WeakSet(), mn = class ol {
   constructor() {
-    Ts(this, U), ue(this, "id", nc++), ue(this, "started", !1), ue(this, "linked", !0), ue(this, "prev", null), ue(this, "next", null), ue(this, "async_deriveds", /* @__PURE__ */ new Map()), ue(this, "current", /* @__PURE__ */ new Map()), ue(this, "previous", /* @__PURE__ */ new Map()), ue(this, "records", null), ue(this, "folded", []), le(this, as, /* @__PURE__ */ new Map()), le(this, wa, /* @__PURE__ */ new Map()), le(this, ft, /* @__PURE__ */ new Map()), le(this, cn, []), le(this, vi, null), le(this, dn, /* @__PURE__ */ new Map()), le(this, ln, []), le(this, Yn, /* @__PURE__ */ new Set()), le(this, Un, /* @__PURE__ */ new Set()), ue(this, "is_fork", !1), ue(this, "merged", null), ue(this, "merge_requests", /* @__PURE__ */ new Set()), le(this, ka, !1), le(this, ci, !1), An === null ? it = An = this : (An.next = this, this.prev = An), An = this;
+    Ts(this, X), de(this, "id", nc++), de(this, "started", !1), de(this, "linked", !0), de(this, "prev", null), de(this, "next", null), de(this, "async_deriveds", /* @__PURE__ */ new Map()), de(this, "current", /* @__PURE__ */ new Map()), de(this, "previous", /* @__PURE__ */ new Map()), de(this, "records", null), de(this, "folded", []), le(this, as, /* @__PURE__ */ new Map()), le(this, wa, /* @__PURE__ */ new Map()), le(this, ft, /* @__PURE__ */ new Map()), le(this, cn, []), le(this, vi, null), le(this, un, /* @__PURE__ */ new Map()), le(this, ln, []), le(this, Yn, /* @__PURE__ */ new Set()), le(this, Un, /* @__PURE__ */ new Set()), de(this, "is_fork", !1), de(this, "merged", null), de(this, "merge_requests", /* @__PURE__ */ new Set()), le(this, ka, !1), le(this, ci, !1), An === null ? it = An = this : (An.next = this, this.prev = An), An = this;
   }
   is_skipped(t) {
-    for (var n = t; n !== null; n = n.parent) if (B(U, this, pi).call(this, n)) return !0;
+    for (var n = t; n !== null; n = n.parent) if (O(X, this, pi).call(this, n)) return !0;
     return !1;
   }
   is_blocked_by(t, n = null) {
     if (!he) return !1;
     for (var i = t; i !== null && i !== n; i = i.parent)
-      if (B(U, this, pi).call(this, i) || (i.f & 16512) === 128 && i.b.is_pending) return !1;
+      if (O(X, this, pi).call(this, i) || (i.f & 16512) === 128 && i.b.is_pending) return !1;
     return i === n;
   }
   is_boundary_ready(t) {
     if (!he) return !0;
-    for (var n = t; n !== null; n = n.parent) if ((n.f & 24576) !== 0 || B(U, this, pi).call(this, n)) return !1;
+    for (var n = t; n !== null; n = n.parent) if ((n.f & 24576) !== 0 || O(X, this, pi).call(this, n)) return !1;
     for (var i = it; i !== null; i = i.next)
       if (!(i !== this && !g(ka, i))) {
         for (const a of g(ft, i).keys()) if (this.is_blocked_by(a, t)) return !1;
@@ -552,11 +552,11 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
   revalidate_branch(t) {
     for (var n = t.first; n !== null; n = n.next) {
       var i = n.f;
-      (i & 24576) === 0 && !B(U, this, pi).call(this, n) && ((i & 131168) === 0 && n.fn !== null && this.schedule(n, ct), this.revalidate_branch(n));
+      (i & 24576) === 0 && !O(X, this, pi).call(this, n) && ((i & 131168) === 0 && n.fn !== null && this.schedule(n, ct), this.revalidate_branch(n));
     }
   }
   capture(t, n, i, a = !1, s = null) {
-    var r = this.previous.get(t), l = dc(this, t);
+    var r = this.previous.get(t), l = uc(this, t);
     r === void 0 && (r = l == null ? void 0 : l.previous.get(t), r === void 0 && (t.v !== ze || (t.f & 4194306) === 0) && (r = {
       v: t.v,
       wv: t.wv,
@@ -574,28 +574,28 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
       var c;
       ((c = on) !== null && c !== void 0 ? c : on = /* @__PURE__ */ new Set()).add(t);
     }
-    V == null || V.set(t, o), i && ga(), Re == null || Re.delete(t), !this.is_fork && l !== null && l.previous.set(t, o), !this.is_fork && !i && l === null && vc(t, o), i || ($n = null, ya = 0, this.mark(t, Zt, s), $n = null, dr && wi.size > 0 && hc === 0 && gc());
+    V == null || V.set(t, o), i && ga(), Re == null || Re.delete(t), !this.is_fork && l !== null && l.previous.set(t, o), !this.is_fork && !i && l === null && vc(t, o), i || ($n = null, ya = 0, this.mark(t, Zt, s), $n = null, ur && wi.size > 0 && hc === 0 && gc());
   }
   deactivate() {
     K = Ri = V = Re = _e = null;
   }
   flush() {
-    var t = da(this.previous);
+    var t = ua(this.previous);
     try {
-      if (B(U, this, nr).call(this), Ki.size > 0) for (const n of Ki)
-        Ki.delete(n), n.linked && !g(ci, n) && B(U, n, nr).call(n);
+      if (O(X, this, nr).call(this), Ki.size > 0) for (const n of Ki)
+        Ki.delete(n), n.linked && !g(ci, n) && O(X, n, nr).call(n);
     } finally {
       ll = 0, is = null, yi = null, zi = null, ce = t.parent, this.deactivate();
     }
   }
   discard() {
     var t;
-    B(U, this, dl).call(this, g(wa, this));
+    O(X, this, ul).call(this, g(wa, this));
     for (const n of this.async_deriveds.values()) n.reject(Vt);
-    B(U, this, Fi).call(this), (t = g(vi, this)) === null || t === void 0 || t.resolve();
+    O(X, this, Fi).call(this), (t = g(vi, this)) === null || t === void 0 || t.resolve();
   }
   commit_writes() {
-    he && (de(ka, this, !0), B(U, this, lc).call(this), this.linked && this.prev !== null && B(U, this, oc).call(this));
+    he && (ue(ka, this, !0), O(X, this, lc).call(this), this.linked && this.prev !== null && O(X, this, oc).call(this));
   }
   increment(t) {
     var n;
@@ -605,8 +605,8 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
     }
   }
   decrement(t) {
-    he && (g(cn, this).push(t), !g(ci, this) && (de(ci, this, !0), Tn(() => {
-      de(ci, this, !1), this.linked && this.flush();
+    he && (g(cn, this).push(t), !g(ci, this) && (ue(ci, this, !0), Tn(() => {
+      ue(ci, this, !1), this.linked && this.flush();
     })));
   }
   oncommit(t) {
@@ -617,7 +617,7 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
   }
   settled() {
     var t;
-    return ((t = g(vi, this)) !== null && t !== void 0 ? t : de(vi, this, zr())).promise;
+    return ((t = g(vi, this)) !== null && t !== void 0 ? t : ue(vi, this, zr())).promise;
   }
   static ensure() {
     if (K === null) {
@@ -640,7 +640,7 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
     V = new Map(this.current), Re = /* @__PURE__ */ new Map();
     for (let t = it; t !== null; t = t.next)
       if (!(t === this || t.is_fork))
-        if (t.id < this.id && B(U, t, ul).call(t, this)) this.folded.push(t);
+        if (t.id < this.id && O(X, t, dl).call(t, this)) this.folded.push(t);
         else for (const [n, i] of t.previous) !V.has(n) && ((n.f & 2) !== 0 || !n.equals(i.v)) && V.set(n, i);
   }
   get_record(t) {
@@ -661,14 +661,14 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
       for (var l = 0; l < r; l++) {
         var o = a[l], c = o.f;
         if (!(!s && o === ae)) {
-          var u = (c & Zt) === 0;
-          if (dr && (c & 131072) !== 0)
-            this.is_fork || (u && st(o, n), wi.add(o));
+          var d = (c & Zt) === 0;
+          if (ur && (c & 131072) !== 0)
+            this.is_fork || (d && st(o, n), wi.add(o));
           else if ((c & 2) !== 0) {
-            u && st(o, n);
+            d && st(o, n);
             var h = o;
             Re == null || Re.delete(h), this.mark(h, ct, i);
-          } else if (u) {
+          } else if (d) {
             var f = o;
             (c & 16) !== 0 && yt !== null && (st(f, n), yt.add(f)), i !== null ? (st(f, n), i.push(f)) : this.schedule(f, n);
           }
@@ -678,17 +678,17 @@ var $n = null, ya = 0, nc = 1, Vi = null, as = /* @__PURE__ */ new WeakMap(), wa
   }
   schedule(t, n) {
     if (is = t, _e !== null && _e !== this && t !== oe) {
-      B(U, this, Wi).call(this, t, (t.f & 2097152) !== 0 ? n : ct);
+      O(X, this, Wi).call(this, t, (t.f & 2097152) !== 0 ? n : ct);
       return;
     }
     if (Ri !== this && oe === null) {
       if (this.prev !== null || this.next !== null || this.is_fork) {
-        B(U, this, Wi).call(this, t, ct);
+        O(X, this, Wi).call(this, t, ct);
         return;
       }
       n = ct;
     }
-    B(U, this, vl).call(this, t, n);
+    O(X, this, vl).call(this, t, n);
   }
 };
 sl = mn;
@@ -718,10 +718,10 @@ function ic() {
       }
       n || e.push(t);
     }
-  return de(ln, this, []), e;
+  return ue(ln, this, []), e;
 }
 function nr() {
-  for (var e = this; e !== null; ) e = B(U, e, ac).call(e);
+  for (var e = this; e !== null; ) e = O(X, e, ac).call(e);
 }
 function ac() {
   var e;
@@ -732,17 +732,17 @@ function ac() {
     }
     g(cn, this).length = 0;
   }
-  if (ce == null || ce.derived_cache.clear(), he && this.started && Vi !== this.id && B(U, this, cl).call(this, this.current.keys()), this.started = !0, Vi = this.id, g(dn, this).size > 0) {
-    for (const [v, w] of g(dn, this)) B(U, this, vl).call(this, v, w);
-    g(dn, this).clear();
+  if (ce == null || ce.derived_cache.clear(), he && this.started && Vi !== this.id && O(X, this, cl).call(this, this.current.keys()), this.started = !0, Vi = this.id, g(un, this).size > 0) {
+    for (const [v, w] of g(un, this)) O(X, this, vl).call(this, v, w);
+    g(un, this).clear();
   }
   this.activate();
   for (var i = yi = [], a = [], s = zi = []; g(ln, this).length > 0; ) {
-    ll++ > 1e3 && (B(U, this, Fi).call(this), cc());
-    for (const v of B(U, this, ic).call(this)) try {
-      B(U, this, sc).call(this, v, i, a);
+    ll++ > 1e3 && (O(X, this, Fi).call(this), cc());
+    for (const v of O(X, this, ic).call(this)) try {
+      O(X, this, sc).call(this, v, i, a);
     } catch (w) {
-      throw ss(v, !0), B(U, this, tr).call(this) || this.discard(), w;
+      throw ss(v, !0), O(X, this, tr).call(this) || this.discard(), w;
     }
     if (g(ln, this).length > 0) {
       for (const v of a) g(ln, this).push(v);
@@ -757,25 +757,25 @@ function ac() {
   if (yi = null, zi = null, this.merge_requests.size > 0) {
     const v = Array.from(this.merge_requests, Et).filter((w) => w !== this && w.linked && !w.is_fork).sort((w, S) => w.id - S.id);
     if (this.merge_requests.clear(), v.length > 0) {
-      B(U, this, Vn).call(this, a), B(U, this, Vn).call(this, i);
+      O(X, this, Vn).call(this, a), O(X, this, Vn).call(this, i);
       for (var l = this, o = v.length; o--; ) {
         var c = v[o];
-        c !== l && (B(U, c, ir).call(c, l), l = c);
+        c !== l && (O(X, c, ir).call(c, l), l = c);
       }
       return l;
     }
   }
-  if (B(U, this, tr).call(this)) {
-    B(U, this, Vn).call(this, a), B(U, this, Vn).call(this, i);
+  if (O(X, this, tr).call(this)) {
+    O(X, this, Vn).call(this, a), O(X, this, Vn).call(this, i);
     for (const v of g(Yn, this)) ss(v);
     return s.length > 0 ? K : null;
   }
-  const u = B(U, this, rc).call(this);
-  if (u)
-    return B(U, this, Vn).call(this, a), B(U, this, Vn).call(this, i), B(U, u, ir).call(u, this), u;
+  const d = O(X, this, rc).call(this);
+  if (d)
+    return O(X, this, Vn).call(this, a), O(X, this, Vn).call(this, i), O(X, d, ir).call(d, this), d;
   if (he && qn.size > 0)
     for (const v of qn) v.is_ready(this) && (v.reveal(), v.queue_effects(i));
-  B(U, this, pl).call(this, !0), B(U, this, dl).call(this, g(as, this));
+  O(X, this, pl).call(this, !0), O(X, this, ul).call(this, g(as, this));
   var h = qi, f = on;
   try {
     qi = !0;
@@ -786,7 +786,7 @@ function ac() {
   }
   (e = g(vi, this)) === null || e === void 0 || e.resolve();
   var b = K;
-  if (g(ft, this).size === 0 && (g(ln, this).length === 0 || b !== null) && B(U, this, Fi).call(this), he && this.commit_writes(), b !== null && ce !== null)
+  if (g(ft, this).size === 0 && (g(ln, this).length === 0 || b !== null) && O(X, this, Fi).call(this), he && this.commit_writes(), b !== null && ce !== null)
     for (const [v, w] of ce.reverted_values) {
       var k;
       ((k = b.previous.get(v)) === null || k === void 0 ? void 0 : k.wv) !== w.wv && ce.reverted_values.delete(v);
@@ -815,7 +815,7 @@ function sc(e, t, n) {
   e.f ^= Yt;
   for (var i = e.first; i !== null; ) {
     var a = i.f, s = (a & 96) !== 0;
-    if (!(s && (a & 1024) !== 0 || (a & 139264) !== 0 || B(U, this, pi).call(this, i)) && i.fn !== null) {
+    if (!(s && (a & 1024) !== 0 || (a & 139264) !== 0 || O(X, this, pi).call(this, i)) && i.fn !== null) {
       s ? i.f ^= Yt : (a & 4) !== 0 ? t.push(i) : he && (a & 16777224) !== 0 ? n.push(i) : ba(i) && si(i);
       var r = i.first;
       if (r !== null) {
@@ -834,10 +834,10 @@ function sc(e, t, n) {
   }
 }
 function rc() {
-  for (var e = this.prev; e !== null; e = e.prev) if (!e.is_fork && B(U, this, ul).call(this, e)) return e;
+  for (var e = this.prev; e !== null; e = e.prev) if (!e.is_fork && O(X, this, dl).call(this, e)) return e;
   return null;
 }
-function ul(e) {
+function dl(e) {
   for (const t of this.current.keys()) if (e.current.has(t)) return !0;
   return !1;
 }
@@ -847,14 +847,14 @@ function ir(e) {
   e.merge_requests.clear();
   for (const [o, c] of e.current) {
     if (!this.previous.has(o)) {
-      const u = e.previous.get(o);
-      u && this.previous.set(o, u);
+      const d = e.previous.get(o);
+      d && this.previous.set(o, d);
     }
     this.current.set(o, c);
   }
   for (const [o, c] of e.async_deriveds) {
-    const u = this.async_deriveds.get(o);
-    u && u !== c && c.promise.then(u.resolve, u.reject), this.async_deriveds.set(o, c);
+    const d = this.async_deriveds.get(o);
+    d && d !== c && c.promise.then(d.resolve, d.reject), this.async_deriveds.set(o, c);
   }
   for (const [o, c] of (t = e.records) !== null && t !== void 0 ? t : []) if ((o.f & 16) === 0) {
     var n, i, a, s = (n = this.records) === null || n === void 0 ? void 0 : n.get(o);
@@ -871,20 +871,20 @@ function ir(e) {
     for (const o of g(cn, e)) g(cn, this).push(o);
     g(cn, e).length = 0;
   }
-  if (g(dn, e).size > 0) {
-    for (const [o, c] of g(dn, e)) B(U, this, Wi).call(this, o, c);
-    g(dn, e).clear();
+  if (g(un, e).size > 0) {
+    for (const [o, c] of g(un, e)) O(X, this, Wi).call(this, o, c);
+    g(un, e).clear();
   }
   const l = () => e.discard();
-  this.oncommit(l), this.ondiscard(l), e.merged = this, B(U, e, Fi).call(e);
+  this.oncommit(l), this.ondiscard(l), e.merged = this, O(X, e, Fi).call(e);
 }
 function Wi(e, t) {
-  (t === 2048 || g(dn, this).get(e) !== 2048) && g(dn, this).set(e, t);
+  (t === 2048 || g(un, this).get(e) !== 2048) && g(un, this).set(e, t);
 }
 function Vn(e) {
   for (var t = 0; t < e.length; t += 1) {
     var n = e[t], i = n.f & (Zt | ct);
-    i !== 0 && (B(U, this, Wi).call(this, n, n.dv === null ? ct : i), st(n, Yt));
+    i !== 0 && (O(X, this, Wi).call(this, n, n.dv === null ? ct : i), st(n, Yt));
   }
 }
 function lc() {
@@ -905,20 +905,20 @@ function lc() {
             i = !1;
             break;
           }
-          i && e ? a.discard() : t.length > 0 && (B(U, a, cl).call(a, t), Ki.add(a));
+          i && e ? a.discard() : t.length > 0 && (O(X, a, cl).call(a, t), Ki.add(a));
         }
       }
     this.current.clear(), this.previous.clear();
   }
 }
-function dl(e) {
+function ul(e) {
   Ci(() => {
     for (const [n, i] of e) {
       if (i === null) {
         n(this);
         continue;
       }
-      var t = da();
+      var t = ua();
       for (const [a, s] of i) t.reverted_values.has(a) && t.reverted_values.set(a, s);
       try {
         n(this);
@@ -961,7 +961,7 @@ function oc() {
 function Fi() {
   if (this.linked) {
     var e = this.prev, t = this.next;
-    e === null ? it = t : e.next = t, t === null ? An = e : t.prev = e, this.linked = !1, B(U, this, pl).call(this);
+    e === null ? it = t : e.next = t, t === null ? An = e : t.prev = e, this.linked = !1, O(X, this, pl).call(this);
   }
 }
 var ar = null;
@@ -994,7 +994,7 @@ function cc() {
   }
 }
 var qi = !1, on = null, yt = null, Mt = null;
-function uc(e) {
+function dc(e) {
   if ((e.f & 32772) !== 4) return !1;
   for (var t = e.b; t !== null; t = t.parent) if (t.is_pending)
     return t.defer_effect(e), !0;
@@ -1005,19 +1005,19 @@ function sr(e, t = null) {
   if (n === 0) return t;
   for (var i = 0; i < n; ) {
     var a = e[i++];
-    if ((a.f & 24576) === 0 && !(K != null && K.is_skipped(a)) && !uc(a) && ba(a)) {
+    if ((a.f & 24576) === 0 && !(K != null && K.is_skipped(a)) && !dc(a) && ba(a)) {
       yt = /* @__PURE__ */ new Set();
       var s = xi;
       if (si(a), a.edges === null && a.first === null && a.nodes === null && a.teardown === null && a.ac === null && Tl(a), (yt == null ? void 0 : yt.size) > 0) {
         var r = ce;
-        t !== null && da(t);
+        t !== null && ua(t);
         var l = Mt;
         Mt = new Map(t);
         try {
-          for (const u of yt) {
-            if ((u.f & 24576) !== 0 || K != null && K.is_skipped(u)) continue;
-            const h = [u];
-            let f = u.parent;
+          for (const d of yt) {
+            if ((d.f & 24576) !== 0 || K != null && K.is_skipped(d)) continue;
+            const h = [d];
+            let f = d.parent;
             for (; f !== null; )
               yt.has(f) && (yt.delete(f), h.push(f)), f = f.parent;
             for (let m = h.length - 1; m >= 0; m--) {
@@ -1029,11 +1029,11 @@ function sr(e, t = null) {
           Mt = l, yt == null || yt.clear(), ce = r;
         }
       }
-      if (xi !== s && K !== null && on !== null) for (const u of on) {
-        var o = K.current.get(u);
+      if (xi !== s && K !== null && on !== null) for (const d of on) {
+        var o = K.current.get(d);
         if (o !== void 0 && o.wv > s) {
           var c;
-          ((c = t) !== null && c !== void 0 ? c : t = /* @__PURE__ */ new Map()).set(u, o);
+          ((c = t) !== null && c !== void 0 ? c : t = /* @__PURE__ */ new Map()).set(d, o);
         }
       }
     }
@@ -1041,7 +1041,7 @@ function sr(e, t = null) {
   }
   return yt = null, t;
 }
-function dc(e, t) {
+function uc(e, t) {
   for (var n = e.next; n !== null && (n.is_fork || !n.current.has(t)); ) n = n.next;
   return n;
 }
@@ -1117,7 +1117,7 @@ function Ui(e, t, n = null) {
   var i = e.equals(t) && (e.f & 8388608) === 0, a = V == null ? void 0 : V.get(e);
   if (!i || a !== void 0 && (a.e || !e.equals.call(a, t))) {
     var s = mn.ensure();
-    if ((e.f & 67110914) === 2050 && ua(e), s.capture(e, t, i, !1, n), 0 && (tracing_mode_flag || ae !== null))
+    if ((e.f & 67110914) === 2050 && da(e), s.capture(e, t, i, !1, n), 0 && (tracing_mode_flag || ae !== null))
       var r, l, o;
     $i() && ae !== null && (ae.f & 1024) !== 0 && (ae.f & 96) === 0 && (Tt === null ? Dc([e]) : Tt.push(e));
   } else Jt && rl(e);
@@ -1165,7 +1165,7 @@ function Ct(e) {
   i && n.set("length", /* @__PURE__ */ te(e.length, s));
   var o = "";
   let c = !1;
-  function u(f) {
+  function d(f) {
     if (!c) {
       c = !0, o = f, rr(a, `${o} version`);
       for (const [m, b] of n) rr(b, _c(o, m));
@@ -1199,8 +1199,8 @@ function Ct(e) {
       if (m === Bn) return e;
       var v = n.get(m), w = m in f;
       if (v === void 0 && (!w || !((k = xn(f, m)) === null || k === void 0) && k.writable) && (v = l(() => {
-        var C = Ct(w ? f[m] : ze), E = /* @__PURE__ */ te(C, s);
-        return E;
+        var $ = Ct(w ? f[m] : ze), M = /* @__PURE__ */ te($, s);
+        return M;
       }), n.set(m, v)), v !== void 0) {
         var S = p(v);
         return S === ze ? void 0 : S;
@@ -1237,21 +1237,21 @@ function Ct(e) {
       Gi(a);
       var v = n.get(m), w = m in f;
       if (i && m === "length") for (var S = b; S < xa(v); S += 1) {
-        var C = n.get(S + "");
-        C === void 0 && S in f && (C = h(S + "", xn(f, S)), n.set(S + "", C)), C !== void 0 && kn(C, ze);
+        var $ = n.get(S + "");
+        $ === void 0 && S in f && ($ = h(S + "", xn(f, S)), n.set(S + "", $)), $ !== void 0 && kn($, ze);
       }
-      var E = xn(f, m);
+      var M = xn(f, m);
       if (v === void 0)
-        (!w || E != null && E.writable) && (v = h(m, E), kn(v, Ct(b)), n.set(m, v));
+        (!w || M != null && M.writable) && (v = h(m, M), kn(v, Ct(b)), n.set(m, v));
       else {
         w = xa(v) !== ze;
         var T = l(() => Ct(b));
         kn(v, T);
       }
-      if (E != null && E.set && E.set.call(k, b), !w) {
+      if (M != null && M.set && M.set.call(k, b), !w) {
         if (i && typeof m == "string") {
-          var P = n.get("length"), O = Number(m);
-          Number.isInteger(O) && O >= xa(P) && kn(P, O + 1);
+          var A = n.get("length"), N = Number(m);
+          Number.isInteger(N) && N >= xa(A) && kn(A, N + 1);
         }
         lr(a);
       }
@@ -1285,28 +1285,28 @@ function cr(e) {
 function fl(e, t) {
   return Object.is(cr(e), cr(t));
 }
-var ur, yc;
+var dr, yc;
 var hl = Zr, gl = Zr;
 function wc() {
-  if (ur === void 0) {
-    ur = window, yc = document;
+  if (dr === void 0) {
+    dr = window, yc = document;
     var e = Element.prototype, t = Node.prototype, n = Text.prototype;
     hl = xn(t, "firstChild").get, gl = xn(t, "nextSibling").get, Zs(e) && (e[Za] = void 0, e[Ya] = null, e[Mo] = void 0, e.__e = void 0), Zs(n) && (n[Ni] = void 0);
   }
 }
 function Xi() {
-  return $ ? $.createText("") : document.createTextNode("");
+  return C ? C.createText("") : document.createTextNode("");
 }
 function Gn() {
-  return $ ? $.createComment("") : document.createTextNode("");
+  return C ? C.createComment("") : document.createTextNode("");
 }
 // @__NO_SIDE_EFFECTS__
 function pn(e) {
-  return $ ? $.getFirstChild(e) : hl.call(e);
+  return C ? C.getFirstChild(e) : hl.call(e);
 }
 // @__NO_SIDE_EFFECTS__
 function tn(e) {
-  return $ ? $.getNextSibling(e) : gl.call(e);
+  return C ? C.getNextSibling(e) : gl.call(e);
 }
 function y(e, t) {
   if (!ie) return /* @__PURE__ */ pn(e);
@@ -1337,7 +1337,7 @@ function ke(e, t = !1) {
   var n = y(e, t);
   return _(e), n;
 }
-function d(e, t = 1, n = !1) {
+function u(e, t = 1, n = !1) {
   let i = ie ? ve : e;
   for (var a; t--; )
     a = i, i = /* @__PURE__ */ tn(i);
@@ -1352,10 +1352,10 @@ function d(e, t = 1, n = !1) {
   return ht(i), i;
 }
 function Cs(e) {
-  if ($) {
-    for (var t = $.getFirstChild(e); t !== null; ) {
-      var n = $.getNextSibling(t);
-      $.remove(t), t = n;
+  if (C) {
+    for (var t = C.getFirstChild(e); t !== null; ) {
+      var n = C.getNextSibling(t);
+      C.remove(t), t = n;
     }
     return;
   }
@@ -1365,17 +1365,17 @@ function bl() {
   return !he && Mt === null ? !1 : (ae.f & ws) !== 0;
 }
 function ml(e, t, n) {
-  return $ ? $.createElement(e) : t == null || t === "http://www.w3.org/1999/xhtml" ? n ? document.createElement(e, { is: n }) : document.createElement(e) : n ? document.createElementNS(t, e, { is: n }) : document.createElementNS(t, e);
+  return C ? C.createElement(e) : t == null || t === "http://www.w3.org/1999/xhtml" ? n ? document.createElement(e, { is: n }) : document.createElement(e) : n ? document.createElementNS(t, e, { is: n }) : document.createElementNS(t, e);
 }
 function Hn() {
-  return $ ? $.createFragment() : document.createDocumentFragment();
+  return C ? C.createFragment() : document.createDocumentFragment();
 }
 function kc(e = "") {
-  return $ ? $.createComment(e) : document.createComment(e);
+  return C ? C.createComment(e) : document.createComment(e);
 }
 function As(e, t, n = "") {
-  if ($) {
-    $.setAttribute(e, t, n);
+  if (C) {
+    C.setAttribute(e, t, n);
     return;
   }
   if (t.startsWith("xlink:")) {
@@ -1385,117 +1385,117 @@ function As(e, t, n = "") {
   return e.setAttribute(t, n);
 }
 function Ps(e) {
-  if ($ || e.nodeValue.length < 65536) return;
+  if (C || e.nodeValue.length < 65536) return;
   let t = e.nextSibling;
   for (; t !== null && nn(t) === 3; )
     t.remove(), e.nodeValue += t.nodeValue, t = e.nextSibling;
 }
 function xc(e) {
-  return $ ? !!e && nn(e) === 8 : e instanceof Comment;
+  return C ? !!e && nn(e) === 8 : e instanceof Comment;
 }
 function nn(e) {
   if (e != null) {
-    if ($) {
-      const t = $.getNodeType(e);
+    if (C) {
+      const t = C.getNodeType(e);
       return $o[t];
     }
     return e.nodeType;
   }
 }
 function Is(e) {
-  return $ ? "" : e.nodeName;
+  return C ? "" : e.nodeName;
 }
 function _l(e) {
-  return $ ? $.getLastChild(e) : e.lastChild;
+  return C ? C.getLastChild(e) : e.lastChild;
 }
 function yl(e) {
-  return $ ? $.getParent(e) : e.parentNode;
+  return C ? C.getParent(e) : e.parentNode;
 }
 function Dt(e, t) {
-  return $ ? ($.insert(e, t, null), t) : e.appendChild(t);
+  return C ? (C.insert(e, t, null), t) : e.appendChild(t);
 }
 function jn(e, t) {
-  if ($) {
-    var n = $.getParent(e);
-    $.insert(n, t, e);
+  if (C) {
+    var n = C.getParent(e);
+    C.insert(n, t, e);
     return;
   }
   e.before(t);
 }
 function Sc(e, t) {
-  if ($) {
-    var n = $.getParent(e), i = $.getNextSibling(e);
-    $.insert(n, t, i);
+  if (C) {
+    var n = C.getParent(e), i = C.getNextSibling(e);
+    C.insert(n, t, i);
     return;
   }
   e.after(t);
 }
 function Ls(e) {
-  if ($) {
-    $.remove(e);
+  if (C) {
+    C.remove(e);
     return;
   }
   e.remove();
 }
 function Tc(e, t) {
-  return $ ? ($.remove(t), t) : e.removeChild(t);
+  return C ? (C.remove(t), t) : e.removeChild(t);
 }
 function Mc(e, t) {
-  if ($) {
-    $.setText(e, t);
+  if (C) {
+    C.setText(e, t);
     return;
   }
   e.nodeValue = t;
 }
 function Jn(e) {
-  return $ ? $.getText(e) : e.nodeValue;
+  return C ? C.getText(e) : e.nodeValue;
 }
 function Ns(e, t, n, i) {
   i == null ? e.removeAttribute(t, n) : e.setAttribute(t, n, i);
 }
 function Ec(e, t) {
-  if ($) {
-    Ns($, e, "value", t);
+  if (C) {
+    Ns(C, e, "value", t);
     return;
   }
   e.value = t != null ? t : "";
 }
 function $c(e, t) {
-  if ($) {
-    Ns($, e, "checked", t);
+  if (C) {
+    Ns(C, e, "checked", t);
     return;
   }
   e.checked = t;
 }
 function va(e, t) {
-  return $ ? $.getAttribute(e, t) : e.getAttribute(t);
+  return C ? C.getAttribute(e, t) : e.getAttribute(t);
 }
 function Bs(e, t) {
-  if ($) {
-    $.removeAttribute(e, t);
+  if (C) {
+    C.removeAttribute(e, t);
     return;
   }
   e.removeAttribute(t);
 }
 function rs(e, t) {
-  return $ ? $.hasAttribute(e, t) : e.hasAttribute(t);
+  return C ? C.hasAttribute(e, t) : e.hasAttribute(t);
 }
 function Cc(e, t) {
-  $ && Yr("innerHTML"), e.innerHTML = t;
+  C && Yr("innerHTML"), e.innerHTML = t;
 }
 function Ac(e, t) {
-  return $ && Yr("importNode"), document.importNode(e, t);
+  return C && Yr("importNode"), document.importNode(e, t);
 }
 function wl(e, t, n, i) {
-  if ($) {
-    $.addEventListener(e, t, n, i);
+  if (C) {
+    C.addEventListener(e, t, n, i);
     return;
   }
   e.addEventListener(t, n, i);
 }
 function Pc(e, t, n, i) {
-  if ($) {
-    $.removeEventListener(e, t, n, i);
+  if (C) {
+    C.removeEventListener(e, t, n, i);
     return;
   }
   e.removeEventListener(t, n, i);
@@ -1555,7 +1555,7 @@ function an(e, t) {
     teardown: null,
     wv: 0,
     ac: null,
-    r: $
+    r: C
   }, a = i;
   if ((e & 4) !== 0)
     yi !== null ? yi.push(i) : mn.ensure().schedule(i, Zt);
@@ -1563,7 +1563,7 @@ function an(e, t) {
     try {
       si(i);
     } catch (l) {
-      throw ut(i), l;
+      throw dt(i), l;
     }
     a.edges === null && a.teardown === null && a.nodes === null && a.first === a.last && (a.f & 524288) === 0 && (a = a.first, (e & 16) !== 0 && (e & 65536) !== 0 && a !== null && (a.f |= ra));
   }
@@ -1591,12 +1591,12 @@ function He(e) {
 function kl(e) {
   return an(4 | xo, e);
 }
-var dr = !1;
+var ur = !1;
 function Rc(e) {
   mn.ensure();
   const t = an(64 | li, e);
   return () => {
-    ut(t);
+    dt(t);
   };
 }
 function Kc(e) {
@@ -1604,8 +1604,8 @@ function Kc(e) {
   const t = an(64 | li, e);
   return (n = {}) => new Promise((i) => {
     n.outro ? oi(t, () => {
-      ut(t), i(void 0);
-    }) : (ut(t), i(void 0));
+      dt(t), i(void 0);
+    }) : (dt(t), i(void 0));
   });
 }
 function xl(e) {
@@ -1650,16 +1650,16 @@ function Rs(e, t = !1) {
   for (e.first = e.last = null; n !== null; ) {
     Ds(n);
     var i = n.next;
-    (n.f & 64) !== 0 ? n.parent = null : ut(n, t), n = i;
+    (n.f & 64) !== 0 ? n.parent = null : dt(n, t), n = i;
   }
 }
 function Gc(e) {
   for (var t = e.first; t !== null; ) {
     var n = t.next;
-    (t.f & 32) === 0 && ut(t), t = n;
+    (t.f & 32) === 0 && dt(t), t = n;
   }
 }
-function ut(e, t = !0) {
+function dt(e, t = !0) {
   var n = !1, i = Le ? gn(e.r) : null;
   try {
     (t || (e.f & 262144) !== 0) && e.nodes !== null && e.nodes.end !== null && (Hc(e.nodes.start, e.nodes.end), n = !0), e.f |= Qa, Rs(e, t && !n), js(e);
@@ -1687,7 +1687,7 @@ function oi(e, t, n = !0) {
   var i = [];
   e.f |= 256, Ml(e, i, !0);
   var a = () => {
-    n && ut(e), t && t();
+    n && dt(e), t && t();
   }, s = i.length;
   if (s > 0) {
     var r = ce, l = () => {
@@ -1886,8 +1886,8 @@ function ba(e) {
         if ((l = Fe) !== null && l !== void 0 || (Fe = /* @__PURE__ */ new Map()), (t & 512) === 0 && Fe.get(e) === null) return !1;
       }
       for (var o = 0, c = a.length; o < c; o++) {
-        var u = i[o];
-        if (_i(u), u.wv !== a[o]) return !0;
+        var d = i[o];
+        if (_i(d), d.wv !== a[o]) return !0;
       }
       s && (t & 514) === 2 && r === Si && (Fe == null || Fe.set(e, null));
     } else if (!Zi(i, a)) return !0;
@@ -1953,7 +1953,7 @@ function Wc(e) {
 }
 function Ol(e) {
   const t = K;
-  var n = Ke, i = wt, a = vn, s = Tt, r = oe, l = Ht, o = De, c = Kt, u = On, h = e.f;
+  var n = Ke, i = wt, a = vn, s = Tt, r = oe, l = Ht, o = De, c = Kt, d = On, h = e.f;
   Ke = null, wt = 0, vn = null, Tt = null, oe = (h & 96) === 0 ? e : null, Ht = null, ai(e.ctx), Kt = !1, On = ++In;
   var f = Ue;
   Ue = null, jt && (h & 134217728) !== 0 && Vc(e, h);
@@ -1982,7 +1982,7 @@ function Ol(e) {
         const S = Et(t);
         S !== K && S.linked && !S.is_fork && K.merge_requests.add(S);
       }
-    }), e.f ^= er, Ke = n, wt = i, vn = a, Tt = s, oe = r, Ht = l, ai(o), Kt = c, On = u, Ue = f;
+    }), e.f ^= er, Ke = n, wt = i, vn = a, Tt = s, oe = r, Ht = l, ai(o), Kt = c, On = d, Ue = f;
   }
 }
 function gr(e, t, n, i) {
@@ -2005,7 +2005,7 @@ function gr(e, t, n, i) {
     return;
   }
   if ((t & 2) !== 0 && V === null && it !== null && it.next !== null && Kl(e, t), Ke === null && V === null && r !== null && s === (a == null ? void 0 : a.length) && e.edges === a && (t & 4194320) === 0) {
-    for (var u = 0; u < s; u++) r[u] = a[u].wv;
+    for (var d = 0; d < s; d++) r[d] = a[d].wv;
     r.length !== s && (r.length = s), (t & 2) !== 0 && Rl(e, n, i), jt && (e.ac || Ue) && Bl(e);
     return;
   }
@@ -2026,11 +2026,11 @@ function Fc(e, t, n, i, a) {
     var c;
     o = wt === 0 ? Ke : l.slice(0, wt).concat((c = Ke) !== null && c !== void 0 ? c : []);
   }
-  for (var u = !s && V === null && e.dv !== null ? e.dv : [], h = 0; h < n; h++) {
+  for (var d = !s && V === null && e.dv !== null ? e.dv : [], h = 0; h < n; h++) {
     var f = o[h];
-    u[h] = Uc(f), V !== null && (t & 2) !== 0 && (u[h] !== f.wv || (f.f & 1026) === 2) && (s = !0);
+    d[h] = Uc(f), V !== null && (t & 2) !== 0 && (d[h] !== f.wv || (f.f & 1026) === 2) && (s = !0);
   }
-  u.length !== n && (u.length = n), !s && V !== null && (t & 2) !== 0 && Kl(e, t);
+  d.length !== n && (d.length = n), !s && V !== null && (t & 2) !== 0 && Kl(e, t);
   var m = s || Gl(e), b = Oc() && (e.f & 512) !== 0, k = e.edges;
   if (s && k !== null) {
     if (Ke !== null) {
@@ -2043,18 +2043,18 @@ function Fc(e, t, n, i, a) {
   } else if (!m && k === l) {
     if (k !== null) for (h = wt; h < k.length; h++) ta(e, k[h]);
     if (b && Ke !== null) {
-      var S, C;
-      for (f of Ke) ((C = (S = f).reactions) !== null && C !== void 0 ? C : S.reactions = []).push(e);
+      var S, $;
+      for (f of Ke) (($ = (S = f).reactions) !== null && $ !== void 0 ? $ : S.reactions = []).push(e);
     }
     e.edges = o;
   } else {
-    var E, T = new Set(o);
-    if (m) for (var P = it; P !== null; P = P.next) {
-      var O, N;
-      for (f of (O = (N = P.records) === null || N === void 0 || (N = N.get(e)) === null || N === void 0 ? void 0 : N.deps) !== null && O !== void 0 ? O : []) T.add(f);
+    var M, T = new Set(o);
+    if (m) for (var A = it; A !== null; A = A.next) {
+      var N, B;
+      for (f of (N = (B = A.records) === null || B === void 0 || (B = B.get(e)) === null || B === void 0 ? void 0 : B.deps) !== null && N !== void 0 ? N : []) T.add(f);
     }
     var ne = m ? Array.from(T) : o;
-    for (f of (E = k) !== null && E !== void 0 ? E : []) T.delete(f) || ta(e, f);
+    for (f of (M = k) !== null && M !== void 0 ? M : []) T.delete(f) || ta(e, f);
     if (b) {
       var ye, be;
       for (f of T) ((be = (ye = f).reactions) !== null && be !== void 0 ? be : ye.reactions = []).push(e);
@@ -2065,17 +2065,17 @@ function Fc(e, t, n, i, a) {
     var we, ee = _e;
     ((we = ee.records) !== null && we !== void 0 ? we : ee.records = /* @__PURE__ */ new Map()).set(e, (t & 2) !== 0 ? {
       deps: o,
-      dv: u,
+      dv: d,
       v: i,
       e: a,
       wv: Xc(e, ee, i, a),
       ac: Ue
     } : {
       deps: o,
-      dv: u,
+      dv: d,
       ac: Ue
     });
-  } else if (e.deps = o, e.dv = u, jt && (e.ac || Ue) && Bl(e), (t & 2) !== 0) {
+  } else if (e.deps = o, e.dv = d, jt && (e.ac || Ue) && Bl(e), (t & 2) !== 0) {
     var se;
     Rl(e, i, a), _e == null || (se = _e.records) === null || se === void 0 || se.delete(e);
   }
@@ -2086,14 +2086,14 @@ function Kl(e, t) {
     for (var i, a = jt ? e.ac : null, s = a !== null && K !== null && K.is_fork && !a.signal.aborted, r = it; r !== null; r = r.next) {
       var l;
       if (r !== _e && !(!((l = r.records) === null || l === void 0) && l.has(e)) && (a === null || s || Hs(K, r))) {
-        var o, c, u;
+        var o, c, d;
         (o = i) !== null && o !== void 0 || (i = {
           deps: e.deps,
           dv: n.slice(),
           v: e.v,
           wv: e.wv,
           e: (t & 8388608) !== 0
-        }), ((u = (c = r).records) !== null && u !== void 0 ? u : c.records = /* @__PURE__ */ new Map()).set(e, i);
+        }), ((d = (c = r).records) !== null && d !== void 0 ? d : c.records = /* @__PURE__ */ new Map()).set(e, i);
       }
     }
     s && i !== void 0 && (i.ac = a, e.ac = null);
@@ -2216,10 +2216,10 @@ function p(e) {
     }
   }
   if (Jt) {
-    var u = jl(e);
-    if (u !== void 0) {
-      if (u.e) throw u.v;
-      return u.v;
+    var d = jl(e);
+    if (d !== void 0) {
+      if (d.e) throw d.v;
+      return d.v;
     }
   }
   var h;
@@ -2258,9 +2258,9 @@ function Dl(e) {
 function jl(e) {
   var t, n, i, a = e.wv > ha || ce == null ? void 0 : ce.reverted_values.get(e);
   if ((e.f & 2) === 0) return a;
-  var s = e, r = (ce != null ? ce : da()).derived_cache, l = r.get(s);
+  var s = e, r = (ce != null ? ce : ua()).derived_cache, l = r.get(s);
   if (l !== void 0) return l;
-  var o = a != null ? a : V == null ? void 0 : V.get(s), c = o === void 0 ? (s.f & Dn) !== 0 : o.assigned, u = o === void 0 && !c ? s.dv : null, h = (t = s.deps) !== null && t !== void 0 ? t : [], f = c || u !== null, m = (n = u == null ? void 0 : u.length) !== null && n !== void 0 ? n : h.length;
+  var o = a != null ? a : V == null ? void 0 : V.get(s), c = o === void 0 ? (s.f & Dn) !== 0 : o.assigned, d = o === void 0 && !c ? s.dv : null, h = (t = s.deps) !== null && t !== void 0 ? t : [], f = c || d !== null, m = (n = d == null ? void 0 : d.length) !== null && n !== void 0 ? n : h.length;
   (i = o) !== null && i !== void 0 || (o = {
     v: s.v,
     wv: s.wv,
@@ -2269,9 +2269,9 @@ function jl(e) {
   });
   for (var b = 0; f && b < m; b++) {
     var k = Jl(h[b]);
-    f = u === null ? k <= o.wv : k === u[b];
+    f = d === null ? k <= o.wv : k === d[b];
   }
-  return f ? l = o : (ua(s), l = Al, o.wv < l.wv && !o.e && !l.e && s.equals.call(o, l.v) && (l.wv = o.wv)), r.set(s, l), l;
+  return f ? l = o : (da(s), l = Al, o.wv < l.wv && !o.e && !l.e && s.equals.call(o, l.v) && (l.wv = o.wv)), r.set(s, l), l;
 }
 function Jl(e) {
   var t, n;
@@ -2285,7 +2285,7 @@ function Ci(e) {
     Kt = t;
   }
 }
-var eu = [
+var ed = [
   "allowfullscreen",
   "async",
   "autofocus",
@@ -2315,7 +2315,7 @@ var eu = [
   "disablepictureinpicture",
   "disableremoteplayback"
 ], qv = [
-  ...eu,
+  ...ed,
   "formNoValidate",
   "isMap",
   "noModule",
@@ -2330,17 +2330,17 @@ var eu = [
   "allowFullscreen",
   "disablePictureInPicture",
   "disableRemotePlayback"
-], tu = ["touchstart", "touchmove"];
-function nu(e) {
-  return tu.includes(e);
+], td = ["touchstart", "touchmove"];
+function nd(e) {
+  return td.includes(e);
 }
-var iu = [
+var id = [
   "$state",
   "$state.raw",
   "$derived",
   "$derived.by"
 ], Gv = [
-  ...iu,
+  ...id,
   "$state.eager",
   "$state.snapshot",
   "$props",
@@ -2356,8 +2356,8 @@ var iu = [
   "$inspect.trace",
   "$host"
 ], Zn = /* @__PURE__ */ Symbol("events"), Hi = /* @__PURE__ */ Symbol("propagation stopped at"), zl = /* @__PURE__ */ new Set(), os = /* @__PURE__ */ new Set();
-function au(e, t, n, i = {}) {
-  var a = $ != null;
+function ad(e, t, n, i = {}) {
+  var a = C != null;
   function s(...r) {
     if (a) return Yi(() => n == null ? void 0 : n.apply(this, r));
     var l = r[0];
@@ -2369,8 +2369,8 @@ function Vl(e, t, n, i, a) {
   var s = {
     capture: i,
     passive: a
-  }, r = au(e, t, n, s);
-  $ == null && (t === document.body || t === window || t === document || t instanceof HTMLMediaElement) && pa(() => {
+  }, r = ad(e, t, n, s);
+  C == null && (t === document.body || t === window || t === document || t instanceof HTMLMediaElement) && pa(() => {
     Pc(t, e, r, s);
   });
 }
@@ -2383,13 +2383,13 @@ function _n(e) {
   for (var n of os) n(e);
 }
 var Ai = /* @__PURE__ */ new Map();
-function su(e) {
+function sd(e) {
   var t = /* @__PURE__ */ new Set(), n = (i) => {
     for (var a = 0; a < i.length; a++) {
       var s = i[a];
       if (!t.has(s)) {
         t.add(s);
-        var r = nu(s);
+        var r = nd(s);
         for (const c of [e, document]) {
           var l = Ai.get(c);
           l === void 0 && (l = /* @__PURE__ */ new Map(), Ai.set(c, l));
@@ -2418,14 +2418,14 @@ function cs(e) {
     }));
     var o = 0, c = Ta === e && e[Zn];
     if (c) {
-      var u = r.indexOf(c);
-      if (u !== -1 && (n === document || n === window)) {
+      var d = r.indexOf(c);
+      if (d !== -1 && (n === document || n === window)) {
         e[Zn] = n;
         return;
       }
       var h = r.indexOf(n);
       if (h === -1) return;
-      u <= h && (o = u);
+      d <= h && (o = d);
     }
     if (l = r[o] || e.target, l !== n) {
       sa(e, "currentTarget", {
@@ -2463,13 +2463,13 @@ function cs(e) {
   }
 }
 var Wn, Ea = ((Wn = globalThis) === null || Wn === void 0 || (Wn = Wn.window) === null || Wn === void 0 ? void 0 : Wn.trustedTypes) && /* @__PURE__ */ globalThis.window.trustedTypes.createPolicy("svelte-trusted-html", { createHTML: (e) => e });
-function ru(e) {
+function rd(e) {
   var t;
   return (t = Ea == null ? void 0 : Ea.createHTML(e)) !== null && t !== void 0 ? t : e;
 }
-function lu(e) {
+function ld(e) {
   var t = ml("template");
-  return Cc(t, ru(e.replaceAll("<!>", "<!---->"))), t.content;
+  return Cc(t, rd(e.replaceAll("<!>", "<!---->"))), t.content;
 }
 function ti(e, t) {
   var n = ae;
@@ -2486,7 +2486,7 @@ function D(e, t) {
   return () => {
     if (ie)
       return ti(ve, null), ve;
-    i === void 0 && (i = lu(a ? e : "<!>" + e), n || (i = /* @__PURE__ */ pn(i)));
+    i === void 0 && (i = ld(a ? e : "<!>" + e), n || (i = /* @__PURE__ */ pn(i)));
     var s = Ac(i, !0);
     return n ? ti(/* @__PURE__ */ pn(s), _l(s)) : ti(s, s), s;
   };
@@ -2505,26 +2505,26 @@ function R(e, t) {
   }
   e !== null && jn(e, t);
 }
-var ou = ra | li, Wl = !1, Ft = /* @__PURE__ */ new WeakMap(), us = /* @__PURE__ */ new WeakMap(), un = /* @__PURE__ */ new WeakMap(), Ti = /* @__PURE__ */ new WeakMap(), nt = /* @__PURE__ */ new WeakMap(), qt = /* @__PURE__ */ new WeakMap(), Rt = /* @__PURE__ */ new WeakMap(), Gt = /* @__PURE__ */ new WeakMap(), ei = /* @__PURE__ */ new WeakMap(), Pi = /* @__PURE__ */ new WeakMap(), Ii = /* @__PURE__ */ new WeakMap(), Ge = /* @__PURE__ */ new WeakSet(), cu = class {
+var od = ra | li, Wl = !1, Ft = /* @__PURE__ */ new WeakMap(), ds = /* @__PURE__ */ new WeakMap(), dn = /* @__PURE__ */ new WeakMap(), Ti = /* @__PURE__ */ new WeakMap(), nt = /* @__PURE__ */ new WeakMap(), qt = /* @__PURE__ */ new WeakMap(), Rt = /* @__PURE__ */ new WeakMap(), Gt = /* @__PURE__ */ new WeakMap(), ei = /* @__PURE__ */ new WeakMap(), Pi = /* @__PURE__ */ new WeakMap(), Ii = /* @__PURE__ */ new WeakMap(), Ge = /* @__PURE__ */ new WeakSet(), cd = class {
   constructor(e, t, n, i) {
     var a, s;
-    Ts(this, Ge), ue(this, "parent", void 0), ue(this, "is_pending", !1), ue(this, "transform_error", void 0), le(this, Ft, void 0), le(this, us, ie ? ve : null), le(this, un, void 0), le(this, Ti, void 0), le(this, nt, void 0), le(this, qt, null), le(this, Rt, null), le(this, Gt, null), le(this, ei, null), ue(this, "local_pending_count", 0), le(this, Pi, !1), le(this, Ii, []), ue(this, "effect_pending", null), ue(this, "effect_pending_subscriber", null), de(Ft, this, e), de(un, this, t), de(Ti, this, (r) => {
+    Ts(this, Ge), de(this, "parent", void 0), de(this, "is_pending", !1), de(this, "transform_error", void 0), le(this, Ft, void 0), le(this, ds, ie ? ve : null), le(this, dn, void 0), le(this, Ti, void 0), le(this, nt, void 0), le(this, qt, null), le(this, Rt, null), le(this, Gt, null), le(this, ei, null), de(this, "local_pending_count", 0), le(this, Pi, !1), le(this, Ii, []), de(this, "effect_pending", null), de(this, "effect_pending_subscriber", null), ue(Ft, this, e), ue(dn, this, t), ue(Ti, this, (r) => {
       var l = ae;
       l.b = this, l.f |= 128, n(r);
-    }), this.parent = ae.b, this.transform_error = (a = i != null ? i : (s = this.parent) === null || s === void 0 ? void 0 : s.transform_error) !== null && a !== void 0 ? a : ((r) => r), de(nt, this, fa(() => {
+    }), this.parent = ae.b, this.transform_error = (a = i != null ? i : (s = this.parent) === null || s === void 0 ? void 0 : s.transform_error) !== null && a !== void 0 ? a : ((r) => r), ue(nt, this, fa(() => {
       if (ie) {
-        const r = xs(g(us, this));
+        const r = xs(g(ds, this));
         oa();
         const l = he && r === "[!";
         if (r.startsWith("[?")) {
           const o = JSON.parse(r.slice(2));
-          B(Ge, this, du).call(this, o);
-        } else l ? B(Ge, this, vu).call(this) : B(Ge, this, uu).call(this);
-      } else B(Ge, this, Ul).call(this);
+          O(Ge, this, ud).call(this, o);
+        } else l ? O(Ge, this, vd).call(this) : O(Ge, this, dd).call(this);
+      } else O(Ge, this, Ul).call(this);
       if (he && t.pending) return () => {
         qn.delete(this);
       };
-    }, ou)), ie && de(Ft, this, ve);
+    }, od)), ie && ue(Ft, this, ve);
   }
   defer_effect(e) {
     g(Ii, this).push(e);
@@ -2534,11 +2534,11 @@ var ou = ra | li, Wl = !1, Ft = /* @__PURE__ */ new WeakMap(), us = /* @__PURE__
   }
   reveal() {
     if (this.is_pending = !1, he && qn.delete(this), g(Rt, this) && oi(g(Rt, this), () => {
-      de(Rt, this, null);
+      ue(Rt, this, null);
     }), g(ei, this)) {
       var e = Le ? gn(g(nt, this).r) : null;
       try {
-        jn(g(Ft, this), g(ei, this)), de(ei, this, null);
+        jn(g(Ft, this), g(ei, this)), ue(ei, this, null);
       } finally {
         Le && bn(e);
       }
@@ -2550,53 +2550,53 @@ var ou = ra | li, Wl = !1, Ft = /* @__PURE__ */ new WeakMap(), us = /* @__PURE__
     g(Ii, this).length = 0;
   }
   update_effect_pending(e) {
-    he && (this.local_pending_count += e, !(!this.effect_pending || g(Pi, this)) && (de(Pi, this, !0), Tn(() => {
-      de(Pi, this, !1), this.effect_pending && Ui(this.effect_pending, this.local_pending_count);
+    he && (this.local_pending_count += e, !(!this.effect_pending || g(Pi, this)) && (ue(Pi, this, !0), Tn(() => {
+      ue(Pi, this, !1), this.effect_pending && Ui(this.effect_pending, this.local_pending_count);
     })));
   }
   error(e) {
-    if (e === Sn || !Wl || !g(un, this).onerror && !g(un, this).failed) throw e;
+    if (e === Sn || !Wl || !g(dn, this).onerror && !g(dn, this).failed) throw e;
     he && (K != null && K.is_fork) ? (g(qt, this) && K.skip_effect(g(qt, this)), g(Rt, this) && K.skip_effect(g(Rt, this)), g(Gt, this) && K.skip_effect(g(Gt, this)), K.oncommit(() => {
-      B(Ge, this, Rn).call(this) || B(Ge, this, br).call(this, e);
-    })) : B(Ge, this, br).call(this, e);
+      O(Ge, this, Rn).call(this) || O(Ge, this, br).call(this, e);
+    })) : O(Ge, this, br).call(this, e);
   }
 };
-function uu() {
+function dd() {
   var e = ie;
   try {
-    de(qt, this, kt(() => g(Ti, this).call(this, g(Ft, this))));
+    ue(qt, this, kt(() => g(Ti, this).call(this, g(Ft, this))));
   } catch (t) {
     e && At(!0), this.error(t);
   }
 }
-function du(e) {
-  const t = g(un, this).failed, { reset: n, invoke_onerror: i } = B(Ge, this, Fl).call(this, e);
-  Tn(i), t && de(Gt, this, kt(() => {
+function ud(e) {
+  const t = g(dn, this).failed, { reset: n, invoke_onerror: i } = O(Ge, this, Fl).call(this, e);
+  Tn(i), t && ue(Gt, this, kt(() => {
     t(g(Ft, this), () => e, () => n);
   }));
 }
 function Fl(e) {
   var t = !1, n = !1;
   const i = () => {
-    if (!B(Ge, this, Rn).call(this)) {
+    if (!O(Ge, this, Rn).call(this)) {
       if (t) {
         Io();
         return;
       }
       t = !0, n && jo(), g(Gt, this) !== null && oi(g(Gt, this), () => {
-        de(Gt, this, null);
-      }), B(Ge, this, Js).call(this, () => {
-        B(Ge, this, Ul).call(this);
+        ue(Gt, this, null);
+      }), O(Ge, this, Js).call(this, () => {
+        O(Ge, this, Ul).call(this);
       });
     }
   };
   return {
     reset: i,
     invoke_onerror: () => {
-      if (!B(Ge, this, Rn).call(this))
+      if (!O(Ge, this, Rn).call(this))
         try {
           var s, r;
-          n = !0, (s = (r = g(un, this)).onerror) === null || s === void 0 || s.call(r, e, i), n = !1;
+          n = !0, (s = (r = g(dn, this)).onerror) === null || s === void 0 || s.call(r, e, i), n = !1;
         } catch (l) {
           Ut(l, g(nt, this) && g(nt, this).parent);
         }
@@ -2606,14 +2606,14 @@ function Fl(e) {
 function Rn() {
   return (g(nt, this).f & (Vr | Qa)) !== 0;
 }
-function vu() {
-  const e = g(un, this).pending;
-  !he || !e || (this.is_pending = !0, de(Rt, this, kt(() => e(g(Ft, this)))), Tn(() => {
-    if (!B(Ge, this, Rn).call(this)) {
-      var t = Le ? gn(g(nt, this).r) : null, n = de(ei, this, Hn()), i = Gn();
+function vd() {
+  const e = g(dn, this).pending;
+  !he || !e || (this.is_pending = !0, ue(Rt, this, kt(() => e(g(Ft, this)))), Tn(() => {
+    if (!O(Ge, this, Rn).call(this)) {
+      var t = Le ? gn(g(nt, this).r) : null, n = ue(ei, this, Hn()), i = Gn();
       Dt(n, i);
       try {
-        de(qt, this, B(Ge, this, Js).call(this, () => kt(() => g(Ti, this).call(this, i))));
+        ue(qt, this, O(Ge, this, Js).call(this, () => kt(() => g(Ti, this).call(this, i))));
         var a = mn.ensure();
         !he || this.is_ready(a) ? this.reveal() : qn.add(this);
       } catch (s) {
@@ -2630,15 +2630,15 @@ function vu() {
 }
 function Ul() {
   try {
-    this.local_pending_count = 0, de(qt, this, kt(() => {
+    this.local_pending_count = 0, ue(qt, this, kt(() => {
       g(Ti, this).call(this, g(Ft, this));
     }));
-    const n = he ? g(un, this).pending : void 0;
+    const n = he ? g(dn, this).pending : void 0;
     var e = mn.ensure();
     if (n && !this.is_ready(e)) {
       this.is_pending = !0;
-      var t = de(ei, this, Hn());
-      Ks(g(qt, this), t), de(Rt, this, kt(() => n(g(Ft, this)))), qn.add(this);
+      var t = ue(ei, this, Hn());
+      Ks(g(qt, this), t), ue(Rt, this, kt(() => n(g(Ft, this)))), qn.add(this);
     }
   } catch (n) {
     this.error(n);
@@ -2656,12 +2656,12 @@ function Js(e) {
 }
 function br(e) {
   if (!Wl) return;
-  he && this.is_pending && (this.is_pending = !1, qn.delete(this)), g(qt, this) && (ut(g(qt, this)), de(qt, this, null)), g(Rt, this) && (ut(g(Rt, this)), de(Rt, this, null)), g(Gt, this) && (ut(g(Gt, this)), de(Gt, this, null)), ie && (ht(g(us, this)), X(), ht(Di()));
-  let t = g(un, this).failed;
+  he && this.is_pending && (this.is_pending = !1, qn.delete(this)), g(qt, this) && (dt(g(qt, this)), ue(qt, this, null)), g(Rt, this) && (dt(g(Rt, this)), ue(Rt, this, null)), g(Gt, this) && (dt(g(Gt, this)), ue(Gt, this, null)), ie && (ht(g(ds, this)), U(), ht(Di()));
+  let t = g(dn, this).failed;
   const n = (i) => {
-    if (B(Ge, this, Rn).call(this)) return;
-    const { reset: a, invoke_onerror: s } = B(Ge, this, Fl).call(this, i);
-    s(), t && !B(Ge, this, Rn).call(this) && de(Gt, this, B(Ge, this, Js).call(this, () => {
+    if (O(Ge, this, Rn).call(this)) return;
+    const { reset: a, invoke_onerror: s } = O(Ge, this, Fl).call(this, i);
+    s(), t && !O(Ge, this, Rn).call(this) && ue(Gt, this, O(Ge, this, Js).call(this, () => {
       try {
         return kt(() => {
           var r = ae;
@@ -2673,7 +2673,7 @@ function br(e) {
     }));
   };
   Tn(() => {
-    if (!B(Ge, this, Rn).call(this)) {
+    if (!O(Ge, this, Rn).call(this)) {
       var i;
       try {
         i = this.transform_error(e);
@@ -2693,7 +2693,7 @@ function ge(e, t) {
 function Ae(e, t) {
   return Xl(e, t);
 }
-function pu(e, t) {
+function pd(e, t) {
   var n;
   t.intro = (n = t.intro) !== null && n !== void 0 ? n : !1;
   const i = t.target, a = ie, s = ve;
@@ -2726,9 +2726,9 @@ function Xl(e, t) {
   return _r(e, t);
 }
 function _r(e, { target: t, anchor: n, props: i = {}, events: a, context: s, intro: r = !0, transformError: l, renderer: o }) {
-  var c = void 0, u = Kc(() => {
+  var c = void 0, d = Kc(() => {
     var h = n != null ? n : Dt(t, Gn());
-    new cu(h, { pending: () => {
+    new cd(h, { pending: () => {
     } }, (m) => {
       fn({});
       var b = De;
@@ -2736,7 +2736,7 @@ function _r(e, { target: t, anchor: n, props: i = {}, events: a, context: s, int
         throw la(), Sn;
       hn();
     }, l);
-    var f = o ? null : su(t);
+    var f = o ? null : sd(t);
     return () => {
       if (f == null || f(), h !== n) {
         var m = yl(h);
@@ -2744,40 +2744,40 @@ function _r(e, { target: t, anchor: n, props: i = {}, events: a, context: s, int
       }
     };
   });
-  return ds.set(c, u), c;
+  return us.set(c, d), c;
 }
-var ds = /* @__PURE__ */ new WeakMap();
-function fu(e, t) {
-  const n = ds.get(e);
-  return n ? (ds.delete(e), n(t)) : Promise.resolve();
+var us = /* @__PURE__ */ new WeakMap();
+function fd(e, t) {
+  const n = us.get(e);
+  return n ? (us.delete(e), n(t)) : Promise.resolve();
 }
-var yn = /* @__PURE__ */ new WeakMap(), wn = /* @__PURE__ */ new WeakMap(), rn = /* @__PURE__ */ new WeakMap(), ui = /* @__PURE__ */ new WeakMap(), $a = /* @__PURE__ */ new WeakMap(), Ca = /* @__PURE__ */ new WeakMap(), Aa = /* @__PURE__ */ new WeakMap(), Pa = /* @__PURE__ */ new WeakMap(), hu = class {
+var yn = /* @__PURE__ */ new WeakMap(), wn = /* @__PURE__ */ new WeakMap(), rn = /* @__PURE__ */ new WeakMap(), di = /* @__PURE__ */ new WeakMap(), $a = /* @__PURE__ */ new WeakMap(), Ca = /* @__PURE__ */ new WeakMap(), Aa = /* @__PURE__ */ new WeakMap(), Pa = /* @__PURE__ */ new WeakMap(), hd = class {
   constructor(e, t = !0) {
-    ue(this, "anchor", void 0), le(this, yn, /* @__PURE__ */ new Map()), le(this, wn, /* @__PURE__ */ new Map()), le(this, rn, /* @__PURE__ */ new Map()), le(this, ui, /* @__PURE__ */ new Set()), le(this, $a, !0), le(this, Ca, null), le(this, Aa, (n) => {
+    de(this, "anchor", void 0), le(this, yn, /* @__PURE__ */ new Map()), le(this, wn, /* @__PURE__ */ new Map()), le(this, rn, /* @__PURE__ */ new Map()), le(this, di, /* @__PURE__ */ new Set()), le(this, $a, !0), le(this, Ca, null), le(this, Aa, (n) => {
       if (g(yn, this).has(n)) {
         var i = Le ? gn(g(Ca, this)) : null;
         try {
           var a = g(yn, this).get(n), s = g(wn, this).get(a);
           if (s)
-            Qi(s), g(ui, this).delete(a);
+            Qi(s), g(di, this).delete(a);
           else {
             var r = g(rn, this).get(a);
             r && (Qi(r.effect), g(wn, this).set(a, r.effect), g(rn, this).delete(a), Ls(_l(r.fragment)), jn(this.anchor, r.fragment), s = r.effect, s.f &= ~Nn);
           }
           g(Pa, this).call(this, n);
           for (const [l, o] of g(wn, this)) {
-            if (l === a || g(ui, this).has(l)) continue;
+            if (l === a || g(di, this).has(l)) continue;
             const c = () => {
               if (Array.from(g(yn, this).values()).includes(l)) {
-                var u = Hn();
-                Ks(o, u), Dt(u, Gn()), g(rn, this).set(l, {
+                var d = Hn();
+                Ks(o, d), Dt(d, Gn()), g(rn, this).set(l, {
                   effect: o,
-                  fragment: u
+                  fragment: d
                 });
-              } else ut(o);
-              g(ui, this).delete(l), g(wn, this).delete(l);
+              } else dt(o);
+              g(di, this).delete(l), g(wn, this).delete(l);
             };
-            g($a, this) || !s ? (g(ui, this).add(l), oi(o, c, !1)) : c();
+            g($a, this) || !s ? (g(di, this).add(l), oi(o, c, !1)) : c();
           }
         } finally {
           Le && bn(i);
@@ -2786,8 +2786,8 @@ var yn = /* @__PURE__ */ new WeakMap(), wn = /* @__PURE__ */ new WeakMap(), rn =
     }), le(this, Pa, (n) => {
       for (const a of g(yn, this).keys()) (a === n || !a.linked) && g(yn, this).delete(a);
       const i = Array.from(g(yn, this).values());
-      for (const [a, s] of g(rn, this)) i.includes(a) || (ut(s.effect), g(rn, this).delete(a));
-    }), this.anchor = e, de($a, this, t), de(Ca, this, $);
+      for (const [a, s] of g(rn, this)) i.includes(a) || (dt(s.effect), g(rn, this).delete(a));
+    }), this.anchor = e, ue($a, this, t), ue(Ca, this, C);
   }
   ensure(e, t) {
     var n = K, i = bl();
@@ -2812,13 +2812,13 @@ var yn = /* @__PURE__ */ new WeakMap(), wn = /* @__PURE__ */ new WeakMap(), rn =
 function Ve(e, t, n = !1) {
   var i;
   ie && (i = ve, oa());
-  var a = new hu(e), s = n ? ra : 0;
+  var a = new hd(e), s = n ? ra : 0;
   function r(l, o) {
     if (ie) {
       var c = xs(i);
       if (l !== parseInt(c.substring(1))) {
-        var u = Di();
-        ht(u), a.anchor = u, At(!1), a.ensure(l, o), At(!0);
+        var d = Di();
+        ht(d), a.anchor = d, At(!1), a.ensure(l, o), At(!0);
         return;
       }
     }
@@ -2833,7 +2833,7 @@ function Ve(e, t, n = !1) {
 }
 var yr = [...` 	
 \r\f \v\uFEFF`];
-function gu(e, t, n) {
+function gd(e, t, n) {
   var i = e == null ? "" : "" + e;
   if (t && (i = i ? i + " " + t : t), n) {
     for (var a of Object.keys(n)) if (n[a]) i = i ? i + " " + a : a;
@@ -2848,7 +2848,7 @@ function gu(e, t, n) {
 function Ql(e, t) {
   return t;
 }
-function bu(e, t, n) {
+function bd(e, t, n) {
   for (var i = [], a = t.length, s, r = 0; r < a; r++) {
     let h = t[r];
     oi(h, () => {
@@ -2868,13 +2868,13 @@ function bu(e, t, n) {
     }
     vs(e, t, !l);
   } else {
-    var u;
+    var d;
     s = {
       pending: new Set(t),
       done: new Set(i)
     };
     for (const h of i) s.pending.delete(h);
-    ((u = e.outrogroups) !== null && u !== void 0 ? u : e.outrogroups = /* @__PURE__ */ new Set()).add(s);
+    ((d = e.outrogroups) !== null && d !== void 0 ? d : e.outrogroups = /* @__PURE__ */ new Set()).add(s);
   }
 }
 function Yl(e) {
@@ -2889,10 +2889,10 @@ function vs(e, t, n = !0) {
       s.f |= Nn;
       const r = Hn();
       Ks(s, r), s !== e.effect.last && (Ot(e, s.prev, s.next), Ot(e, e.effect.last, s), Ot(e, s, null));
-    } else ut(t[a], n);
+    } else dt(t[a], n);
   }
 }
-function mu(e, t) {
+function md(e, t) {
   if (e.outrogroups !== null) {
     for (const n of e.outrogroups) if (n.pending.has(t) || n.done.has(t)) return !0;
   }
@@ -2900,73 +2900,73 @@ function mu(e, t) {
 }
 var wr = /* @__PURE__ */ new WeakMap(), kr = {};
 function xr() {
-  var e = wr.get($ != null ? $ : kr);
+  var e = wr.get(C != null ? C : kr);
   if (e) return e;
   var t = Gn();
-  if ($) {
+  if (C) {
     var n = Hn();
     Dt(n, t);
   }
-  return wr.set($ != null ? $ : kr, t), t;
+  return wr.set(C != null ? C : kr, t), t;
 }
 function Qt(e, t, n, i, a, s = null) {
-  var r = e, l = /* @__PURE__ */ new Map(), o = (t & 4) !== 0, c = $;
+  var r = e, l = /* @__PURE__ */ new Map(), o = (t & 4) !== 0, c = C;
   if (o) {
-    var u = e;
-    r = ie ? ht(/* @__PURE__ */ pn(u)) : Dt(u, Gn());
+    var d = e;
+    r = ie ? ht(/* @__PURE__ */ pn(d)) : Dt(d, Gn());
   }
   ie && oa();
   var h = null, f = /* @__PURE__ */ Ms(() => {
-    var C = n();
-    return Mi(C) ? C : C == null ? [] : aa(C);
+    var $ = n();
+    return Mi($) ? $ : $ == null ? [] : aa($);
   }), m = /* @__PURE__ */ new Map(), b = !0;
-  function k(C) {
+  function k($) {
     if ((S.effect.f & 16384) === 0) {
-      var E = Le ? gn(c) : null;
+      var M = Le ? gn(c) : null;
       try {
-        S.pending.delete(C);
+        S.pending.delete($);
         var T = p(f);
-        S.fallback = h, _u(S, T, r, t, i), h !== null && (T.length === 0 ? (h.f & 33554432) === 0 ? Qi(h) : (h.f ^= Nn, fi(h, null, r)) : oi(h, () => {
+        S.fallback = h, _d(S, T, r, t, i), h !== null && (T.length === 0 ? (h.f & 33554432) === 0 ? Qi(h) : (h.f ^= Nn, fi(h, null, r)) : oi(h, () => {
           h = null;
         }));
       } finally {
-        Le && bn(E);
+        Le && bn(M);
       }
       w();
     }
   }
-  function v(C) {
-    S.pending.delete(C), (S.effect.f & 16384) === 0 && w();
+  function v($) {
+    S.pending.delete($), (S.effect.f & 16384) === 0 && w();
   }
   function w() {
-    for (var C, E = S.effect.last; E !== null; ) {
-      var T = E.prev;
-      if ((E.f & 32) !== 0 && E !== h) {
-        var P;
-        if ((E.f & 33554432) === 0) break;
-        (P = C) !== null && P !== void 0 || (C = Yl(S)), !C.has(E) && !mu(S, E) && ut(E);
+    for (var $, M = S.effect.last; M !== null; ) {
+      var T = M.prev;
+      if ((M.f & 32) !== 0 && M !== h) {
+        var A;
+        if ((M.f & 33554432) === 0) break;
+        (A = $) !== null && A !== void 0 || ($ = Yl(S)), !$.has(M) && !md(S, M) && dt(M);
       }
-      E = T;
+      M = T;
     }
   }
   var S = {
     effect: fa(() => {
-      var C = p(f), E = C.length;
+      var $ = p(f), M = $.length;
       let T = !1;
-      ie && xs(r) === "[!" != (E === 0) && (r = Di(), ht(r), At(!1), T = !0);
-      for (var P = /* @__PURE__ */ new Set(), O = K, N = bl(), ne = 0; ne < E; ne += 1) {
+      ie && xs(r) === "[!" != (M === 0) && (r = Di(), ht(r), At(!1), T = !0);
+      for (var A = /* @__PURE__ */ new Set(), N = K, B = bl(), ne = 0; ne < M; ne += 1) {
         ie && nn(ve) === 8 && Jn(ve) === "]" && (r = ve, T = !0, At(!1));
-        var ye = C[ne], be = i(ye, ne);
+        var ye = $[ne], be = i(ye, ne);
         if (0)
           var we;
         var ee = b ? null : l.get(be);
-        ee ? (ee.v && Ui(ee.v, ye), ee.i && Ui(ee.i, ne), N && O.unskip_effect(ee.e)) : (ee = yu(l, b ? r : xr(), ye, be, ne, a, t, n), b || (ee.e.f |= Nn, N && O.unskip_new_effect(ee.e)), l.set(be, ee)), P.add(be);
+        ee ? (ee.v && Ui(ee.v, ye), ee.i && Ui(ee.i, ne), B && N.unskip_effect(ee.e)) : (ee = yd(l, b ? r : xr(), ye, be, ne, a, t, n), b || (ee.e.f |= Nn, B && N.unskip_new_effect(ee.e)), l.set(be, ee)), A.add(be);
       }
-      if (E === 0 && s && !h && (b ? h = kt(() => s(r)) : (h = kt(() => s(xr())), h.f |= Nn, N && O.unskip_new_effect(h))), N && h !== null && (E === 0 ? O.unskip_effect(h) : O.skip_effect(h)), E > P.size && Lo("", "", ""), ie && E > 0 && ht(Di()), !b)
-        if (m.set(O, P), N) {
-          for (const [se, Ee] of l) P.has(se) || O.skip_effect(Ee.e);
-          O.oncommit(k), O.ondiscard(v);
-        } else k(O);
+      if (M === 0 && s && !h && (b ? h = kt(() => s(r)) : (h = kt(() => s(xr())), h.f |= Nn, B && N.unskip_new_effect(h))), B && h !== null && (M === 0 ? N.unskip_effect(h) : N.skip_effect(h)), M > A.size && Lo("", "", ""), ie && M > 0 && ht(Di()), !b)
+        if (m.set(N, A), B) {
+          for (const [se, Ee] of l) A.has(se) || N.skip_effect(Ee.e);
+          N.oncommit(k), N.ondiscard(v);
+        } else k(N);
       T && At(!0), p(f);
     }),
     flags: t,
@@ -2977,53 +2977,53 @@ function Qt(e, t, n, i, a, s = null) {
   };
   b = !1, ie && (r = ve);
 }
-function di(e) {
+function ui(e) {
   for (; e !== null && (e.f & 32) === 0; ) e = e.next;
   return e;
 }
-function _u(e, t, n, i, a) {
-  var s = (i & 8) !== 0, r = t.length, l = e.items, o = di(e.effect.first), c, u = null, h, f = [], m = [], b, k, v, w;
+function _d(e, t, n, i, a) {
+  var s = (i & 8) !== 0, r = t.length, l = e.items, o = ui(e.effect.first), c, d = null, h, f = [], m = [], b, k, v, w;
   if (s) {
     for (w = 0; w < r; w += 1)
       if (b = t[w], k = a(b, w), v = l.get(k).e, (v.f & 33554432) === 0) {
-        var S, C;
-        (S = v.nodes) === null || S === void 0 || (S = S.a) === null || S === void 0 || S.measure(), ((C = h) !== null && C !== void 0 ? C : h = /* @__PURE__ */ new Set()).add(v);
+        var S, $;
+        (S = v.nodes) === null || S === void 0 || (S = S.a) === null || S === void 0 || S.measure(), (($ = h) !== null && $ !== void 0 ? $ : h = /* @__PURE__ */ new Set()).add(v);
       }
   }
   for (w = 0; w < r; w += 1) {
     if (b = t[w], k = a(b, w), v = l.get(k).e, e.outrogroups !== null) for (const me of e.outrogroups)
       me.pending.delete(v), me.done.delete(v);
     if ((v.f & 8192) !== 0 && (Qi(v), s)) {
-      var E, T;
-      (E = v.nodes) === null || E === void 0 || (E = E.a) === null || E === void 0 || E.unfix(), ((T = h) !== null && T !== void 0 ? T : h = /* @__PURE__ */ new Set()).delete(v);
+      var M, T;
+      (M = v.nodes) === null || M === void 0 || (M = M.a) === null || M === void 0 || M.unfix(), ((T = h) !== null && T !== void 0 ? T : h = /* @__PURE__ */ new Set()).delete(v);
     }
     if ((v.f & 33554432) !== 0)
       if (v.f ^= Nn, v === o) fi(v, null, n);
       else {
-        var P = u ? u.next : o;
-        v === e.effect.last && (e.effect.last = v.prev), v.prev && (v.prev.next = v.next), v.next && (v.next.prev = v.prev), Ot(e, u, v), Ot(e, v, P), fi(v, P, n), u = v, f = [], m = [], o = di(u.next);
+        var A = d ? d.next : o;
+        v === e.effect.last && (e.effect.last = v.prev), v.prev && (v.prev.next = v.next), v.next && (v.next.prev = v.prev), Ot(e, d, v), Ot(e, v, A), fi(v, A, n), d = v, f = [], m = [], o = ui(d.next);
         continue;
       }
     if (v !== o) {
       if (c !== void 0 && c.has(v)) {
         if (f.length < m.length) {
-          var O = m[0], N;
-          u = O.prev;
+          var N = m[0], B;
+          d = N.prev;
           var ne = f[0], ye = f[f.length - 1];
-          for (N = 0; N < f.length; N += 1) fi(f[N], O, n);
-          for (N = 0; N < m.length; N += 1) c.delete(m[N]);
-          Ot(e, ne.prev, ye.next), Ot(e, u, ne), Ot(e, ye, O), o = O, u = ye, w -= 1, f = [], m = [];
+          for (B = 0; B < f.length; B += 1) fi(f[B], N, n);
+          for (B = 0; B < m.length; B += 1) c.delete(m[B]);
+          Ot(e, ne.prev, ye.next), Ot(e, d, ne), Ot(e, ye, N), o = N, d = ye, w -= 1, f = [], m = [];
         } else
-          c.delete(v), fi(v, o, n), Ot(e, v.prev, v.next), Ot(e, v, u === null ? e.effect.first : u.next), Ot(e, u, v), u = v;
+          c.delete(v), fi(v, o, n), Ot(e, v.prev, v.next), Ot(e, v, d === null ? e.effect.first : d.next), Ot(e, d, v), d = v;
         continue;
       }
       for (f = [], m = []; o !== null && o !== v; ) {
         var be;
-        ((be = c) !== null && be !== void 0 ? be : c = /* @__PURE__ */ new Set()).add(o), m.push(o), o = di(o.next);
+        ((be = c) !== null && be !== void 0 ? be : c = /* @__PURE__ */ new Set()).add(o), m.push(o), o = ui(o.next);
       }
       if (o === null) continue;
     }
-    (v.f & 33554432) === 0 && f.push(v), u = v, o = di(v.next);
+    (v.f & 33554432) === 0 && f.push(v), d = v, o = ui(v.next);
   }
   if (e.outrogroups !== null) {
     for (const me of e.outrogroups) if (me.pending.size === 0) {
@@ -3037,20 +3037,20 @@ function _u(e, t, n, i, a) {
     if (c !== void 0)
       for (v of c) (v.f & 8192) === 0 && ee.push(v);
     for (; o !== null; )
-      (o.f & 8192) === 0 && o !== e.fallback && ee.push(o), o = di(o.next);
+      (o.f & 8192) === 0 && o !== e.fallback && ee.push(o), o = ui(o.next);
     var se = ee.length;
     if (se > 0) {
       var Ee = (i & 4) !== 0 && r === 0 ? n : null;
       if (s) {
         var $e, Xe;
         for (w = 0; w < se; w += 1) {
-          var dt, Pe = (dt = ee[w].nodes) === null || dt === void 0 ? void 0 : dt.a;
+          var ut, Pe = (ut = ee[w].nodes) === null || ut === void 0 ? void 0 : ut.a;
           Pe == null || Pe.measure(), Pe == null || Pe.capture_size();
         }
         for (w = 0; w < se; w += 1) ($e = ee[w].nodes) === null || $e === void 0 || ($e = $e.a) === null || $e === void 0 || $e.set_position();
         for (w = 0; w < se; w += 1) (Xe = ee[w].nodes) === null || Xe === void 0 || (Xe = Xe.a) === null || Xe === void 0 || Xe.set_transform();
       }
-      bu(e, ee, Ee);
+      bd(e, ee, Ee);
     }
   }
   s && Tn(() => {
@@ -3061,7 +3061,7 @@ function _u(e, t, n, i, a) {
       }
   });
 }
-function yu(e, t, n, i, a, s, r, l) {
+function yd(e, t, n, i, a, s, r, l) {
   var o = (r & 1) !== 0 ? (r & 16) === 0 ? /* @__PURE__ */ $s(n, !1, !1) : ki(n) : null, c = (r & 2) !== 0 ? ki(a) : null;
   return {
     v: o,
@@ -3084,8 +3084,8 @@ function Ot(e, t, n) {
 }
 function $t(e, t, n, i, a, s) {
   var r = e[Za];
-  if (ie || r !== n || r === void 0 || Le && $ !== null) {
-    var l = gu(n, i, s);
+  if (ie || r !== n || r === void 0 || Le && C !== null) {
+    var l = gd(n, i, s);
     (!ie || l !== va(e, "class")) && (l == null ? Bs(e, "class") : t ? e.className = l : As(e, "class", l)), e[Za] = n;
   } else if (s && a !== s) for (var o in s) {
     var c = !!s[o];
@@ -3094,13 +3094,13 @@ function $t(e, t, n, i, a, s) {
   return s;
 }
 function Zl(e, t) {
-  if ($) {
-    Ns($, e, "selected", t);
+  if (C) {
+    Ns(C, e, "selected", t);
     return;
   }
   t ? rs(e, "selected") || As(e, "selected", "") : Bs(e, "selected");
 }
-function wu(e, t) {
+function wd(e, t) {
   var n = e.__defaultValue, i = e.multiple, a = i ? n != null ? n : [] : null;
   if (!(i && !Mi(a))) {
     var s = e.selectedIndex, r = t && i ? new Set(e.selectedOptions) : null;
@@ -3132,9 +3132,9 @@ function eo(e, t, n = !1) {
   }
   (!n || t !== void 0) && (e.selectedIndex = -1);
 }
-function ku(e) {
+function kd(e) {
   var t = new MutationObserver((n) => {
-    n.every(Su) || ("__defaultValue" in e && wu(e, !1), "__value" in e && eo(e, e.__value));
+    n.every(Sd) || ("__defaultValue" in e && wd(e, !1), "__value" in e && eo(e, e.__value));
   });
   t.observe(e, {
     childList: !0,
@@ -3145,7 +3145,7 @@ function ku(e) {
     t.disconnect();
   });
 }
-function xu(e, t, n = t) {
+function xd(e, t, n = t) {
   var i = /* @__PURE__ */ new WeakSet(), a = !0;
   Cl(e, "change", (s) => {
     var r = s ? "[selected]" : ":checked", l;
@@ -3169,7 +3169,7 @@ function xu(e, t, n = t) {
 function ni(e) {
   return "__value" in e ? e.__value : e.value;
 }
-function Su(e) {
+function Sd(e) {
   if (e.target.closest("selectedcontent") !== null) return !0;
   if (e.type === "childList") {
     var t = [...e.addedNodes, ...e.removedNodes];
@@ -3177,7 +3177,7 @@ function Su(e) {
   }
   return !1;
 }
-var Tu = /* @__PURE__ */ Symbol("is custom element"), Mu = /* @__PURE__ */ Symbol("is html"), Eu = Eo ? "link" : "LINK";
+var Td = /* @__PURE__ */ Symbol("is custom element"), Md = /* @__PURE__ */ Symbol("is html"), Ed = Eo ? "link" : "LINK";
 function na(e) {
   if (ie) {
     var t = !1, n = () => {
@@ -3197,31 +3197,31 @@ function na(e) {
 }
 function Ia(e, t) {
   var n = zs(e);
-  n.value === (n.value = t != null ? t : void 0) || $ == null && typeof t == "string" && e.value === t || Ec(e, t);
+  n.value === (n.value = t != null ? t : void 0) || C == null && typeof t == "string" && e.value === t || Ec(e, t);
 }
-function $u(e, t) {
+function $d(e, t) {
   var n = zs(e);
   n.checked !== (n.checked = t != null ? t : void 0) && $c(e, t);
 }
 function We(e, t, n, i) {
   var a = zs(e);
-  if (ie && (a[t] = va(e, t), t === "src" || t === "srcset" || t === "href" && Is(e) === Eu)) {
-    i || Pu(e, t, n != null ? n : "");
+  if (ie && (a[t] = va(e, t), t === "src" || t === "srcset" || t === "href" && Is(e) === Ed)) {
+    i || Pd(e, t, n != null ? n : "");
     return;
   }
   var s = a[t];
-  s !== (a[t] = n) && (n == null ? Bs(e, t) : typeof n != "string" && Au(e).has(t) ? e[t] = n : ie && (typeof n == "number" || typeof n == "boolean") && s === String(n) || As(e, t, n));
+  s !== (a[t] = n) && (n == null ? Bs(e, t) : typeof n != "string" && Ad(e).has(t) ? e[t] = n : ie && (typeof n == "number" || typeof n == "boolean") && s === String(n) || As(e, t, n));
 }
 function zs(e) {
   var t;
   return (t = e[Ya]) !== null && t !== void 0 ? t : e[Ya] = {
-    [Tu]: Is(e).includes("-"),
-    [Mu]: $ == null && e.namespaceURI === "http://www.w3.org/1999/xhtml"
+    [Td]: Is(e).includes("-"),
+    [Md]: C == null && e.namespaceURI === "http://www.w3.org/1999/xhtml"
   };
 }
-var Sr = /* @__PURE__ */ new Map(), Cu = /* @__PURE__ */ new Set();
-function Au(e) {
-  if ($) return Cu;
+var Sr = /* @__PURE__ */ new Map(), Cd = /* @__PURE__ */ new Set();
+function Ad(e) {
+  if (C) return Cd;
   var t = va(e, "is"), n = t || Is(e), i = Sr.get(n);
   if (i) return i;
   i = /* @__PURE__ */ new Set(), (!customElements || !(t || n.includes("-")) || customElements.get(t || n.toLowerCase())) && Sr.set(n, i);
@@ -3232,17 +3232,17 @@ function Au(e) {
   }
   return i;
 }
-function Pu(e, t, n) {
+function Pd(e, t, n) {
   var i;
 }
 function ps(e, t) {
-  return e === t || $ != null ? !0 : new URL(e, document.baseURI).href === new URL(t, document.baseURI).href;
+  return e === t || C != null ? !0 : new URL(e, document.baseURI).href === new URL(t, document.baseURI).href;
 }
 function Tr(e) {
   return e.split(",").map((t) => t.trim().split(" ").filter(Boolean));
 }
-function Iu(e, t) {
-  if ($ != null) return !0;
+function Id(e, t) {
+  if (C != null) return !0;
   var n = Tr(e.srcset), i = Tr(t);
   return i.length === n.length && i.every(([a, s], r) => s === n[r][1] && (ps(n[r][0], a) || ps(a, n[r][0])));
 }
@@ -3253,8 +3253,8 @@ function to(e, t, n = t) {
     if (s = La(e) ? Na(s) : s, n(s), K !== null && i.add(K), await Yc(), s !== (s = t())) {
       var r, l = e.selectionStart, o = e.selectionEnd, c = e.value.length;
       if (e.value = (r = s) !== null && r !== void 0 ? r : "", o !== null) {
-        var u = e.value.length;
-        l === o && o === c && u > c ? (e.selectionStart = u, e.selectionEnd = u) : (e.selectionStart = l, e.selectionEnd = Math.min(o, u));
+        var d = e.value.length;
+        l === o && o === c && d > c ? (e.selectionStart = d, e.selectionEnd = d) : (e.selectionStart = l, e.selectionEnd = Math.min(o, d));
       }
     }
   }), (ie && e.defaultValue !== e.value || Ci(t) == null && e.value) && (n(La(e) ? Na(e.value) : e.value), K !== null && i.add(K)), Os(() => {
@@ -3271,27 +3271,27 @@ function Na(e) {
 }
 var no, Xn = /* @__PURE__ */ new WeakMap(), ia = /* @__PURE__ */ new WeakMap(), Ba = /* @__PURE__ */ new WeakMap(), Mr = /* @__PURE__ */ new WeakSet(), io = class {
   constructor(e) {
-    Ts(this, Mr), le(this, Xn, /* @__PURE__ */ new WeakMap()), le(this, ia, void 0), le(this, Ba, void 0), de(Ba, this, e);
+    Ts(this, Mr), le(this, Xn, /* @__PURE__ */ new WeakMap()), le(this, ia, void 0), le(this, Ba, void 0), ue(Ba, this, e);
   }
   observe(e, t) {
     var n = g(Xn, this).get(e) || /* @__PURE__ */ new Set();
-    return n.add(t), g(Xn, this).set(e, n), B(Mr, this, Lu).call(this).observe(e, g(Ba, this)), () => {
+    return n.add(t), g(Xn, this).set(e, n), O(Mr, this, Ld).call(this).observe(e, g(Ba, this)), () => {
       var i = g(Xn, this).get(e);
       i.delete(t), i.size === 0 && (g(Xn, this).delete(e), g(ia, this).unobserve(e));
     };
   }
 };
 no = io;
-function Lu() {
+function Ld() {
   var e;
-  return (e = g(ia, this)) !== null && e !== void 0 ? e : de(ia, this, new ResizeObserver((t) => {
+  return (e = g(ia, this)) !== null && e !== void 0 ? e : ue(ia, this, new ResizeObserver((t) => {
     for (var n of t) {
       no.entries.set(n.target, n);
       for (var i of g(Xn, this).get(n.target) || []) i(n);
     }
   }));
 }
-ue(io, "entries", /* @__PURE__ */ new WeakMap());
+de(io, "entries", /* @__PURE__ */ new WeakMap());
 function Oa(e, t) {
   return e === t || (e == null ? void 0 : e[Bn]) === t;
 }
@@ -3308,9 +3308,9 @@ function ii(e = Ss(), t, n, i) {
       for (; o !== a && o.parent !== null && o.parent.f & 33554432; ) o = o.parent;
       const c = () => {
         l && Oa(n(...l), e) && t(null, ...l);
-      }, u = o.teardown;
+      }, d = o.teardown;
       o.teardown = () => {
-        c(), u == null || u();
+        c(), d == null || d();
       };
     };
   }), e;
@@ -3322,7 +3322,7 @@ function ao(e, t, n) {
   return i.unsubscribe ? () => i.unsubscribe() : i;
 }
 var Fn = [];
-function Nu(e, t = Ln) {
+function Nd(e, t = Ln) {
   let n = null;
   const i = /* @__PURE__ */ new Set();
   function a(l) {
@@ -3351,12 +3351,12 @@ function Nu(e, t = Ln) {
     subscribe: r
   };
 }
-function Bu(e) {
+function Bd(e) {
   let t;
   return ao(e, (n) => t = n)(), t;
 }
 var Li = !1, fs = /* @__PURE__ */ Symbol("unmounted");
-function Ou(e, t, n) {
+function Od(e, t, n) {
   var i;
   const a = (i = n[t]) !== null && i !== void 0 ? i : n[t] = {
     store: null,
@@ -3372,9 +3372,9 @@ function Ou(e, t, n) {
         s ? a.source.v = r : I(a.source, r);
       }), s = !1;
     }
-  return e && fs in n ? Bu(e) : p(a.source);
+  return e && fs in n ? Bd(e) : p(a.source);
 }
-function Ru() {
+function Rd() {
   const e = {};
   function t() {
     pa(() => {
@@ -3387,7 +3387,7 @@ function Ru() {
   }
   return [e, t];
 }
-function Ku(e) {
+function Kd(e) {
   var t = Li;
   try {
     return Li = !1, [e(), Li];
@@ -3395,50 +3395,50 @@ function Ku(e) {
     Li = t;
   }
 }
-function qu(e, t, n, i) {
-  var a = !ca || (n & 2) !== 0, s = (n & 8) !== 0, r = (n & 16) !== 0, l = i, o = !0, c = void 0, u = () => {
+function qd(e, t, n, i) {
+  var a = !ca || (n & 2) !== 0, s = (n & 8) !== 0, r = (n & 16) !== 0, l = i, o = !0, c = void 0, d = () => {
     if (r && a) {
-      var P;
-      return (P = c) !== null && P !== void 0 || (c = /* @__PURE__ */ mi(i)), p(c);
+      var A;
+      return (A = c) !== null && A !== void 0 || (c = /* @__PURE__ */ mi(i)), p(c);
     }
     return o && (o = !1, l = r ? Ci(i) : i), l;
   };
   let h;
   if (s) {
     var f, m, b = Bn in e || Fr in e;
-    h = (f = (m = xn(e, t)) === null || m === void 0 ? void 0 : m.set) !== null && f !== void 0 ? f : b && t in e ? (P) => e[t] = P : void 0;
+    h = (f = (m = xn(e, t)) === null || m === void 0 ? void 0 : m.set) !== null && f !== void 0 ? f : b && t in e ? (A) => e[t] = A : void 0;
   }
   var k, v = !1;
-  s ? [k, v] = Ku(() => e[t]) : k = e[t], k === void 0 && i !== void 0 && (k = u(), h && (a && qo(t), h(k)));
+  s ? [k, v] = Kd(() => e[t]) : k = e[t], k === void 0 && i !== void 0 && (k = d(), h && (a && qo(t), h(k)));
   var w;
   if (a ? w = () => {
-    var P = e[t];
-    return P === void 0 ? u() : (o = !0, P);
+    var A = e[t];
+    return A === void 0 ? d() : (o = !0, A);
   } : w = () => {
-    var P = e[t];
-    return P !== void 0 && (l = void 0), P === void 0 ? l : P;
+    var A = e[t];
+    return A !== void 0 && (l = void 0), A === void 0 ? l : A;
   }, a && (n & 4) === 0) return w;
   if (h) {
     var S = e.$$legacy;
-    return (function(P, O) {
-      return arguments.length > 0 ? ((!a || !O || S || v) && h(O ? w() : P), P) : w();
+    return (function(A, N) {
+      return arguments.length > 0 ? ((!a || !N || S || v) && h(N ? w() : A), A) : w();
     });
   }
-  var C = !1, E = ((n & 1) !== 0 ? mi : Ms)(() => (C = !1, w()));
-  s && p(E);
+  var $ = !1, M = ((n & 1) !== 0 ? mi : Ms)(() => ($ = !1, w()));
+  s && p(M);
   var T = ae;
-  return (function(P, O) {
+  return (function(A, N) {
     if (arguments.length > 0) {
-      const N = O ? p(E) : a && s ? Ct(P) : P;
-      return I(E, N), C = !0, l !== void 0 && (l = N), P;
+      const B = N ? p(M) : a && s ? Ct(A) : A;
+      return I(M, B), $ = !0, l !== void 0 && (l = B), A;
     }
-    return Jt && C || (T.f & 16384) !== 0 ? E.v : p(E);
+    return Jt && $ || (T.f & 16384) !== 0 ? M.v : p(M);
   });
 }
-function Gu(e) {
-  return new Hu(e);
+function Gd(e) {
+  return new Hd(e);
 }
-var Cn = /* @__PURE__ */ new WeakMap(), zt = /* @__PURE__ */ new WeakMap(), Hu = class {
+var Cn = /* @__PURE__ */ new WeakMap(), zt = /* @__PURE__ */ new WeakMap(), Hd = class {
   constructor(e) {
     var t, n;
     le(this, Cn, void 0), le(this, zt, void 0);
@@ -3459,8 +3459,8 @@ var Cn = /* @__PURE__ */ new WeakMap(), zt = /* @__PURE__ */ new WeakMap(), Hu =
         return o === Fr ? !0 : (p((c = i.get(o)) !== null && c !== void 0 ? c : a(o, Reflect.get(l, o))), Reflect.has(l, o));
       },
       set(l, o, c) {
-        var u;
-        return I((u = i.get(o)) !== null && u !== void 0 ? u : a(o, c), c), Reflect.set(l, o, c);
+        var d;
+        return I((d = i.get(o)) !== null && d !== void 0 ? d : a(o, c), c), Reflect.set(l, o, c);
       }
     }), r = {
       target: e.target,
@@ -3471,7 +3471,7 @@ var Cn = /* @__PURE__ */ new WeakMap(), zt = /* @__PURE__ */ new WeakMap(), Hu =
       recover: e.recover,
       transformError: e.transformError
     };
-    de(zt, this, e.hydrate ? pu(e.component, r) : Ae(e.component, r)), !he && (!(!(e == null || (n = e.props) === null || n === void 0) && n.$$host) || e.sync === !1) && Es(), de(Cn, this, s.$$events);
+    ue(zt, this, e.hydrate ? pd(e.component, r) : Ae(e.component, r)), !he && (!(!(e == null || (n = e.props) === null || n === void 0) && n.$$host) || e.sync === !1) && Es(), ue(Cn, this, s.$$events);
     for (const l of Object.keys(g(zt, this)))
       l === "$set" || l === "$destroy" || l === "$on" || sa(this, l, {
         get() {
@@ -3485,7 +3485,7 @@ var Cn = /* @__PURE__ */ new WeakMap(), zt = /* @__PURE__ */ new WeakMap(), Hu =
     g(zt, this).$set = (l) => {
       Object.assign(s, l);
     }, g(zt, this).$destroy = () => {
-      fu(g(zt, this));
+      fd(g(zt, this));
     };
   }
   $set(e) {
@@ -3501,10 +3501,10 @@ var Cn = /* @__PURE__ */ new WeakMap(), zt = /* @__PURE__ */ new WeakMap(), Hu =
   $destroy() {
     g(zt, this).$destroy();
   }
-}, Du;
-typeof HTMLElement == "function" && (Du = class extends HTMLElement {
+}, Dd;
+typeof HTMLElement == "function" && (Dd = class extends HTMLElement {
   constructor(e, t, n) {
-    super(), ue(this, "$$ctor", void 0), ue(this, "$$s", void 0), ue(this, "$$c", void 0), ue(this, "$$cn", !1), ue(this, "$$d", {}), ue(this, "$$r", !1), ue(this, "$$p_d", {}), ue(this, "$$l", {}), ue(this, "$$l_u", /* @__PURE__ */ new Map()), ue(this, "$$me", void 0), ue(this, "$$shadowRoot", null), this.$$ctor = e, this.$$s = t, n && (this.$$shadowRoot = this.attachShadow(n));
+    super(), de(this, "$$ctor", void 0), de(this, "$$s", void 0), de(this, "$$c", void 0), de(this, "$$cn", !1), de(this, "$$d", {}), de(this, "$$r", !1), de(this, "$$p_d", {}), de(this, "$$l", {}), de(this, "$$l_u", /* @__PURE__ */ new Map()), de(this, "$$me", void 0), de(this, "$$shadowRoot", null), this.$$ctor = e, this.$$s = t, n && (this.$$shadowRoot = this.attachShadow(n));
   }
   addEventListener(e, t, n) {
     if (this.$$l[e] = this.$$l[e] || [], this.$$l[e].push(t), this.$$c) {
@@ -3528,14 +3528,14 @@ typeof HTMLElement == "function" && (Du = class extends HTMLElement {
         };
       };
       if (await Promise.resolve(), !this.$$cn || this.$$c) return;
-      const t = {}, n = ju(this);
+      const t = {}, n = jd(this);
       for (const i of this.$$s) i in n && (i === "default" && !this.$$d.children ? (this.$$d.children = e(i), t.default = !0) : t[i] = e(i));
       for (const i of this.attributes) {
         const a = this.$$g_p(i.name);
         a in this.$$d || (this.$$d[a] = Ra(a, i.value, this.$$p_d, "toProp"));
       }
       for (const i in this.$$p_d) !(i in this.$$d) && this[i] !== void 0 && (this.$$d[i] = this[i], delete this[i]);
-      this.$$c = Gu({
+      this.$$c = Gd({
         component: this.$$ctor,
         target: this.$$shadowRoot || this,
         props: {
@@ -3603,7 +3603,7 @@ function Ra(e, t, n, i) {
       return t;
   }
 }
-function ju(e) {
+function jd(e) {
   const t = {};
   return e.childNodes.forEach((n) => {
     t[n.slot || "default"] = !0;
@@ -3617,7 +3617,7 @@ if (typeof window != "undefined") {
 var Cr = (e) => {
   var t;
   return (t = document.querySelector(e)) === null || t === void 0 ? void 0 : t.click();
-}, Ju = (e) => {
+}, Jd = (e) => {
   const t = document.querySelector(e);
   t && (t.checked = !t.checked, t.dispatchEvent(new Event("change", { bubbles: !0 })));
 }, Ar = [
@@ -3662,7 +3662,7 @@ var Cr = (e) => {
     id: "toggle-search",
     title: "Bật/Tắt Tìm kiếm Web",
     keywords: "web search toggle tìm kiếm",
-    run: () => Ju("#toggle-search")
+    run: () => Jd("#toggle-search")
   },
   {
     id: "toggle-sqlite",
@@ -3717,18 +3717,18 @@ var Cr = (e) => {
     }
   }
 ];
-function zu(e) {
+function zd(e) {
   const t = e.trim().toLowerCase();
   return t ? Ar.filter((n) => {
     var i;
     return `${n.title} ${(i = n.keywords) !== null && i !== void 0 ? i : ""}`.toLowerCase().includes(t);
   }) : Ar;
 }
-var Vu = /* @__PURE__ */ D('<span class="cp-hint svelte-43etrz"> </span>'), Wu = /* @__PURE__ */ D('<li><button role="option"><span class="cp-title"> </span> <!></button></li>'), Fu = /* @__PURE__ */ D('<li class="cp-empty svelte-43etrz">Không có lệnh phù hợp</li>'), Uu = /* @__PURE__ */ D('<div class="cp-overlay svelte-43etrz" role="dialog" aria-modal="true" aria-label="Command palette"><button class="cp-backdrop svelte-43etrz" aria-label="Đóng"></button> <div class="cp-panel svelte-43etrz"><input class="cp-input svelte-43etrz" placeholder="Gõ lệnh hoặc tìm hành động…" autocomplete="off" spellcheck="false"/> <ul class="cp-list svelte-43etrz" role="listbox"></ul> <div class="cp-footer svelte-43etrz">↑↓ chọn · Enter chạy · Esc đóng</div></div></div>');
-function Xu(e, t) {
+var Vd = /* @__PURE__ */ D('<span class="cp-hint svelte-43etrz"> </span>'), Wd = /* @__PURE__ */ D('<li><button role="option"><span class="cp-title"> </span> <!></button></li>'), Fd = /* @__PURE__ */ D('<li class="cp-empty svelte-43etrz">Không có lệnh phù hợp</li>'), Ud = /* @__PURE__ */ D('<div class="cp-overlay svelte-43etrz" role="dialog" aria-modal="true" aria-label="Command palette"><button class="cp-backdrop svelte-43etrz" aria-label="Đóng"></button> <div class="cp-panel svelte-43etrz"><input class="cp-input svelte-43etrz" placeholder="Gõ lệnh hoặc tìm hành động…" autocomplete="off" spellcheck="false"/> <ul class="cp-list svelte-43etrz" role="listbox"></ul> <div class="cp-footer svelte-43etrz">↑↓ chọn · Enter chạy · Esc đóng</div></div></div>');
+function Xd(e, t) {
   fn(t, !0);
   let n = /* @__PURE__ */ te(!1), i = /* @__PURE__ */ te(""), a = /* @__PURE__ */ te(0), s = /* @__PURE__ */ te(void 0);
-  const r = /* @__PURE__ */ Wt(() => zu(p(i)));
+  const r = /* @__PURE__ */ Wt(() => zd(p(i)));
   function l() {
     I(n, !0), I(i, ""), I(a, 0), queueMicrotask(() => {
       var b;
@@ -3749,45 +3749,45 @@ function Xu(e, t) {
       }
     }
   }
-  function u(b) {
+  function d(b) {
     if ((b.ctrlKey || b.metaKey) && (b.key === "k" || b.key === "K")) {
       b.preventDefault(), p(n) ? o() : l();
       return;
     }
     p(n) && (b.key === "Escape" ? (b.preventDefault(), o()) : b.key === "ArrowDown" ? (b.preventDefault(), I(a, (p(a) + 1) % Math.max(p(r).length, 1))) : b.key === "ArrowUp" ? (b.preventDefault(), I(a, (p(a) - 1 + Math.max(p(r).length, 1)) % Math.max(p(r).length, 1))) : b.key === "Enter" && (b.preventDefault(), c(p(a))));
   }
-  He(() => (window.addEventListener("keydown", u), () => window.removeEventListener("keydown", u)));
+  He(() => (window.addEventListener("keydown", d), () => window.removeEventListener("keydown", d)));
   var h = ma(), f = rt(h), m = (b) => {
-    var k = Uu(), v = y(k), w = d(v, 2), S = y(w);
-    na(S), ii(S, (E) => I(s, E), () => p(s));
-    var C = d(S, 2);
-    Qt(C, 23, () => p(r), (E) => E.id, (E, T, P) => {
-      var O = Wu(), N = y(O);
+    var k = Ud(), v = y(k), w = u(v, 2), S = y(w);
+    na(S), ii(S, (M) => I(s, M), () => p(s));
+    var $ = u(S, 2);
+    Qt($, 23, () => p(r), (M) => M.id, (M, T, A) => {
+      var N = Wd(), B = y(N);
       let ne;
-      var ye = y(N), be = ke(ye, !0), we = d(ye, 2), ee = (se) => {
-        var Ee = Vu(), $e = ke(Ee, !0);
+      var ye = y(B), be = ke(ye, !0), we = u(ye, 2), ee = (se) => {
+        var Ee = Vd(), $e = ke(Ee, !0);
         Te(() => ge($e, p(T).keywords)), R(se, Ee);
       };
       Ve(we, (se) => {
         p(T).keywords && se(ee);
-      }), _(N), _(O), Te(() => {
-        ne = $t(N, 1, "cp-item svelte-43etrz", null, ne, { active: p(P) === p(a) }), We(N, "aria-selected", p(P) === p(a)), ge(be, p(T).title);
-      }), Vl("mouseenter", N, () => I(a, p(P), !0)), H("click", N, () => c(p(P))), R(E, O);
-    }, (E) => {
-      var T = Fu();
-      R(E, T);
-    }), _(C), X(2), _(w), _(k), H("click", v, o), H("input", S, () => I(a, 0)), to(S, () => p(i), (E) => I(i, E)), R(b, k);
+      }), _(B), _(N), Te(() => {
+        ne = $t(B, 1, "cp-item svelte-43etrz", null, ne, { active: p(A) === p(a) }), We(B, "aria-selected", p(A) === p(a)), ge(be, p(T).title);
+      }), Vl("mouseenter", B, () => I(a, p(A), !0)), H("click", B, () => c(p(A))), R(M, N);
+    }, (M) => {
+      var T = Fd();
+      R(M, T);
+    }), _($), U(2), _(w), _(k), H("click", v, o), H("input", S, () => I(a, 0)), to(S, () => p(i), (M) => I(i, M)), R(b, k);
   };
   Ve(f, (b) => {
     p(n) && b(m);
   }), R(e, h), hn();
 }
 _n(["click", "input"]);
-var Vs = Nu([]), Qu = 0;
+var Vs = Nd([]), Qd = 0;
 function Pr(e, t, n) {
   return new Promise((i) => {
     Vs.update((a) => [...a, {
-      id: ++Qu,
+      id: ++Qd,
       type: e,
       message: t,
       defaultValue: n,
@@ -3795,62 +3795,62 @@ function Pr(e, t, n) {
     }]);
   });
 }
-function Yu(e) {
+function Yd(e) {
   Vs.update((t) => {
     const [, ...n] = t, i = t[0];
     return i && i.resolve(e), n;
   });
 }
-var Zu = /* @__PURE__ */ D('<input type="text" class="cm-input svelte-t7iaem" autocomplete="off" spellcheck="false"/>'), ed = /* @__PURE__ */ D('<div class="cm-box svelte-t7iaem"><div class="cm-msg svelte-t7iaem"> </div> <!> <div class="cm-actions svelte-t7iaem"><button type="button" class="cm-btn cm-btn-secondary svelte-t7iaem">Hủy</button> <button type="button" class="cm-btn cm-btn-primary svelte-t7iaem">OK</button></div></div>'), td = /* @__PURE__ */ D('<dialog class="cm-dialog svelte-t7iaem"><!></dialog>');
-function nd(e, t) {
+var Zd = /* @__PURE__ */ D('<input type="text" class="cm-input svelte-t7iaem" autocomplete="off" spellcheck="false"/>'), eu = /* @__PURE__ */ D('<div class="cm-box svelte-t7iaem"><div class="cm-msg svelte-t7iaem"> </div> <!> <div class="cm-actions svelte-t7iaem"><button type="button" class="cm-btn cm-btn-secondary svelte-t7iaem">Hủy</button> <button type="button" class="cm-btn cm-btn-primary svelte-t7iaem">OK</button></div></div>'), tu = /* @__PURE__ */ D('<dialog class="cm-dialog svelte-t7iaem"><!></dialog>');
+function nu(e, t) {
   fn(t, !0);
-  const n = () => Ou(Vs, "$confirmQueue", i), [i, a] = Ru();
+  const n = () => Od(Vs, "$confirmQueue", i), [i, a] = Rd();
   let s = /* @__PURE__ */ te(""), r = /* @__PURE__ */ te(void 0), l = /* @__PURE__ */ te(void 0), o = /* @__PURE__ */ te(void 0), c = null;
-  const u = /* @__PURE__ */ Wt(() => {
+  const d = /* @__PURE__ */ Wt(() => {
     var T;
     return (T = n()[0]) !== null && T !== void 0 ? T : null;
   }), h = /* @__PURE__ */ Wt(() => {
     var T;
-    return ((T = p(u)) === null || T === void 0 ? void 0 : T.type) === "prompt";
+    return ((T = p(d)) === null || T === void 0 ? void 0 : T.type) === "prompt";
   });
   function f(T) {
-    Yu(T), I(s, "");
+    Yd(T), I(s, "");
   }
   function m() {
-    p(u) && f(p(h) ? p(s) : !0);
+    p(d) && f(p(h) ? p(s) : !0);
   }
   function b() {
-    p(u) && f(p(h) ? null : !1);
+    p(d) && f(p(h) ? null : !1);
   }
   He(() => {
-    const T = p(u), P = p(l);
-    if (P) {
+    const T = p(d), A = p(l);
+    if (A) {
       if (!T) {
-        if (c = null, P.open) {
-          const N = window.__jarvisCloseModalDialog;
-          typeof N == "function" ? N(P) : P.close();
+        if (c = null, A.open) {
+          const B = window.__jarvisCloseModalDialog;
+          typeof B == "function" ? B(A) : A.close();
         }
         return;
       }
-      if (!P.open) {
-        const N = window.__jarvisOpenModalDialog;
-        typeof N == "function" ? N(P) : typeof P.showModal == "function" ? P.showModal() : P.setAttribute("open", "");
+      if (!A.open) {
+        const B = window.__jarvisOpenModalDialog;
+        typeof B == "function" ? B(A) : typeof A.showModal == "function" ? A.showModal() : A.setAttribute("open", "");
       }
       if (c !== T.id)
         if (c = T.id, T.type === "prompt") {
-          var O;
-          I(s, (O = T.defaultValue) !== null && O !== void 0 ? O : "", !0), queueMicrotask(() => {
-            var N, ne;
-            (N = p(r)) === null || N === void 0 || N.focus(), (ne = p(r)) === null || ne === void 0 || ne.select();
+          var N;
+          I(s, (N = T.defaultValue) !== null && N !== void 0 ? N : "", !0), queueMicrotask(() => {
+            var B, ne;
+            (B = p(r)) === null || B === void 0 || B.focus(), (ne = p(r)) === null || ne === void 0 || ne.select();
           });
         } else queueMicrotask(() => {
-          var N;
-          return (N = p(o)) === null || N === void 0 ? void 0 : N.focus();
+          var B;
+          return (B = p(o)) === null || B === void 0 ? void 0 : B.focus();
         });
     }
   }), He(() => {
     const T = p(l);
-    if (!(!T || !p(u)))
+    if (!(!T || !p(d)))
       return T.__jarvisCloseHandler = b, () => {
         T.__jarvisCloseHandler === b && (T.__jarvisCloseHandler = null);
       };
@@ -3864,32 +3864,32 @@ function nd(e, t) {
   function w(T) {
     T.key === "Enter" ? (T.preventDefault(), m()) : T.key === "Escape" && (T.preventDefault(), b());
   }
-  var S = td(), C = y(S), E = (T) => {
-    var P = ed(), O = y(P), N = ke(O, !0), ne = d(O, 2), ye = (se) => {
-      var Ee = Zu();
+  var S = tu(), $ = y(S), M = (T) => {
+    var A = eu(), N = y(A), B = ke(N, !0), ne = u(N, 2), ye = (se) => {
+      var Ee = Zd();
       na(Ee), ii(Ee, ($e) => I(r, $e), () => p(r)), to(Ee, () => p(s), ($e) => I(s, $e)), R(se, Ee);
     };
     Ve(ne, (se) => {
       p(h) && se(ye);
     });
-    var be = d(ne, 2), we = y(be), ee = d(we, 2);
-    ii(ee, (se) => I(o, se), () => p(o)), _(be), _(P), Te(() => ge(N, p(u).message)), H("click", we, b), H("click", ee, m), R(T, P);
+    var be = u(ne, 2), we = y(be), ee = u(we, 2);
+    ii(ee, (se) => I(o, se), () => p(o)), _(be), _(A), Te(() => ge(B, p(d).message)), H("click", we, b), H("click", ee, m), R(T, A);
   };
-  Ve(C, (T) => {
-    p(u) && T(E);
+  Ve($, (T) => {
+    p(d) && T(M);
   }), _(S), ii(S, (T) => I(l, T), () => p(l)), Te(() => {
     var T;
-    return We(S, "aria-label", ((T = p(u)) === null || T === void 0 ? void 0 : T.message) || "Xác nhận");
+    return We(S, "aria-label", ((T = p(d)) === null || T === void 0 ? void 0 : T.message) || "Xác nhận");
   }), Vl("cancel", S, k), H("click", S, v), H("keydown", S, w), R(e, S), hn(), a();
 }
 _n(["click", "keydown"]);
-var id = /* @__PURE__ */ D("<!> <!> <!>", 1);
-function ad(e) {
-  var t = id(), n = rt(t);
-  var i = d(n, 2);
-  Xu(i, {});
-  var a = d(i, 2);
-  nd(a, {}), R(e, t);
+var iu = /* @__PURE__ */ D("<!> <!> <!>", 1);
+function au(e) {
+  var t = iu(), n = rt(t);
+  var i = u(n, 2);
+  Xd(i, {});
+  var a = u(i, 2);
+  nu(a, {}), R(e, t);
 }
 var Ws = "jarvis_agent_traces", Fs = [
   Ws,
@@ -3898,7 +3898,7 @@ var Ws = "jarvis_agent_traces", Fs = [
   "jarvis_side_agent_trace",
   "jarvis_agent_trace_store"
 ];
-var sd = 2592e6, rd = /* @__PURE__ */ new Set([
+var su = 2592e6, ru = /* @__PURE__ */ new Set([
   "apikey",
   "api_key",
   "token",
@@ -3918,7 +3918,7 @@ var sd = 2592e6, rd = /* @__PURE__ */ new Set([
   "headers",
   "requestheaders",
   "request_headers"
-]), ld = [
+]), lu = [
   /AIza[0-9A-Za-z_-]{20,}/g,
   /sk-[A-Za-z0-9_-]{20,}/g,
   /ghp_[A-Za-z0-9]{20,}/g,
@@ -3927,7 +3927,7 @@ var sd = 2592e6, rd = /* @__PURE__ */ new Set([
 ];
 function Qn(e) {
   let t = String(e == null ? "" : e);
-  for (const n of ld)
+  for (const n of lu)
     n.lastIndex = 0, t = t.replace(n, "[REDACTED]");
   return t;
 }
@@ -3942,8 +3942,8 @@ function Us() {
   }
   return null;
 }
-function od(e) {
-  return rd.has(String(e || "").toLowerCase().replace(/-/g, ""));
+function ou(e) {
+  return ru.has(String(e || "").toLowerCase().replace(/-/g, ""));
 }
 function hs(e, t = 0) {
   if (t > 8) return e;
@@ -3952,12 +3952,12 @@ function hs(e, t = 0) {
   if (e && typeof e == "object") {
     const n = {};
     for (const [i, a] of Object.entries(e))
-      od(i) || (n[i] = hs(a, t + 1));
+      ou(i) || (n[i] = hs(a, t + 1));
     return n;
   }
   return e;
 }
-function cd(e) {
+function cu(e) {
   if (!e || typeof e != "object" || Array.isArray(e)) return null;
   const t = {
     step: Qn(e.step == null ? "" : String(e.step)),
@@ -3965,14 +3965,14 @@ function cd(e) {
   };
   return e.tool != null && (t.tool = Qn(String(e.tool))), e.result != null && (t.result = Qn(String(e.result)).slice(0, 500)), typeof e.ok == "boolean" && (t.ok = e.ok), e.args != null && (t.args = hs(e.args)), e.model != null && (t.model = Qn(String(e.model))), e.sessionId != null && (t.sessionId = Qn(String(e.sessionId))), t;
 }
-function ud(e) {
+function du(e) {
   return !!e && typeof e == "object" && !Array.isArray(e);
 }
 function so(e, t = Date.now()) {
-  const n = t - sd, i = e.filter(ud).map(cd).filter(Boolean).filter((a) => !Number.isFinite(a.ts) || a.ts >= n);
+  const n = t - su, i = e.filter(du).map(cu).filter(Boolean).filter((a) => !Number.isFinite(a.ts) || a.ts >= n);
   return i.length <= 100 ? i : i.slice(i.length - 100);
 }
-function dd() {
+function uu() {
   const e = Us();
   if (!e) return [];
   for (const t of Fs) try {
@@ -3996,7 +3996,7 @@ function dd() {
   }
   return [];
 }
-function vd(e) {
+function vu(e) {
   const t = Us(), n = so(Array.isArray(e) ? e : []);
   if (t) try {
     const i = JSON.stringify(n);
@@ -4009,7 +4009,7 @@ function vd(e) {
   }
   return n;
 }
-function pd() {
+function pu() {
   const e = Us();
   if (e) for (const t of Fs) try {
     e.removeItem(t);
@@ -4018,7 +4018,7 @@ function pd() {
   return [];
 }
 var gs = 280, bs = 560, ro = 360, Ir = "jarvis_side_panel_width", Lr = "jarvis_side_panel_open", ms = /* @__PURE__ */ new Set();
-function fd(e, t, n, i) {
+function fu(e, t, n, i) {
   try {
     const a = Number(localStorage.getItem(e));
     if (Number.isFinite(a) && a >= n && a <= i) return a;
@@ -4026,7 +4026,7 @@ function fd(e, t, n, i) {
   }
   return t;
 }
-function hd(e, t) {
+function hu(e, t) {
   try {
     const n = localStorage.getItem(e);
     return n === null ? t : n === "true";
@@ -4034,13 +4034,13 @@ function hd(e, t) {
     return t;
   }
 }
-function gd() {
+function gu() {
   const e = Ct({
-    rightPanelOpen: hd(Lr, !1),
-    rightPanelWidth: fd(Ir, ro, gs, bs),
+    rightPanelOpen: hu(Lr, !1),
+    rightPanelWidth: fu(Ir, ro, gs, bs),
     panelTab: "notes",
     composerSending: !1,
-    agentTrace: dd()
+    agentTrace: uu()
   }), t = () => {
     const i = { ...e };
     ms.forEach((a) => {
@@ -4077,7 +4077,7 @@ function gd() {
     pushAgentTrace(i) {
       e.agentTrace.push(i);
       try {
-        vd(e.agentTrace);
+        vu(e.agentTrace);
       } catch (a) {
       }
       t();
@@ -4085,26 +4085,26 @@ function gd() {
     clearAgentTrace() {
       e.agentTrace = [];
       try {
-        pd();
+        pu();
       } catch (i) {
       }
       t();
     }
   };
 }
-var Me = gd();
+var Me = gu();
 function lo(e) {
   return ms.add(e), () => ms.delete(e);
 }
-function bd() {
+function bu() {
   return { ...Me.state };
 }
-var md = {
+var mu = {
   min: gs,
   max: bs,
   default: ro
-}, _d = /* @__PURE__ */ D("<span>Dừng</span> 🛑", 1), yd = /* @__PURE__ */ D('<span>Gửi</span> <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>', 1), wd = /* @__PURE__ */ D('<div class="composer-island svelte-1wgvafh"><textarea id="user-input" class="composer-input svelte-1wgvafh" rows="1" placeholder="Nhắn Jarvis… (Ctrl+Enter để gửi)" aria-label="Ô nhập tin nhắn" title="Ctrl+Enter gửi · #từ khóa# tìm web khi bật Tìm kiếm Web · Ctrl+K mở lệnh"></textarea> <button id="send-button" type="button" aria-label="Gửi tin nhắn"><!></button></div>');
-function kd(e, t) {
+}, _u = /* @__PURE__ */ D("<span>Dừng</span> 🛑", 1), yu = /* @__PURE__ */ D('<span>Gửi</span> <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>', 1), wu = /* @__PURE__ */ D('<div class="composer-island svelte-1wgvafh"><textarea id="user-input" class="composer-input svelte-1wgvafh" rows="1" placeholder="Nhắn Jarvis… (Ctrl+Enter để gửi)" aria-label="Ô nhập tin nhắn" title="Ctrl+Enter gửi · #từ khóa# tìm web khi bật Tìm kiếm Web · Ctrl+K mở lệnh"></textarea> <button id="send-button" type="button" aria-label="Gửi tin nhắn"><!></button></div>');
+function ku(e, t) {
   fn(t, !0);
   let n = /* @__PURE__ */ te(null), i = /* @__PURE__ */ Wt(() => Me.state.composerSending);
   function a() {
@@ -4117,7 +4117,7 @@ function kd(e, t) {
     if (S) {
       try {
         localStorage.setItem("jarvis_draft", S.value);
-      } catch (C) {
+      } catch ($) {
       }
       a(), (v = (w = window).updateTokenCount) === null || v === void 0 || v.call(w);
     }
@@ -4125,16 +4125,16 @@ function kd(e, t) {
   function r(v) {
     const w = p(n);
     if (w && v.key === "Enter") {
-      var S, C;
-      const P = w.value.trim();
-      if (P.startsWith("/") && (!((S = (C = window).executeChatSlashCommand) === null || S === void 0) && S.call(C, P))) {
-        var E, T;
+      var S, $;
+      const A = w.value.trim();
+      if (A.startsWith("/") && (!((S = ($ = window).executeChatSlashCommand) === null || S === void 0) && S.call($, A))) {
+        var M, T;
         v.preventDefault(), w.value = "", w.style.height = "auto";
         try {
           localStorage.removeItem("jarvis_draft");
-        } catch (O) {
+        } catch (N) {
         }
-        (E = (T = window).updateTokenCount) === null || E === void 0 || E.call(T);
+        (M = (T = window).updateTokenCount) === null || M === void 0 || M.call(T);
         return;
       }
       (v.ctrlKey || v.metaKey) && (v.preventDefault(), o());
@@ -4168,47 +4168,47 @@ function kd(e, t) {
         p(n).value = "", p(n).style.height = "auto";
         try {
           localStorage.removeItem("jarvis_draft");
-        } catch (C) {
+        } catch ($) {
         }
         (w = (S = window).updateTokenCount) === null || w === void 0 || w.call(S);
       }
     };
     return window.addEventListener("jarvis:composer-clear", v), () => window.removeEventListener("jarvis:composer-clear", v);
   });
-  var c = wd(), u = y(c);
-  ii(u, (v) => I(n, v), () => p(n));
-  var h = d(u, 2);
+  var c = wu(), d = y(c);
+  ii(d, (v) => I(n, v), () => p(n));
+  var h = u(d, 2);
   let f;
   var m = y(h), b = (v) => {
-    var w = _d();
-    X(), R(v, w);
+    var w = _u();
+    U(), R(v, w);
   }, k = (v) => {
-    var w = yd();
-    X(2), R(v, w);
+    var w = yu();
+    U(2), R(v, w);
   };
   Ve(m, (v) => {
     p(i) ? v(b) : v(k, -1);
-  }), _(h), _(c), Te(() => f = $t(h, 1, "svelte-1wgvafh", null, f, { "send-danger": p(i) })), H("input", u, s), H("keydown", u, r), H("click", h, l), R(e, c), hn();
+  }), _(h), _(c), Te(() => f = $t(h, 1, "svelte-1wgvafh", null, f, { "send-danger": p(i) })), H("input", d, s), H("keydown", d, r), H("click", h, l), R(e, c), hn();
 }
 _n([
   "input",
   "keydown",
   "click"
 ]);
-var xd = /* @__PURE__ */ D('<textarea class="panel-notes" placeholder="Ghi chú, ý tưởng, prompt dùng lại… (tự lưu)" aria-label="Ghi chú nhanh"></textarea> <div class="panel-foot"><span class="panel-count"> </span> <div class="panel-actions"><button class="btn" title="Đưa nội dung vào ô nhập chat">↗️ Vào chat</button> <button class="btn danger" title="Xoá ghi chú" aria-label="Xoá ghi chú">🗑️</button></div></div>', 1), Sd = /* @__PURE__ */ D('<a class="btn primary" target="_blank" rel="noopener noreferrer" title="Mở liên kết gốc trong tab mới">🌐 Mở liên kết</a>'), Td = /* @__PURE__ */ D('<div class="citation-source-meta"> </div>'), Md = /* @__PURE__ */ D('<pre class="citation-source-passage"> </pre>'), Ed = /* @__PURE__ */ D('<div class="citation-source-meta">Không có nội dung đoạn gốc.</div>'), $d = /* @__PURE__ */ D('<a class="citation-source-url" target="_blank" rel="noopener noreferrer"> </a>'), Cd = /* @__PURE__ */ D('<div class="citation-source-body"><div class="citation-source-toolbar"><span class="artifact-label"> </span> <div class="panel-actions"><!> <button class="btn" title="Quay lại Xem trước artifact">← Quay lại</button></div></div> <div class="citation-source-card"><div class="citation-source-title"> </div> <!> <!> <!></div></div>'), Ad = /* @__PURE__ */ D('<div class="artifact-frame-wrap"><iframe class="artifact-frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>'), Pd = /* @__PURE__ */ D(`<div class="artifact-hint">Dán code HTML/CSS/SVG (kể cả &lt;script&gt; và biểu đồ tương tác) rồi bấm <strong>▶ Xem trước</strong> — hoặc bấm <strong>👁️ Xem trước</strong> trên tin nhắn có khối
-            code HTML/SVG. Nội dung chạy trong iframe sandbox, không truy cập được dữ liệu ứng dụng.</div>`), Id = /* @__PURE__ */ D('<div class="artifact-body"><div class="artifact-toolbar"><span class="artifact-label">HTML/CSS/SVG/biểu đồ</span> <div class="panel-actions"><button class="btn primary artifact-apply" title="Vẽ lại iframe từ nội dung bên dưới (Ctrl+Enter)">▶ Xem trước</button> <button class="btn danger" title="Xoá nội dung xem trước" aria-label="Xoá nội dung xem trước">🗑️</button></div></div> <textarea class="artifact-editor" placeholder="Dán HTML/CSS/SVG hoặc code biểu đồ tương tác vào đây, rồi bấm Xem trước…" aria-label="Nội dung artifact HTML/CSS/SVG" spellcheck="false"></textarea> <!></div>'), Nr = /* @__PURE__ */ D("<li><code> </code> </li>"), Ld = /* @__PURE__ */ D('<li class="muted">Chưa tải được registry (thử mở lại panel).</li>'), Nd = /* @__PURE__ */ D('<div class="agent-result"> </div>'), Bd = /* @__PURE__ */ D('<button class="link-btn">xoá</button>'), Od = /* @__PURE__ */ D('<li class="muted">Chưa có bước nào.</li>'), Rd = /* @__PURE__ */ D(`<div class="agent-body"><div class="agent-section"><label class="agent-toggle"><input type="checkbox"/> <span>Agent mode</span></label> <div class="agent-hint">Bật: mọi tin nhắn chạy qua agent loop thật. Hoặc gõ <code>/agent &lt;mục tiêu&gt;</code> trong
-          ô chat để chạy một lượt agent.</div></div> <div class="agent-section"><div class="agent-label"> </div> <ul class="agent-tools"><!> <!></ul></div> <div class="agent-section"><div class="agent-label">Chạy thử tool <code>calculate</code></div> <div class="agent-calc"><input class="panel-input" aria-label="Biểu thức"/> <button class="btn primary">Tính</button></div> <!></div> <div class="agent-section agent-trace-section"><div class="agent-label"> <!></div> <ul class="agent-trace"><!> <!></ul></div></div>`), Kd = /* @__PURE__ */ D('<div><div role="separator" aria-orientation="vertical" aria-label="Kéo để đổi cỡ panel"></div> <div class="panel-head"><div class="panel-tabs" role="tablist"><button role="tab">📝 Ghi chú</button> <button role="tab">🤖 Agent</button> <button role="tab">👁️ Xem trước</button></div> <button class="icon-btn panel-close" title="Đóng panel" aria-label="Đóng panel">×</button></div> <!></div>');
-function qd(e, t) {
+var xu = /* @__PURE__ */ D('<textarea class="panel-notes" placeholder="Ghi chú, ý tưởng, prompt dùng lại… (tự lưu)" aria-label="Ghi chú nhanh"></textarea> <div class="panel-foot"><span class="panel-count"> </span> <div class="panel-actions"><button class="btn" title="Đưa nội dung vào ô nhập chat">↗️ Vào chat</button> <button class="btn danger" title="Xoá ghi chú" aria-label="Xoá ghi chú">🗑️</button></div></div>', 1), Su = /* @__PURE__ */ D('<a class="btn primary" target="_blank" rel="noopener noreferrer" title="Mở liên kết gốc trong tab mới">🌐 Mở liên kết</a>'), Tu = /* @__PURE__ */ D('<div class="citation-source-meta"> </div>'), Mu = /* @__PURE__ */ D('<pre class="citation-source-passage"> </pre>'), Eu = /* @__PURE__ */ D('<div class="citation-source-meta">Không có nội dung đoạn gốc.</div>'), $u = /* @__PURE__ */ D('<a class="citation-source-url" target="_blank" rel="noopener noreferrer"> </a>'), Cu = /* @__PURE__ */ D('<div class="citation-source-body"><div class="citation-source-toolbar"><span class="artifact-label"> </span> <div class="panel-actions"><!> <button class="btn" title="Quay lại Xem trước artifact">← Quay lại</button></div></div> <div class="citation-source-card"><div class="citation-source-title"> </div> <!> <!> <!></div></div>'), Au = /* @__PURE__ */ D('<div class="artifact-frame-wrap"><iframe class="artifact-frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>'), Pu = /* @__PURE__ */ D(`<div class="artifact-hint">Dán code HTML/CSS/SVG (kể cả &lt;script&gt; và biểu đồ tương tác) rồi bấm <strong>▶ Xem trước</strong> — hoặc bấm <strong>👁️ Xem trước</strong> trên tin nhắn có khối
+            code HTML/SVG. Nội dung chạy trong iframe sandbox, không truy cập được dữ liệu ứng dụng.</div>`), Iu = /* @__PURE__ */ D('<div class="artifact-body"><div class="artifact-toolbar"><span class="artifact-label">HTML/CSS/SVG/biểu đồ</span> <div class="panel-actions"><button class="btn primary artifact-apply" title="Vẽ lại iframe từ nội dung bên dưới (Ctrl+Enter)">▶ Xem trước</button> <button class="btn danger" title="Xoá nội dung xem trước" aria-label="Xoá nội dung xem trước">🗑️</button></div></div> <textarea class="artifact-editor" placeholder="Dán HTML/CSS/SVG hoặc code biểu đồ tương tác vào đây, rồi bấm Xem trước…" aria-label="Nội dung artifact HTML/CSS/SVG" spellcheck="false"></textarea> <!></div>'), Nr = /* @__PURE__ */ D("<li><code> </code> </li>"), Lu = /* @__PURE__ */ D('<li class="muted">Chưa tải được registry (thử mở lại panel).</li>'), Nu = /* @__PURE__ */ D('<div class="agent-result"> </div>'), Bu = /* @__PURE__ */ D('<button class="link-btn">xoá</button>'), Ou = /* @__PURE__ */ D('<li class="muted">Chưa có bước nào.</li>'), Ru = /* @__PURE__ */ D(`<div class="agent-body"><div class="agent-section"><label class="agent-toggle"><input type="checkbox"/> <span>Agent mode</span></label> <div class="agent-hint">Bật: mọi tin nhắn chạy qua agent loop thật. Hoặc gõ <code>/agent &lt;mục tiêu&gt;</code> trong
+          ô chat để chạy một lượt agent.</div></div> <div class="agent-section"><div class="agent-label"> </div> <ul class="agent-tools"><!> <!></ul></div> <div class="agent-section"><div class="agent-label">Chạy thử tool <code>calculate</code></div> <div class="agent-calc"><input class="panel-input" aria-label="Biểu thức"/> <button class="btn primary">Tính</button></div> <!></div> <div class="agent-section agent-trace-section"><div class="agent-label"> <!></div> <ul class="agent-trace"><!> <!></ul></div></div>`), Ku = /* @__PURE__ */ D('<div><div role="separator" aria-orientation="vertical" aria-label="Kéo để đổi cỡ panel"></div> <div class="panel-head"><div class="panel-tabs" role="tablist"><button role="tab">📝 Ghi chú</button> <button role="tab">🤖 Agent</button> <button role="tab">👁️ Xem trước</button></div> <button class="icon-btn panel-close" title="Đóng panel" aria-label="Đóng panel">×</button></div> <!></div>');
+function qu(e, t) {
   fn(t, !0);
   const n = "jarvis_side_notes", i = "jarvis_artifact_preview";
-  let a = /* @__PURE__ */ te(""), s = /* @__PURE__ */ te(!1), r = /* @__PURE__ */ te(null), l = /* @__PURE__ */ te(Ct([])), o = /* @__PURE__ */ te("(12*8+5)/2"), c = /* @__PURE__ */ te(0), u = /* @__PURE__ */ te(""), h = /* @__PURE__ */ te(!1), f = /* @__PURE__ */ te(""), m = /* @__PURE__ */ te(""), b = /* @__PURE__ */ te(""), k = /* @__PURE__ */ te(null);
-  const v = /* @__PURE__ */ Wt(() => Me.state.panelTab), w = /* @__PURE__ */ Wt(() => Me.state.agentTrace), S = /* @__PURE__ */ Wt(() => C(p(m)));
-  function C(A) {
-    const G = String(A || "").trim();
+  let a = /* @__PURE__ */ te(""), s = /* @__PURE__ */ te(!1), r = /* @__PURE__ */ te(null), l = /* @__PURE__ */ te(Ct([])), o = /* @__PURE__ */ te("(12*8+5)/2"), c = /* @__PURE__ */ te(0), d = /* @__PURE__ */ te(""), h = /* @__PURE__ */ te(!1), f = /* @__PURE__ */ te(""), m = /* @__PURE__ */ te(""), b = /* @__PURE__ */ te(""), k = /* @__PURE__ */ te(null);
+  const v = /* @__PURE__ */ Wt(() => Me.state.panelTab), w = /* @__PURE__ */ Wt(() => Me.state.agentTrace), S = /* @__PURE__ */ Wt(() => $(p(m)));
+  function $(P) {
+    const G = String(P || "").trim();
     return G ? /^<!doctype\s+html/i.test(G) || /^<html[\s>]/i.test(G) ? G : '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}</style></head><body>' + G.replace(/^\s*<\?xml[^>]*\?>\s*/i, "") + "</body></html>" : "";
   }
   He(() => {
-    const A = () => {
+    const P = () => {
       try {
         var G, z;
         I(h, !!(!((G = window.JarvisAgentChat) === null || G === void 0 || (z = G.isEnabled) === null || z === void 0) && z.call(G)));
@@ -4216,46 +4216,46 @@ function qd(e, t) {
         I(h, !1);
       }
     };
-    return A(), window.addEventListener("jarvis:agent-mode", A), () => window.removeEventListener("jarvis:agent-mode", A);
+    return P(), window.addEventListener("jarvis:agent-mode", P), () => window.removeEventListener("jarvis:agent-mode", P);
   });
-  function E(A) {
+  function M(P) {
     var G, z, xe, qe;
-    const Ne = A.currentTarget.checked;
+    const Ne = P.currentTarget.checked;
     (G = window.JarvisAgentChat) === null || G === void 0 || (z = G.setEnabled) === null || z === void 0 || z.call(G, Ne), I(h, !!(!((xe = window.JarvisAgentChat) === null || xe === void 0 || (qe = xe.isEnabled) === null || qe === void 0) && qe.call(xe)));
   }
   He(() => {
     try {
       I(a, localStorage.getItem(n) || "", !0);
-    } catch (A) {
+    } catch (P) {
     }
   });
   const T = /* @__PURE__ */ Wt(() => p(a).trim() ? p(a).trim().split(/\s+/).length : 0);
-  function P(A) {
-    I(a, A.currentTarget.value, !0);
+  function A(P) {
+    I(a, P.currentTarget.value, !0);
     try {
       localStorage.setItem(n, p(a));
     } catch (G) {
     }
   }
-  function O() {
-    const A = p(a).trim();
-    A && window.dispatchEvent(new CustomEvent("jarvis:composer-set-text", { detail: A }));
-  }
   function N() {
+    const P = p(a).trim();
+    P && window.dispatchEvent(new CustomEvent("jarvis:composer-set-text", { detail: P }));
+  }
+  function B() {
     I(a, "");
     try {
       localStorage.removeItem(n);
-    } catch (A) {
+    } catch (P) {
     }
   }
   He(() => {
     try {
-      const A = localStorage.getItem(i) || "";
-      A && (I(f, A, !0), I(m, A, !0));
-    } catch (A) {
+      const P = localStorage.getItem(i) || "";
+      P && (I(f, P, !0), I(m, P, !0));
+    } catch (P) {
     }
   }), He(() => {
-    const A = (G) => {
+    const P = (G) => {
       const z = G.detail, xe = typeof z == "string" ? z : z && typeof z == "object" && (z.html || z.code) || "";
       if (!(typeof xe != "string" || !xe.trim())) {
         I(k, null), I(f, xe, !0), I(m, xe, !0), I(b, typeof z == "object" && z && z.title ? String(z.title) : "", !0);
@@ -4266,9 +4266,9 @@ function qd(e, t) {
         Me.setPanelTab("preview"), Me.setRightPanelOpen(!0);
       }
     };
-    return window.addEventListener("jarvis:artifact-open", A), () => window.removeEventListener("jarvis:artifact-open", A);
+    return window.addEventListener("jarvis:artifact-open", P), () => window.removeEventListener("jarvis:artifact-open", P);
   }), He(() => {
-    const A = (G) => {
+    const P = (G) => {
       const z = G.detail;
       !z || typeof z != "object" || (I(k, {
         index: Number(z.index) || 1,
@@ -4279,13 +4279,13 @@ function qd(e, t) {
         source: String(z.source || "")
       }, !0), Me.setPanelTab("preview"), Me.setRightPanelOpen(!0));
     };
-    return window.addEventListener("jarvis:citation-open", A), () => window.removeEventListener("jarvis:citation-open", A);
+    return window.addEventListener("jarvis:citation-open", P), () => window.removeEventListener("jarvis:citation-open", P);
   });
   function ne() {
     I(k, null);
   }
-  function ye(A) {
-    I(f, A.currentTarget.value, !0);
+  function ye(P) {
+    I(f, P.currentTarget.value, !0);
     try {
       p(f) ? localStorage.setItem(i, p(f)) : localStorage.removeItem(i);
     } catch (G) {
@@ -4295,25 +4295,25 @@ function qd(e, t) {
     I(m, p(f).trim(), !0);
     try {
       p(m) ? localStorage.setItem(i, p(m)) : localStorage.removeItem(i);
-    } catch (A) {
+    } catch (P) {
     }
   }
   function we() {
     I(f, ""), I(m, ""), I(b, "");
     try {
       localStorage.removeItem(i);
-    } catch (A) {
+    } catch (P) {
     }
   }
   function ee() {
-    const A = window.JarvisAgent;
-    if (!A) {
+    const P = window.JarvisAgent;
+    if (!P) {
       I(l, [], !0), I(c, 0);
       return;
     }
     try {
       var G, z;
-      I(l, ((G = A.listTools) === null || G === void 0 ? void 0 : G.call(A)) || [], !0), I(c, (((z = A.mcpServers) === null || z === void 0 ? void 0 : z.call(A)) || []).length, !0);
+      I(l, ((G = P.listTools) === null || G === void 0 ? void 0 : G.call(P)) || [], !0), I(c, (((z = P.mcpServers) === null || z === void 0 ? void 0 : z.call(P)) || []).length, !0);
     } catch (xe) {
       I(l, [], !0), I(c, 0);
     }
@@ -4322,182 +4322,182 @@ function qd(e, t) {
     p(v) === "agent" && ee();
   });
   async function se() {
-    const A = window.JarvisAgent;
-    if (!A) {
-      I(u, "Agent chưa sẵn sàng (island chưa nạp xong?)");
+    const P = window.JarvisAgent;
+    if (!P) {
+      I(d, "Agent chưa sẵn sàng (island chưa nạp xong?)");
       return;
     }
-    I(u, "…");
-    const G = await A.runTool("calculate", { expression: p(o) });
-    I(u, G.ok ? `= ${G.result.value}` : `Lỗi: ${G.error}`, !0), Me.pushAgentTrace({
+    I(d, "…");
+    const G = await P.runTool("calculate", { expression: p(o) });
+    I(d, G.ok ? `= ${G.result.value}` : `Lỗi: ${G.error}`, !0), Me.pushAgentTrace({
       step: "tool:calculate",
       tool: "calculate",
       args: { expression: p(o) },
-      result: p(u),
+      result: p(d),
       ok: !!G.ok
     });
   }
   function Ee() {
     Me.clearAgentTrace();
   }
-  function $e(A) {
-    A.preventDefault(), I(s, !0), A.currentTarget.setPointerCapture(A.pointerId);
+  function $e(P) {
+    P.preventDefault(), I(s, !0), P.currentTarget.setPointerCapture(P.pointerId);
   }
-  function Xe(A) {
+  function Xe(P) {
     if (!p(s) || !p(r)) return;
     const G = p(r).parentElement;
-    G && Me.setRightPanelWidth(G.getBoundingClientRect().right - A.clientX);
+    G && Me.setRightPanelWidth(G.getBoundingClientRect().right - P.clientX);
   }
-  function dt(A) {
+  function ut(P) {
     var G, z;
-    I(s, !1), (G = (z = A.currentTarget).releasePointerCapture) === null || G === void 0 || G.call(z, A.pointerId);
+    I(s, !1), (G = (z = P.currentTarget).releasePointerCapture) === null || G === void 0 || G.call(z, P.pointerId);
   }
-  var Pe = Kd();
+  var Pe = Ku();
   $t(Pe, 1, "side-panel", null, {}, { open });
   var me = y(Pe);
   let lt;
-  var vt = d(me, 2), xt = y(vt), ot = y(xt);
+  var vt = u(me, 2), xt = y(vt), ot = y(xt);
   let It;
-  var gt = d(ot, 2);
+  var gt = u(ot, 2);
   let Lt;
-  var L = d(gt, 2);
+  var L = u(gt, 2);
   let q;
   _(xt);
-  var re = d(xt, 2);
+  var re = u(xt, 2);
   _(vt);
-  var J = d(vt, 2), W = (A) => {
-    var G = xd(), z = rt(G);
+  var J = u(vt, 2), W = (P) => {
+    var G = xu(), z = rt(G);
     vr(z);
-    var xe = d(z, 2), qe = y(xe), Ne = ke(qe), je = d(qe, 2), Je = y(je), Qe = d(Je, 2);
+    var xe = u(z, 2), qe = y(xe), Ne = ke(qe), je = u(qe, 2), Je = y(je), Qe = u(Je, 2);
     _(je), _(xe), Te(() => {
       var Ye;
       Ia(z, p(a)), ge(Ne, `${(Ye = p(T)) !== null && Ye !== void 0 ? Ye : ""} từ`);
-    }), H("input", z, P), H("click", Je, O), H("click", Qe, N), R(A, G);
-  }, Y = (A) => {
+    }), H("input", z, A), H("click", Je, N), H("click", Qe, B), R(P, G);
+  }, Y = (P) => {
     var G = ma(), z = rt(G), xe = (Ne) => {
-      var je = Cd(), Je = y(je), Qe = y(Je), Ye = ke(Qe), bt = d(Qe, 2), at = y(bt), mt = (fe) => {
-        var Be = Sd();
+      var je = Cu(), Je = y(je), Qe = y(Je), Ye = ke(Qe), bt = u(Qe, 2), at = y(bt), mt = (fe) => {
+        var Be = Su();
         Te(() => We(Be, "href", p(k).url)), R(fe, Be);
       };
       Ve(at, (fe) => {
         p(k).url && fe(mt);
       });
-      var x = d(at, 2);
+      var x = u(at, 2);
       _(bt), _(Je);
-      var M = d(Je, 2), j = y(M), F = ke(j, !0), Q = d(j, 2), pe = (fe) => {
-        var Be = Td(), _t = ke(Be, !0);
+      var E = u(Je, 2), j = y(E), F = ke(j, !0), Q = u(j, 2), pe = (fe) => {
+        var Be = Tu(), _t = ke(Be, !0);
         Te(() => ge(_t, p(k).source)), R(fe, Be);
       };
       Ve(Q, (fe) => {
         p(k).source && fe(pe);
       });
-      var Ce = d(Q, 2), Nt = (fe) => {
-        var Be = Md(), _t = ke(Be, !0);
+      var Ce = u(Q, 2), Nt = (fe) => {
+        var Be = Mu(), _t = ke(Be, !0);
         Te(() => ge(_t, p(k).passage)), R(fe, Be);
       }, Ze = (fe) => {
-        var Be = Ed();
+        var Be = Eu();
         R(fe, Be);
       };
       Ve(Ce, (fe) => {
         p(k).passage ? fe(Nt) : p(k).url || fe(Ze, 1);
       });
-      var et = d(Ce, 2), pt = (fe) => {
-        var Be = $d(), _t = ke(Be, !0);
+      var et = u(Ce, 2), pt = (fe) => {
+        var Be = $u(), _t = ke(Be, !0);
         Te(() => {
           We(Be, "href", p(k).url), ge(_t, p(k).url);
         }), R(fe, Be);
       };
       Ve(et, (fe) => {
         p(k).url && fe(pt);
-      }), _(M), _(je), Te(() => {
+      }), _(E), _(je), Te(() => {
         var fe;
         ge(Ye, `🔗 Nguồn [${(fe = p(k).index) !== null && fe !== void 0 ? fe : ""}]`), ge(F, p(k).title);
       }), H("click", x, ne), R(Ne, je);
     }, qe = (Ne) => {
-      var je = Id(), Je = y(je), Qe = d(y(Je), 2), Ye = y(Qe), bt = d(Ye, 2);
+      var je = Iu(), Je = y(je), Qe = u(y(Je), 2), Ye = y(Qe), bt = u(Ye, 2);
       _(Qe), _(Je);
-      var at = d(Je, 2);
+      var at = u(Je, 2);
       vr(at);
-      var mt = d(at, 2), x = (j) => {
-        var F = Ad(), Q = ke(F);
+      var mt = u(at, 2), x = (j) => {
+        var F = Au(), Q = ke(F);
         Te(() => {
           We(Q, "title", p(b) || "Xem trước artifact"), We(Q, "srcdoc", p(S));
         }), R(j, F);
-      }, M = (j) => {
-        var F = Pd();
+      }, E = (j) => {
+        var F = Pu();
         R(j, F);
       };
       Ve(mt, (j) => {
-        p(m) ? j(x) : j(M, -1);
+        p(m) ? j(x) : j(E, -1);
       }), _(je), Te(() => Ia(at, p(f))), H("click", Ye, be), H("click", bt, we), H("input", at, ye), H("keydown", at, (j) => {
         (j.ctrlKey || j.metaKey) && j.key === "Enter" && (j.preventDefault(), be());
       }), R(Ne, je);
     };
     Ve(z, (Ne) => {
       p(k) ? Ne(xe) : Ne(qe, -1);
-    }), R(A, G);
-  }, Ie = (A) => {
-    var G = Rd(), z = y(G), xe = y(z), qe = y(xe);
-    na(qe), X(2), _(xe), X(2), _(z);
-    var Ne = d(z, 2), je = y(Ne), Je = ke(je), Qe = d(je, 2), Ye = y(Qe);
+    }), R(P, G);
+  }, Ie = (P) => {
+    var G = Ru(), z = y(G), xe = y(z), qe = y(xe);
+    na(qe), U(2), _(xe), U(2), _(z);
+    var Ne = u(z, 2), je = y(Ne), Je = ke(je), Qe = u(je, 2), Ye = y(Qe);
     Qt(Ye, 17, () => p(l), (Z) => Z.name, (Z, Se) => {
-      var Oe = Nr(), Bt = y(Oe), St = ke(Bt, !0), En = d(Bt);
+      var Oe = Nr(), Bt = y(Oe), St = ke(Bt, !0), En = u(Bt);
       _(Oe), Te(() => {
         var sn;
         ge(St, p(Se).name), ge(En, ` — ${(sn = p(Se).description) !== null && sn !== void 0 ? sn : ""}`);
       }), R(Z, Oe);
     });
-    var bt = d(Ye, 2), at = (Z) => {
-      var Se = Ld();
+    var bt = u(Ye, 2), at = (Z) => {
+      var Se = Lu();
       R(Z, Se);
     };
     Ve(bt, (Z) => {
       p(l).length === 0 && Z(at);
     }), _(Qe), _(Ne);
-    var mt = d(Ne, 2), x = d(y(mt), 2), M = y(x);
-    na(M);
-    var j = d(M, 2);
+    var mt = u(Ne, 2), x = u(y(mt), 2), E = y(x);
+    na(E);
+    var j = u(E, 2);
     _(x);
-    var F = d(x, 2), Q = (Z) => {
-      var Se = Nd(), Oe = ke(Se, !0);
-      Te(() => ge(Oe, p(u))), R(Z, Se);
+    var F = u(x, 2), Q = (Z) => {
+      var Se = Nu(), Oe = ke(Se, !0);
+      Te(() => ge(Oe, p(d))), R(Z, Se);
     };
     Ve(F, (Z) => {
-      p(u) && Z(Q);
+      p(d) && Z(Q);
     }), _(mt);
-    var pe = d(mt, 2), Ce = y(pe), Nt = y(Ce), Ze = d(Nt), et = (Z) => {
-      var Se = Bd();
+    var pe = u(mt, 2), Ce = y(pe), Nt = y(Ce), Ze = u(Nt), et = (Z) => {
+      var Se = Bu();
       H("click", Se, Ee), R(Z, Se);
     };
     Ve(Ze, (Z) => {
       p(w).length && Z(et);
     }), _(Ce);
-    var pt = d(Ce, 2), fe = y(pt);
+    var pt = u(Ce, 2), fe = y(pt);
     Qt(fe, 17, () => p(w), Ql, (Z, Se) => {
       var Oe = Nr();
       let Bt;
-      var St = y(Oe), En = ke(St, !0), sn = d(St);
+      var St = y(Oe), En = ke(St, !0), sn = u(St);
       _(Oe), Te((zn) => {
         Bt = $t(Oe, 1, "", null, Bt, { err: p(Se).ok === !1 }), ge(En, p(Se).tool || p(Se).step), ge(sn, ` → ${zn != null ? zn : ""}`);
       }, [() => String(p(Se).result).slice(0, 120)]), R(Z, Oe);
     });
-    var Be = d(fe, 2), _t = (Z) => {
-      var Se = Od();
+    var Be = u(fe, 2), _t = (Z) => {
+      var Se = Ou();
       R(Z, Se);
     };
     Ve(Be, (Z) => {
       p(w).length === 0 && Z(_t);
     }), _(pt), _(pe), _(G), Te(() => {
       var Z, Se, Oe;
-      $u(qe, p(h)), ge(Je, `Tool đã đăng ký (${(Z = p(l).length) !== null && Z !== void 0 ? Z : ""}) · MCP server: ${(Se = p(c)) !== null && Se !== void 0 ? Se : ""}`), Ia(M, p(o)), ge(Nt, `Trace (${(Oe = p(w).length) !== null && Oe !== void 0 ? Oe : ""}) `);
-    }), H("change", qe, E), H("input", M, (Z) => I(o, Z.currentTarget.value, !0)), H("keydown", M, (Z) => Z.key === "Enter" && se()), H("click", j, se), R(A, G);
+      $d(qe, p(h)), ge(Je, `Tool đã đăng ký (${(Z = p(l).length) !== null && Z !== void 0 ? Z : ""}) · MCP server: ${(Se = p(c)) !== null && Se !== void 0 ? Se : ""}`), Ia(E, p(o)), ge(Nt, `Trace (${(Oe = p(w).length) !== null && Oe !== void 0 ? Oe : ""}) `);
+    }), H("change", qe, M), H("input", E, (Z) => I(o, Z.currentTarget.value, !0)), H("keydown", E, (Z) => Z.key === "Enter" && se()), H("click", j, se), R(P, G);
   };
-  Ve(J, (A) => {
-    p(v) === "notes" ? A(W) : p(v) === "preview" ? A(Y, 1) : A(Ie, -1);
-  }), _(Pe), ii(Pe, (A) => I(r, A), () => p(r)), Te(() => {
-    var A;
-    lt = $t(me, 1, "panel-resize-handle", null, lt, { dragging: p(s) }), We(me, "title", `Kéo để đổi cỡ panel (hẹp nhất ${(A = md.min) !== null && A !== void 0 ? A : ""}px)`), It = $t(ot, 1, "panel-tab", null, It, { active: p(v) === "notes" }), We(ot, "aria-selected", p(v) === "notes"), Lt = $t(gt, 1, "panel-tab", null, Lt, { active: p(v) === "agent" }), We(gt, "aria-selected", p(v) === "agent"), q = $t(L, 1, "panel-tab", null, q, { active: p(v) === "preview" }), We(L, "aria-selected", p(v) === "preview");
-  }), H("pointerdown", me, $e), H("pointermove", me, Xe), H("pointerup", me, dt), H("click", ot, () => Me.setPanelTab("notes")), H("click", gt, () => Me.setPanelTab("agent")), H("click", L, () => Me.setPanelTab("preview")), H("click", re, () => Me.setRightPanelOpen(!1)), R(e, Pe), hn();
+  Ve(J, (P) => {
+    p(v) === "notes" ? P(W) : p(v) === "preview" ? P(Y, 1) : P(Ie, -1);
+  }), _(Pe), ii(Pe, (P) => I(r, P), () => p(r)), Te(() => {
+    var P;
+    lt = $t(me, 1, "panel-resize-handle", null, lt, { dragging: p(s) }), We(me, "title", `Kéo để đổi cỡ panel (hẹp nhất ${(P = mu.min) !== null && P !== void 0 ? P : ""}px)`), It = $t(ot, 1, "panel-tab", null, It, { active: p(v) === "notes" }), We(ot, "aria-selected", p(v) === "notes"), Lt = $t(gt, 1, "panel-tab", null, Lt, { active: p(v) === "agent" }), We(gt, "aria-selected", p(v) === "agent"), q = $t(L, 1, "panel-tab", null, q, { active: p(v) === "preview" }), We(L, "aria-selected", p(v) === "preview");
+  }), H("pointerdown", me, $e), H("pointermove", me, Xe), H("pointerup", me, ut), H("click", ot, () => Me.setPanelTab("notes")), H("click", gt, () => Me.setPanelTab("agent")), H("click", L, () => Me.setPanelTab("preview")), H("click", re, () => Me.setRightPanelOpen(!1)), R(e, Pe), hn();
 }
 _n([
   "pointerdown",
@@ -4508,14 +4508,14 @@ _n([
   "keydown",
   "change"
 ]);
-var Gd = [
+var Gu = [
   "sessions",
   "activeId",
   "chatHistory",
   "openTabs",
   "sessionFilter"
 ];
-function Hd() {
+function Hu() {
   return Ct({
     sessions: [],
     activeId: null,
@@ -4524,8 +4524,8 @@ function Hd() {
     sessionFilter: ""
   });
 }
-var tt = Hd();
-function Dd(e) {
+var tt = Hu();
+function Du(e) {
   if (e === null || typeof e != "object") return e;
   try {
     return zo(e);
@@ -4540,11 +4540,11 @@ function Dd(e) {
 function Br(e, t) {
   e === "sessions" ? tt.sessions = Array.isArray(t) ? t : [] : e === "chatHistory" ? tt.chatHistory = Array.isArray(t) ? t : [] : e === "openTabs" ? tt.openTabs = Array.isArray(t) ? t : [] : e === "activeId" ? tt.activeId = t != null ? t : null : e === "sessionFilter" && (tt.sessionFilter = t == null ? "" : String(t));
 }
-function jd() {
+function ju() {
   if (typeof window == "undefined") return;
   const e = window;
   if (!e.__jarvisSessionStoreInstalled) {
-    for (const t of Gd) try {
+    for (const t of Gu) try {
       Object.defineProperty(e, t, {
         configurable: !0,
         enumerable: !0,
@@ -4556,14 +4556,14 @@ function jd() {
     }
     e.__jarvisSessionStore = {
       state: tt,
-      snapshot: Dd,
+      snapshot: Du,
       get: (t) => tt[t],
       set: (t, n) => Br(t, n)
     }, e.__jarvisSessionStoreInstalled = !0;
   }
 }
-var Jd = /* @__PURE__ */ D("<option>(Không có phiên khớp)</option>"), zd = /* @__PURE__ */ D("<option> </option>"), Vd = /* @__PURE__ */ D('<button type="button"> </button>'), Wd = /* @__PURE__ */ D('<aside class="sidebar" id="sidebar"><div class="sidebar-header"><div class="brand-box"><div class="brand-logo-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 6v6l4 2"></path></svg></div> <span class="brand-name">Jarvis AI</span></div> <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Đóng Menu" title="Đóng Menu"><svg class="icon" viewBox="0 0 24 24"><use href="#i-close"></use></svg></button></div> <div class="sidebar-scroll-content"><div class="sidebar-search-box"><div class="sidebar-search-input-wrap"><input type="text" id="sidebar-search-input" placeholder="Lọc phiên…" title="Enter để tìm sâu trong toàn bộ phiên" class="modern-input"/> <button id="sidebar-search-btn" class="btn sidebar-search-btn" type="button" title="Tìm sâu trong toàn bộ phiên" aria-label="Tìm sâu trong toàn bộ phiên"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg></button></div> <span id="sidebar-search-count" class="sidebar-search-count"></span></div> <div class="sidebar-section sidebar-section-grow"><div class="section-title"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg> Phiên Hội Thoại</div> <select id="session-select" class="modern-select" style="display: none"><!></select> <div id="session-list" class="session-list" role="list"></div> <div class="toggles-box"><label class="toggle-label"><input type="checkbox" id="toggle-global-context" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Ngữ cảnh Toàn cục</label> <label class="toggle-label toggle-label-primary"><input type="checkbox" id="toggle-search"/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Tìm kiếm Web</label> <div id="search-engine-box" class="search-engine-box" style="display: none"><select id="search-engine-select" class="modern-select search-engine-select"><option selected="">Tavily AI Search (Tối ưu nhất)</option><option>Serper.dev Google</option></select></div> <label class="toggle-label" title="Khi bật, tin nhắn chat có dán link sẽ tự động được bóc tách nội dung trước khi gửi cho model"><input type="checkbox" id="toggle-url-scrape"/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-link"></use></svg> Tự bóc tách Link trong chat</label> <label class="toggle-label toggle-label-primary" title="Bật nút kiểm chứng thông tin trên câu trả lời của Jarvis (chỉ chạy khi bạn bấm)"><input type="checkbox" id="toggle-fact-check" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-check"></use></svg> Kiểm chứng thông tin</label> <label class="toggle-label toggle-label-success"><input type="checkbox" id="toggle-memory" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> Bộ nhớ ngữ cảnh</label> <div id="context-count-row" class="context-count-row"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg> <span>Số tin nhắn ngữ cảnh:</span> <input type="number" id="context-message-count" min="1" max="200" value="10" class="context-count-input"/> <span class="hint-xs">tin nhắn gần nhất</span></div> <label class="toggle-label toggle-label-purple" title="Tự động nén các tin nhắn cũ để duy trì trí nhớ vĩnh viễn"><input type="checkbox" id="toggle-auto-summary" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-dna"></use></svg> Nén trí nhớ dài hạn</label> <label class="toggle-label toggle-label-green" title="Khai thác trí nhớ vĩnh cửu và tài liệu RAG bằng Gemini Embedding 2"><input type="checkbox" id="toggle-rag-embedding" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> Trí nhớ Vector RAG</label></div> <div style="display: none"><select id="model-select" class="modern-select model-select-native" aria-label="Model chat chính" tabindex="-1"></select> <select id="engine-select" class="modern-select"><option selected="">Chuẩn — tự xoay key &amp; thử lại</option><option>Nâng cao — giữ phiên phía Google</option></select> <select id="thinking-level" class="modern-select"><option selected="">Min (Tối thiểu)</option><option>Low (Thấp)</option><option>Med (Chuẩn)</option><option>High (Sâu)</option></select> <select id="key-pool-select" class="modern-select"><option>Tự động xoay tua</option></select> <div id="key-pool-hint" class="key-pool-hint">Chưa có key</div></div> <div class="side-btn-grid side-btn-grid-actions"><button id="btn-new-session" class="btn primary span-2"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg> Thêm phiên mới</button> <button id="btn-rename-session" class="btn"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-pencil"></use></svg> Đổi tên</button> <button id="btn-delete-session" class="btn danger"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-trash"></use></svg> Xóa</button></div> <div class="side-btn-row side-btn-row-actions"><button id="btn-move-up" class="btn flex-1"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-up"></use></svg> Lên</button> <button id="btn-move-down" class="btn flex-1"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-down"></use></svg> Xuống</button></div> <button id="btn-bulk-edit" class="btn warning btn-block"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-wrench"></use></svg> Quản lý Lịch sử</button></div></div> <div class="sidebar-footer"><div id="session-msg-count" class="session-msg-count"> </div> <div class="sidebar-action-row"><button id="btn-open-cloud-sync" class="btn btn-circle-action btn-circle-sync" title="Đồng bộ Cloud (Gist)" aria-label="Đồng bộ Cloud (Gist)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud"></use></svg></button> <button id="btn-sidebar-max-medication" class="btn btn-circle-action btn-circle-medication" style="display: none" title="Nhắc nhở uống thuốc Max Care" aria-label="Nhắc uống thuốc Max"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-pill"></use></svg></button> <button id="btn-open-settings" class="btn btn-circle-action primary" title="Hệ thống &amp; Cấu hình" aria-label="Hệ thống &amp; Cấu hình"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-settings"></use></svg></button> <button id="btn-open-knowledge-sidebar" class="btn btn-circle-action btn-circle-knowledge" title="Quản lý Kho Tri Thức Cá Nhân &amp; RAG Studio" aria-label="Kho tri thức"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg></button></div></div></aside>');
-function Fd(e, t) {
+var Ju = /* @__PURE__ */ D("<option>(Không có phiên khớp)</option>"), zu = /* @__PURE__ */ D("<option> </option>"), Vu = /* @__PURE__ */ D('<button type="button"> </button>'), Wu = /* @__PURE__ */ D('<aside class="sidebar" id="sidebar"><div class="sidebar-header"><div class="brand-box"><div class="brand-logo-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 6v6l4 2"></path></svg></div> <span class="brand-name">Jarvis AI</span></div> <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Đóng Menu" title="Đóng Menu"><svg class="icon" viewBox="0 0 24 24"><use href="#i-close"></use></svg></button></div> <div class="sidebar-scroll-content"><div class="sidebar-search-box"><div class="sidebar-search-input-wrap"><input type="text" id="sidebar-search-input" placeholder="Lọc phiên…" title="Enter để tìm sâu trong toàn bộ phiên" class="modern-input"/> <button id="sidebar-search-btn" class="btn sidebar-search-btn" type="button" title="Tìm sâu trong toàn bộ phiên" aria-label="Tìm sâu trong toàn bộ phiên"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg></button></div> <span id="sidebar-search-count" class="sidebar-search-count"></span></div> <div class="sidebar-section sidebar-section-grow"><div class="section-title"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg> Phiên Hội Thoại</div> <select id="session-select" class="modern-select" style="display: none"><!></select> <div id="session-list" class="session-list" role="list"></div> <div class="toggles-box"><label class="toggle-label"><input type="checkbox" id="toggle-global-context" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Ngữ cảnh Toàn cục</label> <label class="toggle-label toggle-label-primary"><input type="checkbox" id="toggle-search"/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Tìm kiếm Web</label> <div id="search-engine-box" class="search-engine-box" style="display: none"><select id="search-engine-select" class="modern-select search-engine-select"><option selected="">Tavily AI Search (Tối ưu nhất)</option><option>Serper.dev Google</option></select></div> <label class="toggle-label" title="Khi bật, tin nhắn chat có dán link sẽ tự động được bóc tách nội dung trước khi gửi cho model"><input type="checkbox" id="toggle-url-scrape"/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-link"></use></svg> Tự bóc tách Link trong chat</label> <label class="toggle-label toggle-label-primary" title="Bật nút kiểm chứng thông tin trên câu trả lời của Jarvis (chỉ chạy khi bạn bấm)"><input type="checkbox" id="toggle-fact-check" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-check"></use></svg> Kiểm chứng thông tin</label> <label class="toggle-label toggle-label-success"><input type="checkbox" id="toggle-memory" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> Bộ nhớ ngữ cảnh</label> <div id="context-count-row" class="context-count-row"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg> <span>Số tin nhắn ngữ cảnh:</span> <input type="number" id="context-message-count" min="1" max="200" value="10" class="context-count-input"/> <span class="hint-xs">tin nhắn gần nhất</span></div> <label class="toggle-label toggle-label-purple" title="Tự động nén các tin nhắn cũ để duy trì trí nhớ vĩnh viễn"><input type="checkbox" id="toggle-auto-summary" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-dna"></use></svg> Nén trí nhớ dài hạn</label> <label class="toggle-label toggle-label-green" title="Khai thác trí nhớ vĩnh cửu và tài liệu RAG bằng Gemini Embedding 2"><input type="checkbox" id="toggle-rag-embedding" checked=""/> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> Trí nhớ Vector RAG</label></div> <div style="display: none"><select id="model-select" class="modern-select model-select-native" aria-label="Model chat chính" tabindex="-1"></select> <select id="engine-select" class="modern-select"><option selected="">Chuẩn — tự xoay key &amp; thử lại</option><option>Nâng cao — giữ phiên phía Google</option></select> <select id="thinking-level" class="modern-select"><option selected="">Min (Tối thiểu)</option><option>Low (Thấp)</option><option>Med (Chuẩn)</option><option>High (Sâu)</option></select> <select id="key-pool-select" class="modern-select"><option>Tự động xoay tua</option></select> <div id="key-pool-hint" class="key-pool-hint">Chưa có key</div></div> <div class="side-btn-grid side-btn-grid-actions"><button id="btn-new-session" class="btn primary span-2"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg> Thêm phiên mới</button> <button id="btn-rename-session" class="btn"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-pencil"></use></svg> Đổi tên</button> <button id="btn-delete-session" class="btn danger"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-trash"></use></svg> Xóa</button></div> <div class="side-btn-row side-btn-row-actions"><button id="btn-move-up" class="btn flex-1"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-up"></use></svg> Lên</button> <button id="btn-move-down" class="btn flex-1"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-down"></use></svg> Xuống</button></div> <button id="btn-bulk-edit" class="btn warning btn-block"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-wrench"></use></svg> Quản lý Lịch sử</button></div></div> <div class="sidebar-footer"><div id="session-msg-count" class="session-msg-count"> </div> <div class="sidebar-action-row"><button id="btn-open-cloud-sync" class="btn btn-circle-action btn-circle-sync" title="Đồng bộ Cloud (Gist)" aria-label="Đồng bộ Cloud (Gist)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud"></use></svg></button> <button id="btn-sidebar-max-medication" class="btn btn-circle-action btn-circle-medication" style="display: none" title="Nhắc nhở uống thuốc Max Care" aria-label="Nhắc uống thuốc Max"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-pill"></use></svg></button> <button id="btn-open-settings" class="btn btn-circle-action primary" title="Hệ thống &amp; Cấu hình" aria-label="Hệ thống &amp; Cấu hình"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-settings"></use></svg></button> <button id="btn-open-knowledge-sidebar" class="btn btn-circle-action btn-circle-knowledge" title="Quản lý Kho Tri Thức Cá Nhân &amp; RAG Studio" aria-label="Kho tri thức"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg></button></div></div></aside>');
+function Fu(e, t) {
   fn(t, !0);
   let n = /* @__PURE__ */ te(null), i = /* @__PURE__ */ te(!1), a = /* @__PURE__ */ te(Ct([])), s = /* @__PURE__ */ te("Đang tải…");
   function r(L) {
@@ -4580,8 +4580,8 @@ function Fd(e, t) {
       text: "Vision",
       cls: "b-vision"
     });
-    const Ie = !!J && (Array.isArray(J.thinkingLevels) || !!J.reasoning || !!J.reasoningBudgets || Array.isArray(J.levels) && J.noReasoning !== !0 || !!J.nvThinking), A = /(thinking|reason|deepseek|qwq|nemotron|hydrogen|gemini-(3\.[678]|4))\b/.test(Y);
-    return (Ie || A) && q.push({
+    const Ie = !!J && (Array.isArray(J.thinkingLevels) || !!J.reasoning || !!J.reasoningBudgets || Array.isArray(J.levels) && J.noReasoning !== !0 || !!J.nvThinking), P = /(thinking|reason|deepseek|qwq|nemotron|hydrogen|gemini-(3\.[678]|4))\b/.test(Y);
+    return (Ie || P) && q.push({
       text: "Reasoning",
       cls: "b-reason"
     }), /(flash|lite|lightning|bolt|mini|nano|small|free|e[0-9]b|a[0-9]+b)/.test(Y) && q.push({
@@ -4626,7 +4626,7 @@ function Fd(e, t) {
   function c(L, q) {
     return L ? String(L.name || "").toLowerCase().includes(q) ? !0 : (L.his || []).some((re) => String(re.model || "").toLowerCase().includes(q) ? !0 : String(re.text || "").toLowerCase().includes(q)) : !1;
   }
-  const u = /* @__PURE__ */ Wt(() => {
+  const d = /* @__PURE__ */ Wt(() => {
     const L = (tt.sessionFilter || "").trim().toLowerCase(), q = tt.sessions || [];
     let re = q;
     if (L) {
@@ -4681,27 +4681,27 @@ function Fd(e, t) {
     };
     return document.addEventListener("click", L, !0), () => document.removeEventListener("click", L, !0);
   });
-  var m = Wd(), b = d(y(m), 2), k = d(y(b), 2), v = d(y(k), 2), w = y(v), S = (L) => {
-    var q = Jd();
+  var m = Wu(), b = u(y(m), 2), k = u(y(b), 2), v = u(y(k), 2), w = y(v), S = (L) => {
+    var q = Ju();
     q.value = q.__value = "", R(L, q);
-  }, C = (L) => {
+  }, $ = (L) => {
     var q = ma(), re = rt(q);
-    Qt(re, 17, () => p(u), (J) => J.id, (J, W) => {
-      var Y = zd(), Ie = ke(Y, !0), A = {};
+    Qt(re, 17, () => p(d), (J) => J.id, (J, W) => {
+      var Y = zu(), Ie = ke(Y, !0), P = {};
       Te(() => {
-        if (Zl(Y, p(W).id === tt.activeId), ge(Ie, p(W).label), A !== (A = p(W).id)) {
+        if (Zl(Y, p(W).id === tt.activeId), ge(Ie, p(W).label), P !== (P = p(W).id)) {
           var G;
-          Y.value = (G = Y.__value = A) !== null && G !== void 0 ? G : "";
+          Y.value = (G = Y.__value = P) !== null && G !== void 0 ? G : "";
         }
       }), R(J, Y);
     }), R(L, q);
   };
   Ve(w, (L) => {
-    p(u).length === 0 ? L(S) : L(C, -1);
+    p(d).length === 0 ? L(S) : L($, -1);
   }), _(v);
-  var E = d(v, 2);
-  Qt(E, 21, () => p(u), (L) => L.id, (L, q) => {
-    var re = Vd();
+  var M = u(v, 2);
+  Qt(M, 21, () => p(d), (L) => L.id, (L, q) => {
+    var re = Vu();
     let J;
     var W = ke(re, !0);
     Te(() => {
@@ -4710,26 +4710,26 @@ function Fd(e, t) {
       var Y, Ie;
       return (Y = (Ie = window).switchSess) === null || Y === void 0 ? void 0 : Y.call(Ie, p(q).id);
     }), R(L, re);
-  }), _(E);
-  var T = d(E, 2), P = d(y(T), 4), O = y(P), N = y(O);
-  N.value = N.__value = "tavily";
-  var ne = d(N);
-  ne.value = ne.__value = "serper", _(O), _(P), X(12), _(T);
-  var ye = d(T, 2), be = d(y(ye), 2), we = y(be);
+  }), _(M);
+  var T = u(M, 2), A = u(y(T), 4), N = y(A), B = y(N);
+  B.value = B.__value = "tavily";
+  var ne = u(B);
+  ne.value = ne.__value = "serper", _(N), _(A), U(12), _(T);
+  var ye = u(T, 2), be = u(y(ye), 2), we = y(be);
   we.value = we.__value = "stream";
-  var ee = d(we);
+  var ee = u(we);
   ee.value = ee.__value = "interactions", _(be);
-  var se = d(be, 2), Ee = y(se);
+  var se = u(be, 2), Ee = y(se);
   Ee.value = Ee.__value = "minimal";
-  var $e = d(Ee);
+  var $e = u(Ee);
   $e.value = $e.__value = "low";
-  var Xe = d($e);
+  var Xe = u($e);
   Xe.value = Xe.__value = "medium";
-  var dt = d(Xe);
-  dt.value = dt.__value = "high", _(se);
-  var Pe = d(se, 2), me = y(Pe);
-  me.value = me.__value = "auto", _(Pe), X(2), _(ye), X(6), _(k), _(b);
-  var lt = d(b, 2), vt = y(lt), xt = ke(vt, !0), ot = d(vt, 2), It = y(ot), gt = d(It, 2), Lt = d(gt, 4);
+  var ut = u(Xe);
+  ut.value = ut.__value = "high", _(se);
+  var Pe = u(se, 2), me = y(Pe);
+  me.value = me.__value = "auto", _(Pe), U(2), _(ye), U(6), _(k), _(b);
+  var lt = u(b, 2), vt = y(lt), xt = ke(vt, !0), ot = u(vt, 2), It = y(ot), gt = u(It, 2), Lt = u(gt, 4);
   _(ot), _(lt), _(m), Te(() => ge(xt, p(h))), H("click", It, () => {
     var L, q;
     return (L = (q = window).openCloudSyncModal) === null || L === void 0 ? void 0 : L.call(q);
@@ -4741,8 +4741,8 @@ function Fd(e, t) {
   }), R(e, m), hn();
 }
 _n(["click"]);
-var Ud = /* @__PURE__ */ D("<span> </span>"), Xd = /* @__PURE__ */ D('<button type="button" class="model-picker-item" role="option"><span class="mp-item-label"> </span> <span class="mp-badges"></span></button>'), Qd = /* @__PURE__ */ D('<div class="mp-group-label"> <span class="mp-group-count"> </span></div> <!>', 1), Yd = /* @__PURE__ */ D('<header class="main-header"><div class="header-left"><button id="toggle-sidebar-btn" class="icon-btn" aria-label="Mở Sidebar" title="Mở Sidebar"><svg class="icon" viewBox="0 0 24 24"><use href="#i-menu"></use></svg></button></div> <div class="header-center"><div class="model-picker header-model-picker" id="header-model-picker"><button type="button" id="header-model-trigger" class="model-picker-trigger header-model-trigger" aria-haspopup="listbox" aria-controls="header-model-popover"><span class="model-picker-label"> </span> <span id="header-thinking-badge" class="header-thinking-badge" aria-label="Mức suy luận hiện tại"> </span> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-chevron-down"></use></svg></button> <div id="header-model-popover" role="dialog" tabindex="-1" aria-label="Chọn model chat"><div class="model-picker-status"><span> </span> <span class="model-picker-count"> </span></div> <div id="header-model-list" class="model-picker-list" role="listbox" aria-label="Danh sách model"></div> <div class="header-thinking-row"><label for="header-thinking-level" class="field-label">Mức suy luận:</label> <select id="header-thinking-level" class="modern-select"><option>Min (Tối thiểu)</option><option>Low (Thấp)</option><option>Med (Chuẩn)</option><option>High (Sâu)</option></select></div></div></div></div> <div class="header-right"><button id="btn-new-chat" class="icon-btn" type="button" title="Phiên chat mới" aria-label="Phiên chat mới"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"></use></svg></button>  <button id="btn-cloud-sync-header" class="btn header-pill mobile-hidden" title="Đồng bộ Cloud Đa thiết bị (Gist)" aria-label="Đồng bộ Cloud (Gist)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud"></use></svg> <span id="header-sync-label">Đồng bộ</span> <span id="header-sync-time" class="header-sync-time"></span></button> <button id="btn-live-call-open" class="btn header-pill accent" title="Gọi Live AI" aria-label="Gọi Live AI"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-phone"></use></svg> <span class="mobile-hidden">Gọi Live AI</span></button> <button id="btn-open-memory-header" class="btn header-pill" title="Bộ Não Jarvis &amp; Bản Đồ Tri Thức (Second Brain)" aria-label="Trí nhớ &amp; Bản đồ tri thức"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> <span class="mobile-hidden">Trí nhớ</span></button> <div class="header-more-wrap"><button id="btn-header-more" class="btn header-pill" title="Thêm nút khác" aria-label="Thêm thao tác" aria-expanded="false" aria-controls="header-more-panel"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-more"></use></svg></button> <div id="header-more-panel" class="header-more-panel"><button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon"></use></svg> <span class="mobile-hidden">Tự động</span></button> <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap"></use></svg> <span class="mobile-hidden">Lệnh</span> <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd></button> <button id="btn-open-live-translate" class="btn header-pill" title="Thông dịch viên Đối thoại 2 chiều (Gemini 3.5 Live Translate)" aria-label="Thông dịch Live 2 chiều"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> <span class="mobile-hidden">Dịch Live</span></button> <button id="btn-open-briefing" class="btn header-pill" title="Bản tin Ngày mới · Jarvis Briefing (Thời tiết, Tin nóng AI/Tech, Kế hoạch)" aria-label="Bản tin ngày mới"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise"></use></svg> <span class="mobile-hidden">Bản tin</span></button> <button id="btn-tts-studio-header" class="btn header-pill" title="Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)" aria-label="Studio TTS"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg> <span class="mobile-hidden">Studio TTS</span></button> <button id="btn-key-quota-header" class="btn header-pill" title="Hạn ngạch Google AI Studio (20 RPD cho 3.6/3.8 Flash) • Bấm hoặc gõ /quota để xem chi tiết 10 Key" aria-label="Hạn ngạch Key Google AI Studio"><span id="key-quota-dot" class="quota-dot"></span> <span id="key-quota-label" class="quota-label">Key 1: 0/20</span></button> <button id="btn-toggle-side-panel" class="btn header-pill" title="Mở/đóng panel Ghi chú nhanh (multi-pane)" aria-label="Mở/đóng panel Ghi chú nhanh"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-note"></use></svg> <span class="mobile-hidden">Panel</span></button> <div class="header-search-bar header-more-search"><input type="text" id="search-chat-input" placeholder="Tìm kiếm phiên..."/> <button id="btn-global-search" class="icon-btn icon-btn-sm" aria-label="Tìm kiếm" title="Tìm kiếm"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-search"></use></svg></button></div></div></div></div></header> <div id="tabs-container" style="display: none"></div> <div id="chat-container"></div> <div id="image-preview-container"><div class="preview-head"><strong class="preview-title"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-paperclip"></use></svg> Tài liệu đính kèm:</strong> <button id="clear-all-images" class="btn danger btn-xs">Xóa hết</button></div> <div id="image-preview-grid"></div> <div id="text-files-list" class="text-files-list"></div></div> <div class="token-counter-bar" style="display: none"><span><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-clock"></use></svg> Độ trễ: <strong id="latency-val">0</strong>ms</span> <span>~ <strong id="token-count">0</strong> tokens <div class="token-bar-track"><div id="token-bar-fill" class="token-bar-fill"></div></div></span></div> <div class="bottom-input-panel"><div id="rag-error-warning" class="rag-error-warning" style="display: none"><div class="rag-error-warning-row"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-alert"></use></svg> <span id="rag-error-warning-text" class="rag-error-warning-text">Không nạp được Trí nhớ RAG</span> <button id="rag-error-warning-retry" type="button" class="btn-xs btn-primary-solid" title="Thử lại">Thử lại</button></div> <div id="rag-error-warning-details" class="rag-error-warning-details" style="display: none"></div></div> <div class="input-tools-scroll"><label class="tool-chip tool-chip-attach" for="file-upload" title="Đính kèm ảnh, video, PDF, txt, code"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-paperclip"></use></svg> Đính kèm (<span id="file-count">0</span>)</label> <input type="file" id="file-upload" class="file-upload-input" accept="image/*,.txt,.md,.csv,.json,.pdf,video/mp4,audio/*" multiple=""/> <button id="btn-toggle-web-chip" class="tool-chip tool-chip-web mobile-only-chip" title="Bật/Tắt Tìm kiếm Web cho lượt gửi tiếp theo" aria-pressed="false"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Web: <strong id="web-search-state">TẮT</strong></button> <button id="btn-toggle-session-memory" class="tool-chip tool-chip-context" title="Bật/Tắt Bộ nhớ ngữ cảnh (lịch sử trò chuyện của phiên này)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg> Ngữ cảnh: <strong id="session-memory-state" class="state-on">BẬT</strong></button> <button id="btn-toggle-rag-memory" class="tool-chip tool-chip-rag" title="Bật/Tắt Trí nhớ vĩnh cửu &amp; RAG (Gemini Embedding 2) cho phiên này"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> Trí nhớ RAG: <strong id="rag-memory-state" class="state-on">BẬT</strong></button> <button id="btn-open-knowledge-chip" class="tool-chip chip-secondary" title="Mở Kho Tri Thức Cá Nhân &amp; RAG Studio"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg> Kho tri thức</button> <button id="btn-open-tts-studio" class="tool-chip chip-secondary tool-chip-tts" title="Mở Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg> Studio TTS</button> <button id="btn-composer-more" class="tool-chip composer-more-btn" title="Thêm công cụ" aria-label="Thêm công cụ soạn tin" aria-expanded="false" aria-controls="composer-more-sheet"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg> <span class="composer-more-label">Thêm</span></button></div> <div id="composer-more-sheet" class="composer-more-sheet" role="menu" aria-label="Công cụ soạn tin khác"><button id="btn-more-knowledge" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg> Kho tri thức</button> <button id="btn-more-tts" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg> Studio TTS</button> <button id="btn-more-briefing" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise"></use></svg> Bản tin</button> <button id="btn-more-translate" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Dịch Live</button> <button id="btn-more-sync" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud"></use></svg> Đồng bộ</button></div> <div id="hands-free-banner" class="hands-free-banner" style="display: none"><div class="hf-status-left"><span class="hf-pulse-dot"></span> <span id="hf-status-text">Đang lắng nghe...</span></div> <div class="hf-status-right"><span id="hf-transcript-preview" class="hf-transcript"></span> <button id="btn-send-hands-free" class="btn primary btn-xs-hf" type="button" style="display: none" title="Gửi ngay câu vừa nói mà không cần chờ khoảng lặng">Gửi ngay <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-send"></use></svg></button> <button id="btn-stop-hands-free" class="btn btn-xs-hf btn-hf-stop" type="button" title="Tắt chế độ rảnh tay">Dừng</button></div></div> <div id="offline-queue-badge" class="offline-queue-badge" style="display: none" title="Tin nhắn đang chờ gửi khi có mạng"></div> <div class="input-container-box"><div id="composer-root"></div> <button id="btn-hands-free-voice" class="icon-btn hands-free-mic-btn" type="button" aria-label="Trò chuyện rảnh tay" title="Trò chuyện rảnh tay 2 chiều liên tục (Hands-Free Voice Flow)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg></button></div></div>', 1);
-function Zd(e, t) {
+var Uu = /* @__PURE__ */ D("<span> </span>"), Xu = /* @__PURE__ */ D('<button type="button" class="model-picker-item" role="option"><span class="mp-item-label"> </span> <span class="mp-badges"></span></button>'), Qu = /* @__PURE__ */ D('<div class="mp-group-label"> <span class="mp-group-count"> </span></div> <!>', 1), Yu = /* @__PURE__ */ D('<header class="main-header"><div class="header-left"><button id="toggle-sidebar-btn" class="icon-btn" aria-label="Mở Sidebar" title="Mở Sidebar"><svg class="icon" viewBox="0 0 24 24"><use href="#i-menu"></use></svg></button></div> <div class="header-center"><div class="model-picker header-model-picker" id="header-model-picker"><button type="button" id="header-model-trigger" class="model-picker-trigger header-model-trigger" aria-haspopup="listbox" aria-controls="header-model-popover"><span class="model-picker-label"> </span> <span id="header-thinking-badge" class="header-thinking-badge" aria-label="Mức suy luận hiện tại"> </span> <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-chevron-down"></use></svg></button> <div id="header-model-popover" role="dialog" tabindex="-1" aria-label="Chọn model chat"><div class="model-picker-status"><span> </span> <span class="model-picker-count"> </span></div> <div id="header-model-list" class="model-picker-list" role="listbox" aria-label="Danh sách model"></div> <div class="header-thinking-row"><label for="header-thinking-level" class="field-label">Mức suy luận:</label> <select id="header-thinking-level" class="modern-select"><option>Min (Tối thiểu)</option><option>Low (Thấp)</option><option>Med (Chuẩn)</option><option>High (Sâu)</option></select></div></div></div></div> <div class="header-right"><button id="btn-new-chat" class="icon-btn" type="button" title="Phiên chat mới" aria-label="Phiên chat mới"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"></use></svg></button>  <button id="btn-cloud-sync-header" class="btn header-pill mobile-hidden" title="Đồng bộ Cloud Đa thiết bị (Gist)" aria-label="Đồng bộ Cloud (Gist)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud"></use></svg> <span id="header-sync-label">Đồng bộ</span> <span id="header-sync-time" class="header-sync-time"></span></button> <button id="btn-live-call-open" class="btn header-pill accent" title="Gọi Live AI" aria-label="Gọi Live AI"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-phone"></use></svg> <span class="mobile-hidden">Gọi Live AI</span></button> <button id="btn-open-memory-header" class="btn header-pill" title="Bộ Não Jarvis &amp; Bản Đồ Tri Thức (Second Brain)" aria-label="Trí nhớ &amp; Bản đồ tri thức"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> <span class="mobile-hidden">Trí nhớ</span></button> <div class="header-more-wrap"><button id="btn-header-more" class="btn header-pill" title="Thêm nút khác" aria-label="Thêm thao tác" aria-expanded="false" aria-controls="header-more-panel"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-more"></use></svg></button> <div id="header-more-panel" class="header-more-panel"><button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon"></use></svg> <span class="mobile-hidden">Tự động</span></button> <button id="btn-trigger-cmd" class="btn header-pill" title="Mở bảng lệnh nhanh (Ctrl+K)" aria-label="Bảng lệnh nhanh"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-zap"></use></svg> <span class="mobile-hidden">Lệnh</span> <kbd class="kbd-hint mobile-hidden">Ctrl+K</kbd></button> <button id="btn-open-live-translate" class="btn header-pill" title="Thông dịch viên Đối thoại 2 chiều (Gemini 3.5 Live Translate)" aria-label="Thông dịch Live 2 chiều"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> <span class="mobile-hidden">Dịch Live</span></button> <button id="btn-open-briefing" class="btn header-pill" title="Bản tin Ngày mới · Jarvis Briefing (Thời tiết, Tin nóng AI/Tech, Kế hoạch)" aria-label="Bản tin ngày mới"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise"></use></svg> <span class="mobile-hidden">Bản tin</span></button> <button id="btn-tts-studio-header" class="btn header-pill" title="Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)" aria-label="Studio TTS"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg> <span class="mobile-hidden">Studio TTS</span></button> <button id="btn-key-quota-header" class="btn header-pill" title="Hạn ngạch Google AI Studio (20 RPD cho 3.6/3.8 Flash) • Bấm hoặc gõ /quota để xem chi tiết 10 Key" aria-label="Hạn ngạch Key Google AI Studio"><span id="key-quota-dot" class="quota-dot"></span> <span id="key-quota-label" class="quota-label">Key 1: 0/20</span></button> <button id="btn-toggle-side-panel" class="btn header-pill" title="Mở/đóng panel Ghi chú nhanh (multi-pane)" aria-label="Mở/đóng panel Ghi chú nhanh"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-note"></use></svg> <span class="mobile-hidden">Panel</span></button> <div class="header-search-bar header-more-search"><input type="text" id="search-chat-input" placeholder="Tìm kiếm phiên..."/> <button id="btn-global-search" class="icon-btn icon-btn-sm" aria-label="Tìm kiếm" title="Tìm kiếm"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-search"></use></svg></button></div></div></div></div></header> <div id="tabs-container" style="display: none"></div> <div id="chat-container"></div> <div id="image-preview-container"><div class="preview-head"><strong class="preview-title"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-paperclip"></use></svg> Tài liệu đính kèm:</strong> <button id="clear-all-images" class="btn danger btn-xs">Xóa hết</button></div> <div id="image-preview-grid"></div> <div id="text-files-list" class="text-files-list"></div></div> <div class="token-counter-bar" style="display: none"><span><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-clock"></use></svg> Độ trễ: <strong id="latency-val">0</strong>ms</span> <span>~ <strong id="token-count">0</strong> tokens <div class="token-bar-track"><div id="token-bar-fill" class="token-bar-fill"></div></div></span></div> <div class="bottom-input-panel"><div id="rag-error-warning" class="rag-error-warning" style="display: none"><div class="rag-error-warning-row"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-alert"></use></svg> <span id="rag-error-warning-text" class="rag-error-warning-text">Không nạp được Trí nhớ RAG</span> <button id="rag-error-warning-retry" type="button" class="btn-xs btn-primary-solid" title="Thử lại">Thử lại</button></div> <div id="rag-error-warning-details" class="rag-error-warning-details" style="display: none"></div></div> <div class="input-tools-scroll"><label class="tool-chip tool-chip-attach" for="file-upload" title="Đính kèm ảnh, video, PDF, txt, code"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-paperclip"></use></svg> Đính kèm (<span id="file-count">0</span>)</label> <input type="file" id="file-upload" class="file-upload-input" accept="image/*,.txt,.md,.csv,.json,.pdf,video/mp4,audio/*" multiple=""/> <button id="btn-toggle-web-chip" class="tool-chip tool-chip-web mobile-only-chip" title="Bật/Tắt Tìm kiếm Web cho lượt gửi tiếp theo" aria-pressed="false"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Web: <strong id="web-search-state">TẮT</strong></button> <button id="btn-toggle-session-memory" class="tool-chip tool-chip-context" title="Bật/Tắt Bộ nhớ ngữ cảnh (lịch sử trò chuyện của phiên này)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message"></use></svg> Ngữ cảnh: <strong id="session-memory-state" class="state-on">BẬT</strong></button> <button id="btn-toggle-rag-memory" class="tool-chip tool-chip-rag" title="Bật/Tắt Trí nhớ vĩnh cửu &amp; RAG (Gemini Embedding 2) cho phiên này"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain"></use></svg> Trí nhớ RAG: <strong id="rag-memory-state" class="state-on">BẬT</strong></button> <button id="btn-open-knowledge-chip" class="tool-chip chip-secondary" title="Mở Kho Tri Thức Cá Nhân &amp; RAG Studio"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg> Kho tri thức</button> <button id="btn-open-tts-studio" class="tool-chip chip-secondary tool-chip-tts" title="Mở Gemini TTS Studio Pro (Chuyển văn bản thành giọng nói, xuất MP3)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg> Studio TTS</button> <button id="btn-composer-more" class="tool-chip composer-more-btn" title="Thêm công cụ" aria-label="Thêm công cụ soạn tin" aria-expanded="false" aria-controls="composer-more-sheet"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus"></use></svg> <span class="composer-more-label">Thêm</span></button></div> <div id="composer-more-sheet" class="composer-more-sheet" role="menu" aria-label="Công cụ soạn tin khác"><button id="btn-more-knowledge" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book"></use></svg> Kho tri thức</button> <button id="btn-more-tts" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg> Studio TTS</button> <button id="btn-more-briefing" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise"></use></svg> Bản tin</button> <button id="btn-more-translate" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe"></use></svg> Dịch Live</button> <button id="btn-more-sync" class="tool-chip" role="menuitem"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud"></use></svg> Đồng bộ</button></div> <div id="hands-free-banner" class="hands-free-banner" style="display: none"><div class="hf-status-left"><span class="hf-pulse-dot"></span> <span id="hf-status-text">Đang lắng nghe...</span></div> <div class="hf-status-right"><span id="hf-transcript-preview" class="hf-transcript"></span> <button id="btn-send-hands-free" class="btn primary btn-xs-hf" type="button" style="display: none" title="Gửi ngay câu vừa nói mà không cần chờ khoảng lặng">Gửi ngay <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-send"></use></svg></button> <button id="btn-stop-hands-free" class="btn btn-xs-hf btn-hf-stop" type="button" title="Tắt chế độ rảnh tay">Dừng</button></div></div> <div id="offline-queue-badge" class="offline-queue-badge" style="display: none" title="Tin nhắn đang chờ gửi khi có mạng"></div> <div class="input-container-box"><div id="composer-root"></div> <button id="btn-hands-free-voice" class="icon-btn hands-free-mic-btn" type="button" aria-label="Trò chuyện rảnh tay" title="Trò chuyện rảnh tay 2 chiều liên tục (Hands-Free Voice Flow)"><svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic"></use></svg></button></div></div>', 1);
+function Zu(e, t) {
   fn(t, !0);
   let n = /* @__PURE__ */ te("…");
   He(() => {
@@ -4760,8 +4760,8 @@ function Zd(e, t) {
   function c(x) {
     return o[x] || x;
   }
-  function u(x) {
-    const M = [], j = window;
+  function d(x) {
+    const E = [], j = window;
     let F = null;
     try {
       var Q;
@@ -4770,57 +4770,57 @@ function Zd(e, t) {
       F = null;
     }
     const pe = String(x || "").toLowerCase();
-    ((Array.isArray(F == null ? void 0 : F.inputModalities) ? F.inputModalities : []).includes("image") || /(gemini|gpt-4o|gpt-5|claude|qwen.*vl|llama.*vision|nemotron.*vl)/.test(pe)) && M.push({
+    ((Array.isArray(F == null ? void 0 : F.inputModalities) ? F.inputModalities : []).includes("image") || /(gemini|gpt-4o|gpt-5|claude|qwen.*vl|llama.*vision|nemotron.*vl)/.test(pe)) && E.push({
       text: "Vision",
       cls: "b-vision"
     });
     const Ce = !!F && (Array.isArray(F.thinkingLevels) || !!F.reasoning || !!F.reasoningBudgets || Array.isArray(F.levels) && F.noReasoning !== !0 || !!F.nvThinking), Nt = /(thinking|reason|deepseek|qwq|nemotron|hydrogen|gemini-(3\.[678]|4))\b/.test(pe);
-    return (Ce || Nt) && M.push({
+    return (Ce || Nt) && E.push({
       text: "Reasoning",
       cls: "b-reason"
-    }), /(flash|lite|lightning|bolt|mini|nano|small|free|e[0-9]b|a[0-9]+b)/.test(pe) && M.push({
+    }), /(flash|lite|lightning|bolt|mini|nano|small|free|e[0-9]b|a[0-9]+b)/.test(pe) && E.push({
       text: "Fast",
       cls: "b-fast"
-    }), M.slice(0, 3);
+    }), E.slice(0, 3);
   }
   function h() {
     const x = p(i);
     if (!x) return;
-    const M = x.options[x.selectedIndex];
-    I(r, M ? M.textContent.trim() : "Chọn model", !0), w();
+    const E = x.options[x.selectedIndex];
+    I(r, E ? E.textContent.trim() : "Chọn model", !0), w();
   }
   function f() {
     const x = p(i);
     if (!x) return;
-    const M = [], j = (F, Q) => ({
+    const E = [], j = (F, Q) => ({
       value: F.value,
       label: F.textContent.trim(),
       provider: Q,
-      badges: u(F.value)
+      badges: d(F.value)
     });
     Array.from(x.children).forEach((F) => {
       if (F.tagName === "OPTGROUP") {
         const Q = F, pe = Array.from(Q.querySelectorAll("option")).map((Ce) => j(Ce, Ce.dataset.provider || ""));
-        M.push({
+        E.push({
           label: Q.label.replace(/^[^\p{L}\p{N}]+/u, "").trim() || Q.label,
           count: pe.length,
           items: pe
         });
       } else if (F.tagName === "OPTION") {
         const Q = F;
-        let pe = M.find((Ce) => Ce.label === "Khác");
+        let pe = E.find((Ce) => Ce.label === "Khác");
         pe || (pe = {
           label: "Khác",
           count: 0,
           items: []
-        }, M.push(pe)), pe.items.push(j(Q, Q.dataset.provider || "")), pe.count = pe.items.length;
+        }, E.push(pe)), pe.items.push(j(Q, Q.dataset.provider || "")), pe.count = pe.items.length;
       }
-    }), I(s, M, !0), h();
+    }), I(s, E, !0), h();
   }
-  function m(x, M) {
+  function m(x, E) {
     const j = p(i);
     if (!j) return;
-    const F = Array.from(j.options), Q = F.find((Ce) => Ce.value === x && (!M || Ce.dataset.provider === M)) || F.find((Ce) => Ce.value === x);
+    const F = Array.from(j.options), Q = F.find((Ce) => Ce.value === x && (!E || Ce.dataset.provider === E)) || F.find((Ce) => Ce.value === x);
     if (!Q) return;
     j.selectedIndex = F.indexOf(Q), j.dispatchEvent(new Event("change", { bubbles: !0 })), h(), k();
     const pe = window;
@@ -4840,18 +4840,18 @@ function Zd(e, t) {
     x && I(l, x.value || p(l), !0);
   }
   function S(x) {
-    const M = x.target.value;
-    I(l, M, !0);
+    const E = x.target.value;
+    I(l, E, !0);
     const j = document.getElementById("thinking-level");
-    j && j.value !== M && (j.value = M, j.dispatchEvent(new Event("change", { bubbles: !0 })));
+    j && j.value !== E && (j.value = E, j.dispatchEvent(new Event("change", { bubbles: !0 })));
   }
   He(() => {
-    let x = null, M = 0, j = !1;
+    let x = null, E = 0, j = !1;
     const F = () => {
       if (j) return;
       const Q = document.getElementById("model-select");
       if (!Q) {
-        M++ < 50 && setTimeout(F, 100);
+        E++ < 50 && setTimeout(F, 100);
         return;
       }
       I(i, Q, !0), f(), x = new MutationObserver(() => f()), x.observe(Q, {
@@ -4872,27 +4872,27 @@ function Zd(e, t) {
     };
   }), He(() => {
     if (!p(a)) return;
-    const x = (M) => {
+    const x = (E) => {
       const j = document.getElementById("header-model-picker");
-      j && !j.contains(M.target) && k();
+      j && !j.contains(E.target) && k();
     };
     return document.addEventListener("click", x, !0), () => document.removeEventListener("click", x, !0);
   });
-  var C = Yd(), E = rt(C), T = d(y(E), 2), P = y(T), O = y(P), N = y(O), ne = ke(N, !0), ye = d(N, 2), be = ke(ye, !0);
-  X(2), _(O);
-  var we = d(O, 2);
+  var $ = Yu(), M = rt($), T = u(y(M), 2), A = y(T), N = y(A), B = y(N), ne = ke(B, !0), ye = u(B, 2), be = ke(ye, !0);
+  U(2), _(N);
+  var we = u(N, 2);
   let ee;
-  var se = y(we), Ee = y(se), $e = ke(Ee), Xe = d(Ee, 2), dt = ke(Xe);
+  var se = y(we), Ee = y(se), $e = ke(Ee), Xe = u(Ee, 2), ut = ke(Xe);
   _(se);
-  var Pe = d(se, 2);
-  Qt(Pe, 21, () => p(s), (x) => x.label, (x, M) => {
-    var j = Qd(), F = rt(j), Q = y(F), pe = d(Q), Ce = ke(pe);
+  var Pe = u(se, 2);
+  Qt(Pe, 21, () => p(s), (x) => x.label, (x, E) => {
+    var j = Qu(), F = rt(j), Q = y(F), pe = u(Q), Ce = ke(pe);
     _(F);
-    var Nt = d(F, 2);
-    Qt(Nt, 17, () => p(M).items, (Ze) => Ze.provider + "::" + Ze.value, (Ze, et) => {
-      var pt = Xd(), fe = y(pt), Be = ke(fe, !0), _t = d(fe, 2);
+    var Nt = u(F, 2);
+    Qt(Nt, 17, () => p(E).items, (Ze) => Ze.provider + "::" + Ze.value, (Ze, et) => {
+      var pt = Xu(), fe = y(pt), Be = ke(fe, !0), _t = u(fe, 2);
       Qt(_t, 21, () => p(et).badges, (Z) => Z.text, (Z, Se) => {
-        var Oe = Ud(), Bt = ke(Oe, !0);
+        var Oe = Uu(), Bt = ke(Oe, !0);
         Te(() => {
           var St;
           $t(Oe, 1, `mbadge ${(St = p(Se).cls) !== null && St !== void 0 ? St : ""}`), ge(Bt, p(Se).text);
@@ -4903,90 +4903,90 @@ function Zd(e, t) {
       }), H("click", pt, () => m(p(et).value, p(et).provider)), R(Ze, pt);
     }), Te(() => {
       var Ze, et;
-      ge(Q, `${(Ze = p(M).label) !== null && Ze !== void 0 ? Ze : ""} `), ge(Ce, `(${(et = p(M).items.length) !== null && et !== void 0 ? et : ""})`);
+      ge(Q, `${(Ze = p(E).label) !== null && Ze !== void 0 ? Ze : ""} `), ge(Ce, `(${(et = p(E).items.length) !== null && et !== void 0 ? et : ""})`);
     }), R(x, j);
   }), _(Pe);
-  var me = d(Pe, 2), lt = d(y(me), 2), vt = y(lt);
+  var me = u(Pe, 2), lt = u(y(me), 2), vt = y(lt);
   vt.value = vt.__value = "minimal";
-  var xt = d(vt);
+  var xt = u(vt);
   xt.value = xt.__value = "low";
-  var ot = d(xt);
+  var ot = u(xt);
   ot.value = ot.__value = "medium";
-  var It = d(ot);
-  It.value = It.__value = "high", _(lt), ku(lt), _(me), _(we), _(P), _(T);
-  var gt = d(T, 2), Lt = y(gt), L = d(Lt, 2), q = d(L, 2), re = d(q, 2), J = d(re, 2), W = y(J), Y = d(W, 2), Ie = d(y(Y), 4), A = d(Ie, 2), G = d(A, 2);
-  X(6), _(Y), _(J), _(gt), _(E);
-  var z = d(E, 10), xe = d(y(z), 2), qe = d(y(xe), 10), Ne = d(qe, 2), je = d(Ne, 2);
+  var It = u(ot);
+  It.value = It.__value = "high", _(lt), kd(lt), _(me), _(we), _(A), _(T);
+  var gt = u(T, 2), Lt = y(gt), L = u(Lt, 2), q = u(L, 2), re = u(q, 2), J = u(re, 2), W = y(J), Y = u(W, 2), Ie = u(y(Y), 4), P = u(Ie, 2), G = u(P, 2);
+  U(6), _(Y), _(J), _(gt), _(M);
+  var z = u(M, 10), xe = u(y(z), 2), qe = u(y(xe), 10), Ne = u(qe, 2), je = u(Ne, 2);
   _(xe);
-  var Je = d(xe, 2), Qe = y(Je), Ye = d(Qe, 2), bt = d(Ye, 2), at = d(bt, 2), mt = d(at, 2);
-  _(Je), X(6), _(z), Te((x, M, j) => {
-    We(O, "aria-expanded", p(a)), ge(ne, p(r)), ge(be, x), ee = $t(we, 1, "model-picker-popover header-model-popover", null, ee, { open: p(a) }), ge($e, `Google: ${M != null ? M : ""} key`), ge(dt, `${j != null ? j : ""} model`);
+  var Je = u(xe, 2), Qe = y(Je), Ye = u(Qe, 2), bt = u(Ye, 2), at = u(bt, 2), mt = u(at, 2);
+  _(Je), U(6), _(z), Te((x, E, j) => {
+    We(N, "aria-expanded", p(a)), ge(ne, p(r)), ge(be, x), ee = $t(we, 1, "model-picker-popover header-model-popover", null, ee, { open: p(a) }), ge($e, `Google: ${E != null ? E : ""} key`), ge(ut, `${j != null ? j : ""} model`);
   }, [
     () => c(p(l)),
     () => (() => {
       try {
-        let M = 0;
+        let E = 0;
         for (let j = 1; j <= 10; j++) {
           var x;
-          (((x = window.localStorage) === null || x === void 0 ? void 0 : x.getItem(`jarvis_api_${j}`)) || "").trim() && M++;
+          (((x = window.localStorage) === null || x === void 0 ? void 0 : x.getItem(`jarvis_api_${j}`)) || "").trim() && E++;
         }
-        return M;
-      } catch (M) {
+        return E;
+      } catch (E) {
         return 0;
       }
     })(),
-    () => p(s).reduce((x, M) => x + M.items.length, 0)
-  ]), H("click", O, v), H("keydown", we, (x) => {
+    () => p(s).reduce((x, E) => x + E.items.length, 0)
+  ]), H("click", N, v), H("keydown", we, (x) => {
     x.key === "Escape" && (x.preventDefault(), k());
-  }), H("change", lt, S), xu(lt, () => p(l), (x) => I(l, x)), H("click", Lt, () => {
-    var x, M;
-    return (x = (M = window).newSess) === null || x === void 0 ? void 0 : x.call(M);
+  }), H("change", lt, S), xd(lt, () => p(l), (x) => I(l, x)), H("click", Lt, () => {
+    var x, E;
+    return (x = (E = window).newSess) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", L, () => {
-    var x, M;
-    return (x = (M = window).openCloudSyncModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openCloudSyncModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", q, () => {
-    var x, M;
-    return (x = (M = window).startLiveVoiceCall) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).startLiveVoiceCall) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", re, () => {
-    var x, M;
-    return (x = (M = window).openKnowledgeModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openKnowledgeModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", W, () => {
-    var x, M;
-    return (x = (M = window).toggleHeaderMore) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).toggleHeaderMore) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", Ie, () => {
-    var x, M;
-    return (x = (M = window).openLiveTranslateModal) === null || x === void 0 ? void 0 : x.call(M);
-  }), H("click", A, () => {
-    var x, M;
-    return (x = (M = window).openDailyBriefing) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openLiveTranslateModal) === null || x === void 0 ? void 0 : x.call(E);
+  }), H("click", P, () => {
+    var x, E;
+    return (x = (E = window).openDailyBriefing) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", G, () => {
-    var x, M;
-    return (x = (M = window).openTTSStudioModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openTTSStudioModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", qe, () => {
-    var x, M;
-    return (x = (M = window).openKnowledgeModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openKnowledgeModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", Ne, () => {
-    var x, M;
-    return (x = (M = window).openTTSStudioModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openTTSStudioModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", je, () => {
-    var x, M;
-    return (x = (M = window).toggleComposerMore) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).toggleComposerMore) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", Qe, () => {
-    var x, M;
-    return (x = (M = window).openKnowledgeModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openKnowledgeModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", Ye, () => {
-    var x, M;
-    return (x = (M = window).openTTSStudioModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openTTSStudioModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", bt, () => {
-    var x, M;
-    return (x = (M = window).openDailyBriefing) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openDailyBriefing) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", at, () => {
-    var x, M;
-    return (x = (M = window).openLiveTranslateModal) === null || x === void 0 ? void 0 : x.call(M);
+    var x, E;
+    return (x = (E = window).openLiveTranslateModal) === null || x === void 0 ? void 0 : x.call(E);
   }), H("click", mt, () => {
-    var x, M;
-    return (x = (M = window).openCloudSyncModal) === null || x === void 0 ? void 0 : x.call(M);
-  }), R(e, C), hn();
+    var x, E;
+    return (x = (E = window).openCloudSyncModal) === null || x === void 0 ? void 0 : x.call(E);
+  }), R(e, $), hn();
 }
 _n([
   "click",
@@ -5058,8 +5058,8 @@ function oo(e, t) {
   }
   var a = tv();
   Qt(a, 21, () => n, (s) => s.id, (s, r) => {
-    var l = ev(), o = y(l), c = ke(o, !0), u = d(o, 2), h = y(u), f = ke(h, !0), m = d(h, 2), b = ke(m, !0);
-    _(u), X(2), _(l), Te(() => {
+    var l = ev(), o = y(l), c = ke(o, !0), d = u(o, 2), h = y(d), f = ke(h, !0), m = u(h, 2), b = ke(m, !0);
+    _(d), U(2), _(l), Te(() => {
       We(l, "data-category", p(r).id), We(l, "aria-label", p(r).ariaLabel), ge(c, p(r).icon), ge(f, p(r).name), ge(b, p(r).subtitle);
     }), H("click", l, () => i(p(r).id)), R(s, l);
   }), _(a), R(e, a), hn();
@@ -5075,55 +5075,55 @@ function iv(e) {
     const b = window;
     (m = b.openMcpServersModal) === null || m === void 0 || m.call(b);
   }
-  var n = nv(), i = d(rt(n), 2), a = y(i), s = d(y(a), 2), r = y(s), l = d(y(r), 2), o = y(l);
+  var n = nv(), i = u(rt(n), 2), a = y(i), s = u(y(a), 2), r = y(s), l = u(y(r), 2), o = y(l);
   o.value = o.__value = "tavily";
-  var c = d(o);
-  c.value = c.__value = "serper", _(l), _(r), X(8), _(s), _(a);
-  var u = d(a, 2), h = d(y(u), 2), f = y(h);
-  X(4), _(h), _(u), _(i), H("click", f, t), R(e, n);
+  var c = u(o);
+  c.value = c.__value = "serper", _(l), _(r), U(8), _(s), _(a);
+  var d = u(a, 2), h = u(y(d), 2), f = y(h);
+  U(4), _(h), _(d), _(i), H("click", f, t), R(e, n);
 }
 _n(["click"]);
 var av = /* @__PURE__ */ D('<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Chat &amp; Live</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section"><legend>📞 Cấu hình Cuộc gọi Live AI</legend> <div class="u-d0e1026d">💡 <b>Live 3.8 + Tavily:</b> Tự động gọi Tavily Search để tra cứu thông tin Internet ngay trong khi nói chuyện.</div> <div class="slider-row"><label for="live-temperature">Sáng tạo thoại (Temp: <strong id="live-temp-val">0.7</strong>):</label> <input type="range" id="live-temperature" min="0" max="2" step="0.1" value="0.7"/></div> <div style="display: flex" class="u-e90bb98e"><label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="live-toggle-search" checked=""/> 🌐 Tự động tra cứu Tavily &amp; Đọc Link trong cuộc gọi</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="live-toggle-context" checked=""/> 🧠 Kế thừa 10 tin nhắn gần nhất</label></div></fieldset> <fieldset class="settings-group collapsible-section"><legend>⚙️ Ngữ cảnh Phiên Chat &amp; Live (System Prompt)</legend> <div style="display: flex" class="u-19bf5e30"><div><label class="field-label" for="system-instruction-input">System Instruction riêng phiên:</label> <textarea id="system-instruction-input" rows="2" class="modern-textarea" placeholder="Nhập chỉ thị riêng cho phiên hiện tại..."></textarea></div> <div><label class="field-label" for="global-context-input">🌍 Ngữ cảnh Toàn cục (Tự động lưu vĩnh viễn):</label> <textarea id="global-context-input" rows="2" class="modern-textarea" placeholder="Nhập ngữ cảnh dùng chung cho tất cả các phiên..."></textarea></div></div></fieldset> <fieldset class="settings-group collapsible-section u-ed0fa2d7"><legend class="u-ac6b6ac9">🗜️ Nén ngữ cảnh dài hạn (Compact)</legend> <div style="display: flex" class="u-19bf5e30"><div><label class="field-label" for="compact-message-threshold">🧬 Số tin nhắn trong phiên để tự động nén:</label> <input type="number" id="compact-message-threshold" class="modern-input" min="6" max="200" step="1" value="16"/> <div class="u-5430f8c7">Khi phiên vượt quá số tin nhắn này (và đang bật "Nén trí nhớ dài hạn"), app tự cô đọng các tin cũ thành bộ nhớ tóm tắt. Tối thiểu 6, tối đa 200.</div></div> <button id="btn-manual-compact" class="btn u-6236447a">🗜️ Nén ngữ cảnh ngay (Manual Compact)</button> <div><div class="u-4ee12c1b">🧠 Bộ nhớ tóm tắt hiện tại của phiên:</div> <div id="compact-summary-preview" class="u-d870ab4b">Chưa có bộ nhớ tóm tắt cho phiên này.</div> <div style="display: flex" class="u-da39f193"><button id="btn-resummarize-compact" class="btn u-758b6663">🔄 Tóm tắt lại</button> <button id="btn-clear-compact" class="btn danger u-758b6663">🗑️ Xoá bộ nhớ tóm tắt</button></div></div> <div id="compact-status-msg" role="status" aria-live="polite" class="u-ca49777d"></div></div></fieldset></div>', 1);
 function sv(e) {
   var t = av();
-  X(2), R(e, t);
+  U(2), R(e, t);
 }
 var rv = /* @__PURE__ */ D('<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Bộ nhớ &amp; Dữ liệu</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section u-368d59b9"><legend class="u-9355a46">💾 Bộ nhớ &amp; Trạng thái Lưu trữ (IndexedDB)</legend> <div class="u-f6672dbf">Toàn bộ lịch sử trò chuyện và tài liệu được lưu trong IndexedDB dung lượng lớn trên thiết bị của bạn.</div> <div class="u-524e4004"><div style="display: flex" class="u-995a7e52"><span>Dung lượng đã dùng: <strong id="storage-used-txt">Đang tính...</strong></span> <span id="storage-quota-txt">Khả dụng: ...</span></div> <div class="u-484fd58e"><div id="storage-bar-progress" class="u-0f32d35c"></div></div></div> <div style="display: flex" class="u-9b6e5a1c"><div><span class="u-1c3c9d1d">Bảo vệ vĩnh viễn (Persistent):</span> <span id="storage-persist-status" class="u-543246b8">Kiểm tra...</span></div> <button id="btn-request-persist" class="btn u-e20d058d">🛡️ Kích hoạt</button></div> <div style="display: flex" class="u-b5852128"><button id="btn-refresh-storage" class="btn u-ed979277">🔄 Kiểm tra lại</button> <button id="btn-clear-temp-cache" class="btn u-ed979277" title="Xóa cache tìm kiếm web &amp; dữ liệu tạm, giữ nguyên lịch sử chat">🧹 Dọn Cache Tạm</button></div></fieldset> <fieldset class="settings-group collapsible-section"><legend>🗄️ SQLite / OPFS (thử nghiệm)</legend> <div style="display: flex" class="u-7ecd4568"><button id="btn-migrate-sqlite" class="btn primary">🗄️ Migrate IDB → SQLite</button> <button id="btn-sqlite-status" class="btn">📊 Trạng thái SQLite</button> <span id="sqlite-migration-status" role="status" aria-live="polite" class="u-6ca1df54"></span></div> <p class="u-85baa836">One-shot, idempotent. Dữ liệu IndexedDB vẫn giữ nguyên (shim). OPFS chỉ khả dụng trên trình duyệt hỗ trợ.</p> <label style="display: flex" class="u-4c9d9324"><input type="checkbox" id="toggle-use-sqlite"/> <span class="u-e32c846f">Bật đọc/ghi phiên từ SQLite (cần đã migrate)</span></label> <p id="sqlite-flag-status" role="status" aria-live="polite" class="u-e028e81d">SQLite: đang tắt — phiên chat đọc/ghi bằng IndexedDB (feature flag <code>jarvis_use_sqlite</code>).</p></fieldset> <fieldset class="settings-group collapsible-section"><legend>💾 Dữ liệu &amp; Xuất tệp</legend> <div style="display: flex" class="u-684c1cbe"><button class="btn" data-action="export-clean-article">📝 Bài sạch (MD)</button> <button class="btn" data-action="export-chat-pdf">📄 Xuất PDF</button> <button class="btn" data-action="export-chat-doc">📄 Xuất Word</button> <button class="btn primary" data-action="export-all-sessions">📥 Sao lưu JSON</button> <button class="btn warning" data-action="trigger-import-all">📤 Khôi phục JSON</button> <button class="btn danger" data-action="clear-active-session">🗑️ Xóa phiên này</button> <input type="file" id="import-all-input" accept=".json" style="display: none"/></div></fieldset></div>', 1);
 function lv(e) {
   var t = rv();
-  X(2), R(e, t);
+  U(2), R(e, t);
 }
 var ov = /* @__PURE__ */ D('<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Hệ thống</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section u-ed0fa2d7"><legend class="u-ac6b6ac9">⚡ Hiệu năng &amp; Tự bảo trì</legend> <div style="display: flex" class="u-19bf5e30"><div><label class="field-label" for="stall-timeout-input">⏱️ Watchdog chờ phản hồi đầu tiên (giây, 10–180):</label> <input type="number" id="stall-timeout-input" class="modern-input" min="10" max="180" step="5" value="45"/> <div class="u-5430f8c7">Nếu Google không trả về chữ nào trong khoảng này, app tự hạ cấu hình suy luận rồi thử lại thay vì treo.</div></div> <div><label style="display: flex" class="u-cee52dd6"><input type="checkbox" id="lite-fallback-enabled" checked=""/> ⚡ Tự chuyển sang Gemini 3.5 Flash Lite khi chờ quá lâu</label> <label class="field-label u-b3351c73" for="lite-fallback-input" style="display: block">⏳ Ngưỡng chờ phản hồi đầu tiên trước khi đổi model (giây, 3–60):</label> <input type="number" id="lite-fallback-input" class="modern-input" min="3" max="60" step="1" value="8"/> <div class="u-5430f8c7">Đo thực tế Gemini 3.6/3.8 có lúc giữ 23–33 giây mới nhả byte đầu. Quá ngưỡng này mà chưa có chữ, app huỷ lượt đang chờ, chạy lại bằng Flash Lite và báo trên bong bóng tin nhắn.</div></div> <label style="display: flex" class="u-cee52dd6"><input type="checkbox" id="toggle-auto-cleanup" checked=""/> 🧹 Tự dọn phiên trống (0 tin nhắn) khi mở app</label> <label style="display: flex" class="u-cee52dd6"><input type="checkbox" id="toggle-auto-cleanup-old" title="Chỉ xoá phiên có tin nhắn cũ hơn số ngày cấu hình, KHÔNG bao giờ xoá phiên đang mở"/> 🗑️ Dọn phiên có tin nhắn cũ hơn (ngày):</label> <input type="number" id="auto-cleanup-old-days" class="modern-input u-f5b798ed" min="1" max="365" step="1" value="30" style="display: none" placeholder="ngày"/> <div style="display: flex" class="u-67306efe"><button id="btn-restore-session-backup" class="btn u-ed979277" title="Khôi phục hội thoại từ bản sao lưu IndexedDB">♻️ Phục hồi từ bản sao lưu</button> <span id="session-backup-status" role="status" aria-live="polite" class="u-99d030e8"></span></div></div></fieldset> <fieldset class="settings-group collapsible-section" id="observability-settings"><legend>📊 Observability Dashboard (cục bộ)</legend> <div id="observability-dashboard" class="obs-dashboard"><div class="obs-hint">Đang tải số liệu cục bộ…</div></div></fieldset> <fieldset class="settings-group collapsible-section u-160ac168"><legend class="u-b8f68fb8">📋 Phiên bản &amp; Chẩn đoán Trí nhớ</legend> <div style="display: flex" class="u-22f8e8c6"><span id="diag-app-version" class="u-5abe871b">Phiên bản: …</span><span id="diag-ci-build" class="u-5abe871b">CI: …</span></div> <div class="u-abce9a55">Trạng thái nạp Trí nhớ RAG, lỗi chi tiết (nếu có), sự tồn tại của window.JarvisRAG, phần tử #knowledge-modal trong DOM và tên cache Service Worker đang hoạt động.</div> <div style="display: grid" class="u-21f2dbc4"><div class="u-e1a3cdf5"><div class="u-46c49372">Trạng thái RAG</div><div id="diag-rag-state" class="u-1c3c9d1d">…</div></div> <div class="u-e1a3cdf5"><div class="u-46c49372">Lỗi tải file</div><div id="diag-rag-error" class="u-05f9ac94">—</div></div> <div class="u-e1a3cdf5"><div class="u-46c49372">window.JarvisRAG</div><div id="diag-jarvis-rag" class="u-1c3c9d1d">…</div></div> <div class="u-e1a3cdf5"><div class="u-46c49372">#knowledge-modal trong DOM</div><div id="diag-knowledge-modal" class="u-1c3c9d1d">…</div></div> <div class="u-e1a3cdf5"><div class="u-46c49372">Cache SW đang hoạt động</div><div id="diag-sw-cache" class="u-1c3c9d1d">…</div></div> <div class="u-45ee4595"><div class="u-46c49372">Nút kiểm tra</div><button id="btn-diag-refresh" class="btn u-9352b613">🔄 Làm mới chẩn đoán</button></div></div></fieldset></div>', 1);
 function cv(e) {
   var t = ov();
-  X(2), R(e, t);
+  U(2), R(e, t);
 }
-var uv = /* @__PURE__ */ D(`<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Nhân vật &amp; Giọng</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section"><legend>🎭 Tính cách &amp; Quy tắc của Jarvis</legend> <div style="display: flex" class="u-19bf5e30"><div><label class="field-label" for="persona-identity-input">Danh tính mặc định (dùng khi phiên không có System Instruction):</label> <textarea id="persona-identity-input" rows="2" class="modern-textarea" placeholder="Bạn là Jarvis AI - trợ lý thông minh, chuẩn xác và thân thiện."></textarea></div> <div><label class="field-label" for="persona-tone-input">Phong cách &amp; cách xưng hô:</label> <textarea id="persona-tone-input" rows="2" class="modern-textarea" placeholder="Ví dụ: Xưng 'tôi' - gọi 'anh', trả lời ngắn gọn, đi thẳng vào ý chính, hạn chế lan man."></textarea></div> <div style="display: flex" class="u-c0340b43"><label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-rule-time" checked=""/> ⏱️ Luôn nhắc mốc thời gian thực tế (tránh tính sai tuổi/năm)</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-rule-privacy" checked=""/> 🔒 Không tự nhắc chuyện gia đình / đời tư khi không được hỏi</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-rule-thinking" checked=""/> 🧠 Buộc viết câu trả lời hoàn chỉnh sau khi suy luận</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-card-inject" checked=""/> 💉 Tự chèn thẻ tính cách ngắn vào đầu mỗi lượt chat (kể cả model local)</label></div> <div class="u-9f2997a4">Cấu hình này lưu vào backup JSON và đồng bộ Gist, không còn viết cứng trong source code.</div> <button id="btn-persona-reset" class="btn u-ad5b1cfb">🔄 Khôi phục mặc định</button></div></fieldset> <fieldset class="settings-group collapsible-section"><legend>🎭 Nhân vật &amp; Danh tính (Persona &amp; Identity)</legend> <div style="margin-bottom: 12px"><button id="btn-open-personas" class="btn primary" style="width: 100%" aria-label="Mở quản lý nhân vật">🎭 Quản lý nhân vật (tạo/sửa/xoá/chuyển đổi)</button> <p class="settings-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted)">Mỗi nhân vật có tên, avatar (emoji/ảnh), system prompt, giọng nói ưu tiên và các quy tắc. <strong>Ảnh avatar được nén và lưu cục bộ (IndexedDB), không đồng bộ qua Gist/backup.</strong> Chỉ định danh, prompt, giọng nói và quy tắc được đồng bộ. <br/>Tìm kiếm: "nhân vật", "persona", "tính cách", "avatar", "danh tính"</p> <div id="active-persona-display" style="margin-top: 10px; padding: 10px; background: var(--bg-card); border-radius: 8px; display: none"><strong>Đang hoạt động:</strong> <span id="active-persona-name"></span> <span id="active-persona-avatar" style="margin-left: 8px"></span></div></div></fieldset> <fieldset class="settings-group collapsible-section"><legend>🎤 Giọng &amp; Chuyển động (Voice &amp; Motion)</legend> <div class="voice-motion-panel"><div class="vm-subsection"><h4 class="vm-subtitle">🗣️ Giọng đọc TTS theo ngữ cảnh</h4> <div class="vm-grid"><div class="vm-field"><label class="vm-label" for="tts-voice-chat">Chat:</label><select id="tts-voice-chat" class="modern-select"></select><label class="vm-label" for="tts-speed-chat">Tốc độ:</label><input type="number" id="tts-speed-chat" class="modern-input" min="0.5" max="2.0" step="0.1" value="1.0"/></div> <div class="vm-field"><label class="vm-label" for="tts-voice-briefing">Bản tin:</label><select id="tts-voice-briefing" class="modern-select"></select><label class="vm-label" for="tts-speed-briefing">Tốc độ:</label><input type="number" id="tts-speed-briefing" class="modern-input" min="0.5" max="2.0" step="0.1" value="1.0"/></div> <div class="vm-field"><label class="vm-label" for="tts-voice-translate">Phiên dịch:</label><select id="tts-voice-translate" class="modern-select"></select><label class="vm-label" for="tts-speed-translate">Tốc độ:</label><input type="number" id="tts-speed-translate" class="modern-input" min="0.5" max="2.0" step="0.1" value="1.0"/></div></div> <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tìm: "giong doc", "toc do", "tts voice"</p></div> <div class="vm-subsection"><h4 class="vm-subtitle">🔔 Âm thanh &amp; Rung</h4> <div class="vm-row"><label class="vm-checkbox-label"><input type="checkbox" id="send-sound-enabled" checked=""/> 🔊 Âm thanh gửi tin nhắn</label></div> <div class="vm-row"><label class="vm-label" for="sound-pack-select">Gói âm thanh:</label><select id="sound-pack-select" class="modern-select"><option>Nhẹ</option><option>Tối giản</option><option>Tắt</option></select></div> <div class="vm-row"><label class="vm-label" for="med-chime-select">Chuông nhắc thuốc:</label><select id="med-chime-select" class="modern-select"><option>Nhẹ nhàng</option><option>Tươi sáng</option><option>Im lặng</option></select></div> <div class="vm-row"><label class="vm-label" for="vibration-level-select">Mức rung:</label><select id="vibration-level-select" class="modern-select"><option>Tắt</option><option>Nhẹ</option><option>Mạnh</option></select></div> <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tìm: "am thanh", "rung", "vibration"</p></div> <div class="vm-subsection"><h4 class="vm-subtitle">✨ Mức độ chuyển động</h4> <div class="vm-row"><label class="vm-label" for="animation-level-select">Animation:</label><select id="animation-level-select" class="modern-select"><option>Đầy đủ</option><option>Tinh tế</option><option>Tắt</option></select></div> <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tôn trọng prefers-reduced-motion. Tự giảm trên máy yếu.<br/>Tìm: "chuyen dong", "animation"</p></div></div></fieldset></div>`, 1);
-function dv(e) {
-  var t = uv(), n = d(rt(t), 2), i = d(y(n), 4), a = d(y(i), 2), s = d(y(a), 2), r = d(y(s), 4), l = d(y(r)), o = y(l);
+var dv = /* @__PURE__ */ D(`<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Nhân vật &amp; Giọng</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section"><legend>🎭 Tính cách &amp; Quy tắc của Jarvis</legend> <div style="display: flex" class="u-19bf5e30"><div><label class="field-label" for="persona-identity-input">Danh tính mặc định (dùng khi phiên không có System Instruction):</label> <textarea id="persona-identity-input" rows="2" class="modern-textarea" placeholder="Bạn là Jarvis AI - trợ lý thông minh, chuẩn xác và thân thiện."></textarea></div> <div><label class="field-label" for="persona-tone-input">Phong cách &amp; cách xưng hô:</label> <textarea id="persona-tone-input" rows="2" class="modern-textarea" placeholder="Ví dụ: Xưng 'tôi' - gọi 'anh', trả lời ngắn gọn, đi thẳng vào ý chính, hạn chế lan man."></textarea></div> <div style="display: flex" class="u-c0340b43"><label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-rule-time" checked=""/> ⏱️ Luôn nhắc mốc thời gian thực tế (tránh tính sai tuổi/năm)</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-rule-privacy" checked=""/> 🔒 Không tự nhắc chuyện gia đình / đời tư khi không được hỏi</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-rule-thinking" checked=""/> 🧠 Buộc viết câu trả lời hoàn chỉnh sau khi suy luận</label> <label style="display: flex" class="u-c3ac8668"><input type="checkbox" id="persona-card-inject" checked=""/> 💉 Tự chèn thẻ tính cách ngắn vào đầu mỗi lượt chat (kể cả model local)</label></div> <div class="u-9f2997a4">Cấu hình này lưu vào backup JSON và đồng bộ Gist, không còn viết cứng trong source code.</div> <button id="btn-persona-reset" class="btn u-ad5b1cfb">🔄 Khôi phục mặc định</button></div></fieldset> <fieldset class="settings-group collapsible-section"><legend>🎭 Nhân vật &amp; Danh tính (Persona &amp; Identity)</legend> <div style="margin-bottom: 12px"><button id="btn-open-personas" class="btn primary" style="width: 100%" aria-label="Mở quản lý nhân vật">🎭 Quản lý nhân vật (tạo/sửa/xoá/chuyển đổi)</button> <p class="settings-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted)">Mỗi nhân vật có tên, avatar (emoji/ảnh), system prompt, giọng nói ưu tiên và các quy tắc. <strong>Ảnh avatar được nén và lưu cục bộ (IndexedDB), không đồng bộ qua Gist/backup.</strong> Chỉ định danh, prompt, giọng nói và quy tắc được đồng bộ. <br/>Tìm kiếm: "nhân vật", "persona", "tính cách", "avatar", "danh tính"</p> <div id="active-persona-display" style="margin-top: 10px; padding: 10px; background: var(--bg-card); border-radius: 8px; display: none"><strong>Đang hoạt động:</strong> <span id="active-persona-name"></span> <span id="active-persona-avatar" style="margin-left: 8px"></span></div></div></fieldset> <fieldset class="settings-group collapsible-section"><legend>🎤 Giọng &amp; Chuyển động (Voice &amp; Motion)</legend> <div class="voice-motion-panel"><div class="vm-subsection"><h4 class="vm-subtitle">🗣️ Giọng đọc TTS theo ngữ cảnh</h4> <div class="vm-grid"><div class="vm-field"><label class="vm-label" for="tts-voice-chat">Chat:</label><select id="tts-voice-chat" class="modern-select"></select><label class="vm-label" for="tts-speed-chat">Tốc độ:</label><input type="number" id="tts-speed-chat" class="modern-input" min="0.5" max="2.0" step="0.1" value="1.0"/></div> <div class="vm-field"><label class="vm-label" for="tts-voice-briefing">Bản tin:</label><select id="tts-voice-briefing" class="modern-select"></select><label class="vm-label" for="tts-speed-briefing">Tốc độ:</label><input type="number" id="tts-speed-briefing" class="modern-input" min="0.5" max="2.0" step="0.1" value="1.0"/></div> <div class="vm-field"><label class="vm-label" for="tts-voice-translate">Phiên dịch:</label><select id="tts-voice-translate" class="modern-select"></select><label class="vm-label" for="tts-speed-translate">Tốc độ:</label><input type="number" id="tts-speed-translate" class="modern-input" min="0.5" max="2.0" step="0.1" value="1.0"/></div></div> <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tìm: "giong doc", "toc do", "tts voice"</p></div> <div class="vm-subsection"><h4 class="vm-subtitle">🔔 Âm thanh &amp; Rung</h4> <div class="vm-row"><label class="vm-checkbox-label"><input type="checkbox" id="send-sound-enabled" checked=""/> 🔊 Âm thanh gửi tin nhắn</label></div> <div class="vm-row"><label class="vm-label" for="sound-pack-select">Gói âm thanh:</label><select id="sound-pack-select" class="modern-select"><option>Nhẹ</option><option>Tối giản</option><option>Tắt</option></select></div> <div class="vm-row"><label class="vm-label" for="med-chime-select">Chuông nhắc thuốc:</label><select id="med-chime-select" class="modern-select"><option>Nhẹ nhàng</option><option>Tươi sáng</option><option>Im lặng</option></select></div> <div class="vm-row"><label class="vm-label" for="vibration-level-select">Mức rung:</label><select id="vibration-level-select" class="modern-select"><option>Tắt</option><option>Nhẹ</option><option>Mạnh</option></select></div> <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tìm: "am thanh", "rung", "vibration"</p></div> <div class="vm-subsection"><h4 class="vm-subtitle">✨ Mức độ chuyển động</h4> <div class="vm-row"><label class="vm-label" for="animation-level-select">Animation:</label><select id="animation-level-select" class="modern-select"><option>Đầy đủ</option><option>Tinh tế</option><option>Tắt</option></select></div> <p class="settings-hint" style="font-size: 0.8rem; margin-top: 8px">Tôn trọng prefers-reduced-motion. Tự giảm trên máy yếu.<br/>Tìm: "chuyen dong", "animation"</p></div></div></fieldset></div>`, 1);
+function uv(e) {
+  var t = dv(), n = u(rt(t), 2), i = u(y(n), 4), a = u(y(i), 2), s = u(y(a), 2), r = u(y(s), 4), l = u(y(r)), o = y(l);
   o.value = o.__value = "light";
-  var c = d(o);
+  var c = u(o);
   c.value = c.__value = "minimal";
-  var u = d(c);
-  u.value = u.__value = "none", _(l), _(r);
-  var h = d(r, 2), f = d(y(h)), m = y(f);
+  var d = u(c);
+  d.value = d.__value = "none", _(l), _(r);
+  var h = u(r, 2), f = u(y(h)), m = y(f);
   m.value = m.__value = "gentle";
-  var b = d(m);
+  var b = u(m);
   b.value = b.__value = "bright";
-  var k = d(b);
+  var k = u(b);
   k.value = k.__value = "silent", _(f), _(h);
-  var v = d(h, 2), w = d(y(v)), S = y(w);
+  var v = u(h, 2), w = u(y(v)), S = y(w);
   S.value = S.__value = "off";
-  var C = d(S);
-  C.value = C.__value = "light";
-  var E = d(C);
-  E.value = E.__value = "strong", _(w), _(v), X(2), _(s);
-  var T = d(s, 2), P = d(y(T), 2), O = d(y(P)), N = y(O);
-  N.value = N.__value = "full";
-  var ne = d(N);
+  var $ = u(S);
+  $.value = $.__value = "light";
+  var M = u($);
+  M.value = M.__value = "strong", _(w), _(v), U(2), _(s);
+  var T = u(s, 2), A = u(y(T), 2), N = u(y(A)), B = y(N);
+  B.value = B.__value = "full";
+  var ne = u(B);
   ne.value = ne.__value = "subtle";
-  var ye = d(ne);
-  ye.value = ye.__value = "off", _(O), _(P), X(2), _(T), _(a), _(i), _(n), R(e, t);
+  var ye = u(ne);
+  ye.value = ye.__value = "off", _(N), _(A), U(2), _(T), _(a), _(i), _(n), R(e, t);
 }
 var vv = /* @__PURE__ */ D(`<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Giao diện</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section"><legend>🔤 Hiển thị tin nhắn</legend> <div style="display: flex; align-items: center; gap: 8px"><span style="flex: 0 0 auto; font-size: 0.9em">Cỡ chữ</span> <button id="btn-font-dec" class="btn" aria-label="Giảm cỡ chữ" style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px">−</button> <input type="range" id="chat-font-size-slider" min="14" max="20" step="1" value="16" style="flex: 1 1 auto; min-width: 0"/> <button id="btn-font-inc" class="btn" aria-label="Tăng cỡ chữ" style="flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border-radius: 10px">+</button> <span id="font-size-label" style="flex: 0 0 44px; text-align: center; font-weight: 600">16px</span></div> <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px"><span style="flex: 0 0 auto; font-size: 0.9em">Mật độ</span> <select id="reading-density" class="modern-select" style="flex: 1 1 auto; min-width: 0"><option>Thoải mái (mặc định)</option><option>Gọn</option></select> <button id="btn-font-reset" class="btn" style="flex: 0 0 auto; height: 38px; padding: 0 12px; border-radius: 10px; font-size: 0.85em">Đặt lại</button></div> <div style="margin-top: 14px"><span style="font-size: 0.9em; display: block; margin-bottom: 6px">Kiểu bong bóng</span> <div style="display: flex; gap: 8px; flex-wrap: wrap" id="bubble-style-group" role="group" aria-label="Kiểu bong bóng"><button type="button" class="btn bubble-style-option" data-bubble-style-option="default" aria-pressed="true" style="flex: 1 1 0; min-width: 96px; height: 44px; border-radius: 10px"><span style="
                     display: inline-block;
@@ -5154,10 +5154,10 @@ var vv = /* @__PURE__ */ D(`<div class="settings-category-page-header"><button t
               bảng màu Dynamic Color và thiết lập độ mờ/độ tối được đồng bộ. Trên mobile ≤768px chỉ phủ lớp tối, không
               blur thật để tiết kiệm GPU. Chọn "Theo ảnh nền" ở Theme Studio để áp dụng màu từ ảnh.</p></div></fieldset></div>`, 1);
 function pv(e) {
-  var t = vv(), n = d(rt(t), 2), i = y(n), a = d(y(i), 4), s = d(y(a), 2), r = y(s);
+  var t = vv(), n = u(rt(t), 2), i = y(n), a = u(y(i), 4), s = u(y(a), 2), r = y(s);
   r.value = r.__value = "comfortable";
-  var l = d(r);
-  l.value = l.__value = "compact", _(s), X(2), _(a), X(2), _(i), X(8), _(n), R(e, t);
+  var l = u(r);
+  l.value = l.__value = "compact", _(s), U(2), _(a), U(2), _(i), U(8), _(n), R(e, t);
 }
 var fv = /* @__PURE__ */ D(`<div class="settings-category-page-header"><button type="button" class="settings-back-btn" data-back-to="category-list" aria-label="Quay lại danh mục"><span class="settings-back-arrow">‹</span> <span>Model &amp; API Key</span></button></div> <div class="settings-category-page-content"><fieldset class="settings-group collapsible-section"><legend>🔑 10 Google API Keys</legend> <div class="api-keys-grid u-31a7911a" id="api-keys-container"></div> <div style="display: flex" class="u-67306efe"><button id="btn-save-keys" class="btn primary">💾 Lưu Cấu Hình</button> <button id="btn-check-keys" class="btn">🔍 Kiểm tra Keys</button> <button id="btn-check-duplicates" class="btn">👯 Kiểm tra Trùng</button> <span id="key-status-msg" class="u-6ca1df54"></span></div></fieldset> <div class="settings-group dp-section u-d1249007"><div class="dp-section-header u-2bf4e75a" style="display: flex" data-action="toggle-dp-section"><div><div class="dp-section-title">⚙️ Quản lý Provider &amp; Model động (không cần sửa code)</div> <div class="dp-section-desc">Thêm/sửa/xoá provider (NVIDIA, OpenRouter, Cohere, ...) và model tương ứng. Dữ liệu lưu localStorage,
                 đồng bộ qua Gist/backup. Google và Experiential Labs là built-in, không được xoá.</div></div> <span id="dp-toggle-icon" class="dp-toggle-icon u-75e42141">▼</span></div> <div id="dp-collapsible-content" class="dp-collapsible-content u-9d4c7be6"><div id="dp-status-msg" class="dp-status" role="status" aria-live="polite"></div> <div class="dp-block"><div class="dp-block-header"><span class="dp-block-title">🔧 Thêm / Sửa Provider</span></div> <div class="dp-form-group"><label class="dp-label" for="dp-provider-id">ID provider <span class="dp-hint">(ví dụ: openrouter)</span></label> <input type="text" id="dp-provider-id" class="modern-input" placeholder="openrouter"/></div> <div class="dp-form-group"><label class="dp-label" for="dp-provider-label">Nhãn hiển thị</label> <input type="text" id="dp-provider-label" class="modern-input" placeholder="OpenRouter"/></div> <div class="dp-form-group"><label class="dp-label" for="dp-provider-baseurl">Base URL</label> <input type="text" id="dp-provider-baseurl" class="modern-input" placeholder="https://openrouter.ai/api/v1"/></div> <div class="dp-form-group dp-row-inline"><div class="dp-form-half"><label class="dp-label" for="dp-provider-keycount">Số API Key (1-20)</label> <input type="number" id="dp-provider-keycount" class="modern-input" value="5" min="1" max="20"/></div> <div class="dp-form-half"><label class="dp-label" for="dp-provider-keyprefix">Key prefix</label> <input type="text" id="dp-provider-keyprefix" class="modern-input" placeholder="jarvis_provider_openrouter_api"/></div></div> <div class="dp-form-group"><span class="dp-label" id="dp-provider-keys-label">Danh sách Key</span> <div id="dp-provider-keys" class="dp-key-inputs" role="group" aria-labelledby="dp-provider-keys-label"></div> <div id="dp-provider-msg" class="dp-msg"></div></div> <div class="dp-actions dp-actions-stack"><button id="dp-save-provider" class="btn dp-btn-primary">Lưu provider</button> <button id="dp-clear-provider" class="btn dp-btn-secondary">Nhập lại</button></div></div> <div class="dp-block"><div class="dp-block-header"><span class="dp-block-title">🤖 Thêm / Sửa Model</span></div> <div class="dp-form-group"><label class="dp-label" for="dp-model-id">ID model</label> <input type="text" id="dp-model-id" class="modern-input" placeholder="nvidia/nemotron-3.5-lightning"/></div> <div class="dp-form-group"><label class="dp-label" for="dp-model-label">Nhãn model</label> <input type="text" id="dp-model-label" class="modern-input" placeholder="Nemotron Lightning"/></div> <div class="dp-form-group"><label class="dp-label" for="dp-model-provider">Provider</label> <select id="dp-model-provider" class="modern-select"></select></div> <div class="dp-form-group dp-row-inline"><div class="dp-form-half"><label class="dp-label" for="dp-model-maxin">Max input (context)</label> <input type="number" id="dp-model-maxin" class="modern-input" placeholder="ví dụ: 128000"/></div> <div class="dp-form-half"><label class="dp-label" for="dp-model-maxout">Max output</label> <input type="number" id="dp-model-maxout" class="modern-input" placeholder="ví dụ: 8192"/></div></div> <div id="dp-model-msg" class="dp-msg"></div> <div class="dp-actions dp-actions-stack"><button id="dp-save-model" class="btn dp-btn-primary">Lưu model</button> <button id="dp-clear-model" class="btn dp-btn-secondary">Nhập lại</button></div></div> <div class="dp-block dp-list-block"><div class="dp-block-header"><span class="dp-block-title">📋 Danh sách provider</span></div> <div class="dp-list-scroll" id="dp-provider-list-wrapper"><div id="dp-provider-list" class="dp-list"></div></div></div> <div class="dp-block dp-list-block"><div class="dp-block-header"><span class="dp-block-title">📋 Danh sách model</span></div> <div class="dp-list-scroll" id="dp-model-list-wrapper"><div id="dp-model-list" class="dp-list"></div></div> <div class="dp-list-footer"><button id="dp-rebuild-select" class="btn dp-btn-outline">🔄 Cập nhật dropdown model trong chat</button></div></div> <div class="dp-block dp-shared-keys-block"><div class="dp-block-header"><span class="dp-block-title">🔑 API Keys — OpenRouter · Experiential Labs · NVIDIA · Cohere</span></div> <div class="dp-form-group"><div class="settings-inline-row"><span class="field-label">🛰️ OpenRouter API Key (xoay tua):</span> <select id="openrouter-key-select-settings" class="modern-select"><option>🔄 Tự động xoay tua</option></select></div> <div class="api-keys-grid u-31a7911a" id="openrouter-keys-container"></div> <div style="display: flex" class="u-67306efe"><button id="btn-check-openrouter-keys" class="btn">🔍 Kiểm tra OpenRouter</button> <button id="btn-check-openrouter-duplicates" class="btn">👯 Kiểm tra Trùng</button> <span id="openrouter-key-status-msg" class="u-6ca1df54"></span></div></div> <div class="dp-form-group"><div class="settings-inline-row"><span class="field-label">⚡ Experiential Labs Key (xoay tua):</span> <select id="explabs-key-select-settings" class="modern-select"><option>🔄 Tự động xoay tua</option></select></div> <div class="api-keys-grid u-31a7911a" id="explabs-keys-container"></div> <div style="display: flex" class="u-67306efe"><button id="btn-check-explabs-duplicates" class="btn">👯 Kiểm tra Trùng</button> <span id="explabs-key-status-msg" class="u-6ca1df54"></span></div> <div class="u-390a1d8a">Dùng chung cho gpt-6-luna, gpt-6.2-astra:free, deepseek-v4.1-flash, qwen4-max:free và clef. Mỗi
@@ -5171,19 +5171,19 @@ var fv = /* @__PURE__ */ D(`<div class="settings-category-page-header"><button t
                   đếm riêng cho từng ô.</div></div></div></div></div> <fieldset class="settings-group collapsible-section"><legend>🔐 Mã hoá Key At-Rest (tuỳ chọn)</legend> <div style="display: flex" class="u-7ecd4568"><input type="password" id="keystore-passphrase-input" placeholder="Passphrase (để trống = không mã hoá)" class="modern-input u-9d7f4ef7"/> <button id="btn-set-passphrase" class="btn primary">🔐 Đặt Passphrase</button> <button id="btn-migrate-encrypted" class="btn">🔄 Migrate Plain→Encrypted</button> <button id="btn-clear-passphrase" class="btn danger">🗑️ Tắt Mã Hoá</button> <span id="keystore-status-msg" class="u-6ca1df54"></span></div> <p class="u-85baa836">Khi đặt passphrase, key sẽ được mã hoá AES-GCM (JVKS_) trong localStorage. Cần cùng passphrase trên mọi
             thiết bị để giải mã. Mất passphrase = mất key.</p></fieldset></div>`, 1);
 function hv(e) {
-  var t = fv(), n = d(rt(t), 2), i = d(y(n), 2), a = d(y(i), 2), s = d(y(a), 10), r = d(y(s), 2), l = y(r), o = d(y(l), 2), c = y(o);
-  c.value = c.__value = "auto", _(o), _(l), X(4), _(r);
-  var u = d(r, 2), h = y(u), f = d(y(h), 2), m = y(f);
-  m.value = m.__value = "auto", _(f), _(h), X(6), _(u);
-  var b = d(u, 2), k = y(b), v = d(y(k), 2), w = y(v);
-  w.value = w.__value = "auto", _(v), _(k), X(8), _(b);
-  var S = d(b, 2), C = y(S), E = d(y(C), 2), T = y(E);
-  T.value = T.__value = "auto", _(E), _(C), X(6), _(S), _(s), _(a), _(i), X(2), _(n), R(e, t);
+  var t = fv(), n = u(rt(t), 2), i = u(y(n), 2), a = u(y(i), 2), s = u(y(a), 10), r = u(y(s), 2), l = y(r), o = u(y(l), 2), c = y(o);
+  c.value = c.__value = "auto", _(o), _(l), U(4), _(r);
+  var d = u(r, 2), h = y(d), f = u(y(h), 2), m = y(f);
+  m.value = m.__value = "auto", _(f), _(h), U(6), _(d);
+  var b = u(d, 2), k = y(b), v = u(y(k), 2), w = y(v);
+  w.value = w.__value = "auto", _(v), _(k), U(8), _(b);
+  var S = u(b, 2), $ = y(S), M = u(y($), 2), T = y(M);
+  T.value = T.__value = "auto", _(M), _($), U(6), _(S), _(s), _(a), _(i), U(2), _(n), R(e, t);
 }
 var gv = /* @__PURE__ */ D('<div class="modal-header"><h3><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> Cài đặt Hệ thống</h3> <button class="close-btn icon-btn" aria-label="Đóng" title="Đóng">×</button></div> <div id="settings-shell-scroll-body" class="modal-scroll-body"><div class="settings-search-wrap"><input type="search" id="settings-search-input-shell" class="modern-input" placeholder="Tìm cài đặt (ví dụ: cỡ chữ, API key)…" aria-label="Tìm kiếm cài đặt" autocomplete="off"/> <div id="settings-search-empty-shell" class="settings-search-empty" role="status" aria-live="polite" style="display: none">Không tìm thấy</div></div> <div id="settings-category-list-shell" class="settings-category-list"><!></div> <div id="settings-shell-pages-slot"></div></div>', 1);
 function bv(e) {
-  var t = gv(), n = d(rt(t), 2), i = d(y(n), 2), a = y(i);
-  oo(a, {}), _(i), X(2), _(n), R(e, t);
+  var t = gv(), n = u(rt(t), 2), i = u(y(n), 2), a = y(i);
+  oo(a, {}), _(i), U(2), _(n), R(e, t);
 }
 var mv = /* @__PURE__ */ D('<button type="button"> </button>'), _v = /* @__PURE__ */ D('<div class="modal-header"><div style="display: flex" class="u-5f9774bd"><h3 class="u-3c822929">🧠 Kho Tri Thức Cá Nhân &amp; RAG Studio</h3> <span class="badge u-cca7f48b">gemini-embedding-2</span></div> <button class="close-btn icon-btn" aria-label="Đóng">×</button></div> <div class="rag-tabs-header"></div> <div id="rag-modal-pane-slot" class="rag-modal-body u-1f5eb5ca" style="display: flex"></div>', 1);
 function yv(e, t) {
@@ -5208,159 +5208,167 @@ function yv(e, t) {
   ];
   let i = /* @__PURE__ */ te("memory");
   function a(o) {
-    var c, u;
-    I(i, o, !0), (c = window.JarvisRAGKnowledgeModal) === null || c === void 0 || (u = c.switchRagTab) === null || u === void 0 || u.call(c, o);
+    var c, d;
+    I(i, o, !0), (c = window.JarvisRAGKnowledgeModal) === null || c === void 0 || (d = c.switchRagTab) === null || d === void 0 || d.call(c, o);
   }
   function s(o) {
     var c;
-    const u = (c = o.detail) === null || c === void 0 ? void 0 : c.tab;
-    u && n.some((h) => h.id === u) && I(i, u, !0);
+    const d = (c = o.detail) === null || c === void 0 ? void 0 : c.tab;
+    d && n.some((h) => h.id === d) && I(i, d, !0);
   }
   He(() => (window.addEventListener("jarvis-rag-tab-changed", s), () => window.removeEventListener("jarvis-rag-tab-changed", s)));
-  var r = _v(), l = d(rt(r), 2);
+  var r = _v(), l = u(rt(r), 2);
   Qt(l, 21, () => n, Ql, (o, c) => {
-    var u = mv();
+    var d = mv();
     let h;
-    var f = ke(u, !0);
+    var f = ke(d, !0);
     Te(() => {
-      h = $t(u, 1, "rag-tab-btn", null, h, { active: p(i) === p(c).id }), We(u, "data-tab", p(c).id), We(u, "id", `rag-tab-${p(c).id}`), ge(f, p(c).label);
-    }), H("click", u, () => a(p(c).id)), R(o, u);
-  }), _(l), X(2), R(e, r), hn();
+      h = $t(d, 1, "rag-tab-btn", null, h, { active: p(i) === p(c).id }), We(d, "data-tab", p(c).id), We(d, "id", `rag-tab-${p(c).id}`), ge(f, p(c).label);
+    }), H("click", d, () => a(p(c).id)), R(o, d);
+  }), _(l), U(2), R(e, r), hn();
 }
 _n(["click"]);
 var wv = /* @__PURE__ */ D(`<div class="tts-header-bar"><div class="tts-header-title"><div class="tts-header-icon">🎙️</div> <div><div style="display: flex" class="u-32004eee"><span>Gemini TTS Studio Pro</span> <div class="tts-header-badges"><span class="tts-badge tts-badge-mp3">⚡ Xuất MP3 &amp; WAV</span> <span class="tts-badge tts-badge-voices">20+ Giọng đọc</span></div></div> <div class="u-2ab2e94b">Phòng thu AI cao cấp: Đơn thoại &amp; Podcast Đối thoại A/B • Cảm xúc • Phương ngữ</div></div></div> <button id="btn-close-tts-studio" class="close-btn icon-btn" title="Đóng Studio" aria-label="Đóng Studio">×</button></div> <div class="tts-mobile-nav" id="tts-mobile-tabs"><button type="button" class="tts-mobile-nav-btn active" data-tab="editor" id="tts-tab-btn-editor">✍️ Soạn thảo</button> <button type="button" class="tts-mobile-nav-btn" data-tab="settings" id="tts-tab-btn-settings">⚙️ Cấu hình &amp; Giọng</button> <button type="button" class="tts-mobile-nav-btn" data-tab="history" id="tts-tab-btn-history">📜 Lịch sử (<span id="tts-mobile-hist-count">0</span>)</button></div> <div class="tts-layout-body"><div id="tts-col-settings" style="display: flex" class="u-d3ce733c"><div class="tts-card"><div class="tts-card-title"><span>🎭 Chế độ phòng thu</span></div> <div class="tts-mode-pill-group"><button type="button" id="tts-mode-single-btn" class="tts-mode-pill active">👤 Đơn thoại</button> <button type="button" id="tts-mode-dialogue-btn" class="tts-mode-pill">👥 Hội thoại A/B</button></div> <div class="tts-field-group"><label class="tts-field-label" for="tts-model-select">Mô hình AI:</label> <select id="tts-model-select" class="tts-select"><option selected="">gemini-3.8-flash-lite-tts (Khuyên dùng - Nhanh &amp; Ổn định)</option><option>gemini-3.8-flash-tts (Chuẩn Studio)</option></select></div> <div class="tts-field-group"><label class="tts-field-label" for="tts-key-strategy-select">Chiến lược API Keys:</label> <select id="tts-key-strategy-select" class="tts-select"><option selected="">🔄 Tự động xoay 10 Keys Jarvis AI (Failover)</option><option>Key 1</option><option>Key 2</option><option>Key 3</option><option>Key 4</option><option>Key 5</option><option>Key 6</option><option>Key 7</option><option>Key 8</option><option>Key 9</option><option>Key 10</option></select> <span id="tts-key-count-info" class="u-3e8cd11f"></span></div></div> <div class="tts-card"><div class="tts-card-title"><span>🎙️ Giọng đọc &amp; Phong cách</span></div> <div class="tts-field-group"><label class="tts-field-label" for="tts-lang-select">Ngôn ngữ:</label> <select id="tts-lang-select" class="tts-select"><option selected="">🇻🇳 Tiếng Việt</option><option>🇺🇸 English (US)</option><option>🇬🇧 English (UK)</option><option>🇦🇺 English (Australia)</option><option>🇯🇵 Japanese</option><option>🇰🇷 Korean</option><option>🇫🇷 French</option><option>🇩🇪 German</option><option>🇨🇳 Chinese</option></select></div> <div class="tts-field-group" id="tts-dialect-group"><label class="tts-field-label" for="tts-dialect-select">Phương ngữ / Vùng miền:</label> <select id="tts-dialect-select" class="tts-select"><option selected="">Giọng Miền Nam (Sài Gòn truyền cảm)</option><option>Giọng Miền Bắc (Hà Nội chuẩn)</option><option>Giọng Miền Trung (Huế / Đà Nẵng)</option><option>Giọng Phát thanh toàn quốc chuẩn</option></select></div> <div id="tts-single-voice-panel" class="tts-field-group"><label class="tts-field-label" for="tts-voice-select">Giọng đọc đơn thoại:</label> <select id="tts-voice-select" class="tts-select"><option selected="">Charon - Nam trầm ấm, phát thanh viên</option></select></div> <div id="tts-dialogue-voice-panel" style="display: none" class="u-19bf5e30"><div class="tts-field-group"><label class="tts-field-label" for="tts-voice-a">Người nói A (<code>A:</code> hoặc <code>[A]:</code>):</label> <select id="tts-voice-a" class="tts-select"><option selected="">Charon (Nam trầm ấm, Host podcast)</option><option>Puck (Nam tươi vui)</option><option>Fenrir (Nam sôi nổi)</option><option>Enceladus (Nam học thuật)</option><option>Aoede (Nữ truyền cảm)</option><option>Kore (Nữ dịu dàng)</option><option>Leda (Nữ tươi sáng)</option></select></div> <div class="tts-field-group"><label class="tts-field-label" for="tts-voice-b">Người nói B (<code>B:</code> hoặc <code>[B]:</code>):</label> <select id="tts-voice-b" class="tts-select"><option selected="">Aoede (Nữ truyền cảm, Khách mời)</option><option>Kore (Nữ dịu dàng)</option><option>Leda (Nữ tươi sáng)</option><option>Zephyr (Nữ nhẹ nhàng)</option><option>Charon (Nam trầm ấm)</option><option>Puck (Nam dí dỏm)</option></select></div></div> <div class="tts-field-group"><label class="tts-field-label" for="tts-style-select">Sắc thái biểu cảm:</label> <select id="tts-style-select" class="tts-select"><option selected="">Tự nhiên, trò chuyện gần gũi</option><option>Bản tin truyền hình / Thời sự</option><option>Kể chuyện / Sách nói cảm xúc</option><option>Podcast tâm sự / Thư giãn</option><option>Hào hứng / Giới thiệu sản phẩm</option><option>Thì thầm thư giãn (Whisper)</option><option>Nghiêm túc / Thuyết trình học thuật</option></select></div> <div class="tts-field-group"><label class="tts-field-label" for="tts-speed-select">Tốc độ đọc:</label> <select id="tts-speed-select" class="tts-select"><option>0.85x - Chậm rãi, khoan thai</option><option selected="">1.0x - Vừa phải, tự nhiên chuẩn</option><option>1.15x - Nhanh nhẹn, linh hoạt</option><option>1.3x - Nhanh, dứt khoát</option><option>1.5x - Rất nhanh</option></select></div></div></div> <div id="tts-col-editor" style="display: flex" class="u-d3ce733c"><div class="tts-card"><div class="tts-card-title"><span>✍️ Kịch bản âm thanh</span> <div class="tts-chip-group"><button type="button" class="tts-chip-btn" id="tts-preset-news">📰 Bản tin</button> <button type="button" class="tts-chip-btn" id="tts-preset-story">📖 Kể chuyện</button> <button type="button" class="tts-chip-btn" id="tts-preset-ads">📢 Quảng cáo</button> <button type="button" class="tts-chip-btn" id="tts-preset-podcast">🎙️ Podcast A/B</button> <button type="button" class="tts-chip-btn u-efb496cd" id="tts-clear-btn">🧹 Xóa</button></div></div> <div><div class="u-5bcdec02">💡 Chèn thẻ cảm xúc &amp; nhịp điệu (Đặt con trỏ và bấm để chèn):</div> <div class="tts-expr-toolbar"><button type="button" class="tts-expr-btn" data-tag="&lt;whisper>">🤫 &lt;whisper&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;chuckle>">😄 &lt;chuckle&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;sigh>">😮‍💨 &lt;sigh&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;gasp>">😲 &lt;gasp&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;shout>">🗣️ &lt;shout&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;pause duration='1s'/>">⏸️ &lt;pause&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;emphasis>">✨ &lt;emphasis&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;cheerful>">😊 &lt;cheerful&gt;</button> <button type="button" class="tts-expr-btn" data-tag="&lt;sad>">😔 &lt;sad&gt;</button></div></div> <textarea id="tts-editor-input" class="tts-editor-textarea" placeholder="Nhập hoặc dán văn bản cần đọc vào đây... (Hoặc bấm '🎙️ Studio' trên tin nhắn của Jarvis để đưa nội dung vào ngay!)"></textarea> <div class="tts-stats-bar"><div style="display: flex" class="u-c132a7ca"><span>Ký tự: <strong id="tts-stat-chars">0</strong></span> <span>Từ: <strong id="tts-stat-words">0</strong></span> <span>Ước lượng: <strong id="tts-stat-est-time">0:00</strong></span></div> <span id="tts-stat-mode-badge" class="u-0bdd5a39">👤 Chế độ: Đơn thoại</span></div> <div id="tts-progress-box" class="tts-progress-box"><div style="display: flex" class="u-934612bd"><span id="tts-progress-status" class="u-ed5e0dc2">Đang khởi tạo...</span> <span id="tts-progress-percent">0%</span></div> <div class="tts-progress-track"><div id="tts-progress-fill" class="tts-progress-fill"></div></div></div> <button id="btn-generate-audio" class="btn primary u-311fa757" style="display: flex">⚡ Tạo Âm Thanh Gemini</button></div> <div id="tts-player-deck" class="tts-player-deck"><div class="tts-card-title"><div style="display: flex" class="u-5f9774bd"><span>🎵 Bàn phát &amp; Xuất âm thanh</span> <span id="tts-audio-specs-badge" class="u-c117ecdf">MP3 96kbps • 24kHz</span></div></div> <canvas id="tts-visualizer-canvas" class="tts-visualizer"></canvas> <div class="tts-audio-controls"><audio id="tts-audio-element" controls="" class="u-9d7f4ef7"></audio> <select id="tts-playback-speed-select" class="tts-select u-d260ae2c" title="Tốc độ phát"><option>0.75x</option><option selected="">1.0x</option><option>1.25x</option><option>1.5x</option><option>2.0x</option></select></div> <div class="tts-dl-group"><button id="btn-download-mp3" class="tts-btn-mp3" title="Tải tệp âm thanh định dạng MP3 nhỏ gọn, tiết kiệm dung lượng">📥 Tải .MP3 (Nhẹ &amp; Tối ưu) <span id="tts-mp3-size-tag" class="u-9be878f4"></span></button> <button id="btn-download-wav" class="tts-btn-wav" title="Tải tệp định dạng WAV gốc không nén">📥 Tải .WAV (Gốc) <span id="tts-wav-size-tag" class="u-cb137363"></span></button></div></div></div> <div id="tts-col-history" class="tts-card"><div class="tts-card-title"><span>📜 Thư viện âm thanh đã tạo (<span id="tts-history-count">0</span>)</span> <button id="btn-clear-tts-history" class="btn u-9de990b8" title="Xóa toàn bộ lịch sử">🗑️ Xóa hết</button></div> <div id="tts-history-container" class="tts-history-list"><i id="tts-history-empty" class="u-dd1f434d">Chưa có bản ghi âm thanh nào được lưu.</i></div></div></div>`, 1);
 function kv(e) {
-  var t = wv(), n = d(rt(t), 4), i = y(n), a = y(i), s = d(y(a), 4), r = d(y(s), 2), l = y(r);
+  var t = wv(), n = u(rt(t), 4), i = y(n), a = y(i), s = u(y(a), 4), r = u(y(s), 2), l = y(r);
   l.value = l.__value = "gemini-3.8-flash-lite-tts";
-  var o = d(l);
+  var o = u(l);
   o.value = o.__value = "gemini-3.8-flash-tts", _(r), _(s);
-  var c = d(s, 2), u = d(y(c), 2), h = y(u);
+  var c = u(s, 2), d = u(y(c), 2), h = y(d);
   h.value = h.__value = "auto";
-  var f = d(h);
+  var f = u(h);
   f.value = f.__value = "1";
-  var m = d(f);
+  var m = u(f);
   m.value = m.__value = "2";
-  var b = d(m);
+  var b = u(m);
   b.value = b.__value = "3";
-  var k = d(b);
+  var k = u(b);
   k.value = k.__value = "4";
-  var v = d(k);
+  var v = u(k);
   v.value = v.__value = "5";
-  var w = d(v);
+  var w = u(v);
   w.value = w.__value = "6";
-  var S = d(w);
+  var S = u(w);
   S.value = S.__value = "7";
-  var C = d(S);
-  C.value = C.__value = "8";
-  var E = d(C);
-  E.value = E.__value = "9";
-  var T = d(E);
-  T.value = T.__value = "10", _(u), X(2), _(c), _(a);
-  var P = d(a, 2), O = d(y(P), 2), N = d(y(O), 2), ne = y(N);
+  var $ = u(S);
+  $.value = $.__value = "8";
+  var M = u($);
+  M.value = M.__value = "9";
+  var T = u(M);
+  T.value = T.__value = "10", _(d), U(2), _(c), _(a);
+  var A = u(a, 2), N = u(y(A), 2), B = u(y(N), 2), ne = y(B);
   ne.value = ne.__value = "vi";
-  var ye = d(ne);
+  var ye = u(ne);
   ye.value = ye.__value = "en-US";
-  var be = d(ye);
+  var be = u(ye);
   be.value = be.__value = "en-GB";
-  var we = d(be);
+  var we = u(be);
   we.value = we.__value = "en-AU";
-  var ee = d(we);
+  var ee = u(we);
   ee.value = ee.__value = "ja-JP";
-  var se = d(ee);
+  var se = u(ee);
   se.value = se.__value = "ko-KR";
-  var Ee = d(se);
+  var Ee = u(se);
   Ee.value = Ee.__value = "fr-FR";
-  var $e = d(Ee);
+  var $e = u(Ee);
   $e.value = $e.__value = "de-DE";
-  var Xe = d($e);
-  Xe.value = Xe.__value = "zh-CN", _(N), _(O);
-  var dt = d(O, 2), Pe = d(y(dt), 2), me = y(Pe);
+  var Xe = u($e);
+  Xe.value = Xe.__value = "zh-CN", _(B), _(N);
+  var ut = u(N, 2), Pe = u(y(ut), 2), me = y(Pe);
   me.value = me.__value = "Nam chuẩn Sài Gòn";
-  var lt = d(me);
+  var lt = u(me);
   lt.value = lt.__value = "Bắc chuẩn Hà Nội";
-  var vt = d(lt);
+  var vt = u(lt);
   vt.value = vt.__value = "Trung Huế - Đà Nẵng";
-  var xt = d(vt);
-  xt.value = xt.__value = "Phát thanh toàn quốc", _(Pe), _(dt);
-  var ot = d(dt, 2), It = d(y(ot), 2), gt = y(It);
+  var xt = u(vt);
+  xt.value = xt.__value = "Phát thanh toàn quốc", _(Pe), _(ut);
+  var ot = u(ut, 2), It = u(y(ot), 2), gt = y(It);
   gt.value = gt.__value = "Charon", _(It), _(ot);
-  var Lt = d(ot, 2), L = y(Lt), q = d(y(L), 2), re = y(q);
+  var Lt = u(ot, 2), L = y(Lt), q = u(y(L), 2), re = y(q);
   re.value = re.__value = "Charon";
-  var J = d(re);
+  var J = u(re);
   J.value = J.__value = "Puck";
-  var W = d(J);
+  var W = u(J);
   W.value = W.__value = "Fenrir";
-  var Y = d(W);
+  var Y = u(W);
   Y.value = Y.__value = "Enceladus";
-  var Ie = d(Y);
+  var Ie = u(Y);
   Ie.value = Ie.__value = "Aoede";
-  var A = d(Ie);
-  A.value = A.__value = "Kore";
-  var G = d(A);
+  var P = u(Ie);
+  P.value = P.__value = "Kore";
+  var G = u(P);
   G.value = G.__value = "Leda", _(q), _(L);
-  var z = d(L, 2), xe = d(y(z), 2), qe = y(xe);
+  var z = u(L, 2), xe = u(y(z), 2), qe = y(xe);
   qe.value = qe.__value = "Aoede";
-  var Ne = d(qe);
+  var Ne = u(qe);
   Ne.value = Ne.__value = "Kore";
-  var je = d(Ne);
+  var je = u(Ne);
   je.value = je.__value = "Leda";
-  var Je = d(je);
+  var Je = u(je);
   Je.value = Je.__value = "Zephyr";
-  var Qe = d(Je);
+  var Qe = u(Je);
   Qe.value = Qe.__value = "Charon";
-  var Ye = d(Qe);
+  var Ye = u(Qe);
   Ye.value = Ye.__value = "Puck", _(xe), _(z), _(Lt);
-  var bt = d(Lt, 2), at = d(y(bt), 2), mt = y(at);
+  var bt = u(Lt, 2), at = u(y(bt), 2), mt = y(at);
   mt.value = mt.__value = "Tự nhiên, gần gũi";
-  var x = d(mt);
+  var x = u(mt);
   x.value = x.__value = "Truyền hình, thời sự chuyên nghiệp";
-  var M = d(x);
-  M.value = M.__value = "Kể chuyện, audiobook truyền cảm";
-  var j = d(M);
+  var E = u(x);
+  E.value = E.__value = "Kể chuyện, audiobook truyền cảm";
+  var j = u(E);
   j.value = j.__value = "Podcast chill, tâm sự đêm muộn";
-  var F = d(j);
+  var F = u(j);
   F.value = F.__value = "Hào hứng, quảng cáo cuốn hút";
-  var Q = d(F);
+  var Q = u(F);
   Q.value = Q.__value = "Thì thầm thư giãn, ASMR";
-  var pe = d(Q);
+  var pe = u(Q);
   pe.value = pe.__value = "Nghiêm túc, trang trọng, học thuật", _(at), _(bt);
-  var Ce = d(bt, 2), Nt = d(y(Ce), 2), Ze = y(Nt);
+  var Ce = u(bt, 2), Nt = u(y(Ce), 2), Ze = y(Nt);
   Ze.value = Ze.__value = "chậm rãi, khoan thai";
-  var et = d(Ze);
+  var et = u(Ze);
   et.value = et.__value = "vừa phải, tự nhiên";
-  var pt = d(et);
+  var pt = u(et);
   pt.value = pt.__value = "nhanh nhẹn, linh hoạt";
-  var fe = d(pt);
+  var fe = u(pt);
   fe.value = fe.__value = "nhanh, dứt khoát";
-  var Be = d(fe);
-  Be.value = Be.__value = "rất nhanh, tổng kết ngắn", _(Nt), _(Ce), _(P), _(i);
-  var _t = d(i, 2), Z = d(y(_t), 2), Se = d(y(Z), 4), Oe = d(y(Se), 2), Bt = y(Oe);
+  var Be = u(fe);
+  Be.value = Be.__value = "rất nhanh, tổng kết ngắn", _(Nt), _(Ce), _(A), _(i);
+  var _t = u(i, 2), Z = u(y(_t), 2), Se = u(y(Z), 4), Oe = u(y(Se), 2), Bt = y(Oe);
   Bt.value = Bt.__value = "0.75";
-  var St = d(Bt);
+  var St = u(Bt);
   St.value = St.__value = "1";
-  var En = d(St);
+  var En = u(St);
   En.value = En.__value = "1.25";
-  var sn = d(En);
+  var sn = u(En);
   sn.value = sn.__value = "1.5";
-  var zn = d(sn);
-  zn.value = zn.__value = "2", _(Oe), _(Se), X(2), _(Z), _(_t), X(2), _(n), R(e, t);
+  var zn = u(sn);
+  zn.value = zn.__value = "2", _(Oe), _(Se), U(2), _(Z), _(_t), U(2), _(n), R(e, t);
 }
-var xv = /* @__PURE__ */ D('<div class="max-form-box"><div class="max-form-header"><h3 id="max-form-title">➕ Thêm thuốc vào Tủ</h3> <button id="btn-close-max-form" class="max-med-close-btn" aria-label="Đóng">×</button></div> <div class="max-form-body"><div class="max-field"><label for="max-input-name">Tên thuốc / Thực phẩm chức năng <span class="u-9841d46c">*</span></label> <input type="text" id="max-input-name" class="modern-input" placeholder="Ví dụ: Panadol Extra, Vitamin C, Omega-3..."/> <div class="max-quick-chips" id="max-name-chips"><span class="max-chip" data-name="Panadol Extra">Panadol</span> <span class="max-chip" data-name="Vitamin C 500mg">Vitamin C</span> <span class="max-chip" data-name="Omega 3 Dầu cá">Omega 3</span> <span class="max-chip" data-name="Canxi D3">Canxi</span> <span class="max-chip" data-name="Men vi sinh Bio">Men vi sinh</span> <span class="max-chip" data-name="Glucosamine">Khớp</span> <span class="max-chip" data-name="Thuốc huyết áp">Huyết áp</span></div></div> <div class="max-field"><span class="max-field-label svelte-1fkw1fn" id="max-type-label">Dạng thuốc</span> <div class="max-type-grid" id="max-type-selector" role="group" aria-labelledby="max-type-label"><div class="max-type-opt active" data-type="pill" data-icon="💊"><span class="type-icon">💊</span> <span class="type-name">Viên nén</span></div> <div class="max-type-opt" data-type="capsule" data-icon="💊"><span class="type-icon">💊</span> <span class="type-name">Viên nang</span></div> <div class="max-type-opt" data-type="liquid" data-icon="🧴"><span class="type-icon">🧴</span> <span class="type-name">Siro / Nước</span></div> <div class="max-type-opt" data-type="injection" data-icon="💉"><span class="type-icon">💉</span> <span class="type-name">Tiêm</span></div> <div class="max-type-opt" data-type="drop" data-icon="💧"><span class="type-icon">💧</span> <span class="type-name">Nhỏ mắt</span></div> <div class="max-type-opt" data-type="powder" data-icon="🧂"><span class="type-icon">🧂</span> <span class="type-name">Gói bột</span></div></div></div> <div class="max-field"><label for="max-input-dosage">Liều lượng mỗi lần</label> <input type="text" id="max-input-dosage" class="modern-input" placeholder="Ví dụ: 1 viên, 2 viên, 5ml, 1 gói..." value="1 viên"/> <div class="max-quick-chips" id="max-dosage-chips"><span class="max-chip" data-dose="1 viên">1 viên</span> <span class="max-chip" data-dose="2 viên">2 viên</span> <span class="max-chip" data-dose="1/2 viên">1/2 viên</span> <span class="max-chip" data-dose="5ml">5ml</span> <span class="max-chip" data-dose="10ml">10ml</span> <span class="max-chip" data-dose="1 gói">1 gói</span></div></div> <div class="max-field"><span class="max-field-label svelte-1fkw1fn" id="max-time-label">Giờ nhắc uống thuốc trong ngày (chọn 1 hoặc nhiều)</span> <div class="max-time-quick-grid" role="group" aria-labelledby="max-time-label"><button type="button" class="max-time-chip" data-time="08:00">🌅 Sáng (08:00)</button> <button type="button" class="max-time-chip" data-time="12:00">☀️ Trưa (12:00)</button> <button type="button" class="max-time-chip" data-time="17:30">🌇 Chiều (17:30)</button> <button type="button" class="max-time-chip" data-time="20:30">🌙 Tối (20:30)</button></div> <div class="max-selected-times-wrap"><span class="u-99d030e8">Các giờ đã chọn:</span> <div id="max-selected-times-list" class="max-selected-times-list"></div></div> <div style="display: flex" class="u-8c7572aa"><input type="time" id="max-custom-time-picker" class="modern-input u-40160d1b"/> <button type="button" id="btn-add-custom-time" class="btn secondary u-1787c269">+ Thêm giờ</button></div></div> <div class="max-field"><label for="max-select-meal">Thời điểm uống</label> <select id="max-select-meal" class="modern-select"><option selected="">🍽️ Sau bữa ăn (30 phút)</option><option>⏰ Trước bữa ăn (30 phút)</option><option>🥗 Trong bữa ăn</option><option>⚡ Khi bụng đói</option><option>🌙 Trước khi đi ngủ</option><option>✨ Bất kỳ lúc nào</option></select></div> <div class="max-field"><label for="max-input-notes">Ghi chú thêm</label> <input type="text" id="max-input-notes" class="modern-input" placeholder="Ví dụ: Uống với nhiều nước ấm, để ngăn mát..."/></div></div> <div class="max-form-footer"><button type="button" id="btn-cancel-max-form" class="btn secondary">Hủy bỏ</button> <button type="button" id="btn-save-max-med" class="btn primary">💾 Lưu vào Tủ thuốc</button></div></div>'), Sv = /* @__PURE__ */ D('<div class="max-med-container"><div class="max-med-header"><div class="max-med-brand"><div class="max-mascot-avatar">🐶</div> <div><div class="max-med-title">Max Care • Nhắc Uống Thuốc</div> <div class="max-med-subtitle" id="max-mascot-speech">Gâu Gâu! Max cùng bạn chăm sóc sức khỏe mỗi ngày!</div></div></div> <button id="btn-close-max-med" class="max-med-close-btn" title="Đóng" aria-label="Đóng">×</button></div> <div class="max-progress-card"><div class="max-progress-info"><span class="max-progress-text" id="max-progress-text">Hôm nay: Đã uống 0/0 liều</span> <span class="max-progress-percent" id="max-progress-percent">0%</span></div> <div class="max-progress-bar-bg"><div class="max-progress-bar-fill u-1f162046" id="max-progress-bar-fill"></div></div></div> <div class="max-nav-tabs"><button class="max-nav-tab active" data-tab="today">📅 Hôm nay</button> <button class="max-nav-tab" data-tab="cabinet">💊 Tủ thuốc</button> <button class="max-nav-tab" data-tab="history">📊 Lịch sử</button></div> <div id="max-tab-view-today" class="max-tab-content active"><div id="max-today-list" class="max-timeline-wrap"></div></div> <div id="max-tab-view-cabinet" class="max-tab-content"><div class="max-cabinet-actions"><button id="btn-add-new-med" class="max-btn-action primary">➕ Thêm thuốc mới</button> <button id="btn-test-notification" class="max-btn-action secondary" title="Kiểm tra âm báo và rung mẫu">🔔 Thử chuông Max (3s)</button></div> <div id="max-cabinet-list" class="max-cabinet-grid"></div></div> <div id="max-tab-view-history" class="max-tab-content"><div class="max-history-header"><div class="max-history-stat-box"><div class="max-stat-val" id="max-history-total-taken">0</div> <div class="max-stat-lbl">Lần đã uống</div></div> <div class="max-history-stat-box"><div class="max-stat-val" id="max-history-streak">0 ngày</div> <div class="max-stat-lbl">Chuỗi duy trì</div></div> <button id="btn-clear-med-history" class="max-btn-clear" title="Xóa lịch sử">🗑️ Xóa lịch sử</button></div> <div id="max-history-list" class="max-history-timeline"></div></div></div>');
+var xv = /* @__PURE__ */ D('<div class="max-form-box"><div class="max-form-header"><h3 id="max-form-title">➕ Thêm thuốc vào Tủ</h3> <button id="btn-close-max-form" class="max-med-close-btn" aria-label="Đóng">×</button></div> <div class="max-form-body"><div class="max-field"><label for="max-input-name">Tên thuốc / Thực phẩm chức năng <span class="u-9841d46c">*</span></label> <input type="text" id="max-input-name" class="modern-input" placeholder="Ví dụ: Panadol Extra, Vitamin C, Omega-3..."/> <div class="max-quick-chips" id="max-name-chips"><span class="max-chip" data-name="Panadol Extra">Panadol</span> <span class="max-chip" data-name="Vitamin C 500mg">Vitamin C</span> <span class="max-chip" data-name="Omega 3 Dầu cá">Omega 3</span> <span class="max-chip" data-name="Canxi D3">Canxi</span> <span class="max-chip" data-name="Men vi sinh Bio">Men vi sinh</span> <span class="max-chip" data-name="Glucosamine">Khớp</span> <span class="max-chip" data-name="Thuốc huyết áp">Huyết áp</span></div></div> <div class="max-field"><span class="max-field-label svelte-1fkw1fn" id="max-type-label">Dạng thuốc</span> <div class="max-type-grid" id="max-type-selector" role="group" aria-labelledby="max-type-label"><div class="max-type-opt active" data-type="pill" data-icon="💊"><span class="type-icon">💊</span> <span class="type-name">Viên nén</span></div> <div class="max-type-opt" data-type="capsule" data-icon="💊"><span class="type-icon">💊</span> <span class="type-name">Viên nang</span></div> <div class="max-type-opt" data-type="liquid" data-icon="🧴"><span class="type-icon">🧴</span> <span class="type-name">Siro / Nước</span></div> <div class="max-type-opt" data-type="injection" data-icon="💉"><span class="type-icon">💉</span> <span class="type-name">Tiêm</span></div> <div class="max-type-opt" data-type="drop" data-icon="💧"><span class="type-icon">💧</span> <span class="type-name">Nhỏ mắt</span></div> <div class="max-type-opt" data-type="powder" data-icon="🧂"><span class="type-icon">🧂</span> <span class="type-name">Gói bột</span></div></div></div> <div class="max-field"><label for="max-input-dosage">Liều lượng mỗi lần</label> <input type="text" id="max-input-dosage" class="modern-input" placeholder="Ví dụ: 1 viên, 2 viên, 5ml, 1 gói..." value="1 viên"/> <div class="max-quick-chips" id="max-dosage-chips"><span class="max-chip" data-dose="1 viên">1 viên</span> <span class="max-chip" data-dose="2 viên">2 viên</span> <span class="max-chip" data-dose="1/2 viên">1/2 viên</span> <span class="max-chip" data-dose="5ml">5ml</span> <span class="max-chip" data-dose="10ml">10ml</span> <span class="max-chip" data-dose="1 gói">1 gói</span></div></div> <div class="max-field"><span class="max-field-label svelte-1fkw1fn" id="max-time-label">Giờ nhắc uống thuốc trong ngày (chọn 1 hoặc nhiều)</span> <div class="max-time-quick-grid" role="group" aria-labelledby="max-time-label"><button type="button" class="max-time-chip" data-time="08:00">🌅 Sáng (08:00)</button> <button type="button" class="max-time-chip" data-time="12:00">☀️ Trưa (12:00)</button> <button type="button" class="max-time-chip" data-time="17:30">🌇 Chiều (17:30)</button> <button type="button" class="max-time-chip" data-time="20:30">🌙 Tối (20:30)</button></div> <div class="max-selected-times-wrap"><span class="u-99d030e8">Các giờ đã chọn:</span> <div id="max-selected-times-list" class="max-selected-times-list"></div></div> <div style="display: flex" class="u-8c7572aa"><input type="time" id="max-custom-time-picker" class="modern-input u-40160d1b"/> <button type="button" id="btn-add-custom-time" class="btn secondary u-1787c269">+ Thêm giờ</button></div></div> <div class="max-field"><label for="max-select-recurrence">Chu kỳ nhắc thuốc</label> <select id="max-select-recurrence" class="modern-select"><option selected="">Hằng ngày</option><option>Mỗi N ngày</option><option>Theo thứ trong tuần</option><option>Một lần duy nhất</option></select> <div id="max-recurrence-once" class="max-recurrence-panel" style="display: none"><label for="max-input-once-date">Ngày uống (một lần)</label> <input type="date" id="max-input-once-date" class="modern-input"/></div> <div id="max-recurrence-interval" class="max-recurrence-panel" style="display: none"><div class="max-recurrence-row"><div><label for="max-input-interval-days">Mỗi bao nhiêu ngày?</label> <input type="number" id="max-input-interval-days" class="modern-input" min="1" step="1" value="2"/></div> <div><label for="max-input-interval-start">Bắt đầu từ ngày</label> <input type="date" id="max-input-interval-start" class="modern-input"/></div></div></div> <div id="max-recurrence-weekdays" class="max-recurrence-panel" style="display: none"><span class="max-field-label svelte-1fkw1fn" id="max-weekdays-label">Chọn các thứ trong tuần</span> <div class="max-weekday-row" role="group" aria-labelledby="max-weekdays-label"><button type="button" class="max-weekday-chip" data-weekday="1">T2</button> <button type="button" class="max-weekday-chip" data-weekday="2">T3</button> <button type="button" class="max-weekday-chip" data-weekday="3">T4</button> <button type="button" class="max-weekday-chip" data-weekday="4">T5</button> <button type="button" class="max-weekday-chip" data-weekday="5">T6</button> <button type="button" class="max-weekday-chip" data-weekday="6">T7</button> <button type="button" class="max-weekday-chip" data-weekday="7">CN</button></div></div></div> <div class="max-field"><label for="max-select-meal">Thời điểm uống</label> <select id="max-select-meal" class="modern-select"><option selected="">🍽️ Sau bữa ăn (30 phút)</option><option>⏰ Trước bữa ăn (30 phút)</option><option>🥗 Trong bữa ăn</option><option>⚡ Khi bụng đói</option><option>🌙 Trước khi đi ngủ</option><option>✨ Bất kỳ lúc nào</option></select></div> <div class="max-field"><label for="max-input-notes">Ghi chú thêm</label> <input type="text" id="max-input-notes" class="modern-input" placeholder="Ví dụ: Uống với nhiều nước ấm, để ngăn mát..."/></div></div> <div class="max-form-footer"><button type="button" id="btn-cancel-max-form" class="btn secondary">Hủy bỏ</button> <button type="button" id="btn-save-max-med" class="btn primary">💾 Lưu vào Tủ thuốc</button></div></div>'), Sv = /* @__PURE__ */ D('<div class="max-med-container"><div class="max-med-header"><div class="max-med-brand"><div class="max-mascot-avatar">🐶</div> <div><div class="max-med-title">Max Care • Nhắc Uống Thuốc</div> <div class="max-med-subtitle" id="max-mascot-speech">Gâu Gâu! Max cùng bạn chăm sóc sức khỏe mỗi ngày!</div></div></div> <button id="btn-close-max-med" class="max-med-close-btn" title="Đóng" aria-label="Đóng">×</button></div> <div class="max-progress-card"><div class="max-progress-info"><span class="max-progress-text" id="max-progress-text">Hôm nay: Đã uống 0/0 liều</span> <span class="max-progress-percent" id="max-progress-percent">0%</span></div> <div class="max-progress-bar-bg"><div class="max-progress-bar-fill u-1f162046" id="max-progress-bar-fill"></div></div></div> <div class="max-nav-tabs"><button class="max-nav-tab active" data-tab="today">📅 Hôm nay</button> <button class="max-nav-tab" data-tab="cabinet">💊 Tủ thuốc</button> <button class="max-nav-tab" data-tab="history">📊 Lịch sử</button></div> <div id="max-tab-view-today" class="max-tab-content active"><div id="max-today-list" class="max-timeline-wrap"></div></div> <div id="max-tab-view-cabinet" class="max-tab-content"><div class="max-cabinet-actions"><button id="btn-add-new-med" class="max-btn-action primary">➕ Thêm thuốc mới</button> <button id="btn-test-notification" class="max-btn-action secondary" title="Kiểm tra âm báo và rung mẫu">🔔 Thử chuông Max (3s)</button></div> <div id="max-cabinet-list" class="max-cabinet-grid"></div></div> <div id="max-tab-view-history" class="max-tab-content"><div class="max-history-header"><div class="max-history-stat-box"><div class="max-stat-val" id="max-history-total-taken">0</div> <div class="max-stat-lbl">Lần đã uống</div></div> <div class="max-history-stat-box"><div class="max-stat-val" id="max-history-streak">0 ngày</div> <div class="max-stat-lbl">Chuỗi duy trì</div></div> <button id="btn-clear-med-history" class="max-btn-clear" title="Xóa lịch sử">🗑️ Xóa lịch sử</button></div> <div id="max-history-list" class="max-history-timeline"></div></div></div>');
 function Or(e, t) {
-  let n = qu(t, "part", 3, "main");
+  let n = qd(t, "part", 3, "main");
   var i = ma(), a = rt(i), s = (l) => {
-    var o = xv(), c = d(y(o), 2), u = d(y(c), 8), h = d(y(u), 2), f = y(h);
-    f.value = f.__value = "Sau bữa ăn (30 phút) 🍽️";
-    var m = d(f);
-    m.value = m.__value = "Trước bữa ăn (30 phút) ⏰";
-    var b = d(m);
-    b.value = b.__value = "Trong bữa ăn 🥗";
-    var k = d(b);
-    k.value = k.__value = "Khi bụng đói ⚡";
-    var v = d(k);
-    v.value = v.__value = "Trước khi đi ngủ 🌙";
-    var w = d(v);
-    w.value = w.__value = "Bất kỳ lúc nào ✨", _(h), _(u), X(2), _(c), X(2), _(o), R(l, o);
+    var o = xv(), c = u(y(o), 2), d = u(y(c), 8), h = u(y(d), 2), f = y(h);
+    f.value = f.__value = "daily";
+    var m = u(f);
+    m.value = m.__value = "interval";
+    var b = u(m);
+    b.value = b.__value = "weekdays";
+    var k = u(b);
+    k.value = k.__value = "once", _(h), U(6), _(d);
+    var v = u(d, 2), w = u(y(v), 2), S = y(w);
+    S.value = S.__value = "Sau bữa ăn (30 phút) 🍽️";
+    var $ = u(S);
+    $.value = $.__value = "Trước bữa ăn (30 phút) ⏰";
+    var M = u($);
+    M.value = M.__value = "Trong bữa ăn 🥗";
+    var T = u(M);
+    T.value = T.__value = "Khi bụng đói ⚡";
+    var A = u(T);
+    A.value = A.__value = "Trước khi đi ngủ 🌙";
+    var N = u(A);
+    N.value = N.__value = "Bất kỳ lúc nào ✨", _(w), _(v), U(2), _(c), U(2), _(o), R(l, o);
   }, r = (l) => {
     var o = Sv();
     R(l, o);
@@ -5377,25 +5385,25 @@ var Tv = /* @__PURE__ */ D(`<div class="modal-header"><h3 style="display: flex" 
           bao giờ lo mất hay đè dữ liệu của máy nào!</li></ol></details></div>`, 1);
 function Mv(e) {
   var t = Tv();
-  X(2), R(e, t);
+  U(2), R(e, t);
 }
 var Ev = /* @__PURE__ */ D('<div id="translate-guest-half" class="translate-half translate-guest-half"><div class="translate-bar"><div class="translate-lang-badge"><span class="u-607b5942">🗣️</span> <select id="translate-guest-lang-select" class="translate-lang-select"><option selected="">🇺🇸 English (US)</option></select></div> <button id="btn-toggle-flip-guest" class="translate-tool-btn" title="Xoay ngược / Thuận chiều hiển thị" aria-label="Xoay ngược hoặc thuận chiều hiển thị">🔄</button></div> <div class="translate-display"><div id="translate-guest-main-text" class="translate-text-main">Tap the button and start speaking...</div> <div id="translate-guest-trans-text" class="translate-text-sub"></div> <div id="translate-guest-status" class="translate-status-pill">🟢 Ready for conversation</div></div> <div class="translate-mic-zone"><button id="btn-translate-guest-mic" class="translate-mic-btn" title="Guest: Tap to Speak / Dành cho Khách" aria-label="Micro dành cho khách">🎙️</button> <div id="translate-guest-meter" class="translate-audio-meter"><div class="meter-bar"></div></div></div></div> <div class="translate-divider"><div style="display: flex" class="u-09fe1948"><select id="translate-model-select" class="translate-model-select" title="Chọn mô hình dịch"><option selected="">🚀 Gemini 4 Live (Khuyên dùng - Mới nhất)</option><option>⚡ Gemini 3.8 Live (Cực mượt)</option><option>🎧 Gemini Live 1</option><option>🧪 Gemini 3.5 Live (Bản thử nghiệm)</option></select> <span id="translate-active-model-tag" class="translate-model-tag">⚡ Chuẩn bị...</span></div> <button id="btn-close-live-translate" class="translate-close-btn">✕ Đóng</button></div> <div id="translate-user-half" class="translate-half translate-user-half"><div class="translate-bar"><div class="translate-lang-badge"><span class="u-607b5942">🇻🇳</span> <span class="u-f13ee910">Tiếng Việt</span></div></div> <div class="translate-display"><div id="translate-user-main-text" class="translate-text-main">Bấm nút micro để nói tiếng Việt...</div> <div id="translate-user-trans-text" class="translate-text-sub"></div> <div id="translate-user-status" class="translate-status-pill">🟢 Đang chờ bạn nói</div></div> <div class="translate-mic-zone"><button id="btn-translate-user-mic" class="translate-mic-btn" title="Bấm để nói tiếng Việt" aria-label="Micro nói tiếng Việt">🎙️</button> <div id="translate-user-meter" class="translate-audio-meter"><div class="meter-bar"></div></div></div></div>', 1);
 function $v(e) {
-  var t = Ev(), n = rt(t), i = y(n), a = y(i), s = d(y(a), 2), r = y(s);
-  r.value = r.__value = "en", _(s), _(a), X(2), _(i), X(4), _(n);
-  var l = d(n, 2), o = y(l), c = y(o), u = y(c);
-  u.value = u.__value = "models/gemini-4-live";
-  var h = d(u);
+  var t = Ev(), n = rt(t), i = y(n), a = y(i), s = u(y(a), 2), r = y(s);
+  r.value = r.__value = "en", _(s), _(a), U(2), _(i), U(4), _(n);
+  var l = u(n, 2), o = y(l), c = y(o), d = y(c);
+  d.value = d.__value = "models/gemini-4-live";
+  var h = u(d);
   h.value = h.__value = "models/gemini-3.8-live";
-  var f = d(h);
+  var f = u(h);
   f.value = f.__value = "models/gemini-live-1";
-  var m = d(f);
-  m.value = m.__value = "models/gemini-3.5-live-translate-preview", _(c), X(2), _(o), X(2), _(l), X(2), R(e, t);
+  var m = u(f);
+  m.value = m.__value = "models/gemini-3.5-live-translate-preview", _(c), U(2), _(o), U(2), _(l), U(2), R(e, t);
 }
 var Cv = /* @__PURE__ */ D('<div class="modal-header u-93ff08a3" style="display: flex"><div style="display: flex" class="u-39e4ebae"><span class="u-39ad7956">🌅</span> <div><h3 class="u-1e69f978">Bản Tin Ngày Mới · Jarvis AI</h3> <div id="briefing-date-label" class="u-42442642">Đang tải...</div></div></div> <button id="btn-close-briefing" class="close-btn icon-btn u-22dae221" title="Đóng" aria-label="Đóng">×</button></div> <div class="modal-scroll-body u-40d2ff18" style="display: flex"><div style="display: flex" class="u-81bdf818"><div style="display: flex" class="u-ca43976a"><button id="btn-speak-briefing" class="btn primary u-af9e794a"><span>🔊 Nghe bản tin (Jarvis TTS)</span></button> <button id="btn-refresh-briefing" class="btn u-5a768e8e" title="Cập nhật lại tin tức mới nhất hôm nay"><span>🔄 Làm mới</span></button></div> <div style="display: flex" class="u-1c1a2431"><button id="btn-copy-briefing" class="btn u-696eacb0" title="Sao chép toàn bộ bản tin"><span>📋 Copy</span></button> <button id="btn-discuss-briefing" class="btn u-b723f370" title="Đưa vào ô chat để trao đổi sâu hơn"><span>💬 Thảo luận tiếp</span></button></div></div> <div style="display: flex" class="u-2497737e"><div style="display: flex" class="u-5ef8c3f3"><span>📍</span> <span class="u-e8cecc4d">Vị trí dự báo:</span> <strong id="briefing-location-label" class="u-ed5e0dc2">Đang xác định...</strong></div> <div style="display: flex" class="u-5ef8c3f3"><button type="button" id="btn-change-location" class="btn u-c165d0e2" title="Nhập thành phố của bạn">✏️ Đổi thành phố</button> <button type="button" id="btn-gps-location" class="btn u-f97d794d" title="Tự động lấy toạ độ GPS chính xác">🎯 Định vị GPS</button></div></div> <div id="briefing-loading-state" style="display: none" class="u-3005680c"><div class="pulse-dot u-86cbeaf9"></div> <div class="u-b5122d09">Jarvis đang tổng hợp dữ liệu ngày mới...</div> <div id="briefing-loading-status" class="u-9dde02f0">Đang đối chiếu thời tiết &amp; tin tức công nghệ...</div></div> <div id="briefing-content-body" class="briefing-content markdown-body u-a775ff8d"></div></div>', 1);
 function Av(e) {
   var t = Cv();
-  X(2), R(e, t);
+  U(2), R(e, t);
 }
 var co = class {
   constructor() {
@@ -5512,9 +5520,9 @@ function uo(e) {
     }
     return h;
   }
-  const u = c();
+  const d = c();
   if (n < t.length) throw new Error("Biểu thức còn dư");
-  return u;
+  return d;
 }
 function vo(e = {}) {
   const t = new co();
@@ -5661,7 +5669,7 @@ async function fo(e = {}) {
     answer: "Thiếu tool registry",
     steps: []
   };
-  const o = typeof i.list == "function" ? i.list() : [], c = r || Xs(o), u = [];
+  const o = typeof i.list == "function" ? i.list() : [], c = r || Xs(o), d = [];
   let h = [
     ...l,
     `Nhiệm vụ: ${t}`,
@@ -5676,15 +5684,15 @@ ${h}`;
     try {
       v = await n(k);
     } catch (T) {
-      return u.push({
+      return d.push({
         step: b,
         tool: null,
         ok: !1,
         result: `LLM lỗi: ${(T == null ? void 0 : T.message) || T}`
-      }), s == null || s(u[u.length - 1], { goal: t }), {
+      }), s == null || s(d[d.length - 1], { goal: t }), {
         done: !1,
         answer: "LLM lỗi",
-        steps: u
+        steps: d
       };
     }
     const w = po(v);
@@ -5693,7 +5701,7 @@ ${h}`;
 (Cố vấn) Phản hồi trước không phải JSON hợp lệ. Hãy trả JSON thuần.`, f >= 2) return {
         done: !1,
         answer: "LLM không trả JSON hợp lệ sau khi nhắc nhở",
-        steps: u,
+        steps: d,
         rawReply: v
       };
       continue;
@@ -5701,44 +5709,44 @@ ${h}`;
     if (w.action === "final" || w.action !== "tool" && w.answer) {
       var m;
       const T = (m = w.answer) !== null && m !== void 0 ? m : "";
-      return u.push({
+      return d.push({
         step: b,
         tool: null,
         ok: !0,
         result: T,
         final: !0
-      }), s == null || s(u[u.length - 1], { goal: t }), {
+      }), s == null || s(d[d.length - 1], { goal: t }), {
         done: !0,
         answer: T,
-        steps: u
+        steps: d
       };
     }
     const S = w.name;
     if (!S) return {
       done: !1,
       answer: "JSON không có tên tool",
-      steps: u
+      steps: d
     };
-    const C = await i.execute(S, w.arguments || {});
-    f = C.ok ? 0 : f + 1;
-    const E = {
+    const $ = await i.execute(S, w.arguments || {});
+    f = $.ok ? 0 : f + 1;
+    const M = {
       step: b,
       tool: S,
       args: w.arguments || {},
-      ok: !!C.ok,
-      result: C.ok ? C.result : C.error
+      ok: !!$.ok,
+      result: $.ok ? $.result : $.error
     };
-    if (u.push(E), s == null || s(E, { goal: t }), h += `
-Kết quả công cụ [${S}]: ${JSON.stringify(C).slice(0, 4e3)}`, f >= 3) return {
+    if (d.push(M), s == null || s(M, { goal: t }), h += `
+Kết quả công cụ [${S}]: ${JSON.stringify($).slice(0, 4e3)}`, f >= 3) return {
       done: !1,
       answer: "3 công cụ lỗi liên tiếp, dừng sớm",
-      steps: u
+      steps: d
     };
   }
   return {
     done: !1,
     answer: `Vượt quá ${a} bước mà chưa kết luận`,
-    steps: u
+    steps: d
   };
 }
 typeof window != "undefined" && (window.JarvisAgent = {
@@ -5811,19 +5819,19 @@ typeof window != "undefined" && (window.JarvisMcpTools = {
 });
 function Rr(e) {
   const t = e != null ? e : document.getElementById("svelte-root");
-  return t ? Ae(ad, { target: t }) : null;
+  return t ? Ae(au, { target: t }) : null;
 }
 function Kr(e) {
   const t = e != null ? e : document.getElementById("composer-root");
-  return t ? Ae(kd, { target: t }) : null;
+  return t ? Ae(ku, { target: t }) : null;
 }
 function qr(e) {
   const t = e != null ? e : document.getElementById("sidebar-root");
-  return t ? Ae(Fd, { target: t }) : null;
+  return t ? Ae(Fu, { target: t }) : null;
 }
 function Gr(e) {
   const t = e != null ? e : document.getElementById("chat-view-root");
-  return t ? Ae(Zd, { target: t }) : null;
+  return t ? Ae(Zu, { target: t }) : null;
 }
 function Lv(e) {
   const t = e != null ? e : document.getElementById("settings-category-list");
@@ -5854,8 +5862,8 @@ function Ga(e) {
     o && (o.id = "settings-search-empty");
     const c = t.querySelector("#settings-shell-pages-slot");
     if (c) {
-      const u = t.querySelector("#settings-shell-scroll-body");
-      if (u) for (const h of a) u.append(h);
+      const d = t.querySelector("#settings-shell-scroll-body");
+      if (d) for (const h of a) d.append(h);
       i == null || i.remove(), c.remove();
     }
     return s;
@@ -5949,7 +5957,7 @@ function Hr(e) {
   const n = t.innerHTML;
   try {
     t.replaceChildren();
-    const l = Ae(dv, { target: t });
+    const l = Ae(uv, { target: t });
     t.dataset.svelteSettingsPersonaVoice = "1";
     try {
       var i, a;
@@ -6025,7 +6033,7 @@ function za(e) {
     const l = Array.from(i.children);
     t.replaceChildren(), (s = n.querySelector(":scope > .modal-header")) === null || s === void 0 || s.remove(), (r = n.querySelector(":scope > .rag-tabs-header")) === null || r === void 0 || r.remove(), i.remove();
     const o = Ae(yv, { target: t }), c = t.querySelector("#rag-modal-pane-slot");
-    return c && l.forEach((u) => c.append(u)), t.dataset.svelteRagKnowledgeModal = "1", o;
+    return c && l.forEach((d) => c.append(d)), t.dataset.svelteRagKnowledgeModal = "1", o;
   } catch (l) {
     return t.innerHTML = a, console.error("[SvelteIsland] RagKnowledgeModal mount failed:", l), null;
   }
@@ -6109,7 +6117,7 @@ function Xa(e) {
 function jr(e) {
   const t = e != null ? e : document.getElementById("side-panel-root");
   if (!t) return null;
-  const n = Ae(qd, { target: t });
+  const n = Ae(qu, { target: t });
   let i = Me.state.rightPanelOpen;
   const a = (s = !1) => {
     const r = Me.state.rightPanelOpen, l = () => {
@@ -6120,7 +6128,7 @@ function jr(e) {
       if (c && typeof c.run == "function") try {
         c.run(l);
         return;
-      } catch (u) {
+      } catch (d) {
       }
     }
     l();
@@ -6137,7 +6145,7 @@ if (typeof window != "undefined") {
     };
     i.addEventListener("click", () => Me.toggleRightPanel()), lo(a), a();
   };
-  jd(), window.__jarvisIslandReady = !1, window.appConfirm = (i) => Pr("confirm", String(i != null ? i : "")).then((a) => a === !0), window.appPrompt = (i, a) => Pr("prompt", String(i != null ? i : ""), a).then((s) => typeof s == "string" ? s : null), window.JarvisUI = {
+  ju(), window.__jarvisIslandReady = !1, window.appConfirm = (i) => Pr("confirm", String(i != null ? i : "")).then((a) => a === !0), window.appPrompt = (i, a) => Pr("prompt", String(i != null ? i : ""), a).then((s) => typeof s == "string" ? s : null), window.JarvisUI = {
     toggleRightPanel: () => Me.toggleRightPanel(),
     setRightPanelOpen: (i) => Me.setRightPanelOpen(i),
     setRightPanelWidth: (i) => Me.setRightPanelWidth(i),
@@ -6145,7 +6153,7 @@ if (typeof window != "undefined") {
     setComposerSending: (i) => Me.setComposerSending(i),
     pushAgentTrace: (i) => Me.pushAgentTrace(i),
     clearAgentTrace: () => Me.clearAgentTrace(),
-    getSnapshot: () => bd()
+    getSnapshot: () => bu()
   }, window.mountJarvisIsland = Rr, window.mountJarvisComposer = Kr, window.mountJarvisSidePanel = jr, window.mountJarvisSidebar = qr, window.mountJarvisChatView = Gr, window.mountJarvisSettingsNav = Lv, window.mountJarvisSettingsShell = Ga, window.mountJarvisSettingsTools = Ha, window.mountJarvisSettingsChatLive = Nv, window.mountJarvisSettingsMemoryData = Da, window.mountJarvisSettingsSystem = ja, window.mountJarvisSettingsPersonaVoice = Hr, window.mountJarvisSettingsAppearance = Ja, window.mountJarvisSettingsModelApiKey = Dr, window.mountJarvisRagKnowledgeModal = za, window.mountJarvisTtsStudioModal = Va, window.mountJarvisMedicationModal = Wa, window.mountJarvisSyncModal = Fa, window.mountJarvisTranslateModal = Ua, window.mountJarvisBriefingModal = Xa;
   const e = vo({
     ragSearch: (i, a) => {
