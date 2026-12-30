@@ -10,7 +10,7 @@
   const $ = id => document.getElementById(id);
   const ls = window.ls || localStorage;
   const MODEL = 'sensenova-u1.6-lite';
-  const DEFAULT_BASE = 'https://token.sensenova.ai/v1';
+  const DEFAULT_BASE = 'https://concac.cc.cd/sensenova/v1'; // web qua proxy Altare, SenseNova chan CORS
   const ASPECTS = [
     { id: '1:1', label: '1:1 (1024²)', size: '1024x1024' },
     { id: '9:16', label: '9:16 (576×1024)', size: '576x1024' },
