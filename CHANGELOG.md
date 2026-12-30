@@ -1,3 +1,22 @@
+## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức thành nút tròn thứ 4
+
+- **Thay đổi**: Gỡ hẳn bảng chọn màu nhãn phiên (`Màu nhãn`) khỏi sidebar cùng module xử lý
+  `js/color-tags.js`, các lời gọi `initColorTags()`/`updateColorPickerUI()` và CSS `.color-row`/
+  `.color-chip-btn`/`.color-picker-row` (dữ liệu `session.color` đã lưu vẫn giữ nguyên, không
+  migration, vẫn hiển thị dấu `●` trong danh sách phiên). Bỏ nút rộng `Kho tri thức` trong sidebar,
+  thêm nút tròn thứ 4 cùng hàng 3 nút cuối sidebar (Gist xanh, Thuốc hồng, Cài đặt xanh lá giữ
+  nguyên), icon sách `#i-book`, cùng kích thước/nền gradient tím, vẫn mở cùng dialog
+  `window.openKnowledgeModal()`. Cập nhật baseline visual sidebar.
+- **File**: `src/svelte-island/Sidebar.svelte`, `js/color-tags.js` (xoá),
+  `test/refactored-modules.test.js` (xoá), `js/app.js`, `js/session-manager.js`, `index.html`,
+  `types/legacy-globals.d.ts`, `css/style.css`, `css/medication.css`,
+  `assets/vendor/jarvis-svelte.js` (build island); cập nhật `boicanhduan.json`, `motaduan.json`,
+  `summary.md`; đồng bộ Android assets.
+- **Kiểm chứng**: `npm test` 487/487 (55 file), `npm run typecheck` 0 lỗi/cảnh báo,
+  `npm run build:island`, `npm run sync-assets`/`check-assets`, `npm run check-map`, Playwright
+  visual sidebar cập nhật baseline và pass; 2 baseline chat/composer lệch do font/emoji môi trường
+  (không phải thay đổi sidebar).
+
 ## 2026-12-29 — UI slice 3: chat frame Gemini-like (user bubble right, AI flat, floating composer)
 
 - **Thay đổi**: Làm mới khung chat theo Google Gemini: tin nhắn người dùng là bong bóng bo tròn bên

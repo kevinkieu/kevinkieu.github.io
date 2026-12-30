@@ -500,9 +500,6 @@ if (btnStopHf)
 const btnSendHf = $('btn-send-hands-free');
 if (btnSendHf) btnSendHf.onclick = () => appCommitAndSendHandsFree();
 
-// --- COLOR TAGS CONTROLLER ---
-initColorTags();
-
 // [Quản lý Key Quota Tracker đã được chuyển sang js/quota.js]
 
 window.selectKeySlotQuick = slotIndex => {
@@ -790,7 +787,6 @@ if (typeof showToast !== 'undefined') window.showToast = showToast;
 if (typeof deobfuscateKey !== 'undefined') window.deobfuscateKey = deobfuscateKey;
 if (typeof stripThinkingForCopy !== 'undefined') window.stripThinkingForCopy = stripThinkingForCopy;
 if (typeof getSessionApiKey !== 'undefined') window.getSessionApiKey = getSessionApiKey;
-if (typeof updateColorPickerUI !== 'undefined') window.updateColorPickerUI = updateColorPickerUI;
 // Expose helpers/state that were left module-private after the GĐ5-6 split but are
 // still referenced by classic scripts (send-pipeline.js, hands-free.js, message-tts.js).
 const exposeState = (name, get, set) =>

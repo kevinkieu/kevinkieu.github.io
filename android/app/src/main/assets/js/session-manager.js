@@ -596,7 +596,6 @@ async function switchSessImpl(id, seq = ++__switchSeq) {
     if (window.JarvisRAG && typeof window.JarvisRAG.updateRagUI === 'function') {
       window.JarvisRAG.updateRagUI(isRag);
     }
-    updateColorPickerUI();
   }
 
   if (DOM.chat) DOM.chat.innerHTML = '';
@@ -767,7 +766,6 @@ function renderSel() {
   // Wave 3B: khi Svelte session store đã cài, Sidebar.svelte tự render danh sách phiên
   // và số tin nhắn reactive; không ghi đè DOM của island nữa.
   if (window.__jarvisSessionStore) {
-    updateColorPickerUI();
     return;
   }
   const q = (window.sessionFilter || '').trim().toLowerCase();
@@ -804,7 +802,6 @@ function renderSel() {
       ? ` • 🔒 Ghim Key ${apiKeys.indexOf(curS.assignedApiKey) + 1}`
       : '';
   $('session-msg-count').innerText = `${chatHistory.length} tin nhắn${kInfo}`;
-  updateColorPickerUI();
 }
 
 if (typeof tryAutoNameSession !== 'undefined') window.tryAutoNameSession = tryAutoNameSession;
