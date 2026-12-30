@@ -1,3 +1,20 @@
+## 2026-12-30 — Fix modal Tạo ảnh chữ trắng trên trắng (theme light)
+
+- **Nguyên nhân**: `css/image-gen.css` dùng biến không tồn tại `--text`/`--input-bg` nên mọi theme
+  rơi vào fallback (`#fff` chữ, nền gần trắng) → chữ trắng trên trắng ở light theme, nhãn tỷ lệ
+  9:16/16:9/2K vô hình.
+- **Fix**: đổi sang token thật của design system (có ở cả 4 theme light/dark/amoled/sepia +
+  theme-packs): `--text-main` (chữ dialog/prompt/nút tỷ lệ/close), `--bg-input` (nền prompt + nút tỷ
+  lệ), `--bg-hover` + `--border-strong` (hover nút tỷ lệ), `--primary-container` (nút đang chọn),
+  `--danger`/`--danger-bg` (báo lỗi), `--border` cho viền/spinner; thêm `::placeholder` màu
+  `--text-muted`.
+- **Kiểm chứng trực quan** (Playwright, light + dark): prompt chữ `rgb(15,23,42)` trên
+  `rgb(245,248,253)`; nút tỷ lệ chưa chọn chữ `rgb(15,23,42)`; dark: chữ `rgb(241,245,249)` trên
+  `rgb(11,17,36)`; nút đang chọn `--primary` trên `--primary-container`. Screenshot cả 2 theme OK.
+- **Kiểm tra**: thêm test token vào `test/image-gen.test.js` (cấm `--text`/`--input-bg`, bắt buộc
+  `--text-main`/`--bg-input`/`--primary-container`); `npm test` 521 pass, `build:web`,
+  `sync-assets`, `check-assets`, `check-models`, `check-map`, `check-bundle` pass.
+
 ## 2026-12-30 — Tạo ảnh SenseNova: ảnh tham chiếu, size 2K, watermark=false
 
 - **Ảnh tham chiếu**: modal Tạo ảnh thêm nút "📎 Thêm ảnh tham chiếu" (chọn nhiều PNG/JPEG/WebP, tối
