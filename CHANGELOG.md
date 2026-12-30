@@ -24,6 +24,47 @@
   `assets/vendor/jarvis-svelte.js` (rebuild island).
 - **Verify**: `npm run test:e2e e2e/smoke.spec.js` → 5/5 pass; `npm run typecheck` 0 errors.
 
+## 2026-12-30 — Chu kỳ nhắc thuốc đa dạng (một lần / hằng ngày / mỗi N ngày / theo thứ)
+
+- **Thay đổi**: Form thêm thuốc Max Care có thêm mục `Chu kỳ nhắc thuốc`: `daily` (mặc định, giữ
+  nguyên hành vi và dữ liệu cũ không có `recurrenceType`), `once` (ngày + giờ, tự tắt sau khi reo),
+  `interval` (mỗi N ngày + ngày bắt đầu) và `weekdays` (chọn T2–CN). Logic thuần mới
+  `js/medication-recurrence.js` tính lần reo kế tiếp đúng qua biên tháng/năm/năm nhuận, lọc lịch hôm
+  nay + badge theo chu kỳ, và tạo tóm tắt lịch tiếng Việt trong tab Tủ thuốc. Native Android
+  `MedicationAlarmReceiver`/`MainActivity` tính lần reo kế tiếp theo cùng quy tắc khi đặt alarm, khi
+  reo và khi reschedule sau boot; thuốc `once` được set `active=false` sau khi reo và báo JS reload.
+  Form cập nhật ở cả `partials/medication.html` lẫn `MedicationModal.svelte` (kèm CSS).
+- **File**: `js/medication-recurrence.js` (mới), `js/medication.js`, `js/module-loader.js`,
+  `scripts/build-web.mjs`, `partials/medication.html`, `src/svelte-island/MedicationModal.svelte`,
+  `css/medication.css`, `android/.../MedicationAlarmReceiver.kt`, `android/.../MainActivity.kt`,
+  `test/medication-recurrence.test.js` (mới), `assets/vendor/jarvis-svelte.js` (build island); cập
+  nhật `boicanhduan.json`, `summary.md`; đồng bộ Android assets.
+- **Kiểm chứng**: `npm test` 510/510 (56 file, gồm 17 test mới cho next-occurrence/chu kỳ),
+  `npm run typecheck` 0 lỗi/cảnh báo, `npm run build:island`, `npm run sync-assets`/`check-assets`,
+  `npm run check-map`.
+
+## 2026-12-30 — Fix medication reminder 11:55 daily never notifies on Android
+
+- **Root cause**: `requestBatteryOptimizationExemption()` trong `MainActivity.kt` chỉ hiện toast
+  nhưng KHÔNG mở Settings để user cấp quyền. Trên OEM ROM (OriginOS, ColorOS, MIUI), app bị kill khi
+  xuống nền → `AlarmManager` exact alarm bị chặn. Ngoài ra, Android 14+ `SCHEDULE_EXACT_ALARM`
+  default OFF và không có flag persistent để tránh hỏi lại.
+- **Fix**:
+  - Thêm `SharedPreferences` `jarvis_battery_exemption` để track 3 flag: `exemption_granted`,
+    `has_prompted`, `has_prompted_exact_alarm`, `has_prompted_notifications`.
+  - `requestBatteryOptimizationExemption()`: mở Settings
+    `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` LẦN ĐẦU nếu chưa được cấp quyền, lưu
+    `has_prompted=true` để không hỏi lại.
+  - `scheduleMedicationAlarm()`: chỉ mở Settings cho exact alarm và notification permission LẦN ĐẦU,
+    dùng flag persistent để tránh repeated prompts.
+  - `MedicationAlarmReceiver.scheduleAlarm()`: thêm log chi tiết hơn, handle `medId=null` an toàn.
+  - `MedicationAlarmReceiver.rescheduleAllMedications()`: đếm số alarm đã schedule, log rõ hơn.
+- **File**: `android/app/src/main/java/com/kevinkieu/jarvisai/MainActivity.kt`,
+  `android/app/src/main/java/com/kevinkieu/jarvisai/MedicationAlarmReceiver.kt`,
+  `test/medication-alarm.test.js` (thêm regression tests cho 11:55 và battery/exact alarm tracking).
+- **Kiểm chứng**: `npm test` 23/23 (medication-alarm.test.js), regression tests pass cho 11:55
+  scheduling, battery exemption prompt tracking, exact alarm permission tracking.
+
 ## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức thành nút tròn thứ 4
 
 - **Thay đổi**: Gỡ hẳn bảng chọn màu nhãn phiên (`Màu nhãn`) khỏi sidebar cùng module xử lý

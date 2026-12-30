@@ -25,6 +25,20 @@
   let maxFormSelectedTimes = ['08:00'];
   let maxEditingMedId = null;
 
+  function recurrenceApi() {
+    return window.JarvisMedicationRecurrence || null;
+  }
+
+  function medIsScheduledOnDate(med, dateStr) {
+    const R = recurrenceApi();
+    return R ? R.isScheduledOnDate(med, dateStr) : true;
+  }
+
+  function medScheduleSummary(med) {
+    const R = recurrenceApi();
+    return R ? R.formatScheduleSummary(med) : 'Hằng ngày';
+  }
+
   function isNativeAndroidApp() {
     return Boolean(
       window.JarvisNativeBridge &&
@@ -167,7 +181,7 @@
     let takenDosesToday = 0;
 
     maxMedications
-      .filter(m => m.active)
+      .filter(m => m.active && medIsScheduledOnDate(m, todayStr))
       .forEach(med => {
         (med.times || []).forEach(t => {
           totalDosesToday++;
@@ -249,7 +263,7 @@
     if (!container) return;
 
     const todayStr = getTodayDateStr();
-    const activeMeds = maxMedications.filter(m => m.active);
+    const activeMeds = maxMedications.filter(m => m.active && medIsScheduledOnDate(m, todayStr));
 
     // Thu thập toàn bộ các cữ thuốc trong ngày
     const allDoses = [];
@@ -426,6 +440,7 @@
       const timesPills = (m.times || [])
         .map(t => `<span class="max-cab-time-tag">⏰ ${t}</span>`)
         .join(' ');
+      const scheduleSummary = escapeHtml(medScheduleSummary(m));
 
       html += `
         <div class="max-cabinet-item" data-id="${m.id}">
@@ -438,6 +453,7 @@
                 <span>• ${escapeHtml(m.meal || 'Sau bữa ăn')}</span>
               </div>
               <div class="max-cab-times">${timesPills}</div>
+              <div class="max-cab-recurrence">🔁 ${scheduleSummary}</div>
             </div>
           </div>
           <div class="max-cab-controls">
@@ -540,6 +556,34 @@
       editMed && editMed.times && editMed.times.length ? [...editMed.times] : ['08:00'];
     renderFormSelectedTimes();
 
+    // Recurrence fields (dữ liệu cũ không có recurrenceType → daily)
+    const recSelect = $('max-select-recurrence');
+    const todayStr = getTodayDateStr();
+    const recType = recSelect
+      ? recurrenceApi()?.normalizeRecurrenceType(editMed?.recurrenceType) || 'daily'
+      : 'daily';
+    if (recSelect) recSelect.value = editMed ? recType : 'daily';
+    const onceDateInput = $('max-input-once-date');
+    if (onceDateInput) onceDateInput.value = (editMed && editMed.onceDate) || todayStr;
+    const intervalDaysInput = $('max-input-interval-days');
+    if (intervalDaysInput) {
+      const n = editMed && parseInt(editMed.intervalDays, 10);
+      intervalDaysInput.value = String(Number.isInteger(n) && n >= 1 ? n : 2);
+    }
+    const intervalStartInput = $('max-input-interval-start');
+    if (intervalStartInput) {
+      intervalStartInput.value = (editMed && editMed.startDate) || todayStr;
+    }
+    const weekdayList =
+      editMed && Array.isArray(editMed.weekdays) && editMed.weekdays.length
+        ? editMed.weekdays.map(Number)
+        : [1, 2, 3, 4, 5];
+    document.querySelectorAll('.max-weekday-chip').forEach(btn => {
+      const wd = Number(btn.getAttribute('data-weekday'));
+      btn.classList.toggle('active', weekdayList.includes(wd));
+    });
+    updateRecurrenceFieldsVisibility();
+
     bindMedicationDialogEvents(formModal, closeMaxFormModal, [
       '#btn-close-max-form',
       '#btn-cancel-max-form',
@@ -555,6 +599,29 @@
     window.__jarvisCloseModalDialog?.(formModal);
     maxEditingMedId = null;
     return true;
+  }
+
+  function updateRecurrenceFieldsVisibility() {
+    const select = $('max-select-recurrence');
+    const type = select ? select.value : 'daily';
+    const map = {
+      once: $('max-recurrence-once'),
+      interval: $('max-recurrence-interval'),
+      weekdays: $('max-recurrence-weekdays'),
+    };
+    Object.keys(map).forEach(key => {
+      const el = map[key];
+      if (el) el.style.display = type === key ? 'flex' : 'none';
+    });
+  }
+
+  function getSelectedWeekdays() {
+    const result = [];
+    document.querySelectorAll('.max-weekday-chip.active').forEach(btn => {
+      const wd = Number(btn.getAttribute('data-weekday'));
+      if (Number.isInteger(wd) && wd >= 1 && wd <= 7) result.push(wd);
+    });
+    return result.sort((a, b) => a - b);
   }
 
   function renderFormSelectedTimes() {
@@ -607,6 +674,75 @@
     const type = activeTypeOpt ? activeTypeOpt.getAttribute('data-type') : 'pill';
     const icon = activeTypeOpt ? activeTypeOpt.getAttribute('data-icon') || '💊' : '💊';
 
+    // Validate & đóng gói chu kỳ nhắc
+    const R = recurrenceApi();
+    const recSelect = $('max-select-recurrence');
+    const recurrenceType = R
+      ? R.normalizeRecurrenceType(recSelect ? recSelect.value : 'daily')
+      : 'daily';
+    const recurrenceFields = { recurrenceType };
+    if (recurrenceType === 'once') {
+      const onceDateInput = $('max-input-once-date');
+      const onceDate = onceDateInput ? onceDateInput.value.trim() : '';
+      if (!R || !R.parseDateStr(onceDate)) {
+        showToast('Vui lòng chọn ngày uống cho thuốc một lần!', 'warning');
+        if (onceDateInput) onceDateInput.focus();
+        return;
+      }
+      if (maxFormSelectedTimes.length !== 1) {
+        showToast('Thuốc dùng một lần chỉ chọn 1 khung giờ uống thuốc!', 'warning');
+        return;
+      }
+      const nextOnce = R.calculateNextOccurrence(
+        { recurrenceType: 'once', onceDate },
+        maxFormSelectedTimes[0],
+        Date.now()
+      );
+      if (nextOnce == null) {
+        showToast('Thời gian dùng một lần phải ở tương lai!', 'warning');
+        return;
+      }
+      recurrenceFields.onceDate = onceDate;
+    } else if (recurrenceType === 'interval') {
+      const daysInput = $('max-input-interval-days');
+      const startInput = $('max-input-interval-start');
+      const intervalDays = parseInt(daysInput ? daysInput.value : '', 10);
+      const startDate = startInput ? startInput.value.trim() : '';
+      if (!Number.isInteger(intervalDays) || intervalDays < 1) {
+        showToast('Số ngày lặp lại phải là số nguyên lớn hơn hoặc bằng 1!', 'warning');
+        if (daysInput) daysInput.focus();
+        return;
+      }
+      if (!R || !R.parseDateStr(startDate)) {
+        showToast('Vui lòng chọn ngày bắt đầu cho lịch mỗi N ngày!', 'warning');
+        if (startInput) startInput.focus();
+        return;
+      }
+      recurrenceFields.intervalDays = intervalDays;
+      recurrenceFields.startDate = startDate;
+    } else if (recurrenceType === 'weekdays') {
+      const weekdays = getSelectedWeekdays();
+      if (!weekdays.length) {
+        showToast('Vui lòng chọn ít nhất một thứ trong tuần!', 'warning');
+        return;
+      }
+      recurrenceFields.weekdays = weekdays;
+    }
+
+    const applyRecurrenceFields = med => {
+      med.recurrenceType = recurrenceFields.recurrenceType;
+      delete med.onceDate;
+      delete med.intervalDays;
+      delete med.startDate;
+      delete med.weekdays;
+      if (recurrenceType === 'once') med.onceDate = recurrenceFields.onceDate;
+      if (recurrenceType === 'interval') {
+        med.intervalDays = recurrenceFields.intervalDays;
+        med.startDate = recurrenceFields.startDate;
+      }
+      if (recurrenceType === 'weekdays') med.weekdays = recurrenceFields.weekdays;
+    };
+
     if (maxEditingMedId) {
       // Cập nhật thuốc cũ
       const med = maxMedications.find(m => m.id === maxEditingMedId);
@@ -625,6 +761,7 @@
         med.type = type;
         med.icon = icon;
         med.times = [...maxFormSelectedTimes];
+        applyRecurrenceFields(med);
         med.meal = meal;
         med.notes = notes;
         med.updatedAt = Date.now();
@@ -638,6 +775,7 @@
         type: type,
         icon: icon,
         times: [...maxFormSelectedTimes],
+        ...recurrenceFields,
         meal: meal,
         notes: notes,
         active: true,
@@ -732,6 +870,16 @@
       opt.addEventListener('click', () => {
         document.querySelectorAll('.max-type-opt').forEach(o => o.classList.remove('active'));
         opt.classList.add('active');
+      });
+    });
+
+    // Chọn chu kỳ nhắc
+    $('max-select-recurrence')?.addEventListener('change', updateRecurrenceFieldsVisibility);
+
+    // Chọn thứ trong tuần
+    document.querySelectorAll('.max-weekday-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('active');
       });
     });
 

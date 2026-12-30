@@ -975,6 +975,67 @@ dialog.max-sub-overlay::backdrop {
   font-weight: 800;
 }
 
+.max-cab-recurrence {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+  line-height: 1.35;
+}
+
+.max-recurrence-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-main, rgba(0, 0, 0, 0.03));
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+}
+
+.max-recurrence-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.max-recurrence-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.max-weekday-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.max-weekday-chip {
+  min-width: 42px;
+  padding: 7px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  background: var(--bg-main, rgba(0, 0, 0, 0.04));
+  color: var(--text-main, #334155);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.max-weekday-chip:hover {
+  border-color: #f43f5e;
+  color: #e11d48;
+}
+
+.max-weekday-chip.active {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: #f43f5e;
+  color: #e11d48;
+}
+
 .max-form-footer {
   display: flex;
   gap: 10px;

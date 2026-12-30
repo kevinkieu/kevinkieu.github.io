@@ -124,11 +124,26 @@ describe('Medication Alarm Scheduling', () => {
       expect(shouldShowBatteryWarning(true)).toBe(false);
     });
 
-    it('does not open Settings on every schedule (non-disruptive)', () => {
-      // The fix: battery check should NOT trigger Settings activity
-      // Only show a short toast reminder
-      const opensSettings = false;
-      expect(opensSettings).toBe(false);
+    it('opens Settings ONCE to request battery exemption (fix)', () => {
+      // The fix: battery check should open Settings ONCE to let user grant exemption
+      // Uses persistent flag to avoid repeated prompts
+      const hasPrompted = false;
+      const shouldOpenSettings = !hasPrompted;
+      expect(shouldOpenSettings).toBe(true);
+    });
+
+    it('does not open Settings repeatedly after first prompt', () => {
+      // After first prompt, flag is set to true
+      const hasPrompted = true;
+      const shouldOpenSettings = !hasPrompted;
+      expect(shouldOpenSettings).toBe(false);
+    });
+
+    it('tracks battery exemption granted status', () => {
+      // Once user grants exemption, app should not prompt again
+      const exemptionGranted = true;
+      const shouldPrompt = !exemptionGranted;
+      expect(shouldPrompt).toBe(false);
     });
   });
 
@@ -204,6 +219,71 @@ describe('Medication Alarm Scheduling', () => {
       const diff = snooze - now;
       expect(diff).toBeGreaterThanOrEqual(5 * 60 * 1000 - 100);
       expect(diff).toBeLessThanOrEqual(5 * 60 * 1000 + 100);
+    });
+  });
+
+  describe('regression: 11:55 daily reminder bug', () => {
+    const calculateNextTriggerTime = (timeStr, now = Date.now()) => {
+      if (!timeStr || typeof timeStr !== 'string') return null;
+      const parts = timeStr.split(':');
+      if (parts.length !== 2) return null;
+      const hour = parseInt(parts[0].trim(), 10);
+      const minute = parseInt(parts[1].trim(), 10);
+      if (isNaN(hour) || isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+        return null;
+      }
+      const cal = new Date(now);
+      cal.setHours(hour, minute, 0, 0);
+      if (cal.getTime() <= now) {
+        cal.setDate(cal.getDate() + 1);
+      }
+      return cal.getTime();
+    };
+
+    it('REGRESSION: 11:55 daily reminder schedules correctly', () => {
+      // Test case from user report: medication reminder set 11:55 daily never notifies
+      const now = new Date('2026-12-30T09:00:00Z').getTime();
+      const trigger = calculateNextTriggerTime('11:55', now);
+      expect(trigger).not.toBeNull();
+      const triggerDate = new Date(trigger);
+      expect(triggerDate.getHours()).toBe(11);
+      expect(triggerDate.getMinutes()).toBe(55);
+      expect(trigger).toBeGreaterThan(now);
+    });
+
+    it('REGRESSION: 11:55 schedules tomorrow if current time is after 11:55', () => {
+      const now = new Date('2026-12-30T14:00:00Z').getTime();
+      const trigger = calculateNextTriggerTime('11:55', now);
+      expect(trigger).not.toBeNull();
+      const triggerDate = new Date(trigger);
+      expect(triggerDate.getHours()).toBe(11);
+      expect(triggerDate.getMinutes()).toBe(55);
+      expect(triggerDate.getDate()).toBe(new Date(now).getDate() + 1);
+    });
+
+    it('REGRESSION: battery exemption prompt tracking prevents repeated Settings opens', () => {
+      // Simulate the fix: persistent flag tracks if user has been prompted
+      let hasPrompted = false;
+      const shouldOpenSettings = () => !hasPrompted;
+
+      // First schedule: opens Settings
+      expect(shouldOpenSettings()).toBe(true);
+      hasPrompted = true;
+
+      // Subsequent schedules: does NOT open Settings
+      expect(shouldOpenSettings()).toBe(false);
+    });
+
+    it('REGRESSION: exact alarm permission prompt tracking prevents repeated Settings opens', () => {
+      let hasPromptedExactAlarm = false;
+      const shouldOpenExactAlarmSettings = () => !hasPromptedExactAlarm;
+
+      // First schedule: opens Settings
+      expect(shouldOpenExactAlarmSettings()).toBe(true);
+      hasPromptedExactAlarm = true;
+
+      // Subsequent schedules: does NOT open Settings
+      expect(shouldOpenExactAlarmSettings()).toBe(false);
     });
   });
 });

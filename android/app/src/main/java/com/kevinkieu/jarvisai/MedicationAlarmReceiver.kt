@@ -142,7 +142,29 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
         nm.notify(notificationId, builder.build())
 
         if (medId != null && !medId.startsWith("test_med_") && !timeStr.isNullOrEmpty()) {
-            scheduleNextDayAlarm(context, medId, medName, dosage, timeStr, mealNote)
+            val med = findMedication(context, medId)
+            if (med != null) {
+                val type = normalizeRecurrenceType(med.optString("recurrenceType", "daily"))
+                if (type == "once") {
+                    // Thuốc dùng một lần: tự tắt sau khi reo
+                    disableMedication(context, medId)
+                    MainActivity.notifyMedicationStatusChanged(medId, timeStr, "disabled")
+                } else {
+                    val next = calculateNextTriggerMillis(med, timeStr, System.currentTimeMillis() + 1000L)
+                    if (next != null) {
+                        scheduleAlarm(
+                            context, medId,
+                            med.optString("name", medName ?: "Thuốc / TPCN"),
+                            med.optString("dosage", dosage ?: "1 liều"),
+                            timeStr,
+                            med.optString("meal", mealNote ?: "Sau bữa ăn"),
+                            next
+                        )
+                    }
+                }
+            } else {
+                scheduleNextDayAlarm(context, medId, medName, dosage, timeStr, mealNote)
+            }
         }
     }
 
@@ -262,6 +284,179 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
         }
 
         @JvmStatic
+        fun normalizeRecurrenceType(value: String?): String {
+            return when (value) {
+                "once", "daily", "interval", "weekdays" -> value as String
+                else -> "daily"
+            }
+        }
+
+        private fun parseMedTime(timeStr: String?): IntArray? {
+            if (timeStr.isNullOrBlank()) return null
+            val parts = timeStr.split(":")
+            if (parts.size != 2) return null
+            val hour = parts[0].trim().toIntOrNull() ?: return null
+            val minute = parts[1].trim().toIntOrNull() ?: return null
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null
+            return intArrayOf(hour, minute)
+        }
+
+        private fun parseDateYmd(dateStr: String?): IntArray? {
+            if (dateStr.isNullOrBlank()) return null
+            val parts = dateStr.trim().split("-")
+            if (parts.size != 3) return null
+            val y = parts[0].toIntOrNull() ?: return null
+            val m = parts[1].toIntOrNull() ?: return null
+            val d = parts[2].toIntOrNull() ?: return null
+            if (m < 1 || m > 12 || d < 1 || d > 31) return null
+            val cal = Calendar.getInstance()
+            cal.isLenient = false
+            return try {
+                cal.clear()
+                cal.set(y, m - 1, d, 0, 0, 0)
+                cal.timeInMillis
+                intArrayOf(y, m, d)
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        private fun epochDay(y: Int, m: Int, d: Int): Long {
+            val cal = java.util.GregorianCalendar(java.util.TimeZone.getTimeZone("UTC"))
+            cal.clear()
+            cal.set(y, m - 1, d, 0, 0, 0)
+            return cal.timeInMillis / 86400000L
+        }
+
+        private fun calendarAt(y: Int, m: Int, d: Int, hour: Int, minute: Int): Calendar {
+            val cal = Calendar.getInstance()
+            cal.clear()
+            cal.set(y, m - 1, d, hour, minute, 0)
+            return cal
+        }
+
+        private fun isoWeekday(cal: Calendar): Int {
+            val dow = cal.get(Calendar.DAY_OF_WEEK)
+            return if (dow == Calendar.SUNDAY) 7 else dow - 1
+        }
+
+        @JvmStatic
+        fun findMedication(context: Context, medId: String?): JSONObject? {
+            if (medId.isNullOrEmpty()) return null
+            return try {
+                val prefs = context.getSharedPreferences("JarvisPersistentStore", Context.MODE_PRIVATE)
+                val arr = JSONArray(prefs.getString("jarvis_medications", "[]"))
+                for (i in 0 until arr.length()) {
+                    val med = arr.getJSONObject(i)
+                    if (med.optString("id") == medId) return med
+                }
+                null
+            } catch (e: Exception) {
+                Log.w(TAG, "findMedication error: ${e.message}")
+                null
+            }
+        }
+
+        @JvmStatic
+        fun disableMedication(context: Context, medId: String?) {
+            if (medId.isNullOrEmpty()) return
+            try {
+                val prefs = context.getSharedPreferences("JarvisPersistentStore", Context.MODE_PRIVATE)
+                val arr = JSONArray(prefs.getString("jarvis_medications", "[]"))
+                var changed = false
+                for (i in 0 until arr.length()) {
+                    val med = arr.getJSONObject(i)
+                    if (med.optString("id") == medId) {
+                        med.put("active", false)
+                        med.put("updatedAt", System.currentTimeMillis())
+                        changed = true
+                    }
+                }
+                if (changed) prefs.edit().putString("jarvis_medications", arr.toString()).commit()
+            } catch (e: Exception) {
+                Log.e(TAG, "disableMedication error: ${e.message}")
+            }
+        }
+
+        private fun calculateDailyTrigger(y: Int, m: Int, d: Int, hour: Int, minute: Int, now: Long): Long {
+            val cal = calendarAt(y, m, d, hour, minute)
+            if (cal.timeInMillis <= now) cal.add(Calendar.DAY_OF_YEAR, 1)
+            return cal.timeInMillis
+        }
+
+        /**
+         * Tính lần reo kế tiếp cho (med, timeStr) sau mốc now; null nếu không còn
+         * (once đã qua). Giữ đồng bộ với js/medication-recurrence.js.
+         */
+        @JvmStatic
+        fun calculateNextTriggerMillis(med: JSONObject, timeStr: String?, now: Long): Long? {
+            val time = parseMedTime(timeStr) ?: return null
+            val hour = time[0]
+            val minute = time[1]
+            val type = normalizeRecurrenceType(med.optString("recurrenceType", "daily"))
+            val nowCal = Calendar.getInstance()
+            nowCal.timeInMillis = now
+            val nowY = nowCal.get(Calendar.YEAR)
+            val nowM = nowCal.get(Calendar.MONTH) + 1
+            val nowD = nowCal.get(Calendar.DAY_OF_MONTH)
+
+            if (type == "once") {
+                val date = parseDateYmd(med.optString("onceDate")) ?: return null
+                val cand = calendarAt(date[0], date[1], date[2], hour, minute).timeInMillis
+                return if (cand > now) cand else null
+            }
+
+            if (type == "interval") {
+                val days = med.optInt("intervalDays", 0)
+                val start = parseDateYmd(med.optString("startDate"))
+                if (days < 1 || start == null) {
+                    return calculateDailyTrigger(nowY, nowM, nowD, hour, minute, now)
+                }
+                val startDay = epochDay(start[0], start[1], start[2])
+                val todayDay = epochDay(nowY, nowM, nowD)
+                if (todayDay <= startDay) {
+                    val startCand = calendarAt(start[0], start[1], start[2], hour, minute)
+                    if (startCand.timeInMillis > now) return startCand.timeInMillis
+                    startCand.add(Calendar.DAY_OF_YEAR, days)
+                    return startCand.timeInMillis
+                }
+                val offset = ((todayDay - startDay) % days).toInt()
+                var addDays = if (offset == 0) 0 else days - offset
+                var cand = calendarAt(nowY, nowM, nowD, hour, minute)
+                cand.add(Calendar.DAY_OF_YEAR, addDays)
+                if (cand.timeInMillis <= now) {
+                    addDays += days
+                    cand = calendarAt(nowY, nowM, nowD, hour, minute)
+                    cand.add(Calendar.DAY_OF_YEAR, addDays)
+                }
+                return cand.timeInMillis
+            }
+
+            if (type == "weekdays") {
+                val arr = med.optJSONArray("weekdays")
+                val set = HashSet<Int>()
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        val v = arr.optInt(i, 0)
+                        if (v in 1..7) set.add(v)
+                    }
+                }
+                if (set.isEmpty()) {
+                    return calculateDailyTrigger(nowY, nowM, nowD, hour, minute, now)
+                }
+                for (i in 0..7) {
+                    val cand = calendarAt(nowY, nowM, nowD, hour, minute)
+                    cand.add(Calendar.DAY_OF_YEAR, i)
+                    if (cand.timeInMillis <= now) continue
+                    if (set.contains(isoWeekday(cand))) return cand.timeInMillis
+                }
+                return null
+            }
+
+            return calculateDailyTrigger(nowY, nowM, nowD, hour, minute, now)
+        }
+
+        @JvmStatic
         fun scheduleNextDayAlarm(context: Context, medId: String, medName: String?, dosage: String?, timeStr: String, mealNote: String?) {
             try {
                 val parts = timeStr.split(":")
@@ -293,7 +488,8 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
             intent.putExtra("timeStr", timeStr)
             intent.putExtra("mealNote", mealNote)
 
-            val reqCode = (medId + timeStr).hashCode()
+            val safeMedId = medId ?: "unknown"
+            val reqCode = (safeMedId + timeStr).hashCode()
             var piFlags = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 piFlags = piFlags or PendingIntent.FLAG_IMMUTABLE
@@ -322,6 +518,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                     am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
                     Log.d(TAG, "Scheduled alarm for $medName at $timeStr (epoch: $triggerAtMillis)")
                 }
+                Log.i(TAG, "Alarm scheduled: medId=$safeMedId, time=$timeStr, triggerAt=$triggerAtMillis, now=${System.currentTimeMillis()}")
             } catch (se: SecurityException) {
                 Log.w(TAG, "SecurityException scheduling exact alarm: ${se.message}, falling back to setAndAllowWhileIdle")
                 try {
@@ -331,7 +528,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                     am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
                 }
             } catch (ex: Exception) {
-                Log.e(TAG, "Exception scheduling alarm: ${ex.message}")
+                Log.e(TAG, "Exception scheduling alarm for $medName at $timeStr: ${ex.message}", ex)
             }
         }
 
@@ -363,6 +560,9 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                 val arr = JSONArray(medsJson)
 
                 val now = System.currentTimeMillis()
+                var scheduledCount = 0
+
+                Log.d(TAG, "Rescheduling medications: total=${arr.length()}, now=$now")
 
                 for (i in 0 until arr.length()) {
                     val med = arr.getJSONObject(i)
@@ -379,26 +579,18 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
                     for (t in 0 until times.length()) {
                         val timeStr = times.getString(t)
-                        val parts = timeStr.split(":")
-                        val hour = parts[0].trim().toInt()
-                        val minute = parts[1].trim().toInt()
-
-                        val cal = Calendar.getInstance()
-                        cal.set(Calendar.HOUR_OF_DAY, hour)
-                        cal.set(Calendar.MINUTE, minute)
-                        cal.set(Calendar.SECOND, 0)
-                        cal.set(Calendar.MILLISECOND, 0)
-
-                        if (cal.timeInMillis <= now) {
-                            cal.add(Calendar.DAY_OF_YEAR, 1)
+                        val triggerAt = calculateNextTriggerMillis(med, timeStr, now)
+                        if (triggerAt == null) {
+                            Log.d(TAG, "Skip expired/unscheduled alarm medId=$medId time=$timeStr")
+                            continue
                         }
-
-                        scheduleAlarm(context, medId, name, dosage, timeStr, meal, cal.timeInMillis)
+                        scheduleAlarm(context, medId, name, dosage, timeStr, meal, triggerAt)
+                        scheduledCount++
                     }
                 }
-                Log.d(TAG, "Successfully rescheduled all active medications (${arr.length()})")
+                Log.d(TAG, "Successfully rescheduled $scheduledCount alarms for ${arr.length()} medications")
             } catch (e: Exception) {
-                Log.e(TAG, "Error in rescheduleAllMedications: ${e.message}")
+                Log.e(TAG, "Error in rescheduleAllMedications: ${e.message}", e)
             }
         }
 

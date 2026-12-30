@@ -15,7 +15,7 @@
   `ProducerGuard`), key theo file build Android; `android/gradle.properties` retry 6 lần/backoff
   1500ms; cache npm bằng `actions/setup-node@v4` (`cache: 'npm'`).
 - **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v219` (`?v=219`, tự tăng mỗi lần
-  build bởi `scripts/build-web.mjs`), test 487 (55 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
+  build bởi `scripts/build-web.mjs`), test 510 (56 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
   HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
   chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Typecheck/Svelte**: `svelte-check` `^4.8.2`; `npm run typecheck` chạy `tsc --noEmit` (JS) +
@@ -71,9 +71,13 @@
   `window.__jarvisCloseModalDialog?.(modal)`), nested `appPrompt`; root
   `#briefing-modal-svelte-root` flex column/`min-height:0` giữ geometry desktop/mobile (đã thêm spec
   `e2e/briefing-modal-svelte.spec.js`, chưa chạy Playwright trong shell allowlist).
-- **Tests**: 487 unit test / 55 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD). (66 pass; 2
+- **Tests**: 510 unit test / 56 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD). (66 pass; 2
   lỗi có sẵn ở HEAD: smoke delete-session `appNewSess is not defined`, baseline visual
   `chat-mobile.png`; Sync Modal 2/2 và Translate Modal 2/2 pass).
+- **Nhắc thuốc đa chu kỳ 2026-12-30**: form Max Care hỗ trợ `once` (tự tắt sau khi reo), `daily`
+  (mặc định/cũ), `interval` mỗi N ngày + ngày bắt đầu, `weekdays` T2–CN; logic thuần
+  `js/medication-recurrence.js` + mirror Kotlin trong `MedicationAlarmReceiver`/`MainActivity` cho
+  đặt alarm, reo và reschedule sau boot; danh sách Tủ thuốc hiện tóm tắt lịch tiếng Việt.
 - **Sidebar 2026-12-30**: bỏ bảng chọn màu nhãn (`js/color-tags.js` đã xoá, dữ liệu `session.color`
   cũ vẫn giữ), nút Kho tri thức thành nút tròn thứ 4 cạnh Gist/Thuốc/Cài đặt ở cuối sidebar.
 - **Roadmap**: Wave A/B đóng, Wave C đang tiến hành; P5, P7, Smart Router, Wave 4, native

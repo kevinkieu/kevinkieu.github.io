@@ -40,4 +40,6 @@
   lines in the file: 129: function pump() { 130: if (resolver || queue.length === 0) return; 131:
   const job = queue.shift(); …
 - [2026-12-30] Tool grep failed: Invalid regex pattern: rg: regex parse error: (?:\$(') ^ error:
-  unclosed group
+  unclosed group AI/CHANGELOG.md. It must match exactly, including whitespace and indentation. The
+  closest lines in the file: 1: ## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức
+  thành nút tròn thứ 4 2: 3: - **Thay đổi**: G…
