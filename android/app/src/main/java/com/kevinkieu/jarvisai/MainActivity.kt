@@ -229,30 +229,41 @@ class MainActivity : AppCompatActivity() {
             return try {
                 if (timeStr == null) return false
 
-                // 1. Đảm bảo quyền exact alarm (Android 12+)
+                // 1. Đảm bảo quyền exact alarm (Android 12+) — chỉ mở Settings lần đầu
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     val am = getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
                     if (am != null && !am.canScheduleExactAlarms()) {
-                        Log.w(TAG, "scheduleMedicationAlarm: canScheduleExactAlarms=false — mở Alarms & reminders để cấp quyền")
-                        // Mở settings để user cấp quyền — không block, vẫn fallback
-                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                        intent.data = Uri.parse("package:$packageName")
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(intent)
+                        val hasPromptedExactAlarm = batteryExemptionPrefs.getBoolean("has_prompted_exact_alarm", false)
+                        if (!hasPromptedExactAlarm) {
+                            Log.w(TAG, "scheduleMedicationAlarm: canScheduleExactAlarms=false — mở Alarms & reminders để cấp quyền")
+                            batteryExemptionPrefs.edit().putBoolean("has_prompted_exact_alarm", true).apply()
+                            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                            intent.data = Uri.parse("package:$packageName")
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                        } else {
+                            Log.w(TAG, "scheduleMedicationAlarm: canScheduleExactAlarms=false — đã hỏi rồi, dùng fallback")
+                        }
                     }
                 }
 
-                // 2. Đảm bảo quyền POST_NOTIFICATIONS (Android 13+)
+                // 2. Đảm bảo quyền POST_NOTIFICATIONS (Android 13+) — chỉ request lần đầu
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     if (ContextCompat.checkSelfPermission(
                             this@MainActivity,
                             Manifest.permission.POST_NOTIFICATIONS
                         ) != PackageManager.PERMISSION_GRANTED
                     ) {
-                        Log.w(TAG, "scheduleMedicationAlarm: POST_NOTIFICATIONS chưa được cấp — thử request")
-                        val permissions = ArrayList<String>()
-                        permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-                        permissionLauncher.launch(permissions.toTypedArray())
+                        val hasPromptedNotif = batteryExemptionPrefs.getBoolean("has_prompted_notifications", false)
+                        if (!hasPromptedNotif) {
+                            Log.w(TAG, "scheduleMedicationAlarm: POST_NOTIFICATIONS chưa được cấp — thử request")
+                            batteryExemptionPrefs.edit().putBoolean("has_prompted_notifications", true).apply()
+                            val permissions = ArrayList<String>()
+                            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+                            permissionLauncher.launch(permissions.toTypedArray())
+                        } else {
+                            Log.w(TAG, "scheduleMedicationAlarm: POST_NOTIFICATIONS chưa được cấp — đã hỏi rồi")
+                        }
                     }
                 }
 
@@ -852,19 +863,36 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val batteryExemptionPrefs: SharedPreferences by lazy {
+        getSharedPreferences("jarvis_battery_exemption", Context.MODE_PRIVATE)
+    }
+
     /**
      * Kiểm tra quyền không tối ưu pin (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).
      * Trên OriginOS/OEM, app bị kill khi xuống nền → AlarmManager exact alarm bị chặn.
-     * KHÔNG mở Settings mỗi lần schedule — chỉ hiện toast ngắn nếu chưa được cấp quyền.
+     * MỞ Settings LẦN ĐẦU để user cấp quyền — không làm gián đoạn các lần schedule sau.
      * User có thể chủ động mở Settings → Apps → Jarvis AI → Battery → Unrestricted.
      */
     private fun requestBatteryOptimizationExemption() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         try {
             val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
-            if (pm.isIgnoringBatteryOptimizations(packageName)) return
-            // Không mở Settings — chỉ hiện toast ngắn để không làm gián đoạn scheduling.
-            Toast.makeText(this, "⚠️ Pin: Jarvis cần chạy nền để nhắc thuốc đúng giờ", Toast.LENGTH_SHORT).show()
+            if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                // Đã được cấp quyền — lưu flag để không hỏi lại
+                batteryExemptionPrefs.edit().putBoolean("exemption_granted", true).apply()
+                return
+            }
+            // Chưa được cấp quyền — kiểm tra đã hỏi chưa
+            val hasPrompted = batteryExemptionPrefs.getBoolean("has_prompted", false)
+            if (hasPrompted) return // Đã hỏi rồi — không mở Settings lại
+
+            // Lần đầu tiên chưa được cấp quyền — mở Settings để user cấp quyền
+            batteryExemptionPrefs.edit().putBoolean("has_prompted", true).apply()
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+            intent.data = Uri.parse("package:$packageName")
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            Toast.makeText(this, "⚠️ Pin: Jarvis cần chạy nền để nhắc thuốc đúng giờ", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Log.w(TAG, "requestBatteryOptimizationExemption error: ${e.message}")
         }

@@ -1,3 +1,25 @@
+## 2026-12-30 — Fix medication reminder 11:55 daily never notifies on Android
+
+- **Root cause**: `requestBatteryOptimizationExemption()` trong `MainActivity.kt` chỉ hiện toast
+  nhưng KHÔNG mở Settings để user cấp quyền. Trên OEM ROM (OriginOS, ColorOS, MIUI), app bị kill khi
+  xuống nền → `AlarmManager` exact alarm bị chặn. Ngoài ra, Android 14+ `SCHEDULE_EXACT_ALARM`
+  default OFF và không có flag persistent để tránh hỏi lại.
+- **Fix**:
+  - Thêm `SharedPreferences` `jarvis_battery_exemption` để track 3 flag: `exemption_granted`,
+    `has_prompted`, `has_prompted_exact_alarm`, `has_prompted_notifications`.
+  - `requestBatteryOptimizationExemption()`: mở Settings
+    `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` LẦN ĐẦU nếu chưa được cấp quyền, lưu
+    `has_prompted=true` để không hỏi lại.
+  - `scheduleMedicationAlarm()`: chỉ mở Settings cho exact alarm và notification permission LẦN ĐẦU,
+    dùng flag persistent để tránh repeated prompts.
+  - `MedicationAlarmReceiver.scheduleAlarm()`: thêm log chi tiết hơn, handle `medId=null` an toàn.
+  - `MedicationAlarmReceiver.rescheduleAllMedications()`: đếm số alarm đã schedule, log rõ hơn.
+- **File**: `android/app/src/main/java/com/kevinkieu/jarvisai/MainActivity.kt`,
+  `android/app/src/main/java/com/kevinkieu/jarvisai/MedicationAlarmReceiver.kt`,
+  `test/medication-alarm.test.js` (thêm regression tests cho 11:55 và battery/exact alarm tracking).
+- **Kiểm chứng**: `npm test` 23/23 (medication-alarm.test.js), regression tests pass cho 11:55
+  scheduling, battery exemption prompt tracking, exact alarm permission tracking.
+
 ## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức thành nút tròn thứ 4
 
 - **Thay đổi**: Gỡ hẳn bảng chọn màu nhãn phiên (`Màu nhãn`) khỏi sidebar cùng module xử lý

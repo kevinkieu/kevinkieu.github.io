@@ -35,3 +35,7 @@
   exactly, including whitespace and indentation. The closest lines in the file: 263: try { 264:
   await initDB(); 265: let d = await getAllFromDB(); 266: if ((!d || d.length === 0) &&
   window.JarvisNativeBridge) {
+- [2026-12-30] Tool edit failed: Could not find oldString in /home/kevin/Huan Projects/Jarvis
+  AI/CHANGELOG.md. It must match exactly, including whitespace and indentation. The closest lines in
+  the file: 1: ## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức thành nút tròn thứ 4
+  2: 3: - **Thay đổi**: G…

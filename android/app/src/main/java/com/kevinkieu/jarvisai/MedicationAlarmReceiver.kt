@@ -293,7 +293,8 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
             intent.putExtra("timeStr", timeStr)
             intent.putExtra("mealNote", mealNote)
 
-            val reqCode = (medId + timeStr).hashCode()
+            val safeMedId = medId ?: "unknown"
+            val reqCode = (safeMedId + timeStr).hashCode()
             var piFlags = PendingIntent.FLAG_UPDATE_CURRENT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 piFlags = piFlags or PendingIntent.FLAG_IMMUTABLE
@@ -322,6 +323,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                     am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
                     Log.d(TAG, "Scheduled alarm for $medName at $timeStr (epoch: $triggerAtMillis)")
                 }
+                Log.i(TAG, "Alarm scheduled: medId=$safeMedId, time=$timeStr, triggerAt=$triggerAtMillis, now=${System.currentTimeMillis()}")
             } catch (se: SecurityException) {
                 Log.w(TAG, "SecurityException scheduling exact alarm: ${se.message}, falling back to setAndAllowWhileIdle")
                 try {
@@ -331,7 +333,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                     am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
                 }
             } catch (ex: Exception) {
-                Log.e(TAG, "Exception scheduling alarm: ${ex.message}")
+                Log.e(TAG, "Exception scheduling alarm for $medName at $timeStr: ${ex.message}", ex)
             }
         }
 
@@ -363,6 +365,9 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                 val arr = JSONArray(medsJson)
 
                 val now = System.currentTimeMillis()
+                var scheduledCount = 0
+
+                Log.d(TAG, "Rescheduling medications: total=${arr.length()}, now=$now")
 
                 for (i in 0 until arr.length()) {
                     val med = arr.getJSONObject(i)
@@ -394,11 +399,12 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                         }
 
                         scheduleAlarm(context, medId, name, dosage, timeStr, meal, cal.timeInMillis)
+                        scheduledCount++
                     }
                 }
-                Log.d(TAG, "Successfully rescheduled all active medications (${arr.length()})")
+                Log.d(TAG, "Successfully rescheduled $scheduledCount alarms for ${arr.length()} medications")
             } catch (e: Exception) {
-                Log.e(TAG, "Error in rescheduleAllMedications: ${e.message}")
+                Log.e(TAG, "Error in rescheduleAllMedications: ${e.message}", e)
             }
         }
 
