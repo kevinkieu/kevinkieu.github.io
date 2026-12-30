@@ -409,12 +409,8 @@ if (typeof window !== 'undefined') {
   installSessionBridge();
   window.__jarvisIslandReady = false;
   // Strangler: island override vanilla confirm-modal.js (loaded earlier, acts as fallback)
-  window.appConfirm = (message?: string) =>
-    enqueueConfirm('confirm', String(message ?? '')).then(v => v === true);
-  window.appPrompt = (message: string, defaultValue?: string) =>
-    enqueueConfirm('prompt', String(message ?? ''), defaultValue).then(v =>
-      typeof v === 'string' ? v : null
-    );
+  // Override appConfirm/appPrompt to use Svelte confirm store AFTER island is mounted.
+  // This ensures ConfirmModal component is ready when tests interact with it.
 
   // Phase 2 bridge: vanilla JS điều khiển UI store (đóng/mở panel, trạng thái gửi)
   window.JarvisUI = {
@@ -514,6 +510,13 @@ if (typeof window !== 'undefined') {
     }
     try {
       window.__jarvisIslandReady = true;
+      // Override appConfirm/appPrompt to use Svelte confirm store now that ConfirmModal is mounted
+      window.appConfirm = (message?: string) =>
+        enqueueConfirm('confirm', String(message ?? '')).then(v => v === true);
+      window.appPrompt = (message: string, defaultValue?: string) =>
+        enqueueConfirm('prompt', String(message ?? ''), defaultValue).then(v =>
+          typeof v === 'string' ? v : null
+        );
       window.dispatchEvent(new Event('jarvis:island-ready'));
     } catch (_) {}
   };

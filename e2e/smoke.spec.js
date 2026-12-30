@@ -10,7 +10,12 @@ test('app loads and key session buttons exist', async ({ page }) => {
 
 test('rename session flow works', async ({ page }) => {
   await page.goto('/');
+  await page.waitForFunction(() => window.__jarvisIslandReady);
+  // Wait for all modules to execute and attach event handlers
+  await page.waitForTimeout(1000);
   await page.click('#btn-rename-session');
+  // Wait for Svelte confirm modal to appear (Svelte batches updates)
+  await page.waitForTimeout(1000);
   await expect(page.locator('.cm-box')).toBeVisible({ timeout: 5000 });
   const modalInput = page.locator('.cm-input');
   await expect(modalInput).toBeVisible({ timeout: 5000 });
@@ -31,11 +36,16 @@ test('command palette opens with Ctrl+K and closes with Esc', async ({ page }) =
 
 test('delete session flow works', async ({ page }) => {
   await page.goto('/');
+  await page.waitForFunction(() => window.__jarvisIslandReady);
+  // Wait for all modules to execute and attach event handlers
+  await page.waitForTimeout(1000);
   await page.click('#btn-new-session');
   await page.waitForTimeout(300);
   const sessionSelect = page.locator('select').first();
   const before = await sessionSelect.locator('option').count();
   await page.click('#btn-delete-session');
+  // Wait for Svelte confirm modal to appear (Svelte batches updates)
+  await page.waitForTimeout(1000);
   const cmBox = page.locator('.cm-box');
   await expect(cmBox).toBeVisible({ timeout: 5000 });
   const okBtn = page.locator('.cm-btn-primary').last();

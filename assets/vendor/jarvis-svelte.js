@@ -6137,7 +6137,7 @@ if (typeof window != "undefined") {
     };
     i.addEventListener("click", () => Me.toggleRightPanel()), lo(a), a();
   };
-  jd(), window.__jarvisIslandReady = !1, window.appConfirm = (i) => Pr("confirm", String(i != null ? i : "")).then((a) => a === !0), window.appPrompt = (i, a) => Pr("prompt", String(i != null ? i : ""), a).then((s) => typeof s == "string" ? s : null), window.JarvisUI = {
+  jd(), window.__jarvisIslandReady = !1, window.JarvisUI = {
     toggleRightPanel: () => Me.toggleRightPanel(),
     setRightPanelOpen: (i) => Me.setRightPanelOpen(i),
     setRightPanelWidth: (i) => Me.setRightPanelWidth(i),
@@ -6237,7 +6237,7 @@ if (typeof window != "undefined") {
       console.error("[SvelteIsland] mount failed:", a, r);
     }
     try {
-      window.__jarvisIslandReady = !0, window.dispatchEvent(new Event("jarvis:island-ready"));
+      window.__jarvisIslandReady = !0, window.appConfirm = (a) => Pr("confirm", String(a != null ? a : "")).then((s) => s === !0), window.appPrompt = (a, s) => Pr("prompt", String(a != null ? a : ""), s).then((r) => typeof r == "string" ? r : null), window.dispatchEvent(new Event("jarvis:island-ready"));
     } catch (a) {
     }
   };

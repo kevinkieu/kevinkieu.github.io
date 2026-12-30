@@ -1,3 +1,29 @@
+## 2026-12-30 — Fix smoke E2E delete/rename session: appNewSess undefined & confirm modal timing
+
+- **Root cause**: Session & Message controller (ES module) referenced globals (`appNewSess`,
+  `appSwitchSess`, `appRenderSel`, `appRenderTabs`, `sessions`, `activeId`, `openTabs`,
+  `chatHistory`, `isProcessing`, `DOM`, `ls`) without `window.` prefix, causing
+  `ReferenceError: appNewSess is not defined` when buttons clicked. Separately, Svelte island load
+  order caused `__jarvisIslandReady` to fire before sidebar buttons existed, so vanilla confirm
+  modal never attached; Svelte confirm modal override was applied too early (before ConfirmModal
+  mounted).
+- **Fix**:
+  1. `js/session-message-controller.js`: prefix all globals with `window.` + optional chaining; fix
+     invalid optional-chaining assignment (`window.DOM?.input?.value = ...` → guard with temp var).
+  2. `src/svelte-island/main.ts`: move `window.appConfirm`/`appPrompt` override to AFTER
+     `window.__jarvisIslandReady = true` so ConfirmModal is mounted.
+  3. `index.html` / `android/app/src/main/assets/index.html`: restore Svelte island load BEFORE
+     app.js/controllers (original order) so sidebar DOM exists when session-message-controller.js
+     runs.
+  4. `e2e/smoke.spec.js`: wait for `window.__jarvisIslandReady` + 1s batch delay before clicking
+     rename/delete buttons.
+  5. `js/confirm-modal.js`: add `.cm-box`, `.cm-input`, `.cm-btn-primary`, `.cm-btn-secondary`,
+     `.cm-msg`, `.cm-actions` classes for test selector parity.
+- **Files**: `js/session-message-controller.js`, `src/svelte-island/main.ts`, `index.html`,
+  `android/app/src/main/assets/index.html`, `e2e/smoke.spec.js`, `js/confirm-modal.js`,
+  `assets/vendor/jarvis-svelte.js` (rebuild island).
+- **Verify**: `npm run test:e2e e2e/smoke.spec.js` → 5/5 pass; `npm run typecheck` 0 errors.
+
 ## 2026-12-30 — Dọn sidebar: bỏ bảng màu nhãn, đưa Kho tri thức thành nút tròn thứ 4
 
 - **Thay đổi**: Gỡ hẳn bảng chọn màu nhãn phiên (`Màu nhãn`) khỏi sidebar cùng module xử lý

@@ -31,21 +31,24 @@
   function ensure() {
     if (modal) return;
     modal = document.createElement('dialog');
-    modal.className = 'jarvis-confirm-dialog';
+    modal.className = 'cm-dialog jarvis-confirm-dialog';
 
     const box = document.createElement('div');
+    box.className = 'cm-box';
     box.style.cssText =
       'background:var(--bg-card,#ffffff);color:var(--text-main,#0f172a);' +
       'border:1px solid var(--border,#e2e8f0);border-radius:12px;padding:16px;' +
       'width:380px;max-width:90vw;box-shadow:var(--shadow-lg,0 10px 25px rgba(0,0,0,.2));';
 
     msgEl = document.createElement('div');
+    msgEl.className = 'cm-msg';
     msgEl.style.cssText = 'margin-bottom:12px;white-space:pre-wrap;line-height:1.45;';
 
     inputWrap = document.createElement('div');
     inputWrap.style.display = 'none';
     inputEl = document.createElement('input');
     inputEl.type = 'text';
+    inputEl.className = 'cm-input';
     inputEl.style.cssText =
       'width:100%;padding:8px 10px;border:1px solid var(--border,#e2e8f0);' +
       'border-radius:8px;margin-bottom:12px;background:var(--input-bg,#f8fafc);' +
@@ -53,10 +56,12 @@
     inputWrap.appendChild(inputEl);
 
     const actions = document.createElement('div');
+    actions.className = 'cm-actions';
     actions.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
 
     cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
+    cancelBtn.className = 'cm-btn cm-btn-secondary';
     cancelBtn.textContent = 'Hủy';
     cancelBtn.style.cssText =
       'padding:6px 12px;border:1px solid var(--border,#e2e8f0);border-radius:8px;' +
@@ -64,6 +69,7 @@
 
     okBtn = document.createElement('button');
     okBtn.type = 'button';
+    okBtn.className = 'cm-btn cm-btn-primary';
     okBtn.textContent = 'OK';
     okBtn.style.cssText =
       'padding:6px 12px;border:none;border-radius:8px;background:var(--primary,#2563eb);' +

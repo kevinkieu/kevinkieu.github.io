@@ -35,3 +35,9 @@
   exactly, including whitespace and indentation. The closest lines in the file: 263: try { 264:
   await initDB(); 265: let d = await getAllFromDB(); 266: if ((!d || d.length === 0) &&
   window.JarvisNativeBridge) {
+- [2026-12-30] Tool edit failed: Could not find oldString in /home/kevin/Huan Projects/Jarvis
+  AI/js/confirm-modal.js. It must match exactly, including whitespace and indentation. The closest
+  lines in the file: 129: function pump() { 130: if (resolver || queue.length === 0) return; 131:
+  const job = queue.shift(); …
+- [2026-12-30] Tool grep failed: Invalid regex pattern: rg: regex parse error: (?:\$(') ^ error:
+  unclosed group

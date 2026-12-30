@@ -303,6 +303,13 @@ Object.defineProperty(window, 'FLASH_LITE_MODEL', {
   },
   configurable: true,
 });
+Object.defineProperty(window, 'isProcessing', {
+  get: () => isProcessing,
+  set: v => {
+    isProcessing = v;
+  },
+  configurable: true,
+});
 // --- CORE UTILITY FUNCTIONS (minimal implementations for early access) ---
 window.escapeHtml = function (str) {
   if (!str) return '';
