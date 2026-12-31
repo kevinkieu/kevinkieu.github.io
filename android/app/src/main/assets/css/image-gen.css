@@ -16,34 +16,89 @@
   display: flex;
 }
 .image-gen-dialog {
+  /* Bộ biến riêng cho modal, có fallback rõ ràng cho cả light/dark/sepia.
+     Không phụ thuộc duy nhất vào token toàn cục để chữ không bao giờ trùng nền. */
+  --ig-bg: var(--bg-card, #ffffff);
+  --ig-text: var(--text-main, #0f172a);
+  --ig-muted: var(--text-muted, #5f6f86);
+  --ig-input-bg: var(--bg-input, #f5f8fd);
+  --ig-border: var(--border, #e3e9f3);
+  --ig-border-strong: var(--border-strong, #cbd5e1);
+  --ig-hover: var(--bg-hover, #eef3fb);
+  --ig-primary: var(--primary, #2563eb);
+  --ig-primary-bg: var(--primary-container, #eaf1ff);
+  --ig-danger: var(--danger, #dc2626);
+  --ig-danger-bg: var(--danger-bg, #fef2f2);
   width: 100%;
   max-width: 560px;
   max-height: 92vh;
   overflow-y: auto;
-  background: var(--bg-card, #1e1e2e);
-  color: var(--text-main, #f1f5f9);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: var(--ig-bg);
+  color: var(--ig-text);
+  border: 1px solid var(--ig-border);
   border-radius: 16px;
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+html[data-theme='dark'] .image-gen-dialog {
+  --ig-bg: var(--bg-card, #111a33);
+  --ig-text: var(--text-main, #f1f5f9);
+  --ig-muted: var(--text-muted, #94a3b8);
+  --ig-input-bg: var(--bg-input, #0b1124);
+  --ig-border: var(--border, #1e2b55);
+  --ig-border-strong: var(--border-strong, #2a3a6b);
+  --ig-hover: var(--bg-hover, #162042);
+  --ig-primary: var(--primary, #4f8cff);
+  --ig-primary-bg: var(--primary-container, rgba(79, 140, 255, 0.16));
+  --ig-danger: var(--danger, #f87171);
+  --ig-danger-bg: var(--danger-bg, rgba(239, 68, 68, 0.12));
+}
+html[data-theme='amoled'] .image-gen-dialog {
+  --ig-bg: var(--bg-card, #0a0a0a);
+  --ig-text: var(--text-main, #f8fafc);
+  --ig-muted: var(--text-muted, #94a3b8);
+  --ig-input-bg: var(--bg-input, #000000);
+  --ig-border: var(--border, #1f1f1f);
+  --ig-border-strong: var(--border-strong, #3a3a3a);
+  --ig-hover: var(--bg-hover, #1a1a1a);
+  --ig-primary: var(--primary, #60a5fa);
+  --ig-primary-bg: var(--primary-container, rgba(96, 165, 250, 0.18));
+  --ig-danger: var(--danger, #f87171);
+  --ig-danger-bg: var(--danger-bg, rgba(239, 68, 68, 0.14));
+}
+html[data-theme='sepia'] .image-gen-dialog {
+  --ig-bg: var(--bg-card, #fefbf3);
+  --ig-text: var(--text-main, #3d2b1f);
+  --ig-muted: var(--text-muted, #6b5646);
+  --ig-input-bg: var(--bg-input, #faf3e0);
+  --ig-border: var(--border, #e8dcc4);
+  --ig-border-strong: var(--border-strong, #d8c7a8);
+  --ig-hover: var(--bg-hover, #f3e8d0);
+  --ig-primary: var(--primary, #b45309);
+  --ig-primary-bg: var(--primary-container, rgba(180, 83, 9, 0.12));
+  --ig-danger: var(--danger, #b91c1c);
+  --ig-danger-bg: var(--danger-bg, #fef2f2);
 }
 .image-gen-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-bottom: 1px solid var(--ig-border);
+}
+.image-gen-header strong {
+  color: var(--ig-text);
 }
 .image-gen-close {
   background: transparent;
   border: none;
-  color: var(--text-main, #f1f5f9);
+  color: var(--ig-text);
   font-size: 1.1rem;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 8px;
 }
 .image-gen-close:hover {
-  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+  background: var(--ig-hover);
 }
 .image-gen-body {
   padding: 14px 16px 16px;
@@ -54,7 +109,7 @@
 .image-gen-label {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
 }
 .image-gen-prompt {
   width: 100%;
@@ -63,14 +118,17 @@
   min-height: 76px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
-  background: var(--bg-input, rgba(255, 255, 255, 0.06));
-  color: var(--text-main, #f1f5f9);
+  border: 1px solid var(--ig-border);
+  background: var(--ig-input-bg);
+  color: var(--ig-text);
+  -webkit-text-fill-color: var(--ig-text);
+  caret-color: var(--ig-text);
   font: inherit;
   font-size: 0.9rem;
 }
 .image-gen-prompt::placeholder {
-  color: var(--text-muted, #94a3b8);
+  color: var(--ig-muted);
+  -webkit-text-fill-color: var(--ig-muted);
   opacity: 0.9;
 }
 .image-gen-aspects {
@@ -99,7 +157,7 @@
 }
 .image-gen-refs-empty {
   font-size: 0.76rem;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
   opacity: 0.85;
 }
 .image-gen-ref-item {
@@ -114,8 +172,8 @@
   height: 84px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
-  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--ig-border);
+  background: var(--ig-input-bg);
 }
 .image-gen-ref-remove {
   position: absolute;
@@ -124,7 +182,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.25));
+  border: 1px solid var(--ig-border-strong);
   background: #dc2626;
   color: #fff;
   font-size: 0.68rem;
@@ -137,14 +195,14 @@
 }
 .image-gen-ref-name {
   font-size: 0.68rem;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .image-gen-ref-hint {
   font-size: 0.7rem;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
   line-height: 1.35;
 }
 .image-gen-aspect {
@@ -152,21 +210,21 @@
   min-width: 90px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
-  background: var(--bg-input, rgba(255, 255, 255, 0.06));
-  color: var(--text-main, #f1f5f9);
+  border: 1px solid var(--ig-border);
+  background: var(--ig-input-bg);
+  color: var(--ig-text);
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 600;
 }
 .image-gen-aspect:hover {
-  background: var(--bg-hover, rgba(255, 255, 255, 0.1));
-  border-color: var(--border-strong, var(--border, rgba(255, 255, 255, 0.28)));
+  background: var(--ig-hover);
+  border-color: var(--ig-border-strong);
 }
 .image-gen-aspect.active {
-  border-color: var(--primary, #8b5cf6);
-  background: var(--primary-container, rgba(139, 92, 246, 0.18));
-  color: var(--primary, #a78bfa);
+  border-color: var(--ig-primary);
+  background: var(--ig-primary-bg);
+  color: var(--ig-primary);
 }
 .image-gen-actions {
   display: flex;
@@ -176,7 +234,7 @@
 }
 .image-gen-status {
   font-size: 0.78rem;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -185,8 +243,8 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid var(--border, rgba(255, 255, 255, 0.25));
-  border-top-color: var(--primary, #a78bfa);
+  border: 2px solid var(--ig-border);
+  border-top-color: var(--ig-primary);
   border-radius: 50%;
   animation: image-gen-spin 0.8s linear infinite;
   vertical-align: middle;
@@ -205,9 +263,9 @@
   gap: 8px;
   padding: 18px;
   border-radius: 12px;
-  border: 1px dashed var(--border, rgba(255, 255, 255, 0.2));
+  border: 1px dashed var(--ig-border-strong);
   font-size: 0.85rem;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
 }
 .image-gen-preview-img {
   display: block;
@@ -215,7 +273,7 @@
   max-height: 52vh;
   object-fit: contain;
   border-radius: 12px;
-  background: var(--bg-input, rgba(0, 0, 0, 0.25));
+  background: var(--ig-input-bg);
 }
 .image-gen-result-actions {
   display: flex;
@@ -226,13 +284,13 @@
 }
 .image-gen-meta {
   font-size: 0.74rem;
-  color: var(--text-muted, #9ca3af);
+  color: var(--ig-muted);
 }
 .image-gen-error {
   padding: 12px;
   border-radius: 10px;
-  background: var(--danger-bg, rgba(239, 68, 68, 0.12));
-  color: var(--danger, #f87171);
+  background: var(--ig-danger-bg);
+  color: var(--ig-danger);
   font-size: 0.84rem;
 }
 

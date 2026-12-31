@@ -284,7 +284,10 @@ async function main() {
       });
       preChunks.push(res.code.replace(/;\s*$/, ''));
     }
-    const classicBundle = preChunks.join(';\n') + ';\n';
+    // Bust cache cho URL module/CSS lazy nằm trong module-loader.js: Android WebView
+    // cache immutable theo URL nên ?v=1 cố định sẽ giữ file cũ mãi qua các bản APK.
+    const lazyVer = CACHE_VERSION != null ? String(CACHE_VERSION) : BUILD_HASH;
+    const classicBundle = (preChunks.join(';\n') + ';\n').replace(/\?v=\d+/g, `?v=${lazyVer}`);
     fs.writeFileSync(path.join(OUT, 'js', 'classic.bundle.min.js'), classicBundle);
     classicBytes += classicBundle.length;
 

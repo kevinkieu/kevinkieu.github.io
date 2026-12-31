@@ -1,7 +1,8 @@
 /* ==========================================================================
    Jarvis AI - Tạo ảnh SenseNova (js/image-gen.js)
    Lazy-loaded module: nút "Tạo ảnh" và lệnh /image <prompt>.
-   API: POST https://token.sensenova.ai/v1/images/generations
+   API: POST https://concac.cc.cd/sensenova/v1/images/generations
+   (proxy Altare; SenseNova gốc chặn CORS từ web/WebView).
    Model: sensenova-u1.6-lite — OpenAPI tương thích OpenAI (b64_json PNG).
    ========================================================================== */
 (function () {
@@ -40,8 +41,12 @@
   }
 
   function getBaseUrl() {
+    // Luôn ưu tiên proxy (DEFAULT_BASE) vì SenseNova gốc chặn CORS ở trình duyệt/WebView.
+    // Nếu provider có baseUrl khác thì vẫn chỉ nhận URL proxy hoặc URL do người dùng cấu hình
+    // tường minh; registry built-in đã trỏ sang proxy.
     const p = typeof window.getProvider === 'function' ? window.getProvider('sensenova') : null;
-    return ((p && p.baseUrl) || DEFAULT_BASE).replace(/\/+$/, '');
+    const raw = (p && p.baseUrl) || DEFAULT_BASE;
+    return String(raw).replace(/\/+$/, '');
   }
 
   function readFileAsDataUrl(file) {

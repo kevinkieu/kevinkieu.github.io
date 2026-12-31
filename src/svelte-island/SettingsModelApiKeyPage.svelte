@@ -159,6 +159,7 @@
                 </div>
                 <div class="api-keys-grid u-31a7911a" id="openrouter-keys-container"></div>
                 <div style="display: flex" class="u-67306efe">
+                  <button type="button" id="btn-save-openrouter-keys" class="btn">💾 Lưu OpenRouter</button>
                   <button id="btn-check-openrouter-keys" class="btn">🔍 Kiểm tra OpenRouter</button>
                   <button id="btn-check-openrouter-duplicates" class="btn">👯 Kiểm tra Trùng</button>
                   <span id="openrouter-key-status-msg" class="u-6ca1df54"></span>
@@ -174,6 +175,7 @@
                 </div>
                 <div class="api-keys-grid u-31a7911a" id="explabs-keys-container"></div>
                 <div style="display: flex" class="u-67306efe">
+                  <button type="button" id="btn-save-explabs-keys" class="btn">💾 Lưu Experiential Labs</button>
                   <button id="btn-check-explabs-duplicates" class="btn">👯 Kiểm tra Trùng</button>
                   <span id="explabs-key-status-msg" class="u-6ca1df54"></span>
                 </div>
@@ -202,6 +204,7 @@
                   />
                 </div>
                 <div style="display: flex" class="u-67306efe">
+                  <button type="button" id="btn-save-nvidia-keys" class="btn">💾 Lưu NVIDIA</button>
                   <button id="btn-check-nvidia-duplicates" class="btn">👯 Kiểm tra Trùng</button>
                   <button id="btn-test-nvidia" class="btn">🔌 Kiểm tra kết nối</button>
                   <span id="nvidia-key-status-msg" class="u-6ca1df54"></span>
@@ -225,6 +228,7 @@
                 </div>
                 <div class="api-keys-grid u-31a7911a" id="cohere-keys-container"></div>
                 <div style="display: flex" class="u-67306efe">
+                  <button type="button" id="btn-save-cohere-keys" class="btn">💾 Lưu Cohere</button>
                   <button id="btn-check-cohere-duplicates" class="btn">👯 Kiểm tra Trùng</button>
                   <span id="cohere-key-status-msg" class="u-6ca1df54"></span>
                 </div>
@@ -244,10 +248,11 @@
                 </div>
                 <div class="api-keys-grid u-31a7911a" id="sensenova-keys-container"></div>
                 <div style="display: flex" class="u-67306efe">
+                  <button type="button" id="btn-save-sensenova-keys" class="btn">💾 Lưu SenseNova</button>
                   <span id="sensenova-key-status-msg" class="u-6ca1df54"></span>
                 </div>
                 <div class="u-390a1d8a">
-                  Base URL: https://token.sensenova.ai/v1 — model sensenova-u1.6-lite, dùng cho lệnh /image và nút Tạo ảnh trong chat.
+                  Base URL: https://concac.cc.cd/sensenova/v1 (proxy Altare) — model sensenova-u1.6-lite, dùng cho lệnh /image và nút Tạo ảnh trong chat.
                   Ảnh PNG được lưu vào lịch sử phiên. Key được mã hoá JVENC_ khi đồng bộ Gist và sao lưu.
                 </div>
               </div>

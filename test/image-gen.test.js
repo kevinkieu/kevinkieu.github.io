@@ -50,7 +50,7 @@ describe('image-gen.js (SenseNova lazy module)', () => {
   it('calls SenseNova OpenAI-compatible endpoint with size, watermark=false and Bearer key', async () => {
     loadImageGen();
     const fetchMock = vi.fn(async (url, init) => {
-      expect(url).toBe('https://token.sensenova.ai/v1/images/generations');
+      expect(url).toBe('https://concac.cc.cd/sensenova/v1/images/generations');
       expect(init.method).toBe('POST');
       expect(init.headers.Authorization).toBe('Bearer sk-test-1');
       const body = JSON.parse(init.body);
@@ -93,7 +93,7 @@ describe('image-gen.js (SenseNova lazy module)', () => {
   it('sends reference images via /images/edits with verified images[].image_url format', async () => {
     loadImageGen();
     const fetchMock = vi.fn(async (url, init) => {
-      expect(url).toBe('https://token.sensenova.ai/v1/images/edits');
+      expect(url).toBe('https://concac.cc.cd/sensenova/v1/images/edits');
       expect(init.headers.Authorization).toBe('Bearer sk-test-1');
       const body = JSON.parse(init.body);
       expect(body.model).toBe('sensenova-u1.6-lite');
@@ -174,7 +174,7 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     const file = new File([new Uint8Array([1, 2, 3])], 'ref.png', { type: 'image/png' });
     await window.__jarvisImageGen.addReferenceFiles([file]);
     const fetchMock = vi.fn(async (url, init) => {
-      expect(url).toBe('https://token.sensenova.ai/v1/images/edits');
+      expect(url).toBe('https://concac.cc.cd/sensenova/v1/images/edits');
       const body = JSON.parse(init.body);
       expect(body.images).toHaveLength(1);
       expect(body.images[0].image_url).toContain('data:image/png;base64,');
@@ -269,7 +269,7 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     expect(modal.classList.contains('open')).toBe(true);
   });
 
-  it('uses theme-aware tokens for dialog text, prompt and aspect buttons', () => {
+  it('forces readable dialog/prompt colors with light+dark fallbacks', () => {
     expect(imageGenCss).not.toMatch(/var\(--text\s*[,)]/);
     expect(imageGenCss).not.toContain('var(--input-bg');
     const block = selector => {
@@ -277,11 +277,23 @@ describe('image-gen.js (SenseNova lazy module)', () => {
       const match = imageGenCss.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
       return match ? match[1] : '';
     };
-    expect(block('.image-gen-dialog')).toMatch(/color:\s*var\(--text-main/);
-    expect(block('.image-gen-prompt')).toMatch(/color:\s*var\(--text-main/);
-    expect(block('.image-gen-prompt')).toMatch(/background:\s*var\(--bg-input/);
-    expect(block('.image-gen-aspect')).toMatch(/color:\s*var\(--text-main/);
-    expect(block('.image-gen-aspect')).toMatch(/background:\s*var\(--bg-input/);
-    expect(block('.image-gen-aspect.active')).toMatch(/background:\s*var\(--primary-container/);
+    const dialog = block('.image-gen-dialog');
+    expect(dialog).toMatch(/--ig-bg:\s*var\(--bg-card,\s*#ffffff\)/);
+    expect(dialog).toMatch(/--ig-text:\s*var\(--text-main,\s*#0f172a\)/);
+    expect(dialog).toMatch(/--ig-input-bg:\s*var\(--bg-input,\s*#f5f8fd\)/);
+    expect(dialog).toMatch(/background:\s*var\(--ig-bg\)/);
+    expect(dialog).toMatch(/color:\s*var\(--ig-text\)/);
+    expect(block('.image-gen-prompt')).toMatch(/color:\s*var\(--ig-text\)/);
+    expect(block('.image-gen-prompt')).toMatch(/background:\s*var\(--ig-input-bg\)/);
+    expect(block('.image-gen-prompt')).toMatch(/-webkit-text-fill-color:\s*var\(--ig-text\)/);
+    expect(block('.image-gen-aspect')).toMatch(/color:\s*var\(--ig-text\)/);
+    expect(block('.image-gen-aspect')).toMatch(/background:\s*var\(--ig-input-bg\)/);
+    expect(block('.image-gen-aspect.active')).toMatch(/background:\s*var\(--ig-primary-bg\)/);
+    expect(imageGenCss).toMatch(/\.image-gen-header\s+strong\s*\{[^}]*color:\s*var\(--ig-text\)/);
+    expect(imageGenCss).toMatch(/html\[data-theme='dark'\]\s+\.image-gen-dialog\s*\{/);
+    expect(imageGenCss).toMatch(/html\[data-theme='amoled'\]\s+\.image-gen-dialog\s*\{/);
+    expect(imageGenCss).toMatch(/html\[data-theme='sepia'\]\s+\.image-gen-dialog\s*\{/);
+    expect(imageGenCss).toMatch(/#f1f5f9/);
+    expect(imageGenCss).toMatch(/#0f172a/);
   });
 });

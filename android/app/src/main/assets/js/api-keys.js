@@ -698,6 +698,66 @@
     }
   }
 
+  // --- PER-PROVIDER SAVE (khôi phục lưu riêng từng nhà cung cấp) ---
+  const PROVIDER_SAVE_CONFIG = {
+    openrouter: {
+      meta: OR_META,
+      inputPrefix: 'openrouter-key',
+      init: () => initOpenRouterKeys(),
+      label: 'OpenRouter',
+    },
+    explabs: {
+      meta: EL_META,
+      inputPrefix: 'explabs-key',
+      init: () => initExplabsKeys(),
+      label: 'Experiential Labs',
+    },
+    nvidia: {
+      meta: NV_META,
+      inputPrefix: 'nvidia-key',
+      init: () => initNvidiaKeys(),
+      label: 'NVIDIA',
+    },
+    cohere: {
+      meta: CO_META,
+      inputPrefix: 'cohere-key',
+      init: () => initCohereKeys(),
+      label: 'Cohere',
+    },
+    sensenova: {
+      meta: SN_META,
+      inputPrefix: 'sensenova-key',
+      init: () => initSenseNovaKeys(),
+      label: 'SenseNova',
+    },
+  };
+
+  async function saveProviderKeys(kind) {
+    const cfg = PROVIDER_SAVE_CONFIG[kind];
+    if (!cfg) return;
+    if (!window.secureKeyStorage) {
+      try {
+        await import('./crypto/key-storage.js');
+      } catch (_) {}
+    }
+    const sks = window.secureKeyStorage;
+    const pass = sks ? sks.getPassphrase() : '';
+    for (let i = 1; i <= cfg.meta.keyCount; i++) {
+      const val = $(`${cfg.inputPrefix}-${i}`)?.value.trim() || '';
+      const nameVal = $(`${cfg.inputPrefix}-name-${i}`)?.value.trim() || '';
+      const stored =
+        pass && val && sks ? await sks.storeKey(`${cfg.meta.keyPrefix}_${i}`, val) : val;
+      ls.setItem(`${cfg.meta.keyPrefix}_${i}`, stored);
+      ls.setItem(`${cfg.meta.keyNamePrefix}_${i}`, nameVal);
+    }
+    cfg.init();
+    if (pass) await decryptStoredKeys();
+    if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
+      window.JarvisSync.scheduleAutoSync(3000);
+    }
+    showToast(`Đã lưu ${cfg.label} Key!`);
+  }
+
   // --- KEY CHECK HANDLERS (Wave C): tách sang js/api-key-checks.js,
   // nạp trước file này trong index.html. Dùng DI để giữ nguyên hành vi cũ.
   const keyChecks = window.JarvisApiKeyChecks;
@@ -721,6 +781,17 @@
   function wireSettingsKeyButtons() {
     const saveBtn = $('btn-save-keys');
     if (saveBtn) saveBtn.onclick = () => handleSaveKeys();
+    const providerSaveButtons = [
+      ['btn-save-openrouter-keys', 'openrouter'],
+      ['btn-save-explabs-keys', 'explabs'],
+      ['btn-save-nvidia-keys', 'nvidia'],
+      ['btn-save-cohere-keys', 'cohere'],
+      ['btn-save-sensenova-keys', 'sensenova'],
+    ];
+    providerSaveButtons.forEach(([id, kind]) => {
+      const btn = $(id);
+      if (btn) btn.onclick = () => saveProviderKeys(kind);
+    });
     const checkBtn = $('btn-check-keys');
     if (checkBtn) checkBtn.onclick = async () => await handleCheckKeys();
     const dupBtn = $('btn-check-duplicates');
@@ -758,6 +829,12 @@
   window.handleCheckNvidiaDuplicates = handleCheckNvidiaDuplicates;
   window.handleCheckCohereDuplicates = handleCheckCohereDuplicates;
   window.handleSaveKeys = handleSaveKeys;
+  window.saveProviderKeys = saveProviderKeys;
+  window.saveOpenRouterKeys = () => saveProviderKeys('openrouter');
+  window.saveExplabsKeys = () => saveProviderKeys('explabs');
+  window.saveNvidiaKeys = () => saveProviderKeys('nvidia');
+  window.saveCohereKeys = () => saveProviderKeys('cohere');
+  window.saveSenseNovaKeys = () => saveProviderKeys('sensenova');
   window.decryptStoredKeys = decryptStoredKeys;
   window.handleCheckKeys = handleCheckKeys;
   window.handleCheckDuplicates = handleCheckDuplicates;

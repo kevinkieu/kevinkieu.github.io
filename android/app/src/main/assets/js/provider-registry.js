@@ -354,7 +354,9 @@
       id: 'sensenova',
       label: 'SenseNova (Tạo ảnh)',
       type: PROVIDER_TYPE.IMAGE_GEN,
-      baseUrl: 'https://token.sensenova.ai/v1',
+      // Proxy Altare: web + Android WebView không gọi trực tiếp token.sensenova.ai
+      // được do SenseNova không trả header CORS cho trình duyệt.
+      baseUrl: 'https://concac.cc.cd/sensenova/v1',
       keyCount: 3,
       keyPrefix: 'jarvis_sensenova_keys',
       keyNamePrefix: 'jarvis_sensenova_keys_name',

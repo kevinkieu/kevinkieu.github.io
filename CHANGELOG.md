@@ -1,3 +1,27 @@
+## 2026-12-31 — Fix tạo ảnh trên điện thoại, proxy SenseNova, lưu key từng provider
+
+- **Màu modal Tạo ảnh trên điện thoại**: `css/image-gen.css` dùng bộ biến riêng `--ig-*` có fallback
+  rõ ràng cho light/dark/amoled/sepia (`--ig-text`/`--ig-bg`/`--ig-input-bg`…), ép màu tiêu đề
+  (`strong`), textarea (`color` + `-webkit-text-fill-color` + `caret-color`) và nút tỷ lệ luôn tương
+  phản với nền ở cả 4 theme. `js/module-loader.js` tăng `?v=2` cho `image-gen.js`/`image-gen.css` để
+  phá cache immutable của Android WebView; `scripts/build-web.mjs` tự thay `?v=` của mọi module/CSS
+  lazy trong `classic.bundle.min.js` theo cache version mỗi build.
+- **Failed to fetch khi có ảnh tham chiếu**: nguyên nhân là `provider-registry.js` vẫn để
+  `sensenova.baseUrl = https://token.sensenova.ai/v1` (SenseNova chặn CORS nên `getBaseUrl()` bỏ qua
+  proxy), cộng thêm cache `?v=1` cũ trên máy. Đổi baseUrl sang proxy
+  `https://concac.cc.cd/sensenova/v1` (proxy trả `Access-Control-Allow-Origin: *`, đã kiểm tra
+  OPTIONS/POST `/images/edits` → không phải lỗi CORS origin); payload `/images/edits`
+  `images:[{image_url:dataUrl}]` giữ nguyên.
+- **Lưu key từng provider**: `SettingsModelApiKeyPage.svelte` thêm nút 💾 Lưu riêng cho OpenRouter,
+  Experiential Labs, NVIDIA, Cohere, SenseNova; `js/api-keys.js` thêm `saveProviderKeys(kind)` (mã
+  hoá JVKS_ nếu có passphrase, cập nhật runtime array/status, schedule Gist sync) và wire
+  `btn-save-*-keys` — không cần mở panel Google để bấm Lưu Cấu Hình.
+- **Kiểm tra**: `npm test` 522 pass/57 file; `npm run typecheck` 0 lỗi; `build:web`, `sync-assets`,
+  `check-assets`, `check-models`, `check-map`, `check-bundle` pass; E2E
+  `settings-svelte-model-api-key.spec.js` pass; kiểm chứng computed styles Playwright (mobile
+  390×844) light `rgb(15,23,42)` trên `rgb(255,255,255)`, dark `rgb(241,245,249)` trên
+  `rgb(17,26,51)`, amoled/sepia tương phản tốt; click nút lưu SenseNova lưu đúng localStorage.
+
 ## 2026-12-30 — Fix modal Tạo ảnh chữ trắng trên trắng (theme light)
 
 - **Nguyên nhân**: `css/image-gen.css` dùng biến không tồn tại `--text`/`--input-bg` nên mọi theme

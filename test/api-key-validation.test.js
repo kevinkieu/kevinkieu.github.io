@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -14,6 +14,10 @@ function loadApiKeysModule() {
 describe('api-keys.js - validateGoogleKeyFormat', () => {
   beforeAll(() => {
     loadApiKeysModule();
+  });
+  beforeEach(() => {
+    localStorage.clear();
+    document.body.innerHTML = '';
   });
 
   it('chấp nhận key chuẩn AIza…', () => {
@@ -43,5 +47,23 @@ describe('api-keys.js - validateGoogleKeyFormat', () => {
     const res = window.validateGoogleKeyFormat('AIza123');
     expect(res.valid).toBe(false);
     expect(res.message).toMatch(/AIza/);
+  });
+
+  it('lưu riêng key từng provider không cần nút Lưu Google', async () => {
+    document.body.innerHTML = `
+      <input id="sensenova-key-1" value="sn-test-1" />
+      <input id="sensenova-key-name-1" value="SN chính" />
+      <input id="sensenova-key-2" value="" />
+      <input id="sensenova-key-3" value="" />
+    `;
+    await window.saveProviderKeys('sensenova');
+    expect(localStorage.getItem('jarvis_sensenova_keys_1')).toBe('sn-test-1');
+    expect(localStorage.getItem('jarvis_sensenova_keys_name_1')).toBe('SN chính');
+    expect(window.sensenovaKeys).toEqual(['sn-test-1']);
+
+    document.body.innerHTML = `<input id="openrouter-key-1" value="sk-or-test" />`;
+    await window.saveProviderKeys('openrouter');
+    expect(localStorage.getItem('jarvis_openrouter_keys_1')).toBe('sk-or-test');
+    expect(window.openRouterKeys).toEqual(['sk-or-test']);
   });
 });
