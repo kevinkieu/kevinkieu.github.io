@@ -232,6 +232,14 @@ html[data-theme='sepia'] .image-gen-dialog {
   gap: 10px;
   flex-wrap: wrap;
 }
+.image-gen-cancel[hidden] {
+  display: none;
+}
+.image-gen-cancel {
+  border-color: var(--ig-danger);
+  color: var(--ig-danger);
+  background: var(--ig-danger-bg);
+}
 .image-gen-status {
   font-size: 0.78rem;
   color: var(--ig-muted);

@@ -25,8 +25,10 @@
   const REFERENCE_MAX_SIDE = 4096;
   const REFERENCE_MAX_RATIO = 2;
   const REFERENCE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+  const GENERATION_TIMEOUT_MS = 120000;
   let referenceImages = [];
   let generating = false;
+  let activeController = null;
 
   function toast(msg, type) {
     if (typeof window.showToast === 'function') window.showToast(msg, type || 'info');
@@ -264,7 +266,7 @@
     return `HTTP ${status}`;
   }
 
-  async function fetchImageWithKey(key, prompt, size, refs) {
+  async function fetchImageWithKey(key, prompt, size, refs, signal) {
     const refList = serializeReferences(refs);
     const hasRefs = refList.length > 0;
     const url = `${getBaseUrl()}/images/${hasRefs ? 'edits' : 'generations'}`;
@@ -281,7 +283,20 @@
       payload.prompt_extend = true;
     }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 180000) : null;
+    let timedOut = false;
+    const timer = ctrl
+      ? setTimeout(() => {
+          timedOut = true;
+          ctrl.abort();
+        }, GENERATION_TIMEOUT_MS)
+      : null;
+    const onAbort = () => {
+      if (ctrl) ctrl.abort();
+    };
+    if (signal) {
+      if (signal.aborted) onAbort();
+      else signal.addEventListener('abort', onAbort, { once: true });
+    }
     try {
       const res = await fetch(url, {
         method: 'POST',
@@ -316,7 +331,7 @@
         };
       }
       if (item.url) {
-        const r2 = await fetch(item.url);
+        const r2 = await fetch(item.url, { signal: ctrl ? ctrl.signal : undefined });
         if (!r2.ok) throw new Error('Không tải được ảnh từ URL trả về');
         const blob = await r2.blob();
         const dataUrl = await new Promise((resolve, reject) => {
@@ -328,12 +343,41 @@
         return { dataUrl, format: blob.type.split('/')[1] || 'png', usage: json.usage || null };
       }
       throw new Error('Phản hồi không chứa ảnh');
+    } catch (e) {
+      if (timedOut) {
+        const err = /** @type {any} */ (
+          new Error(
+            'Tạo ảnh quá thời gian chờ (120 giây) mà SenseNova không phản hồi. Vui lòng thử lại hoặc bỏ bớt ảnh tham chiếu.'
+          )
+        );
+        err.code = 'TIMEOUT';
+        err.timeout = true;
+        throw err;
+      }
+      if (signal && signal.aborted) {
+        const err = /** @type {any} */ (new Error('Đã huỷ tạo ảnh'));
+        err.code = 'CANCELLED';
+        err.cancelled = true;
+        throw err;
+      }
+      const isAbort =
+        e &&
+        (e.name === 'AbortError' ||
+          e.code === 20 ||
+          /aborted|abort/i.test(String(e.message || '')));
+      if (isAbort) {
+        const err = /** @type {any} */ (new Error('Tạo ảnh bị gián đoạn'));
+        err.code = 'ABORTED';
+        throw err;
+      }
+      throw e;
     } finally {
       if (timer) clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onAbort);
     }
   }
 
-  async function requestImage(prompt, aspectId, refs) {
+  async function requestImage(prompt, aspectId, refs, signal) {
     const aspect = ASPECTS.find(a => a.id === aspectId) || getSelectedAspect();
     const referenceList = serializeReferences(refs);
     const candidates = await resolveKeyCandidates();
@@ -346,8 +390,20 @@
     }
     let lastErr = null;
     for (const cand of candidates) {
+      if (signal && signal.aborted) {
+        const err = /** @type {any} */ (new Error('Đã huỷ tạo ảnh'));
+        err.code = 'CANCELLED';
+        err.cancelled = true;
+        throw err;
+      }
       try {
-        const result = await fetchImageWithKey(cand.key, prompt, aspect.size, referenceList);
+        const result = await fetchImageWithKey(
+          cand.key,
+          prompt,
+          aspect.size,
+          referenceList,
+          signal
+        );
         window.sensenovaKeyIndex = (cand.slot - 1) % Math.max(1, candidates.length);
         if (typeof window.recordSenseNovaRequest === 'function') {
           try {
@@ -357,6 +413,7 @@
         return { ...result, slot: cand.slot, aspect, referenceImages: referenceList };
       } catch (e) {
         lastErr = e;
+        if (e && (e.cancelled || e.code === 'CANCELLED' || (signal && signal.aborted))) break;
         const status = Number(e && e.status) || 0;
         // Chỉ thử key kế tiếp với lỗi xác thực / hạn ngạch / máy chủ
         if (![401, 403, 429, 500, 502, 503, 504].includes(status)) break;
@@ -438,6 +495,7 @@
           </div>
           <div class="image-gen-actions">
             <button type="button" id="image-gen-submit" class="btn primary">✨ Tạo ảnh</button>
+            <button type="button" id="image-gen-cancel" class="btn image-gen-cancel" hidden>⏹️ Huỷ</button>
             <span id="image-gen-status" class="image-gen-status" aria-live="polite"></span>
           </div>
           <div id="image-gen-result" class="image-gen-result"></div>
@@ -476,6 +534,7 @@
       }
       startGeneration(prompt, getSelectedAspect().id);
     });
+    $('image-gen-cancel')?.addEventListener('click', cancelGeneration);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && modal.classList.contains('open')) closeImageGen();
     });
@@ -497,6 +556,11 @@
     if (btn) {
       btn.disabled = loading;
       btn.textContent = loading ? '⏳ Đang tạo ảnh...' : '✨ Tạo ảnh';
+    }
+    const cancelBtn = $('image-gen-cancel');
+    if (cancelBtn) {
+      cancelBtn.hidden = !loading;
+      cancelBtn.disabled = !loading;
     }
     const status = $('image-gen-status');
     if (loading) {
@@ -547,6 +611,11 @@
     if (referenceImages.length) clearReferenceImages();
   }
 
+  function cancelGeneration() {
+    if (!generating || !activeController) return;
+    activeController.abort();
+  }
+
   // --- GENERATION FLOW ---
   async function startGeneration(prompt, aspectId, opts) {
     const p = String(prompt || '').trim();
@@ -559,6 +628,8 @@
       return;
     }
     generating = true;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    activeController = controller;
     const aspect = ASPECTS.find(a => a.id === aspectId) || getSelectedAspect();
     const refs =
       opts && Array.isArray(opts.references)
@@ -597,7 +668,12 @@
     persistHistory(session);
 
     try {
-      const result = await requestImage(p, aspect.id, refs);
+      const result = await requestImage(
+        p,
+        aspect.id,
+        refs,
+        controller ? controller.signal : undefined
+      );
       botMsg.text = `🖼️ Ảnh đã tạo cho: ${p}`;
       botMsg.imagePending = false;
       botMsg.image = {
@@ -616,17 +692,34 @@
       persistHistory(session);
       toast('✅ Đã tạo ảnh xong!', 'success');
     } catch (e) {
-      const msg = (e && e.message) || 'Tạo ảnh thất bại';
-      botMsg.text = `❌ Không tạo được ảnh: ${msg}`;
+      const cancelled = !!(
+        e &&
+        (e.cancelled || e.code === 'CANCELLED' || (controller && controller.signal.aborted))
+      );
+      const msg = cancelled ? 'Đã huỷ tạo ảnh' : (e && e.message) || 'Tạo ảnh thất bại';
       botMsg.imagePending = false;
-      botMsg.imageError = msg;
-      setModalLoading(false);
-      const boxEl = $('image-gen-result');
-      if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">❌ ${esc(msg)}</div>`;
-      persistHistory(session);
-      toast(`Lỗi tạo ảnh SenseNova: ${msg}`, 'danger');
+      if (cancelled) {
+        botMsg.text = '⏹️ Đã huỷ tạo ảnh.';
+        botMsg.imageCancelled = true;
+        botMsg.imageError = msg;
+        setModalLoading(false);
+        const boxEl = $('image-gen-result');
+        if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">⏹️ ${esc(msg)}</div>`;
+        persistHistory(session);
+        toast('Đã huỷ tạo ảnh', 'info');
+      } else {
+        botMsg.text = `❌ Không tạo được ảnh: ${msg}`;
+        botMsg.imageError = msg;
+        setModalLoading(false);
+        const boxEl = $('image-gen-result');
+        if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">❌ ${esc(msg)}</div>`;
+        persistHistory(session);
+        toast(`Lỗi tạo ảnh SenseNova: ${msg}`, 'danger');
+      }
     } finally {
+      if (activeController === controller) activeController = null;
       generating = false;
+      setModalLoading(false);
     }
   }
 
@@ -709,10 +802,12 @@
   window.closeImageGen = closeImageGen;
   window.runImageCommand = runImageCommand;
   window.startImageGeneration = startGeneration;
+  window.cancelImageGeneration = cancelGeneration;
   window.viewChatImage = viewChatImage;
   window.downloadChatImage = downloadChatImage;
   window.__jarvisImageGen = {
     requestImage,
+    cancelGeneration,
     getSelectedAspect,
     ASPECTS,
     MODEL,

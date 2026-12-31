@@ -1,3 +1,21 @@
+## 2026-12-31 — Timeout 120 giây + nút Huỷ khi tạo ảnh SenseNova
+
+- **Timeout rõ ràng**: `js/image-gen.js` đặt `AbortController` 120 giây cho mỗi lần gọi
+  `/images/generations` hoặc `/images/edits` (kể cả bước tải ảnh từ URL); hết giờ báo lỗi tiếng Việt
+  `Tạo ảnh quá thời gian chờ (120 giây) mà SenseNova không phản hồi...` và không xoay key/thử lại
+  tiếp (tránh treo 3 key × 180s như trước).
+- **Nút Huỷ**: thêm `#image-gen-cancel` cạnh nút Tạo ảnh, hiện khi đang tạo; bấm sẽ abort request,
+  cập nhật tin nhắn chat thành `⏹️ Đã huỷ tạo ảnh.` và không hiện toast lỗi đỏ. Hàm
+  `cancelImageGeneration`/`cancelGeneration` được export; `js/module-loader.js` tăng `?v=3` cho
+  `image-gen.js`/`image-gen.css`.
+- **Kiểm chứng `/images/edits`**: gọi thật qua proxy `https://concac.cc.cd/sensenova/v1` với key
+  trong `~/.config/opencode/opencode.json` và ảnh PNG 512×512: payload hiện tại
+  `images:[{image_url:dataUrl}]` + `prompt_extend:true` trả HTTP 200 sau **16.07s** (generations
+  18.74s), không treo server-side; giữ nguyên định dạng payload.
+- **Kiểm tra**: `npm test` pass; `node --check js/image-gen.js`, `npm run build:web`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-models`, `npm run check-map`,
+  `npm run check-bundle` pass.
+
 ## 2026-12-31 — Fix tạo ảnh trên điện thoại, proxy SenseNova, lưu key từng provider
 
 - **Màu modal Tạo ảnh trên điện thoại**: `css/image-gen.css` dùng bộ biến riêng `--ig-*` có fallback
