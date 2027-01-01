@@ -25,10 +25,14 @@
   const REFERENCE_MAX_SIDE = 4096;
   const REFERENCE_MAX_RATIO = 2;
   const REFERENCE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-  const GENERATION_TIMEOUT_MS = 120000;
+  const REFERENCE_SEND_MAX_SIDE = 1024;
+  const REFERENCE_JPEG_QUALITY = 0.85;
+  const GENERATION_TIMEOUT_MS = 240000;
   let referenceImages = [];
   let generating = false;
   let activeController = null;
+  let generationStartedAt = 0;
+  let elapsedTimer = null;
 
   function toast(msg, type) {
     if (typeof window.showToast === 'function') window.showToast(msg, type || 'info');
@@ -157,6 +161,88 @@
     if (ratio > REFERENCE_MAX_RATIO + 1e-6) {
       throw new Error(`${name}tỷ lệ ảnh tham chiếu phải trong khoảng 2:1`);
     }
+  }
+
+  function canUseCanvasCompression() {
+    if (typeof Image === 'undefined' || typeof document === 'undefined') return false;
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(canvas && typeof canvas.getContext === 'function' && canvas.getContext('2d'));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function compressReferenceDataUrl(dataUrl) {
+    return new Promise(resolve => {
+      if (!canUseCanvasCompression()) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = Number(img.naturalWidth || img.width || 0);
+          const h = Number(img.naturalHeight || img.height || 0);
+          if (!w || !h) {
+            resolve(null);
+            return;
+          }
+          const scale = Math.min(1, REFERENCE_SEND_MAX_SIDE / Math.max(w, h));
+          const outW = Math.max(1, Math.round(w * scale));
+          const outH = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(null);
+            return;
+          }
+          // JPEG has no alpha channel: fill white so transparent PNGs don't turn black.
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(img, 0, 0, outW, outH);
+          const out = canvas.toDataURL('image/jpeg', REFERENCE_JPEG_QUALITY);
+          if (!out || !out.startsWith('data:image/jpeg;')) {
+            resolve(null);
+            return;
+          }
+          resolve({
+            dataUrl: out,
+            type: 'image/jpeg',
+            size: dataUrlToBytes(out).length,
+            width: outW,
+            height: outH,
+          });
+        } catch (_) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  async function prepareReferencesForSend(refs) {
+    const list = serializeReferences(refs);
+    const out = [];
+    for (const ref of list) {
+      const compressed = await compressReferenceDataUrl(ref.dataUrl);
+      if (compressed) {
+        out.push({
+          ...ref,
+          dataUrl: compressed.dataUrl,
+          type: compressed.type,
+          size: compressed.size,
+          width: compressed.width,
+          height: compressed.height,
+        });
+      } else {
+        out.push(ref);
+      }
+    }
+    return out;
   }
 
   function serializeReferences(refs) {
@@ -411,7 +497,7 @@
       if (timedOut) {
         const err = /** @type {any} */ (
           new Error(
-            'Tạo ảnh quá thời gian chờ (120 giây) mà SenseNova không phản hồi. Vui lòng thử lại hoặc bỏ bớt ảnh tham chiếu.'
+            `Tạo ảnh quá thời gian chờ (${GENERATION_TIMEOUT_MS / 1000} giây) mà SenseNova không phản hồi. Vui lòng thử lại hoặc bỏ bớt ảnh tham chiếu.`
           )
         );
         err.code = 'TIMEOUT';
@@ -443,7 +529,7 @@
 
   async function requestImage(prompt, aspectId, refs, signal) {
     const aspect = ASPECTS.find(a => a.id === aspectId) || getSelectedAspect();
-    const referenceList = serializeReferences(refs);
+    const referenceList = await prepareReferencesForSend(refs);
     const candidates = await resolveKeyCandidates();
     if (!candidates.length) {
       const err = /** @type {any} */ (
@@ -614,6 +700,24 @@
     });
   }
 
+  function elapsedSeconds() {
+    if (!generationStartedAt) return 0;
+    return Math.max(0, Math.floor((Date.now() - generationStartedAt) / 1000));
+  }
+
+  function updateElapsedStatus() {
+    if (!generationStartedAt) return;
+    const sec = elapsedSeconds();
+    const status = $('image-gen-status');
+    if (status) {
+      status.innerHTML = `<span class="image-gen-spinner"></span> SenseNova đang vẽ ảnh, vui lòng chờ... (${sec} giây)`;
+    }
+    const loadingEl = document.querySelector('#image-gen-result .image-gen-result-loading');
+    if (loadingEl) {
+      loadingEl.innerHTML = `<span class="image-gen-spinner"></span> Đang tạo ảnh... (${sec} giây)`;
+    }
+  }
+
   function setModalLoading(loading) {
     const modal = ensureModal();
     const btn = $('image-gen-submit');
@@ -628,10 +732,17 @@
     }
     const status = $('image-gen-status');
     if (loading) {
-      status.innerHTML =
-        '<span class="image-gen-spinner"></span> SenseNova đang vẽ ảnh, vui lòng chờ...';
-    } else if (status) {
-      status.textContent = '';
+      if (!generationStartedAt) generationStartedAt = Date.now();
+      if (elapsedTimer) clearInterval(elapsedTimer);
+      updateElapsedStatus();
+      elapsedTimer = setInterval(updateElapsedStatus, 1000);
+    } else {
+      if (elapsedTimer) {
+        clearInterval(elapsedTimer);
+        elapsedTimer = null;
+      }
+      generationStartedAt = 0;
+      if (status) status.textContent = '';
     }
   }
 
@@ -706,8 +817,9 @@
     const box = $('image-gen-result');
     if (box) {
       box.innerHTML =
-        '<div class="image-gen-result-loading"><span class="image-gen-spinner"></span> Đang tạo ảnh...</div>';
+        '<div class="image-gen-result-loading"><span class="image-gen-spinner"></span> Đang tạo ảnh... (0 giây)</div>';
     }
+    updateElapsedStatus();
 
     // Ghi tin nhắn vào lịch sử phiên (người dùng + placeholder đang tải)
     const hist = Array.isArray(window.chatHistory) ? window.chatHistory : (window.chatHistory = []);

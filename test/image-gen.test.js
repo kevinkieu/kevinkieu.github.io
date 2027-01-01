@@ -158,6 +158,120 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     expect(res.referenceImages).toHaveLength(2);
   });
 
+  it('compresses reference images to max 1024px JPEG q0.85 before sending', async () => {
+    loadImageGen();
+    class BigImage {
+      constructor() {
+        this.width = 3000;
+        this.height = 2000;
+        this.naturalWidth = 3000;
+        this.naturalHeight = 2000;
+      }
+      set src(v) {
+        this._src = v;
+        setTimeout(() => this.onload && this.onload(), 0);
+      }
+      get src() {
+        return this._src;
+      }
+    }
+    vi.stubGlobal('Image', BigImage);
+    const ctx = { fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() };
+    const canvasCalls = [];
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation(tag => {
+      if (String(tag).toLowerCase() === 'canvas') {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ctx,
+          toDataURL(mime, quality) {
+            canvasCalls.push({ mime, quality, width: this.width, height: this.height });
+            return `data:image/jpeg;base64,${Buffer.from('JPEGDATA').toString('base64')}`;
+          },
+        };
+      }
+      return origCreate(tag);
+    });
+    let sentRef = null;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, init) => {
+        expect(url).toBe('https://concac.cc.cd/sensenova/v1/images/edits');
+        const body = JSON.parse(init.body);
+        sentRef = body.images[0].image_url;
+        return new Response(
+          JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }),
+          { status: 200 }
+        );
+      })
+    );
+    const res = await window.__jarvisImageGen.requestImage('edit', '9:16-2k', [
+      { dataUrl: 'data:image/png;base64,QUFB', name: 'big.png' },
+    ]);
+    expect(canvasCalls).toHaveLength(1);
+    expect(canvasCalls[0]).toEqual({ mime: 'image/jpeg', quality: 0.85, width: 1024, height: 683 });
+    expect(sentRef).toMatch(/^data:image\/jpeg;base64,/);
+    expect(res.referenceImages[0].type).toBe('image/jpeg');
+    expect(res.referenceImages[0].width).toBe(1024);
+    expect(res.referenceImages[0].height).toBe(683);
+  });
+
+  it('times out generation after 240 seconds', async () => {
+    loadImageGen();
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          (_url, init) =>
+            new Promise((_resolve, reject) => {
+              init.signal.addEventListener('abort', () =>
+                reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+              );
+            })
+        )
+      );
+      const p = window.__jarvisImageGen.requestImage('slow', '1:1');
+      const assertion = expect(p).rejects.toThrow(/240 giây/);
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(240000);
+      await assertion;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows elapsed seconds while generating', async () => {
+    loadImageGen();
+    vi.useFakeTimers();
+    let resolveFetch;
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          () =>
+            new Promise(resolve => {
+              resolveFetch = resolve;
+            })
+        )
+      );
+      const p = window.startImageGeneration('slow cat', '1:1');
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(document.getElementById('image-gen-status').textContent).toContain('3 giây');
+      expect(document.querySelector('.image-gen-result-loading').textContent).toContain('3 giây');
+      resolveFetch(
+        new Response(JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }), {
+          status: 200,
+        })
+      );
+      await p;
+      expect(document.getElementById('image-gen-status').textContent).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('detects real image format from magic bytes regardless of file name/type', async () => {
     loadImageGen();
     expect(window.__jarvisImageGen.detectImageMime(PNG_BYTES)).toBe('image/png');

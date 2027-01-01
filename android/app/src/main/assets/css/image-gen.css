@@ -132,9 +132,9 @@ html[data-theme='sepia'] .image-gen-dialog {
   opacity: 0.9;
 }
 .image-gen-aspects {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
 }
 .image-gen-refs-head {
   display: flex;
@@ -206,16 +206,20 @@ html[data-theme='sepia'] .image-gen-dialog {
   line-height: 1.35;
 }
 .image-gen-aspect {
-  flex: 1;
-  min-width: 90px;
-  padding: 8px 10px;
+  min-width: 0;
+  padding: 7px 6px;
   border-radius: 10px;
   border: 1px solid var(--ig-border);
   background: var(--ig-input-bg);
   color: var(--ig-text);
   cursor: pointer;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .image-gen-aspect:hover {
   background: var(--ig-hover);

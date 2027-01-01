@@ -1,3 +1,26 @@
+## 2027-01-01 — Tạo ảnh: nén ảnh tham chiếu, timeout 240s, nhãn tỷ lệ vừa 390px
+
+- **Nén ảnh tham chiếu trước khi gửi**: `js/image-gen.js` thêm `compressReferenceDataUrl()` /
+  `prepareReferencesForSend()` — vẽ ảnh lên canvas, thu cạnh dài tối đa 1024px, xuất JPEG quality
+  0.85 (nền trắng cho PNG trong suốt) và cập nhật `type`/`size`/`width`/`height` đúng `image/jpeg`;
+  lỗi hoặc môi trường không có canvas thì giữ nguyên ảnh gốc. Gọi một lần trong `requestImage()`
+  trước khi gửi `/images/edits`.
+- **Timeout 240 giây + đồng hồ thời gian**: `GENERATION_TIMEOUT_MS` tăng 120s → 240s, thông báo hết
+  giờ dùng số giây theo hằng số; trạng thái và khung đang tạo cập nhật số giây đã chờ mỗi giây, dọn
+  interval khi xong/huỷ.
+- **Nhãn tỷ lệ ảnh không tràn**: `css/image-gen.css` đổi `.image-gen-aspects` sang grid 3 cột
+  `minmax(0, 1fr)`, nút `.image-gen-aspect` `min-width: 0`, font 0.74rem, cho phép xuống dòng
+  (`overflow-wrap: anywhere`, `line-height: 1.25`) — cả 6 nhãn kể cả `9:16 2K (1536×2720)` vừa ở
+  chiều rộng 390px.
+- **Test**: `test/image-gen.test.js` thêm test nén ảnh (1024×683, JPEG 0.85, mime đúng), timeout
+  240s và đồng hồ giây khi tạo ảnh; kiểm tra hình học nút tỷ lệ bằng Playwright ở 390px. Gọi thử
+  thật `/images/edits` 2K qua proxy với ảnh 3000×2000: bản nén 1024×683 (88KB) 34.9s, bản gốc
+  3000×2000 (354KB) 59.1s, đều trả 200 kèm `b64_json`.
+- **Cache**: `js/module-loader.js` tăng `image-gen.js?v=5`, `image-gen.css?v=4`.
+- **Kiểm tra**: `npm test`, `node --check js/image-gen.js`, `npm run build:web`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-models`, `npm run check-map`,
+  `npm run check-bundle` pass.
+
 ## 2026-12-31 — Ảnh tham chiếu: nhận diện định dạng thật từ magic bytes
 
 - **Fix `data URL media type does not match the image content`**: `js/image-gen.js` thêm
