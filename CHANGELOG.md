@@ -1,3 +1,18 @@
+## 2026-12-31 — Ảnh tham chiếu: nhận diện định dạng thật từ magic bytes
+
+- **Fix `data URL media type does not match the image content`**: `js/image-gen.js` thêm
+  `detectImageMime()` (magic bytes PNG/JPEG/WebP), `dataUrlToBytes()` và `buildImageDataUrl()`;
+  `addReferenceFiles()` không còn tin `file.name`/`File.type` — đọc bytes thực, nhận diện định dạng
+  và dựng lại `data:<mime>;base64,...` theo nội dung (file `.jpg` nhưng bytes PNG sẽ gửi
+  `image/png`). Tệp có đuôi/type ảnh nhưng bytes không phải PNG/JPEG/WebP bị từ chối.
+- **Test**: `test/image-gen.test.js` thêm regression test type lệch (`photo.jpg` chứa PNG →
+  `image/png`, `photo.png` chứa JPEG → `image/jpeg`, cả payload `/images/edits`) và test từ chối
+  bytes giả; FileReader stub đọc bytes thật thay cho mock cố định của `test/setup.js`.
+- **Cache**: `js/module-loader.js` tăng `./js/image-gen.js?v=4`.
+- **Kiểm tra**: `npm test` (524 pass), `node --check js/image-gen.js`, `npm run build:web`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-models`, `npm run check-map`,
+  `npm run check-bundle` pass.
+
 ## 2026-12-31 — Timeout 120 giây + nút Huỷ khi tạo ảnh SenseNova
 
 - **Timeout rõ ràng**: `js/image-gen.js` đặt `AbortController` 120 giây cho mỗi lần gọi

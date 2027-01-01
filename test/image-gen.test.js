@@ -6,6 +6,42 @@ import path from 'path';
 const imageGenSrc = fs.readFileSync(path.resolve('js/image-gen.js'), 'utf8');
 const imageGenCss = fs.readFileSync(path.resolve('css/image-gen.css'), 'utf8');
 const chatRenderSrc = fs.readFileSync(path.resolve('js/chat-render.js'), 'utf8');
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02]);
+const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
+const WEBP_BYTES = new Uint8Array([
+  0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38,
+]);
+// Real content-aware FileReader (test/setup.js mocks FileReader with fixed "test" bytes).
+class BytesFileReader {
+  constructor() {
+    this.onload = null;
+    this.onerror = null;
+    this.result = null;
+  }
+  readAsDataURL(blob) {
+    Promise.resolve(blob.arrayBuffer())
+      .then(ab => {
+        this.result = `data:${blob.type || ''};base64,${Buffer.from(new Uint8Array(ab)).toString('base64')}`;
+        this.onload?.({ target: this });
+      })
+      .catch(err => this.onerror?.(err));
+  }
+}
+class MockImage {
+  constructor() {
+    this.width = 512;
+    this.height = 512;
+    this.naturalWidth = 512;
+    this.naturalHeight = 512;
+  }
+  set src(v) {
+    this._src = v;
+    setTimeout(() => this.onload && this.onload(), 0);
+  }
+  get src() {
+    return this._src;
+  }
+}
 
 function loadImageGen() {
   // Ensure a clean window state
@@ -26,6 +62,7 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     window.saveToDB = vi.fn();
     window.reRenderHistory = vi.fn();
     localStorage.setItem('jarvis_sensenova_keys_1', 'sk-test-1');
+    vi.stubGlobal('FileReader', BytesFileReader);
   });
 
   afterEach(() => {
@@ -121,26 +158,58 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     expect(res.referenceImages).toHaveLength(2);
   });
 
-  it('previews selected reference images and removes them', async () => {
-    class MockImage {
-      constructor() {
-        this.width = 512;
-        this.height = 512;
-        this.naturalWidth = 512;
-        this.naturalHeight = 512;
-      }
-      set src(v) {
-        this._src = v;
-        setTimeout(() => this.onload && this.onload(), 0);
-      }
-      get src() {
-        return this._src;
-      }
-    }
+  it('detects real image format from magic bytes regardless of file name/type', async () => {
+    loadImageGen();
+    expect(window.__jarvisImageGen.detectImageMime(PNG_BYTES)).toBe('image/png');
+    expect(window.__jarvisImageGen.detectImageMime(JPEG_BYTES)).toBe('image/jpeg');
+    expect(window.__jarvisImageGen.detectImageMime(WEBP_BYTES)).toBe('image/webp');
+    expect(window.__jarvisImageGen.detectImageMime(new Uint8Array([1, 2, 3, 4]))).toBe('');
+
+    vi.stubGlobal('Image', MockImage);
+    window.openImageGen();
+    // .jpg extension + image/jpeg File.type, but actual bytes are PNG.
+    const mismatched = new File([PNG_BYTES], 'photo.jpg', { type: 'image/jpeg' });
+    // .png extension + image/png File.type, but actual bytes are JPEG.
+    const reverse = new File([JPEG_BYTES], 'photo.png', { type: 'image/png' });
+    const added = await window.__jarvisImageGen.addReferenceFiles([mismatched, reverse]);
+    expect(added).toBe(2);
+    const refs = window.__jarvisImageGen.getReferences();
+    expect(refs[0].type).toBe('image/png');
+    expect(refs[0].dataUrl.startsWith('data:image/png;base64,')).toBe(true);
+    expect(refs[1].type).toBe('image/jpeg');
+    expect(refs[1].dataUrl.startsWith('data:image/jpeg;base64,')).toBe(true);
+
+    const fetchMock = vi.fn(async (url, init) => {
+      expect(url).toBe('https://concac.cc.cd/sensenova/v1/images/edits');
+      const body = JSON.parse(init.body);
+      expect(body.images[0].image_url).toMatch(/^data:image\/png;base64,/);
+      expect(body.images[1].image_url).toMatch(/^data:image\/jpeg;base64,/);
+      return new Response(
+        JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }], output_format: 'png' }),
+        { status: 200 }
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await window.startImageGeneration('retype', '1:1');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects files whose bytes are not a supported image even if name/type look valid', async () => {
     vi.stubGlobal('Image', MockImage);
     loadImageGen();
     window.openImageGen();
-    const file = new File([new Uint8Array([1, 2, 3])], 'ref.png', { type: 'image/png' });
+    const fake = new File([new Uint8Array([1, 2, 3, 4])], 'fake.png', { type: 'image/png' });
+    const added = await window.__jarvisImageGen.addReferenceFiles([fake]);
+    expect(added).toBe(0);
+    expect(window.__jarvisImageGen.getReferences()).toHaveLength(0);
+    expect(window.showToast).toHaveBeenCalledWith(expect.stringContaining('fake.png'), 'danger');
+  });
+
+  it('previews selected reference images and removes them', async () => {
+    vi.stubGlobal('Image', MockImage);
+    loadImageGen();
+    window.openImageGen();
+    const file = new File([PNG_BYTES], 'ref.png', { type: 'image/png' });
     const added = await window.__jarvisImageGen.addReferenceFiles([file]);
     expect(added).toBe(1);
     const refsEl = document.getElementById('image-gen-refs');
@@ -153,25 +222,10 @@ describe('image-gen.js (SenseNova lazy module)', () => {
   });
 
   it('saves reference images in chat history on successful generation', async () => {
-    class MockImage {
-      constructor() {
-        this.width = 512;
-        this.height = 512;
-        this.naturalWidth = 512;
-        this.naturalHeight = 512;
-      }
-      set src(v) {
-        this._src = v;
-        setTimeout(() => this.onload && this.onload(), 0);
-      }
-      get src() {
-        return this._src;
-      }
-    }
     vi.stubGlobal('Image', MockImage);
     loadImageGen();
     window.openImageGen();
-    const file = new File([new Uint8Array([1, 2, 3])], 'ref.png', { type: 'image/png' });
+    const file = new File([PNG_BYTES], 'ref.png', { type: 'image/png' });
     await window.__jarvisImageGen.addReferenceFiles([file]);
     const fetchMock = vi.fn(async (url, init) => {
       expect(url).toBe('https://concac.cc.cd/sensenova/v1/images/edits');

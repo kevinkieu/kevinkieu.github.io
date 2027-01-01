@@ -51,6 +51,52 @@
     return String(raw).replace(/\/+$/, '');
   }
 
+  function detectImageMime(bytes) {
+    if (!bytes || bytes.length < 4) return '';
+    const b = bytes;
+    if (
+      b.length >= 8 &&
+      b[0] === 0x89 &&
+      b[1] === 0x50 &&
+      b[2] === 0x4e &&
+      b[3] === 0x47 &&
+      b[4] === 0x0d &&
+      b[5] === 0x0a &&
+      b[6] === 0x1a &&
+      b[7] === 0x0a
+    ) {
+      return 'image/png';
+    }
+    if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+    if (
+      b.length >= 12 &&
+      b[0] === 0x52 &&
+      b[1] === 0x49 &&
+      b[2] === 0x46 &&
+      b[3] === 0x46 &&
+      b[8] === 0x57 &&
+      b[9] === 0x45 &&
+      b[10] === 0x42 &&
+      b[11] === 0x50
+    ) {
+      return 'image/webp';
+    }
+    return '';
+  }
+
+  function bytesToBase64(bytes) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function buildImageDataUrl(bytes, mime) {
+    return `data:${mime};base64,${bytesToBase64(bytes)}`;
+  }
+
   function readFileAsDataUrl(file) {
     return new Promise((resolve, reject) => {
       const fr = new FileReader();
@@ -59,6 +105,22 @@
         reject(new Error(`Không đọc được tệp ${file && file.name ? file.name : ''}`.trim()));
       fr.readAsDataURL(file);
     });
+  }
+
+  function dataUrlToBytes(dataUrl) {
+    const comma = String(dataUrl).indexOf(',');
+    if (comma < 0) return new Uint8Array(0);
+    const meta = String(dataUrl).slice(0, comma);
+    const payload = String(dataUrl).slice(comma + 1);
+    if (!/;base64/i.test(meta)) return new Uint8Array(0);
+    try {
+      const raw = atob(payload);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    } catch (_) {
+      return new Uint8Array(0);
+    }
   }
 
   function loadImageDimensions(dataUrl) {
@@ -123,24 +185,26 @@
     for (const file of list) {
       if (!file) continue;
       const name = file.name || `reference-${Date.now()}.png`;
-      const type = String(file.type || '').toLowerCase();
       try {
-        if (!REFERENCE_MIME_TYPES.includes(type)) {
-          throw new Error(`${name}: chỉ hỗ trợ ảnh PNG, JPEG hoặc WebP`);
-        }
         if (Number(file.size) > REFERENCE_MAX_BYTES) {
           throw new Error(`${name}: ảnh vượt quá 10MB`);
         }
-        const dataUrl = await readFileAsDataUrl(file);
-        if (!dataUrl.startsWith('data:image/'))
-          throw new Error(`${name}: tệp không phải ảnh hợp lệ`);
+        // Never trust file.name/File.type: detect the real format from magic bytes so the
+        // data URL media type always matches the image content (SenseNova rejects mismatches).
+        const rawDataUrl = await readFileAsDataUrl(file);
+        const bytes = dataUrlToBytes(rawDataUrl);
+        const actualType = detectImageMime(bytes);
+        if (!REFERENCE_MIME_TYPES.includes(actualType)) {
+          throw new Error(`${name}: tệp không phải ảnh PNG, JPEG hoặc WebP hợp lệ`);
+        }
+        const dataUrl = buildImageDataUrl(bytes, actualType);
         const dim = await loadImageDimensions(dataUrl);
         validateReferenceDimensions(dim.width, dim.height, name);
         referenceImages.push({
           id: `ref_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           name,
-          type,
-          size: Number(file.size) || 0,
+          type: actualType,
+          size: Number(file.size) || bytes.length,
           width: dim.width,
           height: dim.height,
           dataUrl,
@@ -812,6 +876,7 @@
     ASPECTS,
     MODEL,
     addReferenceFiles,
+    detectImageMime,
     removeReferenceImage,
     clearReferenceImages,
     getReferences: () => referenceImages.slice(),
