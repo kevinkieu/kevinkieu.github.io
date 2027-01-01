@@ -597,16 +597,112 @@
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
-  function downloadDataUrl(dataUrl, filename) {
+  function parseDataUrl(url) {
+    const m = /^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(String(url || ''));
+    if (!m) return null;
+    return { mime: m[1] || 'image/png', isBase64: !!m[2], payload: m[3] || '' };
+  }
+
+  function isRemoteUrl(url) {
+    return /^https?:\/\//i.test(String(url || ''));
+  }
+
+  function isDataUrl(url) {
+    return /^data:/i.test(String(url || ''));
+  }
+
+  function blobToBase64Payload(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const raw = String(reader.result || '');
+        const idx = raw.indexOf(',');
+        resolve({ base64: idx >= 0 ? raw.slice(idx + 1) : raw, mime: blob.type || '' });
+      };
+      reader.onerror = () => reject(reader.error || new Error('Không đọc được ảnh'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function getImageSaveBridge() {
+    const bridge = window.JarvisNativeBridge;
+    if (!bridge) return null;
+    if (typeof bridge.saveImageToGallery === 'function') return bridge;
+    if (typeof bridge.saveBase64File === 'function') return bridge;
+    return null;
+  }
+
+  async function downloadDataUrl(url, filename) {
+    const name = filename || `sensenova-${Date.now()}.png`;
+    const src = String(url || '');
+    const bridge = getImageSaveBridge();
+
+    // Android WebView không tải được blob/data URL bằng thẻ <a download>:
+    // chuyển ảnh thành base64 rồi nhờ bridge native ghi vào Thư viện ảnh / Downloads.
+    if (bridge) {
+      try {
+        let base64 = '';
+        let mime = 'image/png';
+        if (isDataUrl(src)) {
+          const parsed = parseDataUrl(src);
+          if (!parsed || !parsed.payload) throw new Error('Data URL không hợp lệ');
+          mime = parsed.mime || mime;
+          base64 = parsed.isBase64
+            ? parsed.payload
+            : btoa(unescape(encodeURIComponent(decodeURIComponent(parsed.payload))));
+        } else if (isRemoteUrl(src)) {
+          const resp = await fetch(src);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const blob = await resp.blob();
+          const conv = await blobToBase64Payload(blob);
+          base64 = conv.base64;
+          mime = conv.mime || blob.type || 'image/png';
+        } else {
+          throw new Error('Đường dẫn ảnh không hỗ trợ');
+        }
+        const saved =
+          typeof bridge.saveImageToGallery === 'function'
+            ? bridge.saveImageToGallery(base64, name, mime)
+            : bridge.saveBase64File(base64, name, mime);
+        if (saved === false) {
+          toast('❌ Không thể lưu ảnh vào máy', 'danger');
+          return false;
+        }
+        toast('✅ Đã lưu ảnh vào Thư viện ảnh', 'success');
+        return true;
+      } catch (e) {
+        console.warn('[image-gen] native image save failed', e);
+        toast('❌ Không thể lưu ảnh vào máy', 'danger');
+        return false;
+      }
+    }
+
+    // Web: giữ tải bằng thẻ <a download>; với URL từ xa thì fetch thành blob trước.
     try {
+      let href = src;
+      let objectUrl = '';
+      if (isRemoteUrl(src)) {
+        try {
+          const resp = await fetch(src);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const blob = await resp.blob();
+          objectUrl = URL.createObjectURL(blob);
+          href = objectUrl;
+        } catch (e) {
+          console.warn('[image-gen] remote fetch failed, dùng link trực tiếp', e);
+        }
+      }
       const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = filename || `sensenova-${Date.now()}.png`;
+      a.href = href;
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
+      if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      return true;
     } catch (_) {
       toast('Không thể tải ảnh', 'danger');
+      return false;
     }
   }
 
@@ -749,19 +845,20 @@
   function renderModalResult(image, prompt) {
     const box = $('image-gen-result');
     if (!box) return;
-    if (!image || !image.dataUrl) {
+    const src = image && (image.dataUrl || image.url);
+    if (!src) {
       box.innerHTML = '';
       return;
     }
     box.innerHTML = `
-      <img src="${esc(image.dataUrl)}" alt="${esc(prompt || 'Ảnh tạo bởi SenseNova')}" class="image-gen-preview-img" />
+      <img src="${esc(src)}" alt="${esc(prompt || 'Ảnh tạo bởi SenseNova')}" class="image-gen-preview-img" />
       <div class="image-gen-result-actions">
         <button type="button" class="btn" id="image-gen-download">⬇️ Tải ảnh</button>
         <span class="image-gen-meta">${esc(image.aspect || '1:1')} · ${esc(MODEL)}</span>
       </div>
     `;
     $('image-gen-download')?.addEventListener('click', () => {
-      downloadDataUrl(image.dataUrl, `sensenova-${Date.now()}.png`);
+      void downloadDataUrl(src, `sensenova-${Date.now()}.png`);
     });
   }
 
@@ -913,7 +1010,10 @@
   function getImageFromMessage(idx) {
     const hist = window.chatHistory || [];
     const m = hist[idx];
-    return m && m.image && m.image.dataUrl ? m.image : null;
+    if (!m || !m.image) return null;
+    const src = m.image.dataUrl || m.image.url || '';
+    if (!src) return null;
+    return m.image.dataUrl ? m.image : { ...m.image, dataUrl: src };
   }
 
   function ensureLightbox() {
@@ -955,7 +1055,7 @@
     if (img) img.src = image.dataUrl;
     const dl = $('image-viewer-download');
     if (dl) {
-      dl.onclick = () => downloadDataUrl(viewerDataUrl, `sensenova-${Date.now()}.png`);
+      dl.onclick = () => void downloadDataUrl(viewerDataUrl, `sensenova-${Date.now()}.png`);
     }
     lb.classList.add('open');
     lb.style.display = 'flex';
@@ -970,8 +1070,8 @@
 
   function downloadChatImage(idx) {
     const image = getImageFromMessage(idx);
-    if (!image) return;
-    downloadDataUrl(image.dataUrl, `sensenova-${Date.now()}.png`);
+    if (!image) return false;
+    return downloadDataUrl(image.dataUrl || image.url, `sensenova-${Date.now()}.png`);
   }
 
   window.openImageGen = openImageGen;

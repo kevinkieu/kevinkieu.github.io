@@ -225,6 +225,56 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun saveImageToGallery(base64Data: String?, filename: String?, mimeType: String?): Boolean {
+            val safeName = safeFileName(filename ?: "sensenova-${System.currentTimeMillis()}.png")
+            val safeMime = safeMimeType(mimeType).let { if (it.startsWith("image/")) it else "image/png" }
+            return try {
+                if (base64Data.isNullOrBlank()) return false
+                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                if (bytes.isEmpty()) return false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    // Scoped storage: ghi vào Thư viện ảnh qua MediaStore, không cần quyền rộng.
+                    val values = ContentValues()
+                    values.put(MediaStore.Images.Media.DISPLAY_NAME, safeName)
+                    values.put(MediaStore.Images.Media.MIME_TYPE, safeMime)
+                    values.put(
+                        MediaStore.Images.Media.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + File.separator + "Jarvis"
+                    )
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1)
+                    val resolver: ContentResolver = contentResolver
+                    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    if (uri == null) return false
+                    try {
+                        val stream = resolver.openOutputStream(uri)
+                        if (stream == null) {
+                            resolver.delete(uri, null, null)
+                            return false
+                        }
+                        stream.use { it.write(bytes) }
+                        val done = ContentValues()
+                        done.put(MediaStore.Images.Media.IS_PENDING, 0)
+                        resolver.update(uri, done, null, null)
+                        true
+                    } catch (e: Exception) {
+                        try { resolver.delete(uri, null, null) } catch (_: Exception) {}
+                        throw e
+                    }
+                } else {
+                    val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+                    if (!picturesDir.exists()) picturesDir.mkdirs()
+                    val file = File(picturesDir, safeName)
+                    FileOutputStream(file).use { it.write(bytes) }
+                    MediaScannerConnection.scanFile(this@MainActivity, arrayOf(file.absolutePath), arrayOf(safeMime), null)
+                    true
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "saveImageToGallery error: ${e.message}")
+                false
+            }
+        }
+
+        @JavascriptInterface
         fun scheduleMedicationAlarm(medId: String?, medName: String?, dosage: String?, timeStr: String?, mealNote: String?): Boolean {
             return try {
                 if (timeStr == null) return false

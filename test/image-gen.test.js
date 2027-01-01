@@ -437,6 +437,78 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     expect(modal.classList.contains('open')).toBe(true);
   });
 
+  it('saves chat image via Android native bridge (data URL)', async () => {
+    loadImageGen();
+    const bridge = {
+      saveImageToGallery: vi.fn().mockReturnValue(true),
+      saveBase64File: vi.fn(),
+    };
+    window.JarvisNativeBridge = bridge;
+    window.chatHistory = [
+      {
+        role: 'model',
+        image: { dataUrl: 'data:image/png;base64,aGVsbG8=', prompt: 'cat', aspect: '1:1' },
+      },
+    ];
+    const ok = await window.downloadChatImage(0);
+    expect(ok).toBe(true);
+    expect(bridge.saveImageToGallery).toHaveBeenCalledTimes(1);
+    expect(bridge.saveImageToGallery.mock.calls[0][0]).toBe('aGVsbG8=');
+    expect(bridge.saveImageToGallery.mock.calls[0][2]).toBe('image/png');
+    expect(window.showToast).toHaveBeenCalledWith('✅ Đã lưu ảnh vào Thư viện ảnh', 'success');
+    delete window.JarvisNativeBridge;
+  });
+
+  it('fetches remote image URL and saves via Android native bridge', async () => {
+    loadImageGen();
+    const bridge = { saveImageToGallery: vi.fn().mockReturnValue(true) };
+    window.JarvisNativeBridge = bridge;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        blob: async () => ({
+          type: 'image/png',
+          arrayBuffer: async () => new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer,
+        }),
+      }))
+    );
+    window.chatHistory = [{ role: 'model', image: { url: 'https://example.com/a.png' } }];
+    const ok = await window.downloadChatImage(0);
+    expect(ok).toBe(true);
+    expect(bridge.saveImageToGallery).toHaveBeenCalledTimes(1);
+    expect(bridge.saveImageToGallery.mock.calls[0][1]).toMatch(/^sensenova-\d+\.png$/);
+    expect(bridge.saveImageToGallery.mock.calls[0][2]).toBe('image/png');
+    delete window.JarvisNativeBridge;
+  });
+
+  it('shows Vietnamese failure toast when native bridge returns false', async () => {
+    loadImageGen();
+    window.JarvisNativeBridge = { saveImageToGallery: vi.fn().mockReturnValue(false) };
+    window.chatHistory = [{ role: 'model', image: { dataUrl: 'data:image/png;base64,aGVsbG8=' } }];
+    const ok = await window.downloadChatImage(0);
+    expect(ok).toBe(false);
+    expect(window.showToast).toHaveBeenCalledWith('❌ Không thể lưu ảnh vào máy', 'danger');
+    delete window.JarvisNativeBridge;
+  });
+
+  it('keeps anchor download on web when no native bridge', async () => {
+    loadImageGen();
+    delete window.JarvisNativeBridge;
+    let clicked = null;
+    const origClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      clicked = { href: this.href, download: this.download };
+    };
+    window.chatHistory = [{ role: 'model', image: { dataUrl: 'data:image/png;base64,aGVsbG8=' } }];
+    const ok = await window.downloadChatImage(0);
+    HTMLAnchorElement.prototype.click = origClick;
+    expect(ok).toBe(true);
+    expect(clicked.download).toMatch(/^sensenova-\d+\.png$/);
+    expect(clicked.href).toContain('data:image/png;base64,aGVsbG8=');
+  });
+
   it('forces readable dialog/prompt colors with light+dark fallbacks', () => {
     expect(imageGenCss).not.toMatch(/var\(--text\s*[,)]/);
     expect(imageGenCss).not.toContain('var(--input-bg');

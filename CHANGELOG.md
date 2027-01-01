@@ -1,3 +1,19 @@
+## 2027-01-01 — Tải ảnh tạo bằng SenseNova trên Android (bridge native MediaStore)
+
+- **Nút "Tải ảnh" không hoạt động trên WebView Android**: `js/image-gen.js` thêm `downloadDataUrl()`
+  async — khi có `window.JarvisNativeBridge` thì chuyển ảnh (data URL hoặc URL từ xa qua `fetch` →
+  blob → base64) và gọi `saveImageToGallery(base64, filename, mime)` (fallback `saveBase64File` nếu
+  APK cũ), toast tiếng Việt khi thành công/thất bại; trên web vẫn dùng thẻ `<a download>` (URL từ xa
+  fetch blob trước, lỗi thì dùng link trực tiếp). Hỗ trợ cả `image.dataUrl` và `image.url` trong
+  lịch sử chat.
+- **Android native**: `MainActivity.kt` thêm `@JavascriptInterface saveImageToGallery()` ghi ảnh vào
+  Thư viện ảnh (`Pictures/Jarvis`) qua `MediaStore.Images` (scoped storage API 29+, `IS_PENDING`,
+  không cần quyền rộng; API <29 ghi thư mục Pictures + media scan).
+- **Test**: `test/image-gen.test.js` thêm test bridge native với data URL, URL từ xa, thất bại có
+  toast, và fallback tải bằng thẻ `<a>` trên web. Cache `image-gen.js?v=6`.
+- **Kiểm tra**: `npm test` (531 pass), `node --check`, `npm run build:web`, `npm run sync-assets`,
+  `npm run check-assets`, `npm run check-models`, `npm run check-map`, `npm run check-bundle` pass.
+
 ## 2027-01-01 — Tạo ảnh: nén ảnh tham chiếu, timeout 240s, nhãn tỷ lệ vừa 390px
 
 - **Nén ảnh tham chiếu trước khi gửi**: `js/image-gen.js` thêm `compressReferenceDataUrl()` /
