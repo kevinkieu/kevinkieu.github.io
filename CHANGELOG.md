@@ -24,8 +24,8 @@
   `#btn-rename-session`/`#btn-delete-session`, bấm `#btn-new-session` trước assert) — id giữ nguyên,
   flow không đổi; regenerate baseline
   `e2e/visual-regression.spec.js-snapshots/sidebar-mobile-chromium-linux.png`.
-- **Kiểm tra**: `npm test` 536/536; Playwright sidebar specs + smoke 10/10; full E2E 73 pass, 8 fail
-  (= baseline HEAD 7–9 fail cùng bộ boot/visual/wave-b môi trường, riêng visual drawer sidebar đã
+- **Kiểm tra**: `npm test` 536/536; Playwright sidebar specs + smoke 10/10; full E2E 73 pass, 7 fail
+  (80 tests; baseline HEAD cùng bộ boot/visual/wave-b môi trường, riêng visual drawer sidebar đã
   regen baseline xanh); `npm run typecheck` 0 lỗi/0 cảnh báo;
   `build:web`+`sync-assets`+`check-assets` (212 file) + `check-map` + `check-models` +
   `check-bundle` OK; sloplint css/style.css 212 FAIL baseline cũ, không thêm FAIL mới (4 REFLEX

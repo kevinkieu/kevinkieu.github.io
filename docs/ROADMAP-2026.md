@@ -1,6 +1,6 @@
 # Roadmap cải tiến kỹ thuật 2026 — Jarvis AI
 
-> Cập nhật 2026-12-23 từ trạng thái dự án; kế hoạch gốc lập 2026-12-18 từ đánh giá độc lập của
+> Cập nhật 2027-01-01 từ trạng thái dự án; kế hoạch gốc lập 2026-12-18 từ đánh giá độc lập của
 > Gemini Web (đọc qua MCP Jarvis-Mint), Tony kiểm chứng từng điểm. Đây là kế hoạch chuẩn bị, chưa
 > cam kết làm. Nguyên tắc: việc rẻ ít rủi ro trước, lỗi thật sửa trước nợ dài hạn, không đề xuất lại
 > thứ sếp đã đóng (P5, P7, native tool-calling, Smart Router).
@@ -11,7 +11,7 @@
    `jarvis_keystore_passphrase` vào localStorage; mặc định không có passphrase thì passthrough
    plain. Nếu sau này bật mã hóa at-rest mà giữ nguyên cách này thì vô tác dụng. Việc cần làm khi
    bật: passphrase chỉ giữ trong bộ nhớ phiên hoặc Android Keystore, không lưu cạnh.
-2. **VectorIndex.remove lệch chỉ số — LỖI THẬT.** `js/rag/vector-index.js:111` lọc `this.ids` nhưng
+2. **VectorIndex.remove lệch chỉ số — LỖI THẬT.** `js/rag/vector-index.js:147` lọc `this.ids` nhưng
    đồ thị HNSW vẫn giữ chỉ số cũ; `search()` map neighbor idx qua `this.ids[idx]` nên sau khi xóa,
    kết quả trả về sai id. Cần tombstone + rebuild, hoặc giữ nguyên mảng và đánh dấu đã xóa.
 3. **SQL nối chuỗi — ĐÚNG nhưng rủi ro thấp.** `js/storage/migration-importer.js` nối chuỗi có hàm
@@ -59,10 +59,11 @@
 - Android: Kotlin 2.x, Gradle/AGP mới, OnBackPressedDispatcher, Activity Result API, edge-to-edge.
   Chỉ làm khi có nhu cầu thật, tránh phá cầu nối Live.
 - Tiếp tục Svelte island cho modal lớn khi sửa tới đâu tách tới đó (strangler), không viết lại toàn
-  bộ. **God-file splitting cơ bản xong 2026-12-22** (Wave C): file lớn nhất
-  `js/dynamic-providers.js` 1055, `app` 1023, `sync` 1018, `tts` 1016, `medication` 1008, `live`
-  1003, `globals` 994, `quota` 970, `chat-render` 918, `api-keys` 914, `rag` 875, `send-pipeline`
-  729 dòng. Tests 460/460 (54 file), Playwright 39 E2E.
+  bộ. **God-file splitting cơ bản xong 2026-12-22** (Wave C): file lớn nhất `js/medication.js` 1156,
+  `image-gen` 1154, `api-keys` 1143, `dynamic-providers` 1055, `sync` 1034, `app` 1019, `tts` 1016,
+  `live` 1003, `globals` 1001, `quota` 1001, `chat-render` 975, `rag` 875, `send-pipeline` 730 dòng
+  (số hiện tại 2027-01-01). Tests 536/536 (57 file), Playwright full E2E 80 tests / 41 file (73
+  pass, 7 fail môi trường boot/visual/wave-b).
 - Đã bỏ hẳn follow-up chips (2026-12-22, xoá `js/follow-up-chips.js`); `scripts/build-web.mjs` tự
   tăng cache version (`?v=` + `CACHE_NAME`) mỗi lần build; workflow APK chỉ build thủ công
   (`workflow_dispatch`), không tự chạy khi push.

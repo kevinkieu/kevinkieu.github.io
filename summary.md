@@ -1,4 +1,4 @@
-# Jarvis AI — Trạng thái hiện tại (rút gọn, 2026-12-23)
+# Jarvis AI — Trạng thái hiện tại (rút gọn, 2027-01-01)
 
 > Bản đầy đủ cũ: `docs/archive/summary-2026-12-16.md`. Lịch sử thay đổi: `CHANGELOG.md`. Roadmap chi
 > tiết: `MODERNIZATION-PLAN.md` mục 11. Việc đang mở: `TODO.md`.
@@ -18,18 +18,19 @@
   🎨 Tạo ảnh, tỷ lệ 1:1/9:16/16:9 (+ 2K 2048²/1536×2720/2720×1536), ảnh tham chiếu upload nhiều ảnh
   qua `/images/edits` (`images:[{image_url}]`), `watermark:false`, lưu ảnh + thumbnail tham chiếu
   trong `his[].image`, key `jarvis_sensenova_keys_1..3` đồng bộ Gist/backup JVENC_).
-- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v222` (`?v=222`, tự tăng mỗi lần
-  build bởi `scripts/build-web.mjs`), test 520 (57 file), Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở
-  HEAD; spec mới `e2e/briefing-modal-svelte.spec.js` chưa chạy trong shell allowlist). Workflow APK
-  chỉ build thủ công (`workflow_dispatch`), tự tăng tag release khi chạy.
+- **Phiên bản**: 1.1.180 (versionCode 180), cache `jarvis-ai-pwa-v234` (`?v=234`, tự tăng mỗi lần
+  build bởi `scripts/build-web.mjs`), test 536 (57 file), Playwright full E2E 80 tests / 41 file (73
+  pass, 7 fail môi trường boot/visual/wave-b). Workflow APK chỉ build thủ công
+  (`workflow_dispatch`), tự tăng tag release khi chạy.
 - **Typecheck/Svelte**: `svelte-check` `^4.8.2`; `npm run typecheck` chạy `tsc --noEmit` (JS) +
   `typecheck:app` (TS strict) + `typecheck:svelte` (`svelte-check --tsconfig ./tsconfig.app.json`);
   kết quả 0 lỗi, 0 cảnh báo a11y (20 cảnh báo cũ đã sửa sạch ở `SettingsModelApiKeyPage.svelte`,
   `MedicationModal.svelte`, `SyncModal.svelte`, `Sidebar.svelte`, không suppress); CI web-checks
   chạy `npm run typecheck` (JS + TS + Svelte).
-- **Wave C**: god-file splitting cơ bản xong — lớn nhất `js/dynamic-providers.js` 1055, `app` 1023,
-  `sync` 1018, `tts` 1016, `medication` 1008, `live` 1003, `globals` 994, `quota` 970, `chat-render`
-  918, `api-keys` 914, `rag` 875, `send-pipeline` 729 dòng. Follow-up chips đã bỏ hẳn (`837595ba`).
+- **Wave C**: god-file splitting cơ bản xong — lớn nhất `js/medication.js` 1156, `image-gen` 1154,
+  `api-keys` 1143, `dynamic-providers` 1055, `sync` 1034, `app` 1019, `tts` 1016, `live` 1003,
+  `globals` 1001, `quota` 1001, `chat-render` 975, `rag` 875, `send-pipeline` 730 dòng. Follow-up
+  chips đã bỏ hẳn (`837595ba`).
 - **Tính năng chính**: chat đa model (Gemini + gateway OpenAI-compatible, xoay key, failover),
   Gemini 4 Live giọng/video (chỉ app Android qua cầu nối WebSocket gốc OkHttp — trình duyệt bị
   Google chặn 1006, đừng gỡ lại), phiên dịch trực tiếp 2 màn hình, TTS studio, kho tri thức RAG +
@@ -74,16 +75,27 @@
   bridge `js/briefing.js` (đã sửa `#btn-discuss-briefing` gọi
   `window.__jarvisCloseModalDialog?.(modal)`), nested `appPrompt`; root
   `#briefing-modal-svelte-root` flex column/`min-height:0` giữ geometry desktop/mobile (đã thêm spec
-  `e2e/briefing-modal-svelte.spec.js`, chưa chạy Playwright trong shell allowlist).
-- **Tests**: 510 unit test / 56 file; Playwright 68 E2E (66 pass, 2 lỗi có sẵn ở HEAD). (66 pass; 2
-  lỗi có sẵn ở HEAD: smoke delete-session `appNewSess is not defined`, baseline visual
-  `chat-mobile.png`; Sync Modal 2/2 và Translate Modal 2/2 pass).
+  `e2e/briefing-modal-svelte.spec.js`, đã chạy full E2E 2027-01-01: 80 tests, 73 pass, 7 fail).
+- **Tests**: 536 unit test / 57 file; Playwright full E2E 80 tests / 41 file, 73 pass, 7 fail
+  (boot-failsafe 2, boot-ui-render 2, visual-regression 2 baseline
+  `chat-mobile.png`/`composer-mobile.png`, wave-b-dialog-modals mobile responsive; Sync Modal và
+  Translate Modal pass).
 - **Nhắc thuốc đa chu kỳ 2026-12-30**: form Max Care hỗ trợ `once` (tự tắt sau khi reo), `daily`
   (mặc định/cũ), `interval` mỗi N ngày + ngày bắt đầu, `weekdays` T2–CN; logic thuần
   `js/medication-recurrence.js` + mirror Kotlin trong `MedicationAlarmReceiver`/`MainActivity` cho
   đặt alarm, reo và reschedule sau boot; danh sách Tủ thuốc hiện tóm tắt lịch tiếng Việt.
-- **Sidebar 2026-12-30**: bỏ bảng chọn màu nhãn (`js/color-tags.js` đã xoá, dữ liệu `session.color`
-  cũ vẫn giữ), nút Kho tri thức thành nút tròn thứ 4 cạnh Gist/Thuốc/Cài đặt ở cuối sidebar.
+- **Sidebar gon 2027-01-01** (`a9fe10d7`): sidebar thu gọn — chỉ ô tìm phiên
+  (`#sidebar-search-input/#sidebar-search-btn/#sidebar-search-count`), nút **Thêm phiên mới** tròn
+  nền phẳng `--primary` (giữ id `btn-new-session`), danh sách phiên `#session-list`; bỏ brand box,
+  title nhóm, khối toggle, hàng nút action cũ; 4 nút tròn dưới cùng giữ nguyên. Bỏ bảng chọn màu
+  nhãn (`js/color-tags.js` đã xoá, dữ liệu `session.color` cũ vẫn giữ). Toggle tính năng chuyển vào
+  menu "…" header (`#header-more-panel` trong `ChatView.svelte`) giữ NGUYÊN id
+  `toggle-global-context`, `toggle-search`, `#search-engine-box/#search-engine-select`,
+  `toggle-url-scrape`, `toggle-fact-check`, `toggle-memory`,
+  `#context-count-row/#context-message-count`, `toggle-auto-summary`, `toggle-rag-embedding`. Đổi
+  tên/Xóa/Lên/Xuống/Quản lý Lịch sử vào menu nhấn giữ phiên (giữ id
+  `btn-rename-session/btn-delete-session/btn-move-up/btn-move-down/btn-bulk-edit`), handler
+  `js/session-message-controller.js`, long-press 450ms (pattern `js/msg-actions.js`).
 - **Roadmap**: Wave A/B đóng, Wave C đang tiến hành; P5, P7, Smart Router, Wave 4, native
   tool-calling, Pyodide, bottom nav, model filter và follow-up chips đóng vĩnh viễn, không khôi
   phục.
