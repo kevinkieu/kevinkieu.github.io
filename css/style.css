@@ -5211,4 +5211,25 @@
       animation: none !important;
     }
   }
+
+  /* Autosave 500ms cho ô key nhà cung cấp: dấu "Đã lưu" thoáng qua, không nút Lưu riêng */
+  .key-autosave-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--success);
+    min-height: 1lh;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+  .key-autosave-status.show {
+    opacity: 1;
+  }
+  .key-autosave-status::before {
+    content: '✓';
+    font-size: 0.8rem;
+    line-height: 1;
+  }
 }

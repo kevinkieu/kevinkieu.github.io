@@ -1,3 +1,26 @@
+## 2027-01-01 — Tạo ảnh + key provider: chọn tỷ lệ 2 hàng đơn giản, tự lưu key 500ms
+
+- **Modal Tạo ảnh (Hallmark component scope)**: `js/image-gen.js` + `css/image-gen.css` thay 6 nút
+  tỷ lệ bằng 3 chip `1:1`, `9:16`, `16:9` cộng công tắc `2K` riêng, thêm dòng caption kích thước
+  thật (`1024 × 1024 px`…); lưu `jarvis_image_gen_aspect` + `jarvis_image_gen_2k` (vẫn đọc giá trị
+  `-2k` cũ), giữ nguyên `ASPECTS` 6 mục cho API/test. Bỏ emoji khỏi modal/lightbox (dùng SVG cho nút
+  đóng/xoá), nút primary trong modal dùng nền phẳng `--ig-primary` (không gradient tím-xanh), thêm
+  `:focus-visible`, `prefers-reduced-motion` cho spinner. Cache `image-gen.js?v=7`,
+  `image-gen.css?v=5`.
+- **Key provider tự lưu**: `js/api-keys.js` thêm debounce 500ms cho input key/tên Google và 5
+  provider (OpenRouter, Experiential Labs, NVIDIA, Cohere, SenseNova), hiện dấu "Đã lưu" thoáng qua
+  cạnh nhóm key, giữ con trỏ khi lưu; `SettingsModelApiKeyPage.svelte` bỏ 5 nút Lưu từng provider và
+  emoji trong khối key, giữ nguyên `btn-save-keys` cho cấu hình hệ thống. Autosave ghi localStorage
+  như cũ (JVKS_ nếu có passphrase), JVENC_ khi đóng gói Gist/backup và gọi `scheduleAutoSync(3000)`.
+- **Test**: `test/image-gen.test.js` thêm test 3 chip + 2K + caption, tương thích `-2k`, không
+  emoji, flat accent/focus-visible/reduced motion; `test/api-key-validation.test.js` thêm test
+  autosave 500ms; E2E mới `e2e/image-gen-modal.spec.js` kiểm tra geometry 390px (không tràn ngang,
+  chip/toggle nằm trong dialog, chụp `test-results/image-gen-modal-390.png`) và
+  `e2e/settings-svelte-model-api-key.spec.js` kiểm tra autosave + không còn nút Lưu từng provider.
+- **Kiểm tra**: `npm test` (536 pass), `npm run typecheck` (0 lỗi/0 cảnh báo), `npm run build:web`,
+  `npm run sync-assets`, `npm run check-assets`, `npm run check-models`, `npm run check-map`,
+  `npm run check-bundle`, Playwright 2 spec mới pass.
+
 ## 2027-01-01 — Tải ảnh tạo bằng SenseNova trên Android (bridge native MediaStore)
 
 - **Nút "Tải ảnh" không hoạt động trên WebView Android**: `js/image-gen.js` thêm `downloadDataUrl()`

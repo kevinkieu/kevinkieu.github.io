@@ -20,6 +20,7 @@
     { id: '9:16-2k', label: '9:16 2K (1536×2720)', size: '1536x2720' },
     { id: '16:9-2k', label: '16:9 2K (2720×1536)', size: '2720x1536' },
   ];
+  const RATIOS = ASPECTS.filter(a => !a.id.endsWith('-2k'));
   const REFERENCE_MAX_BYTES = 10 * 1024 * 1024;
   const REFERENCE_MIN_SIDE = 256;
   const REFERENCE_MAX_SIDE = 4096;
@@ -326,16 +327,41 @@
         r => `
       <div class="image-gen-ref-item" data-ref-id="${esc(r.id)}">
         <img class="image-gen-ref-thumb" src="${esc(r.dataUrl)}" alt="${esc(r.name || 'Ảnh tham chiếu')}" />
-        <button type="button" class="image-gen-ref-remove" data-remove-ref="${esc(r.id)}" aria-label="Xoá ảnh tham chiếu ${esc(r.name || '')}" title="Xoá ảnh tham chiếu">✕</button>
+        <button type="button" class="image-gen-ref-remove" data-remove-ref="${esc(r.id)}" aria-label="Xoá ảnh tham chiếu ${esc(r.name || '')}" title="Xoá ảnh tham chiếu"><svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <span class="image-gen-ref-name" title="${esc(r.name || '')}">${esc(r.name || 'Ảnh tham chiếu')}</span>
       </div>`
       )
       .join('');
   }
 
+  function aspectIdFor(ratio, twoK) {
+    return twoK ? `${ratio}-2k` : ratio;
+  }
+
+  function getSelectionState() {
+    const rawAspect = (ls.getItem('jarvis_image_gen_aspect') || '').trim();
+    const raw2k = ls.getItem('jarvis_image_gen_2k');
+    let ratio = '1:1';
+    let twoK = false;
+    if (rawAspect) {
+      const legacy2k = rawAspect.endsWith('-2k');
+      const base = legacy2k ? rawAspect.slice(0, -3) : rawAspect;
+      if (RATIOS.some(a => a.id === base)) ratio = base;
+      if (legacy2k && raw2k === null) twoK = true;
+    }
+    if (raw2k === '1' || raw2k === 'true') twoK = true;
+    else if (raw2k === '0' || raw2k === 'false') twoK = false;
+    return { ratio, twoK };
+  }
+
+  function persistSelection(ratio, twoK) {
+    ls.setItem('jarvis_image_gen_aspect', ratio);
+    ls.setItem('jarvis_image_gen_2k', twoK ? '1' : '0');
+  }
+
   function getSelectedAspect() {
-    const saved = ls.getItem('jarvis_image_gen_aspect') || '1:1';
-    return ASPECTS.find(a => a.id === saved) || ASPECTS[0];
+    const { ratio, twoK } = getSelectionState();
+    return ASPECTS.find(a => a.id === aspectIdFor(ratio, twoK)) || ASPECTS[0];
   }
 
   function getZeroBasedSelectedSlot() {
@@ -719,29 +745,38 @@
     modal.innerHTML = `
       <div class="image-gen-dialog" role="document">
         <div class="image-gen-header">
-          <strong>🎨 Tạo ảnh — SenseNova U1.6 Lite</strong>
-          <button type="button" class="image-gen-close" id="image-gen-close" aria-label="Đóng">✕</button>
+          <div class="image-gen-title">
+            <strong>Tạo ảnh</strong>
+            <span class="image-gen-model">SenseNova U1.6 Lite</span>
+          </div>
+          <button type="button" class="image-gen-close" id="image-gen-close" aria-label="Đóng">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
         </div>
         <div class="image-gen-body">
           <label class="image-gen-label" for="image-gen-prompt">Mô tả ảnh</label>
           <textarea id="image-gen-prompt" class="image-gen-prompt" rows="3" placeholder="Ví dụ: Mèo mướp ngồi trên mái nhà Sài Gòn lúc hoàng hôn, phong cách điện ảnh..."></textarea>
           <div class="image-gen-refs-head">
             <span class="image-gen-label">Ảnh tham chiếu (tuỳ chọn)</span>
-            <button type="button" class="btn image-gen-ref-add" id="image-gen-ref-add">📎 Thêm ảnh tham chiếu</button>
+            <button type="button" class="btn image-gen-ref-add" id="image-gen-ref-add">Thêm ảnh tham chiếu</button>
             <input type="file" id="image-gen-ref-input" class="image-gen-ref-input" accept="image/png,image/jpeg,image/webp" multiple />
           </div>
           <div class="image-gen-refs" id="image-gen-refs" aria-live="polite"></div>
           <div class="image-gen-ref-hint">PNG/JPEG/WebP, tối đa 10MB mỗi ảnh, cạnh 256–4096px. Có ảnh tham chiếu sẽ gửi qua /images/edits để chỉnh ảnh theo mô tả.</div>
-          <div class="image-gen-label">Tỷ lệ ảnh</div>
-          <div class="image-gen-aspects" id="image-gen-aspects" role="radiogroup" aria-label="Tỷ lệ ảnh">
-            ${ASPECTS.map(
-              a =>
-                `<button type="button" class="image-gen-aspect" role="radio" aria-checked="false" data-aspect="${a.id}">${a.label}</button>`
-            ).join('')}
+          <div class="image-gen-label" id="image-gen-size-label">Tỷ lệ và kích thước</div>
+          <div class="image-gen-size-row">
+            <div class="image-gen-aspects" id="image-gen-aspects" role="radiogroup" aria-labelledby="image-gen-size-label">
+              ${RATIOS.map(
+                r =>
+                  `<button type="button" class="image-gen-aspect" role="radio" aria-checked="false" data-ratio="${r.id}" data-aspect="${r.id}">${r.id}</button>`
+              ).join('')}
+            </div>
+            <button type="button" class="image-gen-2k" id="image-gen-2k" role="switch" aria-checked="false" aria-label="Chất lượng 2K">2K</button>
           </div>
+          <div class="image-gen-size-caption" id="image-gen-size-caption" aria-live="polite"></div>
           <div class="image-gen-actions">
-            <button type="button" id="image-gen-submit" class="btn primary">✨ Tạo ảnh</button>
-            <button type="button" id="image-gen-cancel" class="btn image-gen-cancel" hidden>⏹️ Huỷ</button>
+            <button type="button" id="image-gen-submit" class="btn primary">Tạo ảnh</button>
+            <button type="button" id="image-gen-cancel" class="btn image-gen-cancel" hidden>Huỷ</button>
             <span id="image-gen-status" class="image-gen-status" aria-live="polite"></span>
           </div>
           <div id="image-gen-result" class="image-gen-result"></div>
@@ -754,10 +789,18 @@
     });
     $('image-gen-close').addEventListener('click', closeImageGen);
     $('image-gen-aspects').addEventListener('click', e => {
-      const btn = e.target.closest('[data-aspect]');
+      const btn = e.target.closest('[data-ratio]');
       if (!btn) return;
-      selectAspect(btn.dataset.aspect);
-      ls.setItem('jarvis_image_gen_aspect', btn.dataset.aspect);
+      const { twoK } = getSelectionState();
+      const ratio = btn.dataset.ratio;
+      selectAspect(aspectIdFor(ratio, twoK));
+      persistSelection(ratio, twoK);
+    });
+    $('image-gen-2k')?.addEventListener('click', () => {
+      const { ratio, twoK } = getSelectionState();
+      const next = !twoK;
+      selectAspect(aspectIdFor(ratio, next));
+      persistSelection(ratio, next);
     });
     $('image-gen-ref-add')?.addEventListener('click', () => $('image-gen-ref-input')?.click());
     $('image-gen-ref-input')?.addEventListener('change', async e => {
@@ -789,11 +832,24 @@
 
   function selectAspect(aspectId) {
     const modal = ensureModal();
+    const raw = String(aspectId || '1:1');
+    const legacy2k = raw.endsWith('-2k');
+    const base = legacy2k ? raw.slice(0, -3) : raw;
+    const ratio = RATIOS.some(a => a.id === base) ? base : '1:1';
+    const twoK = legacy2k;
     modal.querySelectorAll('.image-gen-aspect').forEach(b => {
-      const active = b.dataset.aspect === aspectId;
+      const active = b.dataset.ratio === ratio;
       b.classList.toggle('active', active);
       b.setAttribute('aria-checked', active ? 'true' : 'false');
     });
+    const toggle = $('image-gen-2k');
+    if (toggle) {
+      toggle.classList.toggle('active', twoK);
+      toggle.setAttribute('aria-checked', twoK ? 'true' : 'false');
+    }
+    const aspect = ASPECTS.find(a => a.id === aspectIdFor(ratio, twoK)) || ASPECTS[0];
+    const caption = $('image-gen-size-caption');
+    if (caption) caption.textContent = `${aspect.size.replace('x', ' × ')} px`;
   }
 
   function elapsedSeconds() {
@@ -819,7 +875,7 @@
     const btn = $('image-gen-submit');
     if (btn) {
       btn.disabled = loading;
-      btn.textContent = loading ? '⏳ Đang tạo ảnh...' : '✨ Tạo ảnh';
+      btn.textContent = loading ? 'Đang tạo ảnh...' : 'Tạo ảnh';
     }
     const cancelBtn = $('image-gen-cancel');
     if (cancelBtn) {
@@ -853,8 +909,8 @@
     box.innerHTML = `
       <img src="${esc(src)}" alt="${esc(prompt || 'Ảnh tạo bởi SenseNova')}" class="image-gen-preview-img" />
       <div class="image-gen-result-actions">
-        <button type="button" class="btn" id="image-gen-download">⬇️ Tải ảnh</button>
-        <span class="image-gen-meta">${esc(image.aspect || '1:1')} · ${esc(MODEL)}</span>
+        <button type="button" class="btn" id="image-gen-download">Tải ảnh</button>
+        <span class="image-gen-meta">${esc(image.aspect || '1:1')}, ${esc(MODEL)}</span>
       </div>
     `;
     $('image-gen-download')?.addEventListener('click', () => {
@@ -977,7 +1033,7 @@
         botMsg.imageError = msg;
         setModalLoading(false);
         const boxEl = $('image-gen-result');
-        if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">⏹️ ${esc(msg)}</div>`;
+        if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">${esc(msg)}</div>`;
         persistHistory(session);
         toast('Đã huỷ tạo ảnh', 'info');
       } else {
@@ -985,7 +1041,7 @@
         botMsg.imageError = msg;
         setModalLoading(false);
         const boxEl = $('image-gen-result');
-        if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">❌ ${esc(msg)}</div>`;
+        if (boxEl) boxEl.innerHTML = `<div class="image-gen-error">${esc(msg)}</div>`;
         persistHistory(session);
         toast(`Lỗi tạo ảnh SenseNova: ${msg}`, 'danger');
       }
@@ -1029,8 +1085,8 @@
       <div class="image-viewer-inner">
         <img id="image-viewer-img" src="" alt="Ảnh đầy đủ" />
         <div class="image-viewer-bar">
-          <button type="button" class="btn primary" id="image-viewer-download">⬇️ Tải ảnh</button>
-          <button type="button" class="btn" id="image-viewer-close">✕ Đóng</button>
+          <button type="button" class="btn primary" id="image-viewer-download">Tải ảnh</button>
+          <button type="button" class="btn" id="image-viewer-close">Đóng</button>
         </div>
       </div>
     `;
@@ -1085,7 +1141,9 @@
     requestImage,
     cancelGeneration,
     getSelectedAspect,
+    getSelectionState,
     ASPECTS,
+    RATIOS,
     MODEL,
     addReferenceFiles,
     detectImageMime,

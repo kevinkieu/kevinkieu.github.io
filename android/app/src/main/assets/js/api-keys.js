@@ -732,9 +732,53 @@
     },
   };
 
-  async function saveProviderKeys(kind) {
+  // --- AUTOSAVE 500ms (thay các nút Lưu từng provider) ---
+  const AUTOSAVE_DELAY_MS = 500;
+  const autosaveTimers = {};
+  const autosaveHideTimers = {};
+  let googleAutosaveTimer = null;
+
+  function captureFocus() {
+    const el = document.activeElement;
+    if (!el || !el.id || typeof el.selectionStart !== 'number') return null;
+    return { id: el.id, start: el.selectionStart, end: el.selectionEnd };
+  }
+
+  function restoreFocus(snap) {
+    if (!snap) return;
+    const el = $(snap.id);
+    if (!el) return;
+    try {
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(snap.start, snap.end);
+    } catch (_) {}
+  }
+
+  function showAutosaveCheck(kind) {
+    let el = document.querySelector(`[data-autosave-status="${kind}"]`);
+    if (!el) {
+      const anchor = $(`${kind}-key-status-msg`) || $('key-status-msg');
+      if (!anchor || !anchor.parentNode) return;
+      el = document.createElement('span');
+      el.className = 'key-autosave-status';
+      el.dataset.autosaveStatus = kind;
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    }
+    el.textContent = 'Đã lưu';
+    el.classList.add('show');
+    if (autosaveHideTimers[kind]) clearTimeout(autosaveHideTimers[kind]);
+    autosaveHideTimers[kind] = setTimeout(() => {
+      el.classList.remove('show');
+      el.textContent = '';
+    }, 1800);
+  }
+
+  async function saveProviderKeys(kind, opts) {
     const cfg = PROVIDER_SAVE_CONFIG[kind];
     if (!cfg) return;
+    const silent = !!(opts && opts.silent);
     if (!window.secureKeyStorage) {
       try {
         await import('./crypto/key-storage.js');
@@ -750,12 +794,72 @@
       ls.setItem(`${cfg.meta.keyPrefix}_${i}`, stored);
       ls.setItem(`${cfg.meta.keyNamePrefix}_${i}`, nameVal);
     }
+    const focusSnap = silent ? captureFocus() : null;
     cfg.init();
     if (pass) await decryptStoredKeys();
+    restoreFocus(focusSnap);
     if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
       window.JarvisSync.scheduleAutoSync(3000);
     }
-    showToast(`Đã lưu ${cfg.label} Key!`);
+    if (silent) showAutosaveCheck(kind);
+    else showToast(`Đã lưu ${cfg.label} Key!`);
+  }
+
+  function scheduleProviderAutosave(kind) {
+    if (autosaveTimers[kind]) clearTimeout(autosaveTimers[kind]);
+    autosaveTimers[kind] = setTimeout(() => {
+      autosaveTimers[kind] = null;
+      void saveProviderKeys(kind, { silent: true });
+    }, AUTOSAVE_DELAY_MS);
+  }
+
+  async function saveGoogleKeysSilent() {
+    if (!window.secureKeyStorage) {
+      try {
+        await import('./crypto/key-storage.js');
+      } catch (_) {}
+    }
+    const sks = window.secureKeyStorage;
+    const pass = sks ? sks.getPassphrase() : '';
+    for (let i = 1; i <= 10; i++) {
+      const val = $(`api-key-${i}`)?.value.trim() || '';
+      const nameVal = $(`api-key-name-${i}`)?.value.trim() || '';
+      const stored = pass && val && sks ? await sks.storeKey(`jarvis_api_${i}`, val) : val;
+      ls.setItem(`jarvis_api_${i}`, stored);
+      ls.setItem(`huanmu_api_${i}`, stored);
+      ls.setItem(`jarvis_api_name_${i}`, nameVal);
+      ls.setItem(`huanmu_api_name_${i}`, nameVal);
+    }
+    const snap = captureFocus();
+    initAPIKeys();
+    restoreFocus(snap);
+    if (window.JarvisSync && typeof window.JarvisSync.scheduleAutoSync === 'function') {
+      window.JarvisSync.scheduleAutoSync(3000);
+    }
+    showAutosaveCheck('google');
+  }
+
+  function scheduleGoogleAutosave() {
+    if (googleAutosaveTimer) clearTimeout(googleAutosaveTimer);
+    googleAutosaveTimer = setTimeout(() => {
+      googleAutosaveTimer = null;
+      void saveGoogleKeysSilent();
+    }, AUTOSAVE_DELAY_MS);
+  }
+
+  function wireKeyAutosave() {
+    if (window.__jarvisKeyAutosaveWired) return;
+    window.__jarvisKeyAutosaveWired = true;
+    document.addEventListener('input', e => {
+      const t = /** @type {HTMLElement} */ (e.target);
+      if (!t || !t.id) return;
+      const pm = /^(openrouter|explabs|nvidia|cohere|sensenova)-key(?:-name)?-\d+$/.exec(t.id);
+      if (pm) {
+        scheduleProviderAutosave(pm[1]);
+        return;
+      }
+      if (/^api-key(?:-name)?-\d+$/.test(t.id)) scheduleGoogleAutosave();
+    });
   }
 
   // --- KEY CHECK HANDLERS (Wave C): tách sang js/api-key-checks.js,
@@ -781,17 +885,6 @@
   function wireSettingsKeyButtons() {
     const saveBtn = $('btn-save-keys');
     if (saveBtn) saveBtn.onclick = () => handleSaveKeys();
-    const providerSaveButtons = [
-      ['btn-save-openrouter-keys', 'openrouter'],
-      ['btn-save-explabs-keys', 'explabs'],
-      ['btn-save-nvidia-keys', 'nvidia'],
-      ['btn-save-cohere-keys', 'cohere'],
-      ['btn-save-sensenova-keys', 'sensenova'],
-    ];
-    providerSaveButtons.forEach(([id, kind]) => {
-      const btn = $(id);
-      if (btn) btn.onclick = () => saveProviderKeys(kind);
-    });
     const checkBtn = $('btn-check-keys');
     if (checkBtn) checkBtn.onclick = async () => await handleCheckKeys();
     const dupBtn = $('btn-check-duplicates');
@@ -852,6 +945,7 @@
     initSenseNovaKeys();
     wireSettingsKeyInputs();
     wireSettingsKeyButtons();
+    wireKeyAutosave();
     wireKeystoreUI();
     wireSqliteMigrationUI();
     // Lazy-load keystore module on demand (không chặn boot)

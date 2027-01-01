@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -47,6 +47,38 @@ describe('api-keys.js - validateGoogleKeyFormat', () => {
     const res = window.validateGoogleKeyFormat('AIza123');
     expect(res.valid).toBe(false);
     expect(res.message).toMatch(/AIza/);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    delete window.JarvisSync;
+  });
+
+  it('tự lưu key provider 500ms sau khi ngừng gõ, hiện Đã lưu và gọi Gist sync', async () => {
+    vi.useFakeTimers();
+    const sync = vi.fn();
+    window.JarvisSync = { scheduleAutoSync: sync };
+    document.body.innerHTML = `
+      <input id="sensenova-key-1" value="" />
+      <input id="sensenova-key-name-1" value="" />
+      <input id="sensenova-key-2" value="" />
+      <input id="sensenova-key-3" value="" />
+      <span data-autosave-status="sensenova" class="key-autosave-status" role="status"></span>
+    `;
+    const input = document.getElementById('sensenova-key-1');
+    input.value = 'sn-auto-1';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(400);
+    expect(localStorage.getItem('jarvis_sensenova_keys_1')).toBeNull();
+    await vi.advanceTimersByTimeAsync(150);
+    expect(localStorage.getItem('jarvis_sensenova_keys_1')).toBe('sn-auto-1');
+    expect(sync).toHaveBeenCalledWith(3000);
+    const status = document.querySelector('[data-autosave-status="sensenova"]');
+    expect(status.textContent).toBe('Đã lưu');
+    expect(status.classList.contains('show')).toBe(true);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(status.textContent).toBe('');
+    expect(status.classList.contains('show')).toBe(false);
   });
 
   it('lưu riêng key từng provider không cần nút Lưu Google', async () => {

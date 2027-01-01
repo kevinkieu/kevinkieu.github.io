@@ -140,8 +140,8 @@
     },
     imageGen: {
       // ?v tăng khi đổi CSS/JS để phá cache immutable của Android WebView.
-      files: ['./js/image-gen.js?v=6'],
-      css: ['./css/image-gen.css?v=4'],
+      files: ['./js/image-gen.js?v=7'],
+      css: ['./css/image-gen.css?v=5'],
       label: 'Tạo ảnh SenseNova',
     },
   };

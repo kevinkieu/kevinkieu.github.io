@@ -1,3 +1,4 @@
+/* Hallmark · component: modal · genre: app · theme: project tokens · states: 8 · contrast: pass · v2.0.0 */
 /* Jarvis AI - Tạo ảnh SenseNova (css/image-gen.css) */
 .image-gen-overlay,
 .image-viewer-overlay {
@@ -18,6 +19,7 @@
 .image-gen-dialog {
   /* Bộ biến riêng cho modal, có fallback rõ ràng cho cả light/dark/sepia.
      Không phụ thuộc duy nhất vào token toàn cục để chữ không bao giờ trùng nền. */
+  box-sizing: border-box;
   --ig-bg: var(--bg-card, #ffffff);
   --ig-text: var(--text-main, #0f172a);
   --ig-muted: var(--text-muted, #5f6f86);
@@ -82,23 +84,89 @@ html[data-theme='sepia'] .image-gen-dialog {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--ig-border);
 }
+.image-gen-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
 .image-gen-header strong {
   color: var(--ig-text);
+  font-size: 1rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.image-gen-model {
+  font-size: 0.78rem;
+  color: var(--ig-muted);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .image-gen-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   color: var(--ig-text);
-  font-size: 1.1rem;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 0;
   border-radius: 8px;
 }
 .image-gen-close:hover {
   background: var(--ig-hover);
+  border-color: var(--ig-border);
+}
+.image-gen-dialog .btn {
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    background-color var(--transition-fast, 140ms ease),
+    border-color var(--transition-fast, 140ms ease),
+    color var(--transition-fast, 140ms ease);
+}
+.image-gen-dialog .btn.primary {
+  background: var(--ig-primary);
+  color: var(--primary-text);
+  border: 1px solid var(--ig-primary);
+  box-shadow: none;
+}
+.image-gen-dialog .btn.primary:hover {
+  background: var(--primary-hover, var(--ig-primary));
+  border-color: var(--primary-hover, var(--ig-primary));
+  filter: none;
+  transform: none;
+}
+.image-gen-dialog .btn.primary:active {
+  transform: none;
+  filter: brightness(0.94);
+}
+.image-gen-dialog .btn.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.image-gen-dialog :is(button, textarea, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--ig-primary);
+  outline-offset: 2px;
+}
+.image-gen-dialog .image-gen-prompt:focus-visible {
+  outline-offset: -2px;
+}
+.image-gen-dialog .btn:focus-visible,
+.image-gen-dialog .image-gen-aspect:focus-visible,
+.image-gen-dialog .image-gen-2k:focus-visible,
+.image-gen-dialog .image-gen-close:focus-visible {
+  outline: 2px solid var(--ig-primary);
+  outline-offset: 2px;
 }
 .image-gen-body {
   padding: 14px 16px 16px;
@@ -125,16 +193,36 @@ html[data-theme='sepia'] .image-gen-dialog {
   caret-color: var(--ig-text);
   font: inherit;
   font-size: 0.9rem;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+.image-gen-prompt:hover {
+  border-color: var(--ig-border-strong);
 }
 .image-gen-prompt::placeholder {
   color: var(--ig-muted);
   -webkit-text-fill-color: var(--ig-muted);
   opacity: 0.9;
 }
+.image-gen-size-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
 .image-gen-aspects {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  min-width: 0;
+}
+.image-gen-size-caption {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--ig-muted);
+  min-height: 1lh;
 }
 .image-gen-refs-head {
   display: flex;
@@ -183,8 +271,8 @@ html[data-theme='sepia'] .image-gen-dialog {
   height: 22px;
   border-radius: 50%;
   border: 1px solid var(--ig-border-strong);
-  background: #dc2626;
-  color: #fff;
+  background: var(--ig-danger);
+  color: var(--danger-text);
   font-size: 0.68rem;
   line-height: 1;
   cursor: pointer;
@@ -192,6 +280,10 @@ html[data-theme='sepia'] .image-gen-dialog {
   align-items: center;
   justify-content: center;
   padding: 0;
+}
+.image-gen-ref-remove:focus-visible {
+  outline: 2px solid var(--ig-primary);
+  outline-offset: 2px;
 }
 .image-gen-ref-name {
   font-size: 0.68rem;
@@ -207,19 +299,20 @@ html[data-theme='sepia'] .image-gen-dialog {
 }
 .image-gen-aspect {
   min-width: 0;
+  min-height: 36px;
   padding: 7px 6px;
   border-radius: 10px;
   border: 1px solid var(--ig-border);
   background: var(--ig-input-bg);
   color: var(--ig-text);
   cursor: pointer;
-  font-size: 0.74rem;
+  font: inherit;
+  font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .image-gen-aspect:hover {
   background: var(--ig-hover);
@@ -229,6 +322,37 @@ html[data-theme='sepia'] .image-gen-dialog {
   border-color: var(--ig-primary);
   background: var(--ig-primary-bg);
   color: var(--ig-primary);
+}
+.image-gen-aspect:active {
+  background: var(--ig-hover);
+}
+.image-gen-2k {
+  flex: 0 0 auto;
+  min-width: 52px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ig-border);
+  background: var(--ig-input-bg);
+  color: var(--ig-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.image-gen-2k:hover {
+  background: var(--ig-hover);
+  border-color: var(--ig-border-strong);
+}
+.image-gen-2k.active {
+  border-color: var(--ig-primary);
+  background: var(--ig-primary-bg);
+  color: var(--ig-primary);
+}
+.image-gen-2k:active {
+  background: var(--ig-hover);
 }
 .image-gen-actions {
   display: flex;
@@ -243,6 +367,11 @@ html[data-theme='sepia'] .image-gen-dialog {
   border-color: var(--ig-danger);
   color: var(--ig-danger);
   background: var(--ig-danger-bg);
+}
+.image-gen-cancel:hover {
+  border-color: var(--ig-danger);
+  background: var(--ig-danger);
+  color: var(--danger-text);
 }
 .image-gen-status {
   font-size: 0.78rem;
@@ -264,6 +393,12 @@ html[data-theme='sepia'] .image-gen-dialog {
 @keyframes image-gen-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-gen-spinner,
+  .chat-image-loading::before {
+    animation: none;
   }
 }
 .image-gen-result {
@@ -293,6 +428,7 @@ html[data-theme='sepia'] .image-gen-dialog {
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
+  flex-wrap: wrap;
 }
 .image-gen-meta {
   font-size: 0.74rem;
@@ -391,7 +527,7 @@ html[data-theme='sepia'] .image-gen-dialog {
   object-fit: contain;
   border-radius: 10px;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
-  background: #000;
+  background: var(--bg-card);
 }
 .image-viewer-bar {
   display: flex;

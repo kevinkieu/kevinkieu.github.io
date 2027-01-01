@@ -509,6 +509,60 @@ describe('image-gen.js (SenseNova lazy module)', () => {
     expect(clicked.href).toContain('data:image/png;base64,aGVsbG8=');
   });
 
+  it('renders 3 ratio chips plus a separate 2K toggle and a dimensions caption', () => {
+    loadImageGen();
+    window.openImageGen();
+    const chips = [...document.querySelectorAll('#image-gen-aspects [data-ratio]')];
+    expect(chips.map(c => c.dataset.ratio)).toEqual(['1:1', '9:16', '16:9']);
+    const toggle = document.getElementById('image-gen-2k');
+    expect(toggle).toBeTruthy();
+    expect(toggle.getAttribute('role')).toBe('switch');
+    const caption = document.getElementById('image-gen-size-caption');
+    expect(caption.textContent).toBe('1024 × 1024 px');
+
+    chips[1].click();
+    expect(document.getElementById('image-gen-size-caption').textContent).toBe('576 × 1024 px');
+    expect(localStorage.getItem('jarvis_image_gen_aspect')).toBe('9:16');
+    expect(window.__jarvisImageGen.getSelectedAspect().id).toBe('9:16');
+
+    toggle.click();
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(document.getElementById('image-gen-size-caption').textContent).toBe('1536 × 2720 px');
+    expect(localStorage.getItem('jarvis_image_gen_2k')).toBe('1');
+    expect(window.__jarvisImageGen.getSelectedAspect().id).toBe('9:16-2k');
+
+    chips[2].click();
+    expect(window.__jarvisImageGen.getSelectedAspect().id).toBe('16:9-2k');
+    expect(document.getElementById('image-gen-size-caption').textContent).toBe('2720 × 1536 px');
+
+    toggle.click();
+    expect(window.__jarvisImageGen.getSelectedAspect().id).toBe('16:9');
+    expect(document.getElementById('image-gen-size-caption').textContent).toBe('1024 × 576 px');
+  });
+
+  it('keeps legacy -2k aspect preference when 2K flag is not stored yet', () => {
+    localStorage.setItem('jarvis_image_gen_aspect', '9:16-2k');
+    loadImageGen();
+    expect(window.__jarvisImageGen.getSelectedAspect().id).toBe('9:16-2k');
+  });
+
+  it('uses no emoji icons inside the image-gen modal', () => {
+    loadImageGen();
+    window.openImageGen();
+    const text = document.getElementById('image-gen-modal').textContent || '';
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(document.querySelectorAll('#image-gen-modal .image-gen-aspect')).toHaveLength(3);
+  });
+
+  it('uses flat accent and focus-visible states in modal CSS (no gradient, reduced motion)', () => {
+    expect(imageGenCss).toMatch(
+      /\.image-gen-dialog\s+\.btn\.primary\s*\{[^}]*background:\s*var\(--ig-primary\)/
+    );
+    expect(imageGenCss).not.toMatch(/\.image-gen-dialog[^{]*\{[^}]*linear-gradient/);
+    expect(imageGenCss).toMatch(/:focus-visible/);
+    expect(imageGenCss).toMatch(/prefers-reduced-motion:\s*reduce/);
+  });
+
   it('forces readable dialog/prompt colors with light+dark fallbacks', () => {
     expect(imageGenCss).not.toMatch(/var\(--text\s*[,)]/);
     expect(imageGenCss).not.toContain('var(--input-bg');
