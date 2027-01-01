@@ -376,6 +376,57 @@
                   <span class="mobile-hidden">Panel</span>
                 </button>
 
+                <!-- FEATURE TOGGLES (modern switches, accent only when on) -->
+                <div class="hmp-switches" role="group" aria-label="Tính năng chat">
+                  <label class="hmp-switch-row" title="Dùng ngữ cảnh toàn cục cho mọi phiên">
+                    <input type="checkbox" id="toggle-global-context" checked />
+                    <span class="hmp-switch-text">Ngữ cảnh toàn cục</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                  <label class="hmp-switch-row" title="Tìm kiếm web trước khi trả lời">
+                    <input type="checkbox" id="toggle-search" />
+                    <span class="hmp-switch-text">Tìm kiếm web</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                  <div id="search-engine-box" class="hmp-sub" style="display: none">
+                    <span class="hmp-sub-label">Công cụ tìm kiếm:</span>
+                    <select id="search-engine-select" class="modern-select search-engine-select">
+                      <option value="tavily" selected>Tavily AI Search (Tối ưu nhất)</option>
+                      <option value="serper">Serper.dev Google</option>
+                    </select>
+                  </div>
+                  <label class="hmp-switch-row" title="Khi bật, tin nhắn chat có dán link sẽ tự động được bóc tách nội dung trước khi gửi cho model">
+                    <input type="checkbox" id="toggle-url-scrape" />
+                    <span class="hmp-switch-text">Tự bóc tách link trong chat</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                  <label class="hmp-switch-row" title="Bật nút kiểm chứng thông tin trên câu trả lời của Jarvis (chỉ chạy khi bạn bấm)">
+                    <input type="checkbox" id="toggle-fact-check" checked />
+                    <span class="hmp-switch-text">Kiểm chứng thông tin</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                  <label class="hmp-switch-row" title="Gửi kèm các tin nhắn gần nhất làm ngữ cảnh">
+                    <input type="checkbox" id="toggle-memory" checked />
+                    <span class="hmp-switch-text">Bộ nhớ ngữ cảnh</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                  <div id="context-count-row" class="hmp-sub">
+                    <span class="hmp-sub-label">Số tin nhắn ngữ cảnh:</span>
+                    <input type="number" id="context-message-count" min="1" max="200" value="10" class="context-count-input" />
+                    <span class="hint-xs">tin nhắn gần nhất</span>
+                  </div>
+                  <label class="hmp-switch-row" title="Tự động nén các tin nhắn cũ để duy trì trí nhớ vĩnh viễn">
+                    <input type="checkbox" id="toggle-auto-summary" checked />
+                    <span class="hmp-switch-text">Nén trí nhớ dài hạn</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                  <label class="hmp-switch-row" title="Khai thác trí nhớ vĩnh cửu và tài liệu RAG bằng Gemini Embedding 2">
+                    <input type="checkbox" id="toggle-rag-embedding" checked />
+                    <span class="hmp-switch-text">Trí nhớ vector RAG</span>
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                </div>
+
                 <!-- GLOBAL SEARCH BUTTON -->
                 <div class="header-search-bar header-more-search">
                   <input type="text" id="search-chat-input" placeholder="Tìm kiếm phiên..." />

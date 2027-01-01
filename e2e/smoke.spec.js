@@ -4,6 +4,9 @@ test('app loads and key session buttons exist', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Jarvis AI/);
   await expect(page.locator('#btn-new-session')).toBeVisible();
+  await page.click('#btn-new-session');
+  await page.waitForTimeout(300);
+  await page.locator('.session-list-item').first().click({ button: 'right' });
   await expect(page.locator('#btn-rename-session')).toBeVisible();
   await expect(page.locator('#btn-delete-session')).toBeVisible();
 });
@@ -13,6 +16,7 @@ test('rename session flow works', async ({ page }) => {
   await page.waitForFunction(() => window.__jarvisIslandReady);
   // Wait for all modules to execute and attach event handlers
   await page.waitForTimeout(1000);
+  await page.locator('.session-list-item').first().click({ button: 'right' });
   await page.click('#btn-rename-session');
   // Wait for Svelte confirm modal to appear (Svelte batches updates)
   await page.waitForTimeout(1000);
@@ -43,6 +47,7 @@ test('delete session flow works', async ({ page }) => {
   await page.waitForTimeout(300);
   const sessionSelect = page.locator('select').first();
   const before = await sessionSelect.locator('option').count();
+  await page.locator('.session-list-item').first().click({ button: 'right' });
   await page.click('#btn-delete-session');
   // Wait for Svelte confirm modal to appear (Svelte batches updates)
   await page.waitForTimeout(1000);

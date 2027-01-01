@@ -1,3 +1,36 @@
+## 2027-01-01 — Sidebar gon: search + nút phiên mới tròn + danh sách phiên; toggle vào menu "…" đầu
+
+- **Sidebar thu gọn** (`src/svelte-island/Sidebar.svelte`): chỉ còn ô tìm phiên (giữ nguyên
+  `#sidebar-search-input/#sidebar-search-btn/#sidebar-search-count`), nút **Thêm phiên mới** tròn
+  nền phẳng `--primary` (không gradient tím-xanh, giữ id `btn-new-session`), danh sách phiên
+  `#session-list`, các select ẩn tương thích và footer cũ. Bỏ brand box, title nhóm, khối toggle,
+  hàng nút action cũ. 4 nút tròn dưới cùng giữ nguyên vị trí/màu (CSS gradient `btn-circle-*` không
+  động).
+- **Toggle tính năng chuyển vào menu "…" trên header** (`#header-more-panel` trong
+  `src/svelte-island/ChatView.svelte`): công tắc hiện đại (track + nút tròn), một màu chữ
+  `--text-main`, accent `--primary` chỉ khi bật, `:focus-visible`, fallback
+  `prefers-reduced-motion`. Giữ NGUYÊN id `toggle-global-context`, `toggle-search`,
+  `#search-engine-box/#search-engine-select`, `toggle-url-scrape`, `toggle-fact-check`,
+  `toggle-memory`, `#context-count-row/#context-message-count`, `toggle-auto-summary`,
+  `toggle-rag-embedding` nên mọi wiring cũ (api-keys restore/persist, session-manager switchSess,
+  app-search-bootstrap change, app.js context count, knowledge-ui RAG) chạy y như trước; nhãn viết
+  lại chữ thường theo Hallmark (vd "Ngữ cảnh toàn cục").
+- **Đổi tên/Xóa/Lên/Xuống/Quản lý Lịch sử vào menu nhấn giữ phiên** (chuột phải desktop): giữ id
+  `btn-rename-session/btn-delete-session/btn-move-up/btn-move-down/btn-bulk-edit` trên item menu nên
+  handler `js/session-message-controller.js` gắn y như cũ; mở bằng long-press 450ms (hủy khi
+  rê >12px) hoặc `contextmenu`, nuốt click sau nhấn giữ, chặn contextmenu 1s sau long-press cho
+  WebView cũ (pattern `js/msg-actions.js`), đóng khi bấm ra ngoài/Esc.
+- **Test**: `e2e/smoke.spec.js` điều chỉnh đường click (mở menu chuột phải trước khi bấm
+  `#btn-rename-session`/`#btn-delete-session`, bấm `#btn-new-session` trước assert) — id giữ nguyên,
+  flow không đổi; regenerate baseline
+  `e2e/visual-regression.spec.js-snapshots/sidebar-mobile-chromium-linux.png`.
+- **Kiểm tra**: `npm test` 536/536; Playwright sidebar specs + smoke 10/10; full E2E 73 pass, 8 fail
+  (= baseline HEAD 7–9 fail cùng bộ boot/visual/wave-b môi trường, riêng visual drawer sidebar đã
+  regen baseline xanh); `npm run typecheck` 0 lỗi/0 cảnh báo;
+  `build:web`+`sync-assets`+`check-assets` (212 file) + `check-map` + `check-models` +
+  `check-bundle` OK; sloplint css/style.css 212 FAIL baseline cũ, không thêm FAIL mới (4 REFLEX
+  spacing sửa về thang 4px); geometry 390px drawer/panel không tràn.
+
 ## 2027-01-01 — Tạo ảnh + key provider: chọn tỷ lệ 2 hàng đơn giản, tự lưu key 500ms
 
 - **Modal Tạo ảnh (Hallmark component scope)**: `js/image-gen.js` + `css/image-gen.css` thay 6 nút

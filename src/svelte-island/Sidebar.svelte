@@ -257,19 +257,125 @@
     document.addEventListener('click', onDoc, true);
     return () => document.removeEventListener('click', onDoc, true);
   });
+
+  // --- SESSION CONTEXT MENU: nhấn giữ (mobile) hoặc chuột phải (desktop) ---
+  $effect(() => {
+    const list = document.getElementById('session-list');
+    const menu = document.getElementById('session-context-menu') as HTMLElement | null;
+    if (!list || !menu) return;
+
+    const LONG_PRESS_MS = 450;
+    let pressTimer: ReturnType<typeof setTimeout> | null = null;
+    let pressStart: { x: number; y: number } | null = null;
+    let pressItem: HTMLElement | null = null;
+    let suppressNextClick = false;
+    let lastLongPressAt = 0;
+    let menuOpen = false;
+
+    const cancelPress = () => {
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = null;
+      pressStart = null;
+      pressItem = null;
+    };
+
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      menuOpen = false;
+    };
+
+    const openMenuFor = (item: HTMLElement) => {
+      const r = item.getBoundingClientRect();
+      const menuW = menu.offsetWidth || 180;
+      const menuH = menu.offsetHeight || 200;
+      let left = r.left;
+      if (left + menuW > window.innerWidth - 8) left = Math.max(8, window.innerWidth - menuW - 8);
+      let top = r.bottom + 4;
+      if (top + menuH > window.innerHeight - 8) top = Math.max(8, window.innerHeight - menuH - 8);
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      menu.classList.add('open');
+      menuOpen = true;
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (_) {}
+    };
+
+    if (!menu.dataset.wired) {
+      menu.dataset.wired = '1';
+      menu.addEventListener('click', () => {
+        setTimeout(closeMenu, 0);
+      });
+    }
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuOpen && !menu.contains(e.target as Node)) closeMenu();
+      const item = (e.target as Element).closest?.('.session-list-item') as HTMLElement | null;
+      if (!item) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pressItem = item;
+      pressStart = { x: e.clientX, y: e.clientY };
+      pressTimer = setTimeout(() => {
+        suppressNextClick = true;
+        lastLongPressAt = Date.now();
+        openMenuFor(item);
+        cancelPress();
+      }, LONG_PRESS_MS);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pressTimer || !pressStart) return;
+      if (Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 12) cancelPress();
+    };
+    const onPointerUp = () => cancelPress();
+    const onPointerCancel = () => cancelPress();
+    const onContextMenu = (e: MouseEvent) => {
+      if (menuOpen && menu.contains(e.target as Node)) {
+        e.preventDefault();
+        return;
+      }
+      const item = (e.target as Element).closest?.('.session-list-item') as HTMLElement | null;
+      if (!item) {
+        if (menuOpen && !menu.contains(e.target as Node)) closeMenu();
+        return;
+      }
+      e.preventDefault();
+      if (Date.now() - lastLongPressAt < 1000) return;
+      openMenuFor(item);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (menuOpen && !menu.contains(e.target as Node)) closeMenu();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && menuOpen) closeMenu();
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerCancel);
+    document.addEventListener('contextmenu', onContextMenu);
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', onPointerCancel);
+      document.removeEventListener('contextmenu', onContextMenu);
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('keydown', onKeyDown);
+      if (pressTimer) clearTimeout(pressTimer);
+    };
+  });
 </script>
 
 <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-          <div class="brand-box">
-            <div class="brand-logo-badge">
-              <svg class="icon" viewBox="0 0 24 24">
-                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z" />
-                <path d="M12 6v6l4 2" />
-              </svg>
-            </div>
-            <span class="brand-name">Jarvis AI</span>
-          </div>
           <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Đóng Menu" title="Đóng Menu">
             <svg class="icon" viewBox="0 0 24 24"><use href="#i-close" /></svg>
           </button>
@@ -299,12 +405,15 @@
             <span id="sidebar-search-count" class="sidebar-search-count"></span>
           </div>
 
-          <!-- SESSIONS & PARAMETERS -->
+          <!-- NEW SESSION ROUND BUTTON -->
+          <div class="sidebar-new-row">
+            <button id="btn-new-session" class="btn btn-circle-action new-session-round" type="button" title="Thêm phiên mới" aria-label="Thêm phiên mới">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+            </button>
+          </div>
+
+          <!-- SESSIONS -->
           <div class="sidebar-section sidebar-section-grow">
-            <div class="section-title">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message" /></svg>
-              Phiên Hội Thoại
-            </div>
             <select id="session-select" class="modern-select" style="display: none">
               {#if sessionOptions.length === 0}
                 <option value="">(Không có phiên khớp)</option>
@@ -327,56 +436,6 @@
               {/each}
             </div>
 
-            <!-- CONTEXT & SEARCH TOGGLES -->
-            <div class="toggles-box">
-              <label class="toggle-label">
-                <input type="checkbox" id="toggle-global-context" checked />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe" /></svg>
-                Ngữ cảnh Toàn cục
-              </label>
-              <label class="toggle-label toggle-label-primary">
-                <input type="checkbox" id="toggle-search" />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-globe" /></svg>
-                Tìm kiếm Web
-              </label>
-              <div id="search-engine-box" class="search-engine-box" style="display: none">
-                <select id="search-engine-select" class="modern-select search-engine-select">
-                  <option value="tavily" selected>Tavily AI Search (Tối ưu nhất)</option>
-                  <option value="serper">Serper.dev Google</option>
-                </select>
-              </div>
-              <label class="toggle-label" title="Khi bật, tin nhắn chat có dán link sẽ tự động được bóc tách nội dung trước khi gửi cho model">
-                <input type="checkbox" id="toggle-url-scrape" />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-link" /></svg>
-                Tự bóc tách Link trong chat
-              </label>
-              <label class="toggle-label toggle-label-primary" title="Bật nút kiểm chứng thông tin trên câu trả lời của Jarvis (chỉ chạy khi bạn bấm)">
-                <input type="checkbox" id="toggle-fact-check" checked />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-check" /></svg>
-                Kiểm chứng thông tin
-              </label>
-              <label class="toggle-label toggle-label-success">
-                <input type="checkbox" id="toggle-memory" checked />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
-                Bộ nhớ ngữ cảnh
-              </label>
-              <div id="context-count-row" class="context-count-row">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-message" /></svg>
-                <span>Số tin nhắn ngữ cảnh:</span>
-                <input type="number" id="context-message-count" min="1" max="200" value="10" class="context-count-input" />
-                <span class="hint-xs">tin nhắn gần nhất</span>
-              </div>
-              <label class="toggle-label toggle-label-purple" title="Tự động nén các tin nhắn cũ để duy trì trí nhớ vĩnh viễn">
-                <input type="checkbox" id="toggle-auto-summary" checked />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-dna" /></svg>
-                Nén trí nhớ dài hạn
-              </label>
-              <label class="toggle-label toggle-label-green" title="Khai thác trí nhớ vĩnh cửu và tài liệu RAG bằng Gemini Embedding 2">
-                <input type="checkbox" id="toggle-rag-embedding" checked />
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
-                Trí nhớ Vector RAG
-              </label>
-            </div>
             <!-- Hidden source selects kept for compatibility (selectors moved to top bar) -->
             <div style="display: none">
               <select id="model-select" class="modern-select model-select-native" aria-label="Model chat chính" tabindex="-1">
@@ -398,35 +457,29 @@
               <div id="key-pool-hint" class="key-pool-hint">Chưa có key</div>
             </div>
 
-            <!-- SESSION ACTIONS (GRID & ROWS) -->
-            <div class="side-btn-grid side-btn-grid-actions">
-              <button id="btn-new-session" class="btn primary span-2">
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
-                Thêm phiên mới
-              </button>
-              <button id="btn-rename-session" class="btn">
+            <!-- SESSION CONTEXT MENU (long-press / right-click on a session) -->
+            <div id="session-context-menu" class="session-context-menu" role="menu">
+              <button id="btn-rename-session" class="btn scm-item" type="button">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-pencil" /></svg>
                 Đổi tên
               </button>
-              <button id="btn-delete-session" class="btn danger">
+              <button id="btn-delete-session" class="btn danger scm-item" type="button">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-trash" /></svg>
                 Xóa
               </button>
-            </div>
-            <div class="side-btn-row side-btn-row-actions">
-              <button id="btn-move-up" class="btn flex-1">
+              <button id="btn-move-up" class="btn scm-item" type="button">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-up" /></svg>
                 Lên
               </button>
-              <button id="btn-move-down" class="btn flex-1">
+              <button id="btn-move-down" class="btn scm-item" type="button">
                 <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-down" /></svg>
                 Xuống
               </button>
+              <button id="btn-bulk-edit" class="btn scm-item" type="button">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-wrench" /></svg>
+                Quản lý Lịch sử
+              </button>
             </div>
-            <button id="btn-bulk-edit" class="btn warning btn-block">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-wrench" /></svg>
-              Quản lý Lịch sử
-            </button>
           </div>
         </div>
 
