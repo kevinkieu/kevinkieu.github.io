@@ -125,7 +125,8 @@
     onclick={onSendClick}
   >
     {#if sending}
-      <span>Dừng</span> 🛑
+      <span>Dừng</span>
+      <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close" /></svg>
     {:else}
       <span>Gửi</span>
       <svg class="icon icon-sm" viewBox="0 0 24 24">
@@ -171,7 +172,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    transition: all var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
     box-shadow: 0 2px 8px var(--primary-glow);
   }
   #send-button:hover {

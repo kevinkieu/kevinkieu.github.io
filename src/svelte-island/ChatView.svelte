@@ -7,10 +7,17 @@
   // (sprite Lucide-style) thay emoji; nhãn phiên bản đọc động từ meta thật.
 
   let appVersion = $state('…');
+  let personaLetter = $state('J');
 
   $effect(() => {
     const meta = document.querySelector('meta[name="jarvis-app-version"]');
     if (meta) appVersion = meta.getAttribute('content') || '…';
+  });
+
+  $effect(() => {
+    const root = document.documentElement;
+    const name = root.getAttribute('data-active-persona-name') || 'Jarvis AI';
+    personaLetter = (name.trim().charAt(0) || 'J').toUpperCase();
   });
 
   // --- Top-bar model picker (Gemini-style) ---
@@ -20,9 +27,29 @@
 
   let headerModelSelect = $state<HTMLSelectElement | null>(null);
   let headerPickerOpen = $state(false);
+  let thinkingInlineOpen = $state(false);
   let headerGroups = $state<PickerGroup[]>([]);
   let headerTriggerLabel = $state('Đang tải…');
   let headerThinking = $state('minimal');
+
+  const THINKING_OPTS: { value: string; label: string }[] = [
+    { value: 'minimal', label: 'Min (Tối thiểu)' },
+    { value: 'low', label: 'Low (Thấp)' },
+    { value: 'medium', label: 'Med (Chuẩn)' },
+    { value: 'high', label: 'High (Sâu)' },
+  ];
+  function thinkingFullLabel(v: string): string {
+    return THINKING_OPTS.find(o => o.value === v)?.label || v;
+  }
+  function pickThinking(v: string) {
+    headerThinking = v;
+    const sel = document.getElementById('header-thinking-level') as HTMLSelectElement | null;
+    if (sel && sel.value !== v) {
+      sel.value = v;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    thinkingInlineOpen = false;
+  }
 
   // Top bar only: keep the thinking badge compact so the model name keeps priority.
   const THINKING_SHORT_LABELS: Record<string, string> = {
@@ -99,7 +126,7 @@
   }
 
   function openHeaderPicker() { headerPickerOpen = true; rebuildHeader(); syncThinkingFromMain(); }
-  function closeHeaderPicker() { headerPickerOpen = false; }
+  function closeHeaderPicker() { headerPickerOpen = false; thinkingInlineOpen = false; }
   function toggleHeaderPicker() { if (headerPickerOpen) closeHeaderPicker(); else openHeaderPicker(); }
 
   function syncThinkingFromMain() {
@@ -187,7 +214,7 @@
                 role="dialog"
                 tabindex="-1"
                 aria-label="Chọn model chat"
-                onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeHeaderPicker(); } }}
+                onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); if (thinkingInlineOpen) { thinkingInlineOpen = false; } else { closeHeaderPicker(); } } }}
               >
                 <div class="model-picker-status">
                   <span>Google: {(() => {
@@ -219,24 +246,54 @@
                             <span class="mbadge {b.cls}">{b.text}</span>
                           {/each}
                         </span>
+                        <svg class="mp-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" /></svg>
                       </button>
                     {/each}
                   {/each}
                 </div>
                 <div class="header-thinking-row">
-                  <label for="header-thinking-level" class="field-label">Mức suy luận:</label>
-                  <select
-                    id="header-thinking-level"
-                    class="modern-select"
-                    bind:value={headerThinking}
-                    onchange={onHeaderThinkingChange}
+                  <span class="field-label" id="header-thinking-label">Mức suy luận</span>
+                  <button
+                    type="button"
+                    class="thinking-inline-trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded={thinkingInlineOpen}
+                    aria-controls="thinking-inline-list"
+                    onclick={() => { thinkingInlineOpen = !thinkingInlineOpen; }}
                   >
-                    <option value="minimal">Min (Tối thiểu)</option>
-                    <option value="low">Low (Thấp)</option>
-                    <option value="medium">Med (Chuẩn)</option>
-                    <option value="high">High (Sâu)</option>
-                  </select>
+                    <span class="thinking-current">{thinkingFullLabel(headerThinking)}</span>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-down" /></svg>
+                  </button>
                 </div>
+                {#if thinkingInlineOpen}
+                  <div id="thinking-inline-list" class="thinking-inline-list" role="listbox" aria-labelledby="header-thinking-label">
+                    {#each THINKING_OPTS as o (o.value)}
+                      <button
+                        type="button"
+                        role="option"
+                        class="thinking-inline-opt"
+                        aria-selected={headerThinking === o.value}
+                        onclick={() => pickThinking(o.value)}
+                      >
+                        <span class="ti-label">{o.label}</span>
+                        <svg class="mp-check" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" /></svg>
+                      </button>
+                    {/each}
+                  </div>
+                {/if}
+                <select
+                  id="header-thinking-level"
+                  class="modern-select thinking-native"
+                  bind:value={headerThinking}
+                  onchange={onHeaderThinkingChange}
+                  aria-hidden="true"
+                  tabindex="-1"
+                >
+                  <option value="minimal">Min (Tối thiểu)</option>
+                  <option value="low">Low (Thấp)</option>
+                  <option value="medium">Med (Chuẩn)</option>
+                  <option value="high">High (Sâu)</option>
+                </select>
               </div>
             </div>
           </div>
@@ -253,58 +310,49 @@
             >
               <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
             </button>
-            <!-- Nút dùng nhiều nhất trên mobile giữ nguyên vị trí (không bao giờ bị đưa vào menu "...") -->
-            <!-- CLOUD SYNC HEADER BUTTON (DESKTOP ONLY - ON MOBILE IT IS ON THE INPUT TOOLBAR) -->
-            <button
-              id="btn-cloud-sync-header"
-              class="btn header-pill mobile-hidden"
-              onclick={() => window.openCloudSyncModal?.()}
-              title="Đồng bộ Cloud Đa thiết bị (Gist)"
-              aria-label="Đồng bộ Cloud (Gist)"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud" /></svg>
-              <span id="header-sync-label">Đồng bộ</span>
-              <span id="header-sync-time" class="header-sync-time"></span>
-            </button>
+            <!-- CLOUD SYNC HEADER BUTTON (di chuyển vào panel avatar) -->
 
-            <!-- LIVE CALL OPEN BUTTON (CIRCULAR COMPACT ON MOBILE) - KEEP PROMINENT -->
-            <button
-              id="btn-live-call-open"
-              class="btn header-pill accent"
-              onclick={() => window.startLiveVoiceCall?.()}
-              title="Gọi Live AI"
-              aria-label="Gọi Live AI"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-phone" /></svg>
-              <span class="mobile-hidden">Gọi Live AI</span>
-            </button>
+            <!-- LIVE CALL chuyển xuống composer (voice) -->
 
-            <!-- MEMORY / SECOND BRAIN BUTTON -->
-            <button
-              id="btn-open-memory-header"
-              class="btn header-pill"
-              onclick={() => window.openKnowledgeModal?.()}
-              title="Bộ Não Jarvis & Bản Đồ Tri Thức (Second Brain)"
-              aria-label="Trí nhớ & Bản đồ tri thức"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
-              <span class="mobile-hidden">Trí nhớ</span>
-            </button>
-
-            <!-- MENU "..." CHỨA CÁC NÚT ÍT DÙNG (hiện ra khi bấm) -->
+            <!-- MENU AVATAR CHỨA CÁC NÚT ÍT DÙNG (hiện ra khi bấm) -->
             <div class="header-more-wrap">
               <button
                 id="btn-header-more"
-                class="btn header-pill"
+                class="btn avatar-btn"
                 onclick={() => window.toggleHeaderMore?.()}
-                title="Thêm nút khác"
+                title="Thêm thao tác"
                 aria-label="Thêm thao tác"
                 aria-expanded="false"
                 aria-controls="header-more-panel"
               >
-                <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-more" /></svg>
+                <span id="header-more-avatar-letter" class="avatar-letter">{personaLetter}</span>
               </button>
               <div id="header-more-panel" class="header-more-panel">
+                <!-- CLOUD SYNC HEADER BUTTON -->
+                <button
+                  id="btn-cloud-sync-header"
+                  class="btn header-pill"
+                  onclick={() => window.openCloudSyncModal?.()}
+                  title="Đồng bộ Cloud Đa thiết bị (Gist)"
+                  aria-label="Đồng bộ Cloud (Gist)"
+                >
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-cloud" /></svg>
+                  <span id="header-sync-label">Đồng bộ</span>
+                  <span id="header-sync-time" class="header-sync-time"></span>
+                </button>
+
+                <!-- MEMORY / SECOND BRAIN BUTTON -->
+                <button
+                  id="btn-open-memory-header"
+                  class="btn header-pill"
+                  onclick={() => window.openKnowledgeModal?.()}
+                  title="Bộ Não Jarvis & Bản Đồ Tri Thức (Second Brain)"
+                  aria-label="Trí nhớ & Bản đồ tri thức"
+                >
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-brain" /></svg>
+                  <span class="mobile-hidden">Trí nhớ</span>
+                </button>
+
                 <!-- THEME BUTTON -->
                 <button id="btn-theme" class="btn header-pill" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi chế độ sáng/tối">
                   <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-moon" /></svg>
@@ -559,20 +607,8 @@
               onclick={() => window.openImageGen?.()}
               title="Tạo ảnh bằng SenseNova U1.6 Lite"
             >
-              🎨 Tạo ảnh
-            </button>
-
-            <button
-              id="btn-composer-more"
-              class="tool-chip composer-more-btn"
-              onclick={() => window.toggleComposerMore?.()}
-              title="Thêm công cụ"
-              aria-label="Thêm công cụ soạn tin"
-              aria-expanded="false"
-              aria-controls="composer-more-sheet"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
-              <span class="composer-more-label">Thêm</span>
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-image" /></svg>
+              Tạo ảnh
             </button>
           </div>
 
@@ -585,7 +621,8 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg> Studio TTS
             </button>
             <button id="btn-more-image" class="tool-chip" role="menuitem" onclick={() => window.openImageGen?.()}>
-              🎨 Tạo ảnh
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image" /></svg>
+              Tạo ảnh
             </button>
             <button id="btn-more-briefing" class="tool-chip" role="menuitem" onclick={() => window.openDailyBriefing?.()}>
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-sunrise" /></svg> Bản tin
@@ -634,6 +671,18 @@
             title="Tin nhắn đang chờ gửi khi có mạng"
           ></div>
           <div class="input-container-box">
+            <button
+              id="btn-composer-more"
+              class="icon-btn composer-plus-btn"
+              type="button"
+              onclick={() => window.toggleComposerMore?.()}
+              title="Thêm công cụ"
+              aria-label="Thêm công cụ soạn tin"
+              aria-expanded="false"
+              aria-controls="composer-more-sheet"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+            </button>
             <!-- Phase 2: textarea #user-input + nút #send-button do Composer island render -->
             <div id="composer-root"></div>
             <button
@@ -644,6 +693,16 @@
               title="Trò chuyện rảnh tay 2 chiều liên tục (Hands-Free Voice Flow)"
             >
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-mic" /></svg>
+            </button>
+            <button
+              id="btn-live-call-open"
+              class="icon-btn voice-btn"
+              type="button"
+              onclick={() => (window as any).startLiveVoiceCall?.()}
+              title="Gọi thoại Live 2 chiều"
+              aria-label="Gọi thoại Live 2 chiều"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone" /></svg>
             </button>
             <!-- #send-button nay do Composer island render (Phase 2) -->
           </div>

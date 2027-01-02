@@ -276,7 +276,7 @@
 
     <!-- MODULAR STYLESHEETS -->
     <!-- Chỉ nạp Critical CSS (layout + chat); CSS phụ (live/tts/translate/rag/debug) nạp theo nhu cầu qua module-loader.js -->
-    <link rel="stylesheet" href="./css/tokens.css?v=234" />
+    <link rel="stylesheet" href="./css/tokens.css?v=235" />
     <script>
       (function () {
         try {
@@ -404,10 +404,10 @@
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="./css/theme-packs.css?v=234" />
-    <link rel="stylesheet" href="./css/style.css?v=234" />
+    <link rel="stylesheet" href="./css/theme-packs.css?v=235" />
+    <link rel="stylesheet" href="./css/style.css?v=235" />
     <!-- Class sinh tự động từ inline style tĩnh trong partials (Wave 1 / Phase 7 slice 2) -->
-    <link rel="stylesheet" href="./css/inline-migrated.css?v=234" />
+    <link rel="stylesheet" href="./css/inline-migrated.css?v=235" />
 
     <!-- Polyfill API thiếu trên WebView cũ (globalThis, queueMicrotask, replaceAll, ResizeObserver, IntersectionObserver, AbortController) để Svelte island bundle chạy được. -->
     <script>
@@ -718,6 +718,10 @@
       <symbol id="i-pill" viewBox="0 0 24 24">
         <path d="M10.5 20.5l10-10a5 5 0 0 0-7-7l-10 10a5 5 0 0 0 7 7z" />
         <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M12 2a3 3 0 0 1 3 3c0 .6-.2 1.2-.5 1.7L16 10h-8l1.5-3.3A3 3 0 0 1 12 2z" />
+        <line x1="12" y1="10" x2="12" y2="20" />
       </symbol>
       <symbol id="i-settings" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="3" />
@@ -1439,83 +1443,83 @@
       crossorigin="anonymous"
       onerror="console.warn('[marked] CDN không tải được — app vẫn chạy, markdown render thô.')"
     ></script>
-    <script defer src="./js/perf-marks.js?v=234"></script>
-    <script defer src="./js/observability.js?v=234"></script>
-    <script defer src="./js/accent-color.js?v=234"></script>
-    <script defer src="./js/view-transitions.js?v=234"></script>
-    <script defer src="./js/backoff.js?v=234"></script>
-    <script defer src="./js/sync-merge.js?v=234"></script>
-    <script defer src="./js/citations.js?v=234"></script>
-    <script defer src="./js/message-grouping.js?v=234"></script>
-    <script defer src="./js/globals.js?v=234"></script>
-    <script defer src="./js/chat-ui-helpers.js?v=234"></script>
-    <script defer src="./js/ui-notify.js?v=234"></script>
-    <script defer src="./js/home-dashboard.js?v=234"></script>
-    <script defer src="./js/session-manager.js?v=234"></script>
-    <script defer src="./js/hands-free.js?v=234"></script>
-    <script defer src="./js/tts-voices.js?v=234"></script>
-    <script defer src="./js/message-tts.js?v=234"></script>
-    <script defer src="./js/native-sync.js?v=234"></script>
-    <script defer src="./js/offline-queue-ui.js?v=234"></script>
-    <script defer src="./js/confirm-modal.js?v=234"></script>
-    <script defer src="./js/lazy-libs.js?v=234"></script>
-    <script defer src="./js/modal-loader.js?v=234"></script>
-    <script defer src="./js/module-loader.js?v=234"></script>
-    <script type="module" src="./js/search.js?v=234"></script>
-    <script type="module" src="./js/extract.js?v=234"></script>
-    <script type="module" src="./js/blob.js?v=234"></script>
-    <script type="module" src="./js/quota.js?v=234"></script>
-    <script type="module" src="./js/storage-manager.js?v=234"></script>
-    <script type="module" src="./js/selection-toolbar.js?v=234"></script>
-    <script type="module" src="./js/web-share-target.js?v=234"></script>
-    <script type="module" src="./js/key-config-sync.js?v=234"></script>
-    <script type="module" src="./js/commands.js?v=234"></script>
-    <script type="module" src="./js/cipher.js?v=234"></script>
-    <script type="module" src="./js/database.js?v=234"></script>
-    <script type="module" src="./js/session-cleanup.js?v=234"></script>
-    <script type="module" src="./js/debug-overlay.js?v=234"></script>
-    <script type="module" src="./js/provider-registry.js?v=234"></script>
-    <script type="module" src="./js/model-registry.js?v=234"></script>
-    <script type="module" src="./js/failover.js?v=234"></script>
-    <script type="module" src="./js/offline-queue.js?v=234"></script>
-    <script type="module" src="./js/dynamic-providers-crud.js?v=234"></script>
-    <script type="module" src="./js/dynamic-providers-config-sync.js?v=234"></script>
-    <script type="module" src="./js/dynamic-providers-runtime.js?v=234"></script>
-    <script type="module" src="./js/dynamic-providers.js?v=234"></script>
-    <script type="module" src="./js/chat-render.js?v=234"></script>
-    <script type="module" src="./js/chat-format.js?v=234"></script>
-    <script type="module" src="./js/uploads.js?v=234"></script>
-    <script type="module" src="./js/msg-actions.js?v=234"></script>
-    <script type="module" src="./js/persona-config.js?v=234"></script>
-    <script type="module" src="./js/theme-scheduler.js?v=234"></script>
-    <script type="module" src="./js/personalization.js?v=234"></script>
-    <script type="module" src="./js/reading-prefs.js?v=234"></script>
-    <script type="module" src="./js/bubble-style.js?v=234"></script>
-    <script type="module" src="./js/focus-mode.js?v=234"></script>
-    <script type="module" src="./js/dynamic-color.js?v=234"></script>
-    <script type="module" src="./js/theme-pack.js?v=234"></script>
-    <script type="module" src="./js/settings-search.js?v=234"></script>
-    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=234" />
+    <script defer src="./js/perf-marks.js?v=235"></script>
+    <script defer src="./js/observability.js?v=235"></script>
+    <script defer src="./js/accent-color.js?v=235"></script>
+    <script defer src="./js/view-transitions.js?v=235"></script>
+    <script defer src="./js/backoff.js?v=235"></script>
+    <script defer src="./js/sync-merge.js?v=235"></script>
+    <script defer src="./js/citations.js?v=235"></script>
+    <script defer src="./js/message-grouping.js?v=235"></script>
+    <script defer src="./js/globals.js?v=235"></script>
+    <script defer src="./js/chat-ui-helpers.js?v=235"></script>
+    <script defer src="./js/ui-notify.js?v=235"></script>
+    <script defer src="./js/home-dashboard.js?v=235"></script>
+    <script defer src="./js/session-manager.js?v=235"></script>
+    <script defer src="./js/hands-free.js?v=235"></script>
+    <script defer src="./js/tts-voices.js?v=235"></script>
+    <script defer src="./js/message-tts.js?v=235"></script>
+    <script defer src="./js/native-sync.js?v=235"></script>
+    <script defer src="./js/offline-queue-ui.js?v=235"></script>
+    <script defer src="./js/confirm-modal.js?v=235"></script>
+    <script defer src="./js/lazy-libs.js?v=235"></script>
+    <script defer src="./js/modal-loader.js?v=235"></script>
+    <script defer src="./js/module-loader.js?v=235"></script>
+    <script type="module" src="./js/search.js?v=235"></script>
+    <script type="module" src="./js/extract.js?v=235"></script>
+    <script type="module" src="./js/blob.js?v=235"></script>
+    <script type="module" src="./js/quota.js?v=235"></script>
+    <script type="module" src="./js/storage-manager.js?v=235"></script>
+    <script type="module" src="./js/selection-toolbar.js?v=235"></script>
+    <script type="module" src="./js/web-share-target.js?v=235"></script>
+    <script type="module" src="./js/key-config-sync.js?v=235"></script>
+    <script type="module" src="./js/commands.js?v=235"></script>
+    <script type="module" src="./js/cipher.js?v=235"></script>
+    <script type="module" src="./js/database.js?v=235"></script>
+    <script type="module" src="./js/session-cleanup.js?v=235"></script>
+    <script type="module" src="./js/debug-overlay.js?v=235"></script>
+    <script type="module" src="./js/provider-registry.js?v=235"></script>
+    <script type="module" src="./js/model-registry.js?v=235"></script>
+    <script type="module" src="./js/failover.js?v=235"></script>
+    <script type="module" src="./js/offline-queue.js?v=235"></script>
+    <script type="module" src="./js/dynamic-providers-crud.js?v=235"></script>
+    <script type="module" src="./js/dynamic-providers-config-sync.js?v=235"></script>
+    <script type="module" src="./js/dynamic-providers-runtime.js?v=235"></script>
+    <script type="module" src="./js/dynamic-providers.js?v=235"></script>
+    <script type="module" src="./js/chat-render.js?v=235"></script>
+    <script type="module" src="./js/chat-format.js?v=235"></script>
+    <script type="module" src="./js/uploads.js?v=235"></script>
+    <script type="module" src="./js/msg-actions.js?v=235"></script>
+    <script type="module" src="./js/persona-config.js?v=235"></script>
+    <script type="module" src="./js/theme-scheduler.js?v=235"></script>
+    <script type="module" src="./js/personalization.js?v=235"></script>
+    <script type="module" src="./js/reading-prefs.js?v=235"></script>
+    <script type="module" src="./js/bubble-style.js?v=235"></script>
+    <script type="module" src="./js/focus-mode.js?v=235"></script>
+    <script type="module" src="./js/dynamic-color.js?v=235"></script>
+    <script type="module" src="./js/theme-pack.js?v=235"></script>
+    <script type="module" src="./js/settings-search.js?v=235"></script>
+    <link rel="stylesheet" href="./assets/vendor/jarvis-svelte.css?v=235" />
     <!-- Phase 2.0: Svelte island — nạp TRƯỚC app.js để sidebar DOM sẵn sàng -->
-    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=234"></script>
-    <script type="module" src="./js/app.js?v=234"></script>
-    <script type="module" src="./js/app-startup-actions.js?v=234"></script>
-    <script type="module" src="./js/app-search-bootstrap-controller.js?v=234"></script>
-    <script type="module" src="./js/app-import-file-controller.js?v=234"></script>
-    <script type="module" src="./js/chat-misc-controller.js?v=234"></script>
-    <script type="module" src="./js/attachment-intake.js?v=234"></script>
-    <script type="module" src="./js/session-message-controller.js?v=234"></script>
-    <script type="module" src="./js/state.js?v=234"></script>
-    <script type="module" src="./js/storage/session-store.js?v=234"></script>
-    <script type="module" src="./js/send-pipeline.js?v=234"></script>
-    <script type="module" src="./js/api-key-pool-ui.js?v=234"></script>
-    <script type="module" src="./js/api-key-checks.js?v=234"></script>
-    <script type="module" src="./js/api-keys.js?v=234"></script>
+    <script type="module" src="./assets/vendor/jarvis-svelte.js?v=235"></script>
+    <script type="module" src="./js/app.js?v=235"></script>
+    <script type="module" src="./js/app-startup-actions.js?v=235"></script>
+    <script type="module" src="./js/app-search-bootstrap-controller.js?v=235"></script>
+    <script type="module" src="./js/app-import-file-controller.js?v=235"></script>
+    <script type="module" src="./js/chat-misc-controller.js?v=235"></script>
+    <script type="module" src="./js/attachment-intake.js?v=235"></script>
+    <script type="module" src="./js/session-message-controller.js?v=235"></script>
+    <script type="module" src="./js/state.js?v=235"></script>
+    <script type="module" src="./js/storage/session-store.js?v=235"></script>
+    <script type="module" src="./js/send-pipeline.js?v=235"></script>
+    <script type="module" src="./js/api-key-pool-ui.js?v=235"></script>
+    <script type="module" src="./js/api-key-checks.js?v=235"></script>
+    <script type="module" src="./js/api-keys.js?v=235"></script>
     <!-- Phase 2.0: Svelte island (status pill) -->
     <div id="svelte-root"></div>
     <!-- sync.js / tts.js / translate.js / rag-core.js / rag.js / medication.js / live.js / briefing.js / export.js
          KHÔNG nạp ở đây nữa: js/module-loader.js nạp theo nhu cầu khi bấm tính năng hoặc lúc rảnh. -->
-    <script type="module" src="./js/eventBus.js?v=234"></script>
+    <script type="module" src="./js/eventBus.js?v=235"></script>
     <script>
       (function () {
         function setPh() {

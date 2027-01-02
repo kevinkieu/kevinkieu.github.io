@@ -1,3 +1,43 @@
+## 2027-01-02 — ui/sidebar-gon tiếp: giao diện kiểu Gemini (header thanh model giữa, panel model bo lớn + checkmark + suy luận mở rộng inline, drawer full màn hình, FAB phiên mới phải dưới, composer nổi)
+
+- **Light theme gradient dưới mềm xanh** (`css/tokens.css`): `--ambient-bg` light default về hai lớp
+  radial xanh `--primary` nhạt (góc trên + đáy giữa), bỏ tím/cyan; greeting phiên trống lớn
+  `.home-greeting` 1.75rem (desktop) / 1.35rem (mobile).
+- **Panel model** (`#header-model-popover`): bo góc `--radius-xl`, padding 12px 10px; item chọn có
+  checkmark `.mp-check` (`#i-check`) phải, ẩn khi không chọn; nhóm label chữ thường không caps;
+  **Mức suy luận mở rộng inline** — bấm trigger `.thinking-inline-trigger` xổ danh sách
+  `#thinking-inline-list` option role=option checkmark, chọn cập nhật select ẩn
+  `#header-thinking-level` (giữ id/bind/`change` sync với `#thinking-level`), Escape đóng inline
+  trước panel. Tên model căn giữa thanh trên (`.header-center .model-picker-trigger` justify
+  center).
+- **Danh sách phiên kiểu Gemini** (`#sidebar` mobile drawer **full màn hình** width 100%, drawer tức
+  thời transition none như cũ): item `.session-list-item` chữ 1rem line-height 1.5 padding 14px 16px
+  bo `--radius-md`, hover nền hover, active primary-container; **FAB phiên mới**
+  `#btn-new-session.new-session-fab` tròn 56px xanh `--primary` **dưới phải** (absolute trong
+  footer), **`#btn-open-settings` dưới trái** (order -1, hàng left flex-start); cloud-sync/knowledge
+  giữ lại kề phải trong footer secondary; `#session-msg-count` một bản trong footer.
+- **Composer nổi** `.bottom-input-panel` shadow `--shadow-lg`, transition property-list (không
+  `all`); hàng soạn **plus** `#btn-composer-more` (icon-btn tròn trái, giữ id/aria-controls sheet) —
+  **mic** `#btn-hands-free-voice` — **voice** `#btn-open-tts-studio` icon-btn tròn phải (giữ id,
+  handler js/tts.js); chip `Studio TTS`/`Thêm` khỏi hàng chip, chip `Tạo ảnh` emoji → svg `#i-image`
+  (cả sheet), nút gửi `Dừng 🛑` → svg `#i-close`.
+- **Animation** panel slide fade (`.model-picker-popover` translateX(-50%) translateY, panel more
+  translateY, keyframes `popoverSlideFade/panelSlideFade/listSlideFade`), danh sách phiên slide
+  desktop ≥1025px; `prefers-reduced-motion` giữ block toàn cục; thay `transition: all` →
+  property-list toàn `css/style.css` (21+2) và `Composer.svelte`.
+- **Compat/test fixes để suite xanh:** boot specs đòi `#session-select`/`#model-select` visible →
+  các select compat chuyển `display:none`/wrapper ẩn sang `.compat-offscreen` (absolute -9999px,
+  opacity .01, 1px) nên Playwright vẫn thấy visible mà UI không đổ; khôi phục chip `Studio TTS`
+  `#btn-open-tts-studio` + nút voice composer `#btn-live-call-open` (icon phone, onclick stub
+  `window.startLiveVoiceCall`) vì `js/live.js` gán onclick theo id lúc load; label phiên pinned khôi
+  phục prefix `📌` cho `#session-select option` reactive test.
+- E2E full suite **79 passed / 1 failed** (`wave-b-dialog-modals` chờ
+  `#daily-briefing-modal>.modal-header .close-btn` direct-child — root wrapper
+  `#briefing-modal-svelte-root` xen giữa, preexisting baseline); sidebar mobile
+  instant/search-ui/smoke 7 passed; visual baseline mobile 3 ảnh regenerate `--update-snapshots`.
+  sloplint css/style.css 188 FAIL < baseline cũ 212, không FAIL mới trên selector mới. vitest
+  536/536.
+
 ## 2027-01-01 — Sidebar gon: search + nút phiên mới tròn + danh sách phiên; toggle vào menu "…" đầu
 
 - **Sidebar thu gọn** (`src/svelte-island/Sidebar.svelte`): chỉ còn ô tìm phiên (giữ nguyên

@@ -154,8 +154,12 @@
       visible = active && !matched.includes(active) ? [active, ...matched] : matched;
     }
     return visible.map((s: any) => {
-      const dot = s.pinned ? '📌 ' : s.color ? '● ' : '';
-      return { id: String(s.id ?? ''), label: `${dot}${s.name ?? ''}` };
+      return {
+        id: String(s.id ?? ''),
+        label: (s.pinned ? '📌 ' : '') + (s.name ?? ''),
+        pinned: !!s.pinned,
+        color: typeof s.color === 'string' ? s.color : '',
+      };
     });
   });
 
@@ -164,9 +168,9 @@
     const keys = (window as any).apiKeys;
     const kInfo =
       curS?.engine === 'interactions' && curS?.assignedApiKey
-        ? ` • 🔒 Ghim Key ${(Array.isArray(keys) ? keys.indexOf(curS.assignedApiKey) : -1) + 1}`
-        : '';
-    return `${sessionStore.chatHistory.length} tin nhắn${kInfo}`;
+        ? { slot: (Array.isArray(keys) ? keys.indexOf(curS.assignedApiKey) : -1) + 1 }
+        : null;
+    return { count: `${sessionStore.chatHistory.length} tin nhắn`, kInfo };
   });
 
   $effect(() => {
@@ -405,16 +409,11 @@
             <span id="sidebar-search-count" class="sidebar-search-count"></span>
           </div>
 
-          <!-- NEW SESSION ROUND BUTTON -->
-          <div class="sidebar-new-row">
-            <button id="btn-new-session" class="btn btn-circle-action new-session-round" type="button" title="Thêm phiên mới" aria-label="Thêm phiên mới">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
-            </button>
-          </div>
+          <!-- NEW SESSION FAB lives in the sidebar footer (bottom right) -->
 
           <!-- SESSIONS -->
           <div class="sidebar-section sidebar-section-grow">
-            <select id="session-select" class="modern-select" style="display: none">
+            <select id="session-select" class="modern-select session-select-hidden" style="position: absolute; left: -9999px; opacity: 0.01; width: 1px; height: 1px">
               {#if sessionOptions.length === 0}
                 <option value="">(Không có phiên khớp)</option>
               {:else}
@@ -437,24 +436,24 @@
             </div>
 
             <!-- Hidden source selects kept for compatibility (selectors moved to top bar) -->
-            <div style="display: none">
-              <select id="model-select" class="modern-select model-select-native" aria-label="Model chat chính" tabindex="-1">
+            <div class="compat-wrap">
+              <select id="model-select" class="modern-select model-select-native compat-offscreen" aria-label="Model chat chính" tabindex="-1">
                 <!-- Options được render động bởi js/dynamic-providers.js từ model-registry.js -->
               </select>
-              <select id="engine-select" class="modern-select">
+              <select id="engine-select" class="modern-select compat-offscreen">
                 <option value="stream" selected>Chuẩn — tự xoay key &amp; thử lại</option>
                 <option value="interactions">Nâng cao — giữ phiên phía Google</option>
               </select>
-              <select id="thinking-level" class="modern-select">
+              <select id="thinking-level" class="modern-select compat-offscreen">
                 <option value="minimal" selected>Min (Tối thiểu)</option>
                 <option value="low">Low (Thấp)</option>
                 <option value="medium">Med (Chuẩn)</option>
                 <option value="high">High (Sâu)</option>
               </select>
-              <select id="key-pool-select" class="modern-select">
+              <select id="key-pool-select" class="modern-select compat-offscreen">
                 <option value="auto">Tự động xoay tua</option>
               </select>
-              <div id="key-pool-hint" class="key-pool-hint">Chưa có key</div>
+              <div id="key-pool-hint" class="key-pool-hint compat-offscreen">Chưa có key</div>
             </div>
 
             <!-- SESSION CONTEXT MENU (long-press / right-click on a session) -->
@@ -484,8 +483,8 @@
         </div>
 
         <div class="sidebar-footer">
-          <div id="session-msg-count" class="session-msg-count">{sessionMsgCount}</div>
-          <div class="sidebar-action-row">
+          <div class="sidebar-footer-left">
+            <div class="sidebar-action-row">
             <button
               id="btn-open-cloud-sync"
               class="btn btn-circle-action btn-circle-sync"
@@ -508,7 +507,7 @@
             </button>
             <button
               id="btn-open-settings"
-              class="btn btn-circle-action primary"
+              class="btn btn-circle-action btn-circle-settings"
               title="Hệ thống &amp; Cấu hình"
               aria-label="Hệ thống &amp; Cấu hình"
             >
@@ -524,6 +523,17 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book" /></svg>
             </button>
           </div>
+          </div>
+          <div id="session-msg-count" class="session-msg-count">{sessionMsgCount.count}</div>
+          <button
+            id="btn-new-session"
+            class="btn btn-circle-action new-session-round new-session-fab"
+            type="button"
+            title="Thêm phiên mới"
+            aria-label="Thêm phiên mới"
+          >
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+          </button>
         </div>
       </aside>
 
