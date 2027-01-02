@@ -76,7 +76,7 @@ test('Wave B: Command Palette, Daily Briefing, Key Quota native dialog stack sta
   await attachScreenshot(page, testInfo, 'mobile-briefing-open');
 
   // Close via × button
-  await page.locator('#daily-briefing-modal>.modal-header .close-btn').click();
+  await page.locator('#daily-briefing-modal #btn-close-briefing').click();
   await expect(page.locator('#daily-briefing-modal')).toBeHidden();
   await assertResponsive(page, null, 0);
   await attachScreenshot(page, testInfo, 'mobile-briefing-closed-x');

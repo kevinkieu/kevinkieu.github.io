@@ -1,3 +1,15 @@
+## 2027-01-02 — roadmap A/B + A1: sửa selector E2E nút đóng BriefingModal
+
+- **Docs** (`docs/ROADMAP-2026.md`): thêm kế hoạch tiếp theo **Plan A — Độ tin cậy (làm trước)** (A1
+  selector E2E briefing, A2 ổn định E2E môi trường, A3 hồi quy bridge Svelte, A4 đồng bộ asset) và
+  **Plan B — UX (sau khi A xong)** (B1 sidebar mobile/APK, B2 modal mobile, B3 chữ/APK, B4 hiệu năng
+  cảm nhận).
+- **A1 fix** (`e2e/wave-b-dialog-modals.spec.js`): selector đóng × của `#daily-briefing-modal` đổi
+  từ `#daily-briefing-modal>.modal-header .close-btn` sang
+  `#daily-briefing-modal #btn-close-briefing` vì header giờ nằm trong wrapper
+  `#briefing-modal-svelte-root` (BriefingModal.svelte), không còn là con trực tiếp của dialog.
+- Kiểm chứng: `npx playwright test e2e/wave-b-dialog-modals.spec.js` — **1 passed (2.7s)**.
+
 ## 2027-01-02 — ui/sidebar-gon: sửa chữ hàng phiên bị cắt dọc
 
 - **Nguyên nhân**: `#session-list` là cột flex có `overflow-y: auto`; `.session-list-item` (nút) mặc

@@ -83,6 +83,32 @@
   native dialogs, nested `appConfirm`/`appPrompt`, bridge vanilla và wrapper
   `flex-direction:column; flex:1; min-width:0; min-height:0; width:100%`.
 
+## Kế hoạch tiếp theo — A (Độ tin cậy) trước, B (UX) sau
+
+> Lập 2027-01-02. Làm trọn A trước khi sang B; mỗi lát phải có test/kiểm chứng và CHANGELOG.
+
+### Plan A — Độ tin cậy (làm trước)
+
+- **A1. Sửa selector E2E `e2e/wave-b-dialog-modals.spec.js`** cho BriefingModal sau khi bọc Svelte:
+  nút × dùng `#daily-briefing-modal #btn-close-briefing` (header nằm trong wrapper
+  `#briefing-modal-svelte-root`, không còn là con trực tiếp của dialog). Chạy lại spec pass.
+- **A2. Ổn định E2E môi trường**: rà 7 test fail còn lại (boot/visual/wave-b), tách rõ lỗi sản phẩm
+  và flaky môi trường; cô lập từng test, chốt danh sách pass/fail thật.
+- **A3. Rà test hồi quy cho các bridge Svelte**: modal shell giữ ID/class legacy, nested dialog,
+  ESC/×/backdrop đóng đúng dialog trên cùng; thêm kiểm tra khi thiếu `showModal()`.
+- **A4. Kiểm chứng đồng bộ asset**: `npm run sync-assets` + `check-assets` + `check-models` sau mỗi
+  lát sửa `partials/`/`src/`, tránh lệch bản web và Android.
+
+### Plan B — UX (làm sau khi A xong)
+
+- **B1. Rà sidebar mobile**: hàng phiên, footer 1 hàng, nút tròn neutral, drawer không trượt; kiểm
+  tra trên APK thật (touch/long-press/contextmenu).
+- **B2. Rà modal mobile 390×844**: chiều cao, cuộn, safe-area, nút đóng dễ chạm; thống nhất header.
+- **B3. Chữ hiển thị**: accent giọng miền Nam Live trên APK, nhãn/toast/empty state nhất quán, không
+  cắt chữ trên mobile.
+- **B4. Hiệu năng cảm nhận**: fast-boot snapshot (giữ double render có chủ đích), skeleton, giảm
+  giật sidebar/drawer trên WebView.
+
 ## Không làm
 
 - Native tool-calling, Smart Model Router, P5, P7, Wave 4, Pyodide, bottom nav, model filter,
