@@ -129,6 +129,7 @@
     --font-sans:
       -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-reader: Georgia, 'Times New Roman', serif;
 
     --chat-font-size: 15.5px;
     --chat-line-height: 1.6;
@@ -146,6 +147,104 @@
     --z-modal: 2005;
     --z-toast: 3000;
     --z-tooltip: 4000;
+
+    /* ---- Slice A2: giá trị màu literal nâng từ css/style.css thành token ---- */
+    /* Giá trị giữ NGUYÊN văn, không phụ thuộc theme ⇒ thay literal bằng var() là no-op thị giác. */
+    --shade-black: #000;
+    --shade-green-100: #dcfce7;
+    --shade-green-700: #166534;
+    --shade-indigo-600: #4f46e5;
+    --shade-neutral-100: #f0f0f0;
+    --shade-neutral-300: #ccc;
+    --shade-neutral-700: #333;
+    --shade-neutral-850: #252526;
+    --shade-neutral-900: #1e1e1e;
+    --shade-red-100: #fee2e2;
+    --shade-red-800: #991b1b;
+    --shade-rose-600: #e11d48;
+    --shade-slate-100: #f1f5f9;
+    --shade-slate-200: #e2e8f0;
+    --shade-slate-30: #eef3fb;
+    --shade-slate-300: #d1d5db;
+    --shade-slate-50: #f8fafc;
+    --shade-slate-500: #64748b;
+    --shade-slate-550: #5f6f86;
+    --shade-slate-700: #334155;
+    --shade-slate-900: #0f172a;
+    --shade-violet-400: #a78bfa;
+    --shade-white: #fff;
+
+    --tint-accent-a08: rgba(6, 182, 212, 0.08);
+    --tint-accent-a16: rgba(6, 182, 212, 0.16);
+    --tint-amber-a10: rgba(234, 179, 8, 0.1);
+    --tint-amber-a12: rgba(234, 179, 8, 0.12);
+    --tint-amber-a25: rgba(234, 179, 8, 0.25);
+    --tint-amber-a45: rgba(234, 179, 8, 0.45);
+    --tint-black-a04: rgba(0, 0, 0, 0.04);
+    --tint-black-a05: rgba(0, 0, 0, 0.05);
+    --tint-black-a06: rgba(0, 0, 0, 0.06);
+    --tint-black-a08: rgba(0, 0, 0, 0.08);
+    --tint-black-a15: rgba(0, 0, 0, 0.15);
+    --tint-black-a20: rgba(0, 0, 0, 0.2);
+    --tint-black-a45: rgba(0, 0, 0, 0.45);
+    --tint-brand-a14: rgba(59, 130, 246, 0.14);
+    --tint-brand-a15: rgba(59, 130, 246, 0.15);
+    --tint-brand-a20: rgba(59, 130, 246, 0.2);
+    --tint-brand-a28: rgba(59, 130, 246, 0.28);
+    --tint-brand-a30: rgba(59, 130, 246, 0.3);
+    --tint-brand-a45: rgba(59, 130, 246, 0.45);
+    --tint-brand-a85: rgba(59, 130, 246, 0.85);
+    --tint-danger-a20: rgba(239, 68, 68, 0.2);
+    --tint-danger-a30: rgba(239, 68, 68, 0.3);
+    --tint-danger-a35: rgba(239, 68, 68, 0.35);
+    --tint-gray-a15: rgba(150, 150, 150, 0.15);
+    --tint-gray-a30: rgba(150, 150, 150, 0.3);
+    --tint-gray-a50: rgba(150, 150, 150, 0.5);
+    --tint-ink-a45: rgba(15, 23, 42, 0.45);
+    --tint-ink-a55: rgba(15, 23, 42, 0.55);
+    --tint-ink-a82: rgba(15, 23, 42, 0.82);
+    --tint-primary-a10: rgba(37, 99, 235, 0.1);
+    --tint-primary-a35: rgba(37, 99, 235, 0.35);
+    --tint-primary-a55: rgba(37, 99, 235, 0.55);
+    --tint-purple-a04: rgba(139, 92, 246, 0.04);
+    --tint-purple-a06: rgba(139, 92, 246, 0.06);
+    --tint-purple-a08: rgba(139, 92, 246, 0.08);
+    --tint-purple-a12: rgba(139, 92, 246, 0.12);
+    --tint-purple-a14: rgba(139, 92, 246, 0.14);
+    --tint-purple-a15: rgba(139, 92, 246, 0.15);
+    --tint-purple-a16: rgba(139, 92, 246, 0.16);
+    --tint-purple-a20: rgba(139, 92, 246, 0.2);
+    --tint-purple-a22: rgba(139, 92, 246, 0.22);
+    --tint-purple-a30: rgba(139, 92, 246, 0.3);
+    --tint-purple-a35: rgba(139, 92, 246, 0.35);
+    --tint-purple-a40: rgba(139, 92, 246, 0.4);
+    --tint-sky-a14: rgba(14, 165, 233, 0.14);
+    --tint-sky-a30: rgba(14, 165, 233, 0.3);
+    --tint-slate-tint-a40: rgba(156, 163, 175, 0.4);
+    --tint-slate-tint-a45: rgba(156, 163, 175, 0.45);
+    --tint-success-a00: rgba(16, 185, 129, 0);
+    --tint-success-a12: rgba(16, 185, 129, 0.12);
+    --tint-success-a15: rgba(16, 185, 129, 0.15);
+    --tint-success-a16: rgba(16, 185, 129, 0.16);
+    --tint-success-a25: rgba(16, 185, 129, 0.25);
+    --tint-success-a30: rgba(16, 185, 129, 0.3);
+    --tint-success-a35: rgba(16, 185, 129, 0.35);
+    --tint-success-a40: rgba(16, 185, 129, 0.4);
+    --tint-success-a50: rgba(16, 185, 129, 0.5);
+    --tint-success-a70: rgba(16, 185, 129, 0.7);
+    --tint-warning-a12: rgba(245, 158, 11, 0.12);
+    --tint-warning-a20: rgba(245, 158, 11, 0.2);
+    --tint-warning-a35: rgba(245, 158, 11, 0.35);
+    --tint-warning-a40: rgba(245, 158, 11, 0.4);
+    --tint-white-a05: rgba(255, 255, 255, 0.05);
+    --tint-white-a08: rgba(255, 255, 255, 0.08);
+    --tint-white-a10: rgba(255, 255, 255, 0.1);
+    --tint-white-a18: rgba(255, 255, 255, 0.18);
+    --tint-white-a25: rgba(255, 255, 255, 0.25);
+    --tint-white-a28: rgba(255, 255, 255, 0.28);
+    --tint-white-a35: rgba(255, 255, 255, 0.35);
+    --tint-white-a85: rgba(255, 255, 255, 0.85);
+    --tint-white-a90: rgba(255, 255, 255, 0.9);
   }
 
   /* Dark Theme */

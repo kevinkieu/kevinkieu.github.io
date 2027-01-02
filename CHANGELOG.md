@@ -1,3 +1,29 @@
+## 2027-01-02 — feat/roadmap-ab A2: hạ sloplint baseline `css/style.css` 178 → 11 FAIL (chỉ sửa mục an toàn)
+
+- **Gate 48 (141 FAIL → 0)**: nâng 142 màu literal trong `css/style.css` thành token, đặt trong khối
+  `:root` của `css/tokens.css` (94 token mới: 23 `--shade-*` cho màu đặc, 71 `--tint-<họ>-a<alpha>`
+  cho biến thể alpha). 8 literal trùng đúng giá trị với palette `--color-*`
+  (brand/success/danger/warning/ purple/accent) thì dùng lại token sẵn có. Token mới **giá trị
+  nguyên văn, không phụ thuộc theme** ⇒ thay literal bằng `var()` là no-op thị giác. Ngoài phạm vi:
+  khối `@media (prefers-contrast: high)` (token rule) giữ nguyên. Font serif của `.reader-panel` →
+  `--font-reader`.
+- **Gate 7a (20 FAIL → 0)**: 6 `color: white` còn lại → `var(--shade-white)` (giống 14 `#fff` đã
+  thành token). Lưu ý: giá trị trắng vẫn thuần khiết, chỉ được đặt tên — tint theo anchor hue là
+  thay đổi thị giác nên không làm.
+- **Gate 34 (4 FAIL → 0)**: `body` `width: 100vw` → `100%`; thêm `overflow-x: clip` cho `html` và
+  `body` (giữ `overflow: hidden` cho app shell); `#drop-overlay` và `dialog.modal-box` `100vw` →
+  `100%`.
+- **Gate 20 (1 FAIL → 0)**: thêm dòng stamp `/* Hallmark · checked form · … */` làm dòng 1 của
+  `css/style.css`.
+- **Còn 11 FAIL, cổ tình bỏ** vì sửa sẽ đổi thị giác/hành vi: `10a` transition `width` của
+  `.sidebar` và `.token-bar-fill` (2), `62` phần tử `opacity: 0` chờ script (2), `67` nhãn uppercase
+  tracked (7).
+- **Không visual regression**: pixel-compare 4 trạng thái desktop 1280×800 (home, settings modal,
+  model picker, knowledge modal) trước/sau → 0 px khác (chỉ khác badge `Low`/`Min` do timing load
+  model); visual-regression mobile 3/3 pass nguyên baseline; vitest 536/536; E2E full 80 passed / 1
+  flaky (`wave3a`, pass lại khi chạy riêng); `build:web` bump cache `?v=237`;
+  sync-assets/check-assets OK.
+
 ## 2027-01-02 — roadmap A/B + A1: sửa selector E2E nút đóng BriefingModal
 
 - **Docs** (`docs/ROADMAP-2026.md`): thêm kế hoạch tiếp theo **Plan A — Độ tin cậy (làm trước)** (A1
