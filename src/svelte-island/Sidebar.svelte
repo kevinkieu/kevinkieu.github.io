@@ -482,9 +482,20 @@
           </div>
         </div>
 
+        <!-- Số tin nhắn của phiên đang mở: nằm NGAY TRÊN footer (Option C) -->
+        <div id="session-msg-count" class="session-msg-count">{sessionMsgCount.count}</div>
+
         <div class="sidebar-footer">
-          <div class="sidebar-footer-left">
-            <div class="sidebar-action-row">
+          <!-- Một hàng duy nhất: 4 nút tròn neutral + nút phiên mới 56px -->
+          <div class="sidebar-action-row">
+            <button
+              id="btn-open-settings"
+              class="btn btn-circle-action btn-circle-settings"
+              title="Hệ thống &amp; Cấu hình"
+              aria-label="Hệ thống &amp; Cấu hình"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-settings" /></svg>
+            </button>
             <button
               id="btn-open-cloud-sync"
               class="btn btn-circle-action btn-circle-sync"
@@ -506,14 +517,6 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-pill" /></svg>
             </button>
             <button
-              id="btn-open-settings"
-              class="btn btn-circle-action btn-circle-settings"
-              title="Hệ thống &amp; Cấu hình"
-              aria-label="Hệ thống &amp; Cấu hình"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-settings" /></svg>
-            </button>
-            <button
               id="btn-open-knowledge-sidebar"
               class="btn btn-circle-action btn-circle-knowledge"
               onclick={() => window.openKnowledgeModal?.()}
@@ -522,18 +525,16 @@
             >
               <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-book" /></svg>
             </button>
+            <button
+              id="btn-new-session"
+              class="btn new-session-round new-session-fab"
+              type="button"
+              title="Thêm phiên mới"
+              aria-label="Thêm phiên mới"
+            >
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
+            </button>
           </div>
-          </div>
-          <div id="session-msg-count" class="session-msg-count">{sessionMsgCount.count}</div>
-          <button
-            id="btn-new-session"
-            class="btn btn-circle-action new-session-round new-session-fab"
-            type="button"
-            title="Thêm phiên mới"
-            aria-label="Thêm phiên mới"
-          >
-            <svg class="icon icon-sm" viewBox="0 0 24 24"><use href="#i-plus" /></svg>
-          </button>
         </div>
       </aside>
 

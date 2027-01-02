@@ -635,12 +635,12 @@
     gap: 6px;
   }
 
+  /* Option C: footer chỉ còn MỘT hàng (4 nút tròn neutral + nút phiên mới 56px) */
   .sidebar-footer {
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--border-glass);
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
     background: var(--bg-glass);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -652,11 +652,11 @@
     align-items: center;
     gap: 8px;
   }
-  .sidebar-footer-left .sidebar-action-row {
+  .sidebar-footer .sidebar-action-row {
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: flex-start;
-  }
-  #btn-open-settings {
-    order: -1;
+    gap: 8px;
   }
 
   /* Checkbox chuẩn kích thước chạm (trước đây chỉ 13px) */
@@ -3500,13 +3500,15 @@
     .brand-name,
     .section-title,
     .sidebar-section > *:not(.section-title),
-    .sidebar-footer > *:not(:first-child) {
+    .sidebar-footer > *:not(:first-child),
+    #session-msg-count {
       display: none;
     }
     .sidebar:hover .brand-name,
     .sidebar:hover .section-title,
     .sidebar:hover .sidebar-section > *:not(.section-title),
-    .sidebar:hover .sidebar-footer > *:not(:first-child) {
+    .sidebar:hover .sidebar-footer > *:not(:first-child),
+    .sidebar:hover #session-msg-count {
       display: block;
     }
     .sidebar-header {
@@ -3515,6 +3517,19 @@
     }
     .sidebar-footer {
       align-items: center;
+      padding: 8px 6px;
+    }
+    /* Rail hẹp: chỉ giữ nút phiên mới, các nút tròn khác hiện khi hover */
+    .sidebar-footer .sidebar-action-row {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .sidebar-footer .sidebar-action-row > *:not(#btn-new-session) {
+      display: none;
+    }
+    .sidebar:hover .sidebar-footer .sidebar-action-row > *:not(#btn-new-session) {
+      display: inline-flex;
     }
     .side-btn-grid {
       grid-template-columns: 1fr;
@@ -3892,25 +3907,44 @@
     min-width: 560px;
   }
 
-  /* Sidebar action row: 3 nút tròn (chỉ icon, không label) */
+  /* Sidebar action row: hàng nút tròn (chỉ icon, không label) */
   .sidebar-action-row {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
   }
+  /* Option C: nút tròn CÙNG kích thước, bề mặt neutral nhìn rõ trên nền footer.
+     Trước đây .btn kế thừa background glass trắng + color trắng ⇒ nút Settings vô hình. */
   .btn-circle-action {
-    width: 40px !important;
+    width: 40px;
     height: 40px;
+    min-width: 0;
+    min-height: 0;
     padding: 0;
-    border-radius: 50% !important;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    min-width: 0;
-    color: white;
+    flex: 0 0 auto;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
     font-weight: 600;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .btn-circle-action:hover {
+    background: var(--bg-active);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-circle-action:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
   }
 
   /* ==========================================================================
@@ -4523,23 +4557,27 @@
   .session-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     overflow-y: auto;
     flex: 1 1 auto;
     min-height: 0;
     padding: 4px 0 16px;
   }
+  /* Option C: hàng phiên 15px, padding 12px 16px, nền pill khi active */
   .session-list-item {
     text-align: left;
-    padding: 14px 16px;
-    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    border-radius: var(--radius-full);
     border: none;
     background: transparent;
     color: var(--text-main);
     cursor: pointer;
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.4;
     font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .session-list-item:hover {
     background: var(--bg-hover);
@@ -4632,26 +4670,20 @@
     margin-top: 6px;
     width: 100%;
   }
+  /* Option C: số tin nhắn là dải riêng ngay TRÊN footer */
   .session-msg-count {
+    flex-shrink: 0;
+    padding: 2px 16px 6px;
     font-size: 0.75rem;
     color: var(--text-muted);
     font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .btn-circle-sync {
-    background: linear-gradient(135deg, #0284c7, #2563eb);
-    border: none;
-    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
-  }
-  .btn-circle-medication {
-    background: linear-gradient(135deg, #ec4899, #f43f5e);
-    border: none;
-    box-shadow: 0 2px 6px rgba(244, 63, 94, 0.35);
-  }
-  .btn-circle-knowledge {
-    background: linear-gradient(135deg, #7c3aed, #6d28d9);
-    border: none;
-    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
-  }
+  /* .btn-circle-sync/.btn-circle-medication/.btn-circle-knowledge giữ lại làm hook
+     nhưng KHÔNG còn gradient riêng: cả 4 nút dùng chung bề mặt neutral ở trên. */
 
   /* --- Model Picker popover --- */
   .model-picker {
@@ -5514,19 +5546,21 @@
   padding: 4px 0;
 }
 
-/* New-session FAB bottom right (Gemini-style session list) */
+/* New-session 56px tròn, nằm CÙNG HÀNG trong footer (bỏ absolute để không bị kéo oval) */
 #btn-new-session.new-session-fab {
-  position: absolute;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  width: 56px !important;
-  height: 56px !important;
-  border-radius: 50% !important;
+  position: static;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 0;
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
   background: var(--primary);
   color: var(--primary-text);
   border: none;
-  box-shadow: var(--shadow-lg);
-  z-index: 3;
+  box-shadow: var(--shadow-sm);
 }
 #btn-new-session.new-session-fab:hover {
   filter: brightness(1.06);

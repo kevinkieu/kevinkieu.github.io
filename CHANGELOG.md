@@ -1,3 +1,35 @@
+## 2027-01-02 — ui/sidebar-gon: sửa sidebar xấu trên điện thoại (Option C — footer 1 hàng)
+
+- **Nút Settings trắng vô hình** (`css/style.css`): `.btn-circle-action` kế thừa `.btn`
+  (`background: var(--glass-surface)` trắng) + `color: white` ⇒ icon trắng trên nền trắng. Nay cả 4
+  nút tròn dùng **bề mặt neutral nhìn rõ**: `background: var(--bg-card)`, `color: var(--text-main)`,
+  `border: 1px solid var(--border)`, `box-shadow: var(--shadow-xs)`; hover `--bg-active` + viền
+  primary. Bỏ gradient riêng của `.btn-circle-sync/.btn-circle-medication/.btn-circle-knowledge`
+  (giữ class làm hook).
+- **Nút tròn đúng 40×40**: `.btn` có `min-height: 42px` nên nút 40px bị kéo thành 40×42 (oval) —
+  thêm `min-height: 0` (+ `min-width: 0`, bỏ `!important`).
+- **FAB phiên mới 56px tròn** `#btn-new-session.new-session-fab`: bỏ `position: absolute` +
+  `width: 56px !important` (bị `.btn-circle-action { width: 40px !important }` đè ⇒ ra 40×56 oval),
+  nay in-flow trong hàng footer, `margin-left: auto`, `flex: 0 0 auto`.
+- **Footer còn MỘT hàng** (Option C): 4 nút tròn neutral trái (`.sidebar-footer .sidebar-action-row`
+  flex-start, gap 8) + nút phiên mới 56px phải; bỏ wrapper `.sidebar-footer-left` và
+  `#btn-open-settings { order: -1 }` (settings lên đầu markup); `#session-msg-count` thành dải riêng
+  **ngay trên footer** (`padding: 2px 16px 6px`, ellipsis). Rail tablet 769–1024px: chỉ giữ nút
+  phiên mới, các nút tròn khác hiện khi hover (giống quy tắc hover-reveal sẵn có).
+- **Hàng phiên gọn** `.session-list-item`: `font-size: 15px`, `padding: 12px 16px`,
+  `line-height: 1.4`, bo **pill** `--radius-full` (active pill `--primary-container`), ellipsis 1
+  dòng; `.session-list` `gap: 4px`.
+- Giữ nguyên toàn bộ id/handler (`btn-open-settings`, `btn-open-cloud-sync`,
+  `btn-sidebar-max-medication`, `btn-open-knowledge-sidebar`, `btn-new-session`,
+  `session-msg-count`).
+- Kiểm chứng: đo DOM mobile 390×844 — 4 nút tròn 40×40, FAB 56×56 `border-radius: 50%`, item 45px
+  cao, count ở y=743 ngay trên footer y=769; desktop 1280px footer 299×75 vừa 1 hàng. vitest
+  536/536, E2E full 77 passed (chỉ `wave-b-dialog-modals` fail preexisting ở HEAD;
+  `persona-avatar-size` và `wave3a` fail thoáng qua khi chạy full song song, pass lại khi chạy
+  riêng), visual baseline `sidebar-mobile.png` regenerate, typecheck/svelte-check 0 lỗi, lint 0
+  error, sync-assets/check-assets
+  - check-models OK, `build:web` bump cache `?v=236`.
+
 ## 2027-01-02 — ui/sidebar-gon tiếp: giao diện kiểu Gemini (header thanh model giữa, panel model bo lớn + checkmark + suy luận mở rộng inline, drawer full màn hình, FAB phiên mới phải dưới, composer nổi)
 
 - **Light theme gradient dưới mềm xanh** (`css/tokens.css`): `--ambient-bg` light default về hai lớp
