@@ -1,3 +1,20 @@
+## 2027-01-02 — ui/sidebar-gon: sửa chữ hàng phiên bị cắt dọc
+
+- **Nguyên nhân**: `#session-list` là cột flex có `overflow-y: auto`; `.session-list-item` (nút) mặc
+  định `flex-shrink: 1` nên khi danh sách tràn mọi hàng bị bóp từ **45px → 24px**, còn
+  `overflow: hidden` với line-height 21px cắt mất phần trên/dưới nên chỉ thấy giữa dòng chữ. (Không
+  phải do line-height hay chiều cao cố định: hai thứ đó đã đúng — `line-height: 1.4`,
+  `padding: 12px 16px`, không có `height`.)
+- **Fix** (`css/style.css`): `.session-list-item { flex: 0 0 auto; }` (không co giãn) — giữ nguyên
+  `font-size: 15px`, `line-height: 1.4`, `padding: 12px 16px`, pill `--radius-full`, ellipsis 1
+  dòng. Đo lại 390px với 25 hàng: min/max height **45px** đều nhau (trước 24px), `scrollHeight` của
+  từng hàng ≤ `clientHeight` (không cắt chữ).
+- **Test mới** `e2e/sidebar-session-rows.spec.js`: seed 14 phiên, mở drawer 390×844, khẳng định danh
+  sách tràn (`scrollHeight > clientHeight`), mọi hàng cùng chiều cao ≥ 44px và
+  `scrollHeight ≤ clientHeight`. Đã kiểm chứng test **fail khi bỏ `flex: 0 0 auto`** và pass khi có.
+- Kiểm chứng: vitest 536/536; E2E sidebar instant / search-ui / wave3b / smoke / visual-regression /
+  session-rows **14 passed**; prettier css ok; eslint spec mới 0 lỗi; sync-assets + check-assets ok.
+
 ## 2027-01-02 — ui/sidebar-gon: sửa sidebar xấu trên điện thoại (Option C — footer 1 hàng)
 
 - **Nút Settings trắng vô hình** (`css/style.css`): `.btn-circle-action` kế thừa `.btn`
